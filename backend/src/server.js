@@ -32,6 +32,12 @@ io.on('connection', async (socket) => {
 })
 setIo(io)
 
+// Say clearly at start what will not work, instead of failing later in front of a customer
+if (env.isProd && !env.canEmail && !env.demoCodes) console.error('WARNING: no email service is set (RESEND_API_KEY, BREVO_API_KEY or SMTP_HOST). Nobody can sign up or log in on a new device.')
+if (env.isProd && !env.canSms) console.error('WARNING: no SMS gateway is set (SMS_PROVIDER, SMS_API_KEY). Mobile numbers are not confirmed; codes go by email only.')
+if (env.isProd && env.demoCodes) console.error('WARNING: DEMO_CODES=true shows login codes on the page. Turn it off before real people use the site.')
+if (!env.identityCheck) console.warn('The automatic face check is off (IDENTITY_CHECK=off): staff compare every ID by eye.')
+
 await db.migrate.latest()
 startScheduler()
 server.listen(env.port, () => {

@@ -1,49 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowLeft, Car, Check, Eye, EyeOff, Hotel, Loader2, MapPinned, Mountain, ScanFace, Users } from 'lucide-react'
+import { ArrowLeft, Car, Check, Eye, EyeOff, Hotel, Loader2, MapPinned, Mountain, ScanFace, Users, Waves } from 'lucide-react'
 import AuthShell from './AuthShell'
 import { post } from '../../api/client'
 import { useAuth } from '../../auth/AuthProvider'
 import { useConfig } from '../../config/useConfig'
 import { Field, Notice, input, useAction } from '../../components/form'
 import { btn } from '../../components/ui'
-
-// Six boxes for the 6-digit code: typing moves on, pasting fills them all
-function CodeBoxes({ value, onChange, onComplete, label }) {
-  const refs = useRef([])
-  const set = (digits) => {
-    const next = digits.replace(/\D/g, '').slice(0, 6)
-    onChange(next)
-    if (next.length === 6) onComplete(next)
-    else refs.current[next.length]?.focus()
-  }
-  return (
-    <div className="flex gap-2" role="group" aria-label={label}>
-      {Array.from({ length: 6 }, (_, i) => (
-        <input
-          key={i}
-          ref={(el) => (refs.current[i] = el)}
-          inputMode="numeric"
-          autoComplete={i === 0 ? 'one-time-code' : 'off'}
-          maxLength={6}
-          value={value[i] ?? ''}
-          aria-label={`Digit ${i + 1}`}
-          onChange={(e) => set(value.slice(0, i) + e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Backspace' && !value[i]) {
-              e.preventDefault()
-              onChange(value.slice(0, Math.max(0, i - 1)))
-              refs.current[Math.max(0, i - 1)]?.focus()
-            }
-          }}
-          onFocus={(e) => e.target.select()}
-          className="font-display h-13 w-full min-w-0 rounded-2xl bg-surface text-center text-xl font-semibold ring-1 ring-line outline-none focus:ring-2 focus:ring-brand"
-        />
-      ))}
-    </div>
-  )
-}
+import CodeBoxes, { CodeSent } from '../../components/CodeBoxes'
 
 // One contact (email or mobile) confirmed with a 6-digit code
 function CodeField({ channel, label, type, placeholder, value, onChange, proof, onProof }) {
@@ -89,14 +54,8 @@ function CodeField({ channel, label, type, placeholder, value, onChange, proof, 
       </Field>
       {sent && !proof && (
         <div className="mt-3 rounded-2xl bg-surface-2 p-4">
-          <p className="mb-3 text-sm text-muted">{sent.delivered === false ? <>We could not send the {channel === 'EMAIL' ? 'email' : 'SMS'}.</> : <>Enter the code we sent to <b className="text-ink">{value}</b>. It lasts {sent.minutes ?? 5} minutes.</>}</p>
-          {sent.demoCode && (
-            <p className="mb-3 rounded-xl bg-accent-soft px-3 py-2 text-sm">
-              <b>Test mode.</b> Payments are not live yet, so the code is also shown here:{' '}
-              <button type="button" onClick={() => { setCode(sent.demoCode); verify(sent.demoCode) }} className="font-display rounded-lg bg-accent px-2 py-0.5 font-semibold tracking-widest text-on-accent">{sent.demoCode}</button>
-            </p>
-          )}
-          <CodeBoxes value={code} onChange={setCode} onComplete={verify} label={`Code sent to ${value}`} />
+          <div className="mb-3"><CodeSent sent={{ ...sent, channel }} target={value} onUse={(c) => { setCode(c); verify(c) }} /></div>
+          <CodeBoxes autoFocus value={code} onChange={setCode} onComplete={verify} label={`Code sent to ${value}`} />
           {a.busy && <p className="mt-2 flex items-center gap-2 text-sm text-muted"><Loader2 className="h-4 w-4 animate-spin" /> Checking</p>}
         </div>
       )}
@@ -109,8 +68,9 @@ const ROLES = [
   { id: null, title: 'Traveller', text: 'Create trips and join other people', Icon: Users },
   { id: 'DRIVER', title: 'Driver with my own vehicle', text: 'Get trip requests and send offers', Icon: Car },
   { id: 'FLEET', title: 'Fleet or rental company', text: 'Many vehicles and drivers', Icon: MapPinned },
-  { id: 'SUPPLIER', title: 'Hotel or restaurant', text: 'Opens in the next phase', Icon: Hotel, soon: true },
-  { id: 'GUIDE', title: 'Tour guide', text: 'Opens in the next phase', Icon: Mountain, soon: true },
+  { id: 'SUPPLIER', title: 'Hotel or restaurant', text: 'List rooms or set menus and take bookings', Icon: Hotel },
+  { id: 'GUIDE', title: 'Tour guide', text: 'SLTDA-licensed guides: offer days or site visits', Icon: Mountain },
+  { id: 'ACTIVITY', title: 'Activity provider', text: 'Safaris, surf lessons, whale watching, classes', Icon: Waves },
 ]
 const STEPS = ['Contact', 'About you', 'Your role', 'Agree', 'ID check']
 
@@ -131,7 +91,7 @@ export default function Signup() {
   const phoneCode = config?.signup?.phoneCode ?? true
   const [step, setStep] = useState(0)
   const [show, setShow] = useState(false)
-  const [f, setF] = useState({ email: '', phone: '', emailProof: null, phoneProof: null, fullName: '', gender: '', dateOfBirth: '', nationality: 'LK', password: '', confirm: '', partnerRole: ['DRIVER', 'FLEET'].includes(params.get('role')) ? params.get('role') : null, accept: false })
+  const [f, setF] = useState({ email: '', phone: '', emailProof: null, phoneProof: null, fullName: '', gender: '', dateOfBirth: '', nationality: 'LK', password: '', confirm: '', partnerRole: ROLES.some((r) => r.id && r.id === params.get('role')) ? params.get('role') : null, accept: false, face: false })
   const set = (k) => (v) => setF((x) => ({ ...x, [k]: v?.target ? v.target.value : v }))
   const a = useAction()
   const min = config?.settings?.['accounts.password_min'] ?? 10
@@ -156,7 +116,7 @@ export default function Signup() {
       login(session)
       if (f.partnerRole) setMode('partner')
       // Straight into the camera: the ID check is the last step of signing up
-      navigate('/verify?welcome=1')
+      navigate(`/verify?welcome=1${f.face ? '&face=1' : ''}`)
     })
   // A field the server rejected: go back to the step that holds it
   useEffect(() => {
@@ -236,10 +196,9 @@ export default function Signup() {
                 <button
                   key={r.title}
                   type="button"
-                  disabled={r.soon}
                   aria-pressed={f.partnerRole === r.id}
                   onClick={() => set('partnerRole')(r.id)}
-                  className={`flex w-full items-center gap-4 rounded-2xl p-4 text-left ring-1 transition disabled:opacity-50 ${f.partnerRole === r.id ? 'bg-brand-soft ring-2 ring-brand' : 'bg-surface ring-line hover:ring-ink/40'}`}
+                  className={`flex w-full items-center gap-4 rounded-2xl p-4 text-left ring-1 transition ${f.partnerRole === r.id ? 'bg-brand-soft ring-2 ring-brand' : 'bg-surface ring-line hover:ring-ink/40'}`}
                 >
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-surface-2"><r.Icon className="h-5 w-5 text-brand" /></span>
                   <span className="min-w-0 flex-1">
@@ -262,9 +221,13 @@ export default function Signup() {
                   <Link to="/legal/community" target="_blank" className="font-semibold text-brand underline">community guidelines</Link>. Payments for booked services go only through Yaluwo.
                 </span>
               </label>
+              <label className="flex items-start gap-3 rounded-2xl bg-surface p-4 ring-1 ring-line">
+                <input type="checkbox" checked={f.face} onChange={(e) => set('face')(e.target.checked)} className="mt-1 h-5 w-5 accent-[var(--brand)]" />
+                <span><b>Check my ID automatically (about a minute).</b> Yaluwo may compare my face with the photo on my ID by computer. It runs on Yaluwo's own server and no face data is kept, only the result. <span className="text-muted">Leave this off and a person compares them, within {config?.settings?.['accounts.verification_hours'] ?? 24} hours.</span></span>
+              </label>
               <div className="flex gap-4 rounded-2xl bg-night p-5 text-white">
                 <ScanFace className="h-9 w-9 shrink-0 text-mango" strokeWidth={1.5} />
-                <p className="text-white/80"><b className="text-white">Next, the camera.</b> It takes a photo of your face and both sides of your {f.nationality === 'LK' ? 'NIC' : 'passport'} by itself. Have the card with you.</p>
+                <p className="text-white/80"><b className="text-white">Next, the camera turns on.</b> It photographs your face and {f.nationality === 'LK' ? 'both sides of your NIC' : 'your passport'} by itself. Have {f.nationality === 'LK' ? 'the card' : 'it'} in your hand.</p>
               </div>
             </>
           )}

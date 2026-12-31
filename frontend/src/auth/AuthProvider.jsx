@@ -4,7 +4,7 @@ import { API_ORIGIN, auth, get, onStepUpNeeded, post, refresh, restoreSession } 
 import StepUpDialog from './StepUpDialog'
 
 const AuthContext = createContext(null)
-const MODE_KEY = 'yaluwo.mode'
+const MODE_KEY = 'yaluwo.account' // not the key of the light and dark switch
 export const PARTNER_ROLES = ['DRIVER', 'FLEET', 'SUPPLIER', 'GUIDE', 'ACTIVITY']
 
 export function AuthProvider({ children }) {
@@ -100,7 +100,7 @@ export function AuthProvider({ children }) {
   const value = useMemo(
     () => ({
       user, ready, login, logout, reloadUser, unread, setUnread, loadCounts,
-      isPartner, mode: isPartner ? (mode ?? 'partner') : 'traveller', setMode,
+      isPartner, mode: isPartner ? (mode === 'traveller' ? 'traveller' : 'partner') : 'traveller', setMode,
       // Components subscribe to live events: useLive((type, data) => ...)
       subscribe: (fn) => {
         listeners.current.add(fn)

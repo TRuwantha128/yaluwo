@@ -79,4 +79,24 @@ export async function revokeAll(userId, exceptToken = null, trx = db) {
   const q = trx('refresh_tokens').where({ user_id: userId }).whereNull('revoked_at')
   if (exceptToken) q.whereNot({ token_hash: sha256(exceptToken) })
   await q.update({ revoked_at: now() })
+  // A forced log-out also means the next login needs a code again
+  await trx('trusted_devices').where({ user_id: userId }).del()
+}
+
+// ---------- Trusted devices: no login code for a while on a device that already entered one ----------
+export const DEVICE_COOKIE = 'ylw_td'
+
+export async function isTrustedDevice(req, userId) {
+  const token = req.cookies?.[DEVICE_COOKIE]
+  if (!token) return false
+  const row = await db('trusted_devices').where({ token_hash: sha256(token), user_id: userId }).first()
+  return Boolean(row && new Date(row.expires_at) > now())
+}
+
+export async function trustDevice(req, res, userId) {
+  const days = await setting('accounts.trusted_device_days')
+  if (!days) return
+  const token = randomToken(32)
+  await db('trusted_devices').insert({ user_id: userId, token_hash: sha256(token), device: deviceOf(req), expires_at: addMinutes(now(), days * 24 * 60) })
+  res.cookie(DEVICE_COOKIE, token, { ...cookieOptions(), maxAge: days * 24 * 3600 * 1000 })
 }

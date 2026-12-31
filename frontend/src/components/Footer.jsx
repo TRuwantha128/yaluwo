@@ -9,8 +9,12 @@ const COLUMNS = {
     ['Plan a route', '/#plan'],
   ],
   Yaluwo: [
+    ['How it works', '/#how'],
     ['Safety', '/#safety'],
+    ['Help centre', '/help'],
     ['Drive with Yaluwo', '/signup?role=DRIVER'],
+    ['List your hotel or restaurant', '/signup?role=SUPPLIER'],
+    ['Become a guide', '/signup?role=GUIDE'],
     ['Log in', '/login'],
   ],
   Legal: [
@@ -23,8 +27,8 @@ const COLUMNS = {
 
 export default function Footer() {
   return (
-    <footer className="bg-night text-white">
-      <div className="relative wrap grid gap-10 px-4 pb-14 pt-16 md:grid-cols-[2fr_1fr_1fr_1fr]">
+    <footer className="bg-night pb-16 text-white md:pb-0">
+      <div className="relative wrap grid gap-10 pb-14 pt-16 md:grid-cols-[2fr_1fr_1fr_1fr]">
         <div>
           <Logo light size="h-11" />
           <p className="mt-5 max-w-xs text-white/65">Group travel across Sri Lanka, with people who have shown who they are.</p>

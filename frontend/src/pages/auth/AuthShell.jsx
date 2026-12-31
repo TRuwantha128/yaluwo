@@ -20,7 +20,7 @@ export default function AuthShell({ title, text, children, photo = 'nine-arch', 
         <div className="absolute inset-x-12 bottom-14">
           <p className="display max-w-sm text-3xl">Travel with people who have shown who they are.</p>
           <ul className="mt-8 space-y-4 text-white/85">
-            <li className="flex items-center gap-3"><ScanFace className="h-5 w-5 text-mango" /> ID and a live selfie, checked by a person</li>
+            <li className="flex items-center gap-3"><ScanFace className="h-5 w-5 text-mango" /> ID and a live face check for every member</li>
             <li className="flex items-center gap-3"><Landmark className="h-5 w-5 text-mango" /> Money held until the trip is done</li>
             <li className="flex items-center gap-3"><BadgeCheck className="h-5 w-5 text-mango" /> Registered drivers and vehicles</li>
           </ul>

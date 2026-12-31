@@ -1,11 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Loader2, ShieldCheck } from 'lucide-react'
+import { Loader2, Mail, ShieldCheck, Smartphone } from 'lucide-react'
 import AuthShell from './AuthShell'
 import { post } from '../../api/client'
-import { useAuth } from '../../auth/AuthProvider'
+import { PARTNER_ROLES, useAuth } from '../../auth/AuthProvider'
 import { Field, Notice, input, useAction } from '../../components/form'
 import { btn } from '../../components/ui'
+import CodeBoxes, { CodeSent } from '../../components/CodeBoxes'
 
 function SecondStep({ mfaToken, onDone }) {
   const [code, setCode] = useState('')
@@ -33,6 +34,44 @@ function SecondStep({ mfaToken, onDone }) {
   )
 }
 
+// Password was right, but this device is new: a code by SMS or email
+function CodeStep({ first, onDone, onBack }) {
+  const [step, setStep] = useState(first)
+  const [code, setCode] = useState('')
+  const [remember, setRemember] = useState(true)
+  const [wait, setWait] = useState(30)
+  const a = useAction()
+  useEffect(() => {
+    if (wait <= 0) return
+    const t = setTimeout(() => setWait(wait - 1), 1000)
+    return () => clearTimeout(t)
+  }, [wait])
+  const check = (c) => a.run(async () => onDone(await post('/auth/login/code', { loginToken: step.loginToken, code: c, remember })))
+  const again = (channel) => a.run(async () => {
+    setStep(await post('/auth/login/code/resend', { loginToken: step.loginToken, channel }))
+    setCode('')
+    setWait(30)
+  })
+  const Icon = step.channel === 'SMS' ? Smartphone : Mail
+  return (
+    <div className="space-y-5">
+      <div className="flex items-start gap-3">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand"><Icon className="h-5 w-5" /></span>
+        <div><p className="font-bold">Is it really you?</p><CodeSent sent={step} target={step.target} onUse={(c) => { setCode(c); check(c) }} /></div>
+      </div>
+      <CodeBoxes key={step.loginToken} autoFocus value={code} onChange={setCode} onComplete={check} label="Login code" />
+      {a.error && <Notice tone="danger">{a.error}</Notice>}
+      <label className="flex items-center gap-2.5 text-sm font-medium"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 accent-[var(--brand)]" /> Trust this device. Leave this off on a shared computer.</label>
+      <button type="button" disabled={a.busy || code.length < 6} onClick={() => check(code)} className={`${btn.primary} w-full`}>{a.busy && <Loader2 className="h-4 w-4 animate-spin" />} Log in</button>
+      <div className="flex flex-wrap justify-between gap-3 text-sm font-semibold">
+        <button type="button" disabled={wait > 0 || a.busy} onClick={() => again(step.channel)} className="text-brand hover:underline disabled:text-muted disabled:no-underline">{wait > 0 ? `Send again in ${wait}s` : 'Send again'}</button>
+        {step.other && <button type="button" disabled={a.busy} onClick={() => again(step.other)} className="text-brand hover:underline">{step.other === 'EMAIL' ? 'Send it by email instead' : 'Send it by SMS instead'}</button>}
+        <button type="button" onClick={onBack} className="text-muted hover:text-ink">Back</button>
+      </div>
+    </div>
+  )
+}
+
 export function LoginForm({ admin = false }) {
   const navigate = useNavigate()
   const [params] = useSearchParams()
@@ -40,21 +79,24 @@ export function LoginForm({ admin = false }) {
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [mfa, setMfa] = useState(null)
+  const [codeStep, setCodeStep] = useState(null)
   const a = useAction()
 
   const finish = (session) => {
     login(session)
     const next = params.get('next')
-    navigate(session.user.isAdmin ? '/admin' : next && next.startsWith('/') ? next : '/me', { replace: true })
+    navigate(session.user.isAdmin ? '/admin' : next && /^\/(?![/\\])/.test(next) ? next : session.user.roles.some((r) => PARTNER_ROLES.includes(r)) ? '/partner' : '/me', { replace: true })
   }
   const submit = (e) => {
     e.preventDefault()
     a.run(async () => {
       const r = await post('/auth/login', { identifier, password, admin })
       if (r.mfaRequired) setMfa(r.mfaToken)
+      else if (r.codeRequired) setCodeStep(r)
       else finish(r)
     })
   }
+  if (codeStep) return <CodeStep first={codeStep} onDone={finish} onBack={() => setCodeStep(null)} />
   if (mfa) return <SecondStep mfaToken={mfa} onDone={finish} />
   return (
     <form onSubmit={submit} className="space-y-4">

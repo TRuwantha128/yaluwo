@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Camera, Check, ImageUp, Loader2, RefreshCw, ScanFace, SwitchCamera, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, ImageUp, Loader2, RefreshCw, ScanFace, SwitchCamera, X } from 'lucide-react'
 import { loadFaceDetector } from '../../lib/faceDetect'
 import { DETAIL_MIN, LIGHT_MAX, LIGHT_MIN, STEADY_MAX, createFrameChecker } from './frameChecks'
 
@@ -8,9 +8,15 @@ import { DETAIL_MIN, LIGHT_MAX, LIGHT_MIN, STEADY_MAX, createFrameChecker } from
 // the face is inside the oval and still, or the card fills the frame, is sharp and still.
 // There is always a button to take the photo by hand, and a way out to plain uploads.
 //
-// shots: [{ key, kind: 'face' | 'card', title, hint }]
+// It opens straight into the live picture. Face steps go on by themselves (straight on, then
+// turned each way: a printed photo cannot do that); cards are shown first so the person can check them.
+//
+// shots: [{ key, kind: 'face' | 'card', turn?: 'left' | 'right', title, hint }]
 // onDone({ [key]: File })   onCancel()   onUseUploads()
-const HOLD_MS = { face: 1300, card: 1500 }
+const HOLD_MS = { face: 1100, turn: 450, card: 1500 }
+// How far the nose moves between the sides of the jaw (0.5 = straight on)
+const STRAIGHT = 0.1
+const TURNED = 0.13
 const CARD_RATIO = 85.6 / 54 // ID-1: NIC, driving licence, bank card
 
 function describeError(e) {
@@ -22,7 +28,7 @@ function describeError(e) {
 }
 
 export default function CaptureStudio({ shots, onDone, onCancel, onUseUploads }) {
-  const [stage, setStage] = useState('intro') // intro | live | review | error
+  const [stage, setStage] = useState('starting') // starting | live | review | error
   const [index, setIndex] = useState(0)
   const [files, setFiles] = useState({})
   const [preview, setPreview] = useState(null) // { url, file }
@@ -34,6 +40,7 @@ export default function CaptureStudio({ shots, onDone, onCancel, onUseUploads })
   const [detectorState, setDetectorState] = useState('idle') // idle | loading | ready | off
   const [box, setBox] = useState(null) // the guide in screen pixels
   const [, setStreamVersion] = useState(0)
+  const [arrow, setArrow] = useState(null) // which way to turn, on the (mirrored) screen
 
   const video = useRef(null)
   const stream = useRef(null)
@@ -43,7 +50,9 @@ export default function CaptureStudio({ shots, onDone, onCancel, onUseUploads })
   const wantFacing = facing ?? (shot.kind === 'face' ? 'user' : 'environment')
   const mirrored = wantFacing === 'user'
 
+  const request = useRef(0) // a camera that answers after the studio closed is switched off again
   const stop = useCallback(() => {
+    request.current++
     stream.current?.getTracks().forEach((t) => t.stop())
     stream.current = null
   }, [])
@@ -54,7 +63,9 @@ export default function CaptureStudio({ shots, onDone, onCancel, onUseUploads })
     try {
       if (!navigator.mediaDevices?.getUserMedia) throw new Error('unsupported')
       stop()
+      const mine = request.current
       const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: wantFacing }, width: { ideal: 1920 }, height: { ideal: 1080 } } })
+      if (mine !== request.current) return s.getTracks().forEach((t) => t.stop())
       stream.current = s
       setStreamVersion((n) => n + 1)
       setStage('live')
@@ -64,7 +75,12 @@ export default function CaptureStudio({ shots, onDone, onCancel, onUseUploads })
     }
   }, [wantFacing, stop])
 
-  useEffect(() => stop, [stop])
+  // The camera turns on by itself; the browser asks for permission the first time
+  const begin = useRef(start)
+  useEffect(() => {
+    begin.current()
+    return stop
+  }, [stop])
   // The page behind must not scroll while the studio is open
   useEffect(() => {
     const old = document.documentElement.style.overflow
@@ -145,7 +161,7 @@ export default function CaptureStudio({ shots, onDone, onCancel, onUseUploads })
   }, [stage, layout])
 
   // ----- take the photo -----
-  const take = useCallback(async () => {
+  const take = useCallback(async (auto = false) => {
     const v = video.current
     const b = layout()
     if (!v?.videoWidth || !b) return
@@ -173,6 +189,8 @@ export default function CaptureStudio({ shots, onDone, onCancel, onUseUploads })
     const file = new File([blob], `${shot.key}.jpg`, { type: 'image/jpeg' })
     setFlash((n) => n + 1)
     navigator.vibrate?.(40)
+    // A face step taken automatically was already checked: go straight on
+    if (auto === true && shot.kind === 'face') return next.current(file)
     setPreview({ url: URL.createObjectURL(blob), file })
     setStage('review')
   }, [layout, shot, toVideo])
@@ -180,6 +198,8 @@ export default function CaptureStudio({ shots, onDone, onCancel, onUseUploads })
   // ----- watch the picture and take the photo when it is good -----
   useEffect(() => {
     if (stage !== 'live') return
+    setArrow(shot.turn ? (shot.turn === 'left') === mirrored ? 'left' : 'right' : null)
+    const holdMs = HOLD_MS[shot.turn ? 'turn' : shot.kind]
     const check = createFrameChecker()
     let goodSince = 0
     let busy = false
@@ -201,23 +221,25 @@ export default function CaptureStudio({ shots, onDone, onCancel, onUseUploads })
         let ready
         if (shot.kind === 'face') {
           let found = null
-          if (detector.current) found = await detector.current(v).catch(() => null)
+          if (detector.current) found = await detector.current(v, { turned: true }).catch(() => null)
           if (!alive) return
           let inside = false
           let size = false
           if (found) {
             const cx = found.x + found.width / 2
             const cy = found.y + found.height / 2
-            inside = Math.abs(cx - (region.x + region.width / 2)) < region.width * 0.3 && Math.abs(cy - (region.y + region.height / 2)) < region.height * 0.22
+            inside = Math.abs(cx - (region.x + region.width / 2)) < region.width * (shot.turn ? 0.42 : 0.3) && Math.abs(cy - (region.y + region.height / 2)) < region.height * 0.22
             size = found.height > region.height * 0.42 && found.height < region.height * 1.05
           }
+          const off = (found?.turn ?? 0.5) - 0.5
+          const pose = !found ? false : shot.turn === 'left' ? off > TURNED : shot.turn === 'right' ? off < -TURNED : Math.abs(off) < STRAIGHT
           list = [
             { label: !detector.current ? 'Finding your face' : found ? 'Face found' : 'Looking for your face', ok: Boolean(found) },
             { label: found && !size ? (found.height <= region.height * 0.42 ? 'Come closer' : 'Move back a little') : 'Inside the oval', ok: inside && size },
             { label: light ? 'Good light' : f.brightness <= LIGHT_MIN ? 'Too dark: face a window or a lamp' : 'Too bright', ok: light },
-            { label: 'Hold still', ok: steady },
+            shot.turn ? { label: pose ? 'Good, hold it there' : `Turn slowly to your ${shot.turn}`, ok: pose } : { label: pose ? 'Hold still' : 'Look straight at the camera', ok: pose && steady },
           ]
-          ready = Boolean(found) && inside && size && light && steady
+          ready = Boolean(found) && inside && size && light && pose && (steady || Boolean(shot.turn))
         } else {
           const filled = f.detail > DETAIL_MIN
           list = [
@@ -231,11 +253,11 @@ export default function CaptureStudio({ shots, onDone, onCancel, onUseUploads })
         const now = performance.now()
         if (ready) {
           goodSince ||= now
-          const p = Math.min(1, (now - goodSince) / HOLD_MS[shot.kind])
+          const p = Math.min(1, (now - goodSince) / holdMs)
           setHold(p)
           if (p >= 1) {
             alive = false
-            take()
+            take(true)
           }
         } else {
           goodSince = 0
@@ -250,26 +272,33 @@ export default function CaptureStudio({ shots, onDone, onCancel, onUseUploads })
       alive = false
       clearInterval(t)
     }
-  }, [stage, index, shot.kind, layout, toVideo, take])
+  }, [stage, index, shot.kind, shot.turn, mirrored, layout, toVideo, take])
 
   const retake = () => {
     if (preview) URL.revokeObjectURL(preview.url)
     setPreview(null)
     setStage('live')
   }
-  const accept = () => {
-    const next = { ...files, [shot.key]: preview.file }
-    setFiles(next)
-    URL.revokeObjectURL(preview.url)
+  const goOn = (file) => {
+    const all = { ...files, [shot.key]: file }
+    setFiles(all)
     setPreview(null)
+    setHold(0)
+    setChecks([])
     if (index + 1 < shots.length) {
       setIndex(index + 1)
       setFacing(null)
       setStage('live')
     } else {
       stop()
-      onDone(next)
+      onDone(all)
     }
+  }
+  const next = useRef(goOn)
+  next.current = goOn
+  const accept = () => {
+    URL.revokeObjectURL(preview.url)
+    goOn(preview.file)
   }
   const close = () => {
     stop()
@@ -285,28 +314,19 @@ export default function CaptureStudio({ shots, onDone, onCancel, onUseUploads })
       <div className="flex items-center gap-3 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <ol className="flex flex-1 gap-1.5" aria-label={`Photo ${index + 1} of ${shots.length}`}>
           {shots.map((s, i) => (
-            <li key={s.key} className={`h-1.5 flex-1 rounded-full ${i < index || files[s.key] ? 'bg-mango' : i === index && stage !== 'intro' ? 'bg-white' : 'bg-white/25'}`} />
+            <li key={s.key} className={`h-1.5 flex-1 rounded-full ${i < index || files[s.key] ? 'bg-mango' : i === index && stage !== 'starting' ? 'bg-white' : 'bg-white/25'}`} />
           ))}
         </ol>
         <button onClick={close} className="grid h-10 w-10 place-items-center rounded-xl hover:bg-white/10" aria-label="Close the camera"><X className="h-5 w-5" /></button>
       </div>
 
-      {stage === 'intro' && (
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 pb-10">
-          <ScanFace className="h-12 w-12 text-mango" strokeWidth={1.5} />
-          <h2 className="display mt-6 text-3xl">{shots.length === 1 ? 'One photo' : `${shots.length} photos, about a minute`}</h2>
-          <p className="mt-3 text-white/70">Hold steady and the camera takes each photo by itself when the picture is clear.</p>
-          <ol className="mt-6 space-y-3">
-            {shots.map((s, i) => (
-              <li key={s.key} className="flex items-center gap-3 rounded-2xl bg-white/[0.07] p-3.5 ring-1 ring-white/10">
-                <span className="font-display grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/10 text-sm font-semibold">{i + 1}</span>
-                <span><span className="block font-semibold">{s.title}</span><span className="block text-sm text-white/60">{s.hint}</span></span>
-              </li>
-            ))}
-          </ol>
-          <button onClick={start} className="mt-8 inline-flex items-center justify-center gap-2 rounded-2xl bg-mango px-6 py-3.5 font-bold text-night transition hover:brightness-95"><Camera className="h-5 w-5" /> Turn on the camera</button>
-          <p className="mt-4 text-sm text-white/55">Your face is found on this device. Photos are sent only when you press Send, and only Yaluwo's verification team sees them.</p>
-          {onUseUploads && <button onClick={() => { stop(); onUseUploads() }} className="mt-4 inline-flex items-center gap-2 self-start text-sm font-semibold text-white/80 underline-offset-4 hover:underline"><ImageUp className="h-4 w-4" /> Upload photos instead</button>}
+      {stage === 'starting' && (
+        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 pb-10" role="status">
+          <span className="relative grid h-20 w-20 place-items-center"><span className="absolute inset-0 animate-ping rounded-full bg-mango/25" /><ScanFace className="h-12 w-12 text-mango" strokeWidth={1.5} /></span>
+          <h2 className="display mt-6 text-3xl">Turning on the camera</h2>
+          <p className="mt-3 text-white/70">If your browser asks, choose <b className="text-white">Allow</b>. Then look at the screen: each photo is taken by itself.</p>
+          <ol className="mt-6 flex flex-wrap gap-2">{shots.map((s) => <li key={s.key} className="rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold">{s.title}</li>)}</ol>
+          {onUseUploads && <button onClick={() => { stop(); onUseUploads() }} className="mt-8 inline-flex items-center gap-2 self-start text-sm font-semibold text-white/80 underline-offset-4 hover:underline"><ImageUp className="h-4 w-4" /> I can't use a camera: upload photos</button>}
         </div>
       )}
 
@@ -360,6 +380,11 @@ export default function CaptureStudio({ shots, onDone, onCancel, onUseUploads })
                   </div>
                 )}
 
+                {arrow && (
+                  <div className={`turn-hint pointer-events-none absolute grid h-16 w-16 place-items-center rounded-full bg-mango text-night ${arrow}`} style={{ top: box.top + box.height / 2 - 32, left: arrow === 'left' ? Math.max(8, box.left - 76) : Math.min(box.stage.width - 72, box.left + box.width + 12) }} aria-hidden>
+                    {arrow === 'left' ? <ArrowLeft className="h-8 w-8" /> : <ArrowRight className="h-8 w-8" />}
+                  </div>
+                )}
                 <div className="absolute inset-x-0 top-4 px-4 text-center">
                   <p className="display text-xl sm:text-2xl">{shot.title}</p>
                   <p className="mt-1 text-sm text-white/75">{shot.hint}</p>
@@ -389,7 +414,7 @@ export default function CaptureStudio({ shots, onDone, onCancel, onUseUploads })
                 </ul>
                 <div className="mt-3 flex items-center justify-between gap-3">
                   <button onClick={() => setFacing(wantFacing === 'user' ? 'environment' : 'user')} className="grid h-12 w-12 place-items-center rounded-2xl bg-white/10 hover:bg-white/20" aria-label="Switch camera"><SwitchCamera className="h-5 w-5" /></button>
-                  <button onClick={take} className="group grid h-[4.5rem] w-[4.5rem] place-items-center rounded-full ring-4 ring-white/80" aria-label="Take the photo now">
+                  <button onClick={() => take(false)} className="group grid h-[4.5rem] w-[4.5rem] place-items-center rounded-full ring-4 ring-white/80" aria-label="Take the photo now">
                     <span className="h-14 w-14 rounded-full bg-white transition group-active:scale-90" />
                   </button>
                   {onUseUploads ? <button onClick={() => { stop(); onUseUploads() }} className="grid h-12 w-12 place-items-center rounded-2xl bg-white/10 hover:bg-white/20" aria-label="Upload photos instead"><ImageUp className="h-5 w-5" /></button> : <span className="w-12" />}

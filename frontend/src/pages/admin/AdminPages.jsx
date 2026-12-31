@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AlertTriangle, ArrowRight, Check, CheckCircle2, ExternalLink, Search, XCircle } from 'lucide-react'
 import { get, post } from '../../api/client'
 import { useLive } from '../../auth/AuthProvider'
-import { Countdown, Field, Notice, PageLoader, StatusBadge, input, useAction } from '../../components/form'
+import { Badge, Countdown, Field, Notice, PageLoader, StatusBadge, input, useAction } from '../../components/form'
 import { btn } from '../../components/ui'
 import { rs } from '../../lib/format'
 import { PageTitle } from './AdminShell'
@@ -20,7 +20,7 @@ export function AdminToday() {
   }, [])
   useLive((type) => (type === 'inbox' || type === 'notification') && load())
   if (!d) return <PageLoader />
-  const groups = { 1: 'Urgent', 2: 'Disputes and chargebacks', 3: 'Verifications and trips to review', 4: 'Money', 6: 'Reports and reviews', 7: 'For information' }
+  const groups = { 1: 'Urgent', 2: 'Disputes and chargebacks', 3: 'Verifications and trips to review', 4: 'Money', 5: 'Support', 6: 'Reports and reviews', 7: 'For information' }
   return (
     <div>
       <PageTitle title="Today" text="Everything to do, sorted by deadline. Overdue items are red." />
@@ -56,6 +56,26 @@ export function AdminToday() {
 }
 
 // ---------- Verifications ----------
+const AUTO = { MATCH: ['Every check passed', 'success'], REVIEW: ['Not certain', 'accent'], MISMATCH: ['Difference found', 'danger'] }
+const CheckBadge = ({ v }) => <Badge tone={AUTO[v.auto_result][1]}>{AUTO[v.auto_result][0]}{v.face_score != null && ` · face ${Math.round(v.face_score)}%`}</Badge>
+
+// The live photo next to the ID, so the two faces can be compared at a glance
+function FaceCompare({ files, score }) {
+  const [big, setBig] = useState(false)
+  const box = 'h-72 w-full rounded-2xl bg-surface-2 object-contain'
+  return (
+    <section className="rounded-3xl bg-surface p-5 ring-1 ring-line">
+      <div className="flex items-center justify-between gap-3"><h2 className="font-bold">Same person?</h2>{score != null && <span className={`text-2xl font-bold tabular-nums ${score >= 80 ? 'text-success' : score < 50 ? 'text-danger' : 'text-accent'}`}>{Math.round(score)}%<span className="ml-1 text-xs font-semibold text-muted">face match</span></span>}</div>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <figure><img src={files.selfie} alt="Live photo of the person" className={box} /><figcaption className="mt-1.5 text-sm text-muted">Live photo, now</figcaption></figure>
+        <figure><button type="button" onClick={() => setBig(!big)} className="block w-full overflow-hidden rounded-2xl" aria-label="Zoom the ID photo"><img src={files.front} alt="Front of the ID" className={`${box} origin-left transition-transform ${big ? 'scale-[2]' : ''}`} /></button><figcaption className="mt-1.5 text-sm text-muted">ID. Tap to zoom in on the photo</figcaption></figure>
+      </div>
+      {files.left && files.right && <div className="mt-3 grid grid-cols-2 gap-3"><img src={files.left} alt="Turned left" className="h-36 w-full rounded-2xl bg-surface-2 object-contain" /><img src={files.right} alt="Turned right" className="h-36 w-full rounded-2xl bg-surface-2 object-contain" /></div>}
+      <p className="mt-4 rounded-2xl bg-surface-2 px-4 py-3 text-sm">People change: weight, beard, hair and age. Compare what stays the same: the ears, the shape of the nose and chin, the space between the eyes, scars and moles.</p>
+    </section>
+  )
+}
+
 export function AdminVerifications() {
   const [rows, setRows] = useState(null)
   const [status, setStatus] = useState('PENDING')
@@ -73,6 +93,8 @@ export function AdminVerifications() {
             <li key={v.id}><Link to={`/admin/verifications/${v.id}`} className="flex flex-wrap items-center gap-3 rounded-2xl bg-surface px-4 py-3 ring-1 ring-line hover:ring-brand">
               <span className="w-28 text-sm font-bold">{v.type}</span>
               <span className="flex-1 font-semibold">{v.full_name}</span>
+              {v.auto_result && <CheckBadge v={v} />}
+              {status === 'APPROVED' && v.auto_result === 'MATCH' && !v.reviewed_by && <span className="text-xs font-semibold text-muted">automatic</span>}
               <span className="text-xs text-muted">sent {when(v.created_at)}</span>
               {v.status === 'PENDING' && <Countdown to={v.due_at} className="text-xs" />}
             </Link></li>
@@ -100,7 +122,16 @@ export function AdminVerification() {
       <PageTitle title={`${v.type} · ${d.user.fullName}`} text="Opening documents is recorded in the audit log." action={<StatusBadge status={v.status} />} />
       <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
         <div className="space-y-4">
-          {Object.entries(v.files).map(([k, url]) => (
+          {v.files.selfie && v.files.front && !/\.(mp4|webm|mov|pdf)/.test(v.files.selfie + v.files.front) && <FaceCompare files={v.files} score={v.faceScore} />}
+          {d.listing && (
+            <div className="rounded-3xl bg-surface p-5 ring-1 ring-line">
+              <p className="font-bold">{d.listing.name}</p><p className="text-sm text-muted">{d.listing.kind.toLowerCase()} · {d.listing.place}</p>
+              <p className="mt-3 whitespace-pre-line text-sm">{d.listing.description}</p>
+              <ul className="mt-3 text-sm">{d.listing.items.map((i) => <li key={i.id} className="flex justify-between border-t border-line py-2"><span>{i.name}</span><b>{rs(i.price)}</b></li>)}</ul>
+              <div className="mt-3 grid grid-cols-3 gap-2">{d.listing.photos.map((u) => <img key={u} src={u} alt="" className="aspect-[4/3] w-full rounded-xl object-cover" />)}</div>
+            </div>
+          )}
+          {Object.entries(v.files).filter(([k]) => !['selfie', 'left', 'right'].includes(k) || !v.files.front).map(([k, url]) => (
             <figure key={k} className="overflow-hidden rounded-3xl bg-surface ring-1 ring-line">
               <figcaption className="flex items-center justify-between px-4 py-2 text-sm font-semibold capitalize">{k.replace(/([A-Z])/g, ' $1')}<a href={url} target="_blank" rel="noreferrer" className="text-brand"><ExternalLink className="h-4 w-4" /></a></figcaption>
               {/\.(mp4|webm|mov)/.test(url) ? <video src={url} controls className="w-full" /> : /\.pdf/.test(url) ? <iframe src={url} title={k} className="h-96 w-full" /> : <img src={url} alt={k} className="max-h-[480px] w-full object-contain bg-surface-2" />}
@@ -127,7 +158,8 @@ export function AdminVerification() {
             </dl>
           </div>
           <div className="rounded-3xl bg-surface p-5 ring-1 ring-line">
-            <p className="text-sm font-bold">Automatic checks</p>
+            <p className="flex items-center justify-between text-sm font-bold">Automatic checks {v.autoResult && <Badge tone={AUTO[v.autoResult][1]}>{AUTO[v.autoResult][0]}</Badge>}</p>
+            {['QUEUED', 'RUNNING'].includes(v.autoStatus) && <p className="mt-2 text-sm text-muted">Still running. Open this page again in a minute.</p>}
             <ul className="mt-2 space-y-1.5 text-sm">
               {(v.details?.checks ?? []).map((c) => (
                 <li key={c.name} className="flex items-start gap-2">
@@ -137,8 +169,10 @@ export function AdminVerification() {
               ))}
             </ul>
           </div>
+          {v.reason && v.status !== 'PENDING' && <Notice>{v.reason}</Notice>}
           {v.status === 'PENDING' && (
             <div className="rounded-3xl bg-surface p-5 ring-1 ring-line">
+              <div className="mb-3 flex flex-wrap gap-1.5">{['The photo is not clear. Please take it again in good light.', 'The number typed is not the number on the card.', 'The face does not match the ID photo.', 'The card is cut off or covered.'].map((t) => <button key={t} type="button" onClick={() => setReason(t)} className="rounded-full bg-surface-2 px-3 py-1.5 text-left text-xs font-semibold hover:ring-1 hover:ring-brand">{t}</button>)}</div>
               <Field label="Reason" hint="needed to reject or ask again"><textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={2} className={`${input} h-auto py-2`} /></Field>
               {a.error && <Notice tone="danger" className="mt-3">{a.error}</Notice>}
               <div className="mt-4 grid gap-2">

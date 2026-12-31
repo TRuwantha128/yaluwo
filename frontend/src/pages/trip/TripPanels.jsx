@@ -113,8 +113,9 @@ export function BookingPanel({ trip, reload }) {
   useEffect(() => {
     if (trip.status === 'BOOKING') load()
   }, [trip.status, trip.bookings?.length])
-  const active = trip.bookings?.filter((b) => ['REQUESTED', 'ACCEPTED', 'COMPLETED'].includes(b.status)) ?? []
-  const pending = active.some((b) => b.status === 'REQUESTED')
+  const active = trip.bookings?.filter((b) => b.kind === 'TRANSPORT' && ['REQUESTED', 'ACCEPTED', 'COMPLETED'].includes(b.status)) ?? []
+  // Stays, food and guides must have answered too before the group pays
+  const pending = trip.bookings?.some((b) => b.status === 'REQUESTED')
   const accepted = active.filter((b) => b.status === 'ACCEPTED')
   const act = (fn) => a.run(async () => { await fn(); reload(); load() })
 
@@ -200,7 +201,7 @@ export function BookingPanel({ trip, reload }) {
           )}
           <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-5">
             <button disabled={a.busy || pending || accepted.length === 0} onClick={() => act(() => post(`/trips/${trip.code}/request-payment`))} className={btn.accent}>Ask everyone to pay</button>
-            <span className="text-sm text-muted">{pending ? 'Waiting for a driver to answer.' : accepted.length ? 'Shares are split from the accepted bookings, plus the booking fee.' : 'Book at least one vehicle first.'}</span>
+            <span className="text-sm text-muted">{pending ? 'Waiting for a partner to answer.' : accepted.length ? 'Shares are split from the accepted bookings, plus the booking fee.' : 'Book at least one vehicle first.'}</span>
           </div>
         </>
       )}
@@ -332,7 +333,7 @@ export function DisputePanel({ trip }) {
         <Notice tone="success">Dispute opened. The partner replies within 24 hours, then Yaluwo decides.</Notice>
       ) : open ? (
         <div className="space-y-3">
-          <Field label={`What went wrong with ${open.vehicle?.name ?? 'this booking'}?`}><textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} className={`${input} h-auto py-3`} /></Field>
+          <Field label={`What went wrong with ${open.vehicle?.name ?? open.listing?.name ?? 'this booking'}?`}><textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} className={`${input} h-auto py-3`} /></Field>
           {a.error && <Notice tone="danger">{a.error}</Notice>}
           <div className="flex gap-2">
             <button onClick={() => setOpen(null)} className={btn.ghost}>Cancel</button>
@@ -340,7 +341,7 @@ export function DisputePanel({ trip }) {
           </div>
         </div>
       ) : (
-        <div className="flex flex-wrap gap-2">{bookings.map((b) => <button key={b.id} onClick={() => setOpen(b)} className={btn.ghost}>Report a problem with {b.vehicle?.name ?? b.code}</button>)}</div>
+        <div className="flex flex-wrap gap-2">{bookings.map((b) => <button key={b.id} onClick={() => setOpen(b)} className={btn.ghost}>Report a problem with {b.vehicle?.name ?? b.listing?.name ?? b.code}</button>)}</div>
       )}
     </Section>
   )

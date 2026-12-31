@@ -60,6 +60,14 @@ export async function lastCode(target) {
   return row?.body.match(/\b(\d{6})\b/)?.[1]
 }
 
+// Log in on a new device: password, then the code that was sent
+export async function login(identifier, password) {
+  const first = await call('post', '/auth/login').send({ identifier, password })
+  if (!first.body.codeRequired) return ok(first)
+  const user = await db('users').where(identifier.includes('@') ? { email: identifier } : { phone: identifier }).first()
+  return ok(await call('post', '/auth/login/code').send({ loginToken: first.body.loginToken, code: await lastCode(first.body.channel === 'EMAIL' ? user.email : user.phone) }))
+}
+
 const legal = async () => {
   const pages = await db('content_pages').select('slug', 'version')
   const v = (slug) => Math.max(...pages.filter((p) => p.slug === slug).map((p) => p.version))

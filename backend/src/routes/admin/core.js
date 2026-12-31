@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { db } from '../../db/knex.js'
 import { parse } from '../../middleware/http.js'
 import { requirePermission } from '../../middleware/auth.js'
-import { bad, conflict, notFound } from '../../lib/errors.js'
+import { bad, conflict, forbidden, notFound } from '../../lib/errors.js'
 import { decrypt, mask, randomToken, sha256 } from '../../lib/crypto.js'
 import { addDays, addMinutes, colomboDate, now, setClock } from '../../lib/time.js'
 import { runJobs } from '../../jobs/scheduler.js'
@@ -16,6 +16,7 @@ import { sendEmail } from '../../services/messages.js'
 import { revokeAll } from '../../services/sessions.js'
 import { createRefund, cancelTrip } from '../../services/money.js'
 import { setStatus, tripByCode } from '../../services/trips.js'
+import { approveVerification, refuseVerification } from '../../services/verifications.js'
 
 const r = Router()
 
@@ -30,13 +31,18 @@ r.get('/today', requirePermission('VERIFICATION', 'FINANCE', 'SUPPORT', 'MARKETI
       add(1, 'SOS', `SOS: ${s.full_name} (${s.phone}) on ${s.code ?? 'no trip'}`, `/admin/sos/${s.id}`, addMinutes(s.created_at, 15), { id: s.id, lat: s.lat, lng: s.lng })
     }
   }
+  if (can('SUPPORT')) {
+    for (const t of await db('support_tickets as t').join('users as u', 'u.id', 't.user_id').where('t.status', 'OPEN').select('t.*', 'u.full_name')) {
+      add(t.priority === 'URGENT' ? 1 : 5, 'TICKET', `${t.priority === 'URGENT' ? 'Urgent: ' : ''}${t.subject} (${t.full_name})`, `/admin/support/${t.id}`, t.due_at, { id: t.id })
+    }
+  }
   if (can('FINANCE')) {
     for (const d of await db('disputes').whereNot('status', 'DECIDED')) add(2, 'DISPUTE', `Dispute ${d.code}${d.status === 'RESPONDED' ? ' · partner replied' : ''}`, `/admin/disputes/${d.id}`, d.admin_due_at, { id: d.id })
     for (const c of await db('chargebacks').where({ status: 'OPEN' })) add(2, 'CHARGEBACK', `Chargeback #${c.id}`, '/admin/payments?tab=chargebacks', addDays(c.received_on, 3))
   }
   if (can('VERIFICATION')) {
-    for (const v of await db('verifications as v').join('users as u', 'u.id', 'v.user_id').where('v.status', 'PENDING').select('v.*', 'u.full_name').orderBy('v.due_at')) {
-      add(3, 'VERIFICATION', `${{ NIC: 'NIC', PASSPORT: 'Passport', LICENCE: 'Driving licence', POLICE: 'Police clearance', VEHICLE: 'Vehicle', BANK: 'Bank account' }[v.type] ?? v.type}: ${v.full_name}`, `/admin/verifications/${v.id}`, v.due_at, { id: v.id })
+    for (const v of await db('verifications as v').join('users as u', 'u.id', 'v.user_id').where('v.status', 'PENDING').where((w) => w.whereNull('v.auto_status').orWhereNotIn('v.auto_status', ['QUEUED', 'RUNNING'])).select('v.*', 'u.full_name').orderBy('v.due_at')) {
+      add(3, 'VERIFICATION', `${{ NIC: 'NIC', PASSPORT: 'Passport', LICENCE: 'Driving licence', POLICE: 'Police clearance', VEHICLE: 'Vehicle', BANK: 'Bank account', BUSINESS: 'Listing', SLTDA: 'Tour guide' }[v.type] ?? v.type}: ${v.full_name}${v.auto_result === 'MISMATCH' ? ' · difference found' : ''}`, `/admin/verifications/${v.id}`, v.due_at, { id: v.id })
     }
     for (const t of await db('trips').where({ status: 'UNDER_REVIEW' })) add(3, 'TRIP_REVIEW', `Trip to review: ${t.title}`, `/admin/trips/${t.code}`, addMinutes(t.submitted_at, 24 * 60), { code: t.code })
   }
@@ -73,7 +79,7 @@ r.post('/sos/:id/handled', requirePermission('SUPPORT'), async (req, res) => {
 // ---------- Verifications ----------
 r.get('/verifications', requirePermission('VERIFICATION'), async (req, res) => {
   const status = req.query.status ?? 'PENDING'
-  const rows = await db('verifications as v').join('users as u', 'u.id', 'v.user_id').where('v.status', status).select('v.id', 'v.type', 'v.status', 'v.due_at', 'v.created_at', 'v.vehicle_id', 'u.full_name', 'u.id as user_id').orderBy('v.due_at')
+  const rows = await db('verifications as v').join('users as u', 'u.id', 'v.user_id').where('v.status', status).select('v.id', 'v.type', 'v.status', 'v.due_at', 'v.created_at', 'v.vehicle_id', 'v.face_score', 'v.auto_status', 'v.auto_result', 'v.reviewed_by', 'u.full_name', 'u.id as user_id').orderBy(status === 'PENDING' ? [{ column: 'v.due_at' }] : [{ column: 'v.id', order: 'desc' }]).limit(300)
   res.json({ verifications: rows })
 })
 
@@ -91,14 +97,22 @@ r.get('/verifications/:id', requirePermission('VERIFICATION'), async (req, res) 
     const photos = await db('vehicle_photos').where({ vehicle_id: v.vehicle_id })
     vehicle = { ...veh, photos: photos.map((p) => ({ id: p.id, angle: p.angle, url: signedUrl(p.file_key) })) }
   }
+  let listing = null
+  if (v.listing_id) {
+    const l = await db('listings').where({ id: v.listing_id }).first()
+    const items = await db('listing_items').where({ listing_id: l.id })
+    const photos = (typeof l.photo_keys === 'string' ? JSON.parse(l.photo_keys) : l.photo_keys) ?? []
+    listing = { id: l.id, kind: l.kind, name: l.name, place: l.place_name, description: l.description, photos: photos.map((k) => signedUrl(k)), items }
+  }
   const history = await db('verifications').where({ user_id: v.user_id, type: v.type }).whereNot({ id: v.id }).orderBy('id', 'desc').select('id', 'status', 'reason', 'created_at')
   res.json({
     verification: {
       id: v.id, type: v.type, status: v.status, number: v.number_enc ? decrypt(v.number_enc) : null, expiresOn: v.expires_on, dueAt: v.due_at, reason: v.reason,
-      files: Object.fromEntries(Object.entries(files).map(([k, key]) => [k, signedUrl(key)])), details, faceScore: v.face_score,
+      files: Object.fromEntries(Object.entries(files).map(([k, key]) => [k, signedUrl(key)])), details, faceScore: v.face_score, autoStatus: v.auto_status, autoResult: v.auto_result, reviewedAt: v.reviewed_at,
     },
     user: { id: u.id, fullName: u.full_name, gender: u.gender, dateOfBirth: u.date_of_birth, nationality: u.nationality, email: u.email, phone: u.phone, verified: Boolean(u.id_verified_at), createdAt: u.created_at },
     vehicle,
+    listing,
     history,
   })
 })
@@ -109,32 +123,11 @@ r.post('/verifications/:id/decide', requirePermission('VERIFICATION'), async (re
   await db.transaction(async (trx) => {
     const v = await trx('verifications').where({ id: req.params.id }).forUpdate().first()
     if (!v || v.status !== 'PENDING') throw conflict('This has already been decided.')
+    if (['QUEUED', 'RUNNING'].includes(v.auto_status)) throw conflict('The automatic check is still running. Try again in a minute.')
+    if (String(v.user_id) === String(req.user.id)) throw forbidden('Nobody checks their own documents.')
     const status = { APPROVE: 'APPROVED', REJECT: 'REJECTED', RESUBMIT: 'RESUBMIT' }[body.decision]
-    await trx('verifications').where({ id: v.id }).update({ status, reviewed_by: req.user.id, reviewed_at: now(), reason: body.reason ?? null })
-    const details = v.details ? (typeof v.details === 'string' ? JSON.parse(v.details) : v.details) : {}
-    const label = { NIC: 'ID', PASSPORT: 'passport', LICENCE: 'driving licence', POLICE: 'police clearance', VEHICLE: 'vehicle', BANK: 'bank account' }[v.type]
-    if (body.decision === 'APPROVE') {
-      if (v.type === 'NIC' || v.type === 'PASSPORT') {
-        // Gender and birth date from the verified NIC are used for women-only trips and the age rule
-        const update = { id_verified_at: now() }
-        if (details.nic) Object.assign(update, { gender: details.nic.gender, gender_verified: true, date_of_birth: details.nic.birthDate })
-        else update.gender_verified = true
-        await trx('users').where({ id: v.user_id }).update(update)
-      }
-      if (v.type === 'VEHICLE') await trx('vehicles').where({ id: v.vehicle_id }).update({ status: 'APPROVED', reject_reason: null, photos_verified_at: now() })
-      if (v.type === 'VEHICLE') await trx('vehicle_photos').where({ vehicle_id: v.vehicle_id }).update({ verified: true })
-      if (v.type === 'BANK') await trx('bank_accounts').where({ id: details.bankAccountId }).update({ status: 'VERIFIED', verified_by: req.user.id })
-    } else {
-      if (v.type === 'VEHICLE') await trx('vehicles').where({ id: v.vehicle_id }).update({ status: 'REJECTED', reject_reason: body.reason })
-      if (v.type === 'BANK') await trx('bank_accounts').where({ id: details.bankAccountId }).update({ status: 'REJECTED', reason: body.reason })
-    }
-    await notify(v.user_id, {
-      type: `VERIFICATION_${status}`,
-      title: body.decision === 'APPROVE' ? `Your ${label} is verified` : body.decision === 'RESUBMIT' ? `Please send a clearer photo of your ${label}` : `Your ${label} was not accepted`,
-      body: body.reason ?? '',
-      link: v.type === 'VEHICLE' || v.type === 'BANK' ? '/partner' : '/verify',
-      email: true,
-    }, trx)
+    if (body.decision === 'APPROVE') await approveVerification(v, { trx, reviewerId: req.user.id, note: body.reason ?? null })
+    else await refuseVerification(v, { trx, reviewerId: req.user.id, status, reason: body.reason })
     await audit({ ...auditFrom(req), action: `VERIFICATION_${status}`, targetType: 'VERIFICATION', targetId: v.id, details: { type: v.type, reason: body.reason } }, trx)
   })
   res.json({ ok: true })
@@ -228,6 +221,7 @@ r.post('/users/:id/action', requirePermission('SUPPORT'), async (req, res) => {
   if (!u) throw notFound('This user')
   const roles = (await db('user_roles').where({ user_id: u.id })).map((x) => x.role)
   if (roles.includes('ADMIN')) throw conflict('The owner account is managed with the server command.')
+  if (roles.includes('STAFF')) throw conflict('Staff accounts are managed by the owner in Staff.')
   if (['SUSPEND', 'BAN', 'LOCK'].includes(action) && !reason) throw bad('Give a reason.')
   if (action === 'SUSPEND') await db('users').where({ id: u.id }).update({ status: 'SUSPENDED', status_reason: reason })
   if (action === 'RESTORE') await db('users').where({ id: u.id }).update({ status: 'ACTIVE', status_reason: null, locked_until: null, failed_logins: 0 })

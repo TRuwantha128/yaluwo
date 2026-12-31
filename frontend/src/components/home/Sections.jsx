@@ -146,7 +146,7 @@ export function PhotoWall() {
 export function Promises() {
   const config = useConfig()
   const items = [
-    { Icon: ScanFace, title: 'A real person behind every seat', text: `Joining, hosting and driving need an ID and a live selfie taken in the app. The team checks each one, usually within ${settingOf(config, 'accounts.verification_hours', 24)} hours.` },
+    { Icon: ScanFace, title: 'A real person behind every seat', text: `Joining, hosting and driving need an ID and a live selfie taken in the app. Your face is compared with your ID photo, and our team looks at every check that is not certain.` },
     { Icon: Landmark, title: 'Your money waits with Yaluwo', text: `You pay Yaluwo, not a stranger. Drivers are paid ${settingOf(config, 'money.payout_ready_hours', 24)} hours after the trip ends, once nobody has opened a dispute.` },
     { Icon: Handshake, title: 'Nothing is booked until it is accepted', text: `A driver must accept your request within ${settingOf(config, 'partners.reply_hours', 24)} hours. If someone drops out, the seat reopens and every share is worked out again.` },
   ]

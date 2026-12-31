@@ -13,6 +13,7 @@ import PartnerShell from './PartnerShell'
 // ---------- Dashboard: the next action first ----------
 export function PartnerDashboard() {
   const { user } = useAuth()
+  const drives = user.roles.some((r) => ['DRIVER', 'FLEET'].includes(r))
   const [params] = useSearchParams()
   const [d, setD] = useState(null)
   const load = () => get('/partner/dashboard').then(setD)
@@ -36,7 +37,7 @@ export function PartnerDashboard() {
       )}
       {d.steps.length > 0 && (
         <section className="mb-8 rounded-3xl bg-surface p-6 ring-1 ring-line">
-          <h2 className="text-lg font-bold">Get ready to drive with Yaluwo</h2>
+          <h2 className="text-lg font-bold">Get ready for your first booking</h2>
           <ul className="mt-4 space-y-2">
             {d.steps.map((s) => (
               <li key={s.text}><Link to={s.link} className="flex items-center gap-3 rounded-2xl px-3 py-2 hover:bg-surface-2"><Circle className="h-5 w-5 text-muted" /> <span className="flex-1 font-semibold">{s.text}</span><ArrowRight className="h-4 w-4 text-muted" /></Link></li>
@@ -55,10 +56,10 @@ export function PartnerDashboard() {
       <section className="mt-8 grid gap-6 lg:grid-cols-2">
         <div className="rounded-3xl bg-surface p-6 ring-1 ring-line">
           <h2 className="text-lg font-bold">New requests</h2>
-          {d.requests.length === 0 ? <p className="mt-3 text-sm text-muted">No requests waiting. Find trips near you and send offers.</p> : (
+          {d.requests.length === 0 ? <p className="mt-3 text-sm text-muted">{drives ? 'No requests waiting. Find trips near you and send offers.' : 'No requests waiting. Groups passing your place see your listing when they book.'}</p> : (
             <ul className="mt-3 space-y-2">{d.requests.map((r) => <li key={r.id}><Link to="/partner/requests" className="flex items-center justify-between rounded-2xl bg-surface-2 px-4 py-3 text-sm"><span><b>{r.trip}</b><span className="block text-muted">{r.startDate} · {rs(r.amount)}</span></span><Countdown to={r.expiresAt} /></Link></li>)}</ul>
           )}
-          <Link to="/partner/offers" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">Find trips near you <ArrowRight className="h-4 w-4" /></Link>
+          <Link to={drives ? '/partner/offers' : '/partner/listings'} className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">{drives ? 'Find trips near you' : 'Your listings'} <ArrowRight className="h-4 w-4" /></Link>
         </div>
         <div className="rounded-3xl bg-surface p-6 ring-1 ring-line">
           <h2 className="text-lg font-bold">Upcoming trips</h2>
@@ -83,7 +84,8 @@ function RequestCard({ b, reload }) {
         <div>
           <div className="flex items-center gap-2"><StatusBadge status={b.status} /><span className="font-mono text-xs text-muted">{b.code}</span></div>
           <p className="mt-2 text-lg font-bold">{b.trip.title}</p>
-          <p className="text-sm text-muted">{b.trip.startDate} → {b.trip.endDate} · {b.group} people · {b.trip.km} km · {b.vehicle}</p>
+          <p className="text-sm text-muted">{b.trip.startDate} → {b.trip.endDate} · {b.group} people{b.kind === 'TRANSPORT' && ` · ${b.trip.km} km`} · {b.vehicle}</p>
+          {b.dates && <p className="mt-1 text-sm font-semibold">{b.dates.from}{b.dates.to !== b.dates.from && ` to ${b.dates.to}`}</p>}
           <p className="mt-1 flex flex-wrap items-center gap-1 text-sm"><Route className="h-4 w-4 text-brand" /> {b.trip.route.map((s) => `${s.name}${s.nights ? ` (${s.nights}n)` : ''}`).join(' → ')}</p>
         </div>
         <div className="text-right">
@@ -119,7 +121,7 @@ function RequestCard({ b, reload }) {
       </div>
       {cancel && (
         <div className="mt-3 space-y-2 rounded-2xl bg-surface-2 p-4">
-          <p className="text-sm">{['PAYMENT_DUE', 'CONFIRMED'].includes(b.trip.status) ? 'The group gets 100% of this booking back and this counts as a strike. 3 strikes in 6 months means a review of your account.' : 'The organiser will choose another driver.'}</p>
+          <p className="text-sm">{['PAYMENT_DUE', 'CONFIRMED'].includes(b.trip.status) ? 'The group gets 100% of this booking back and this counts as a strike. 3 strikes in 6 months means a review of your account.' : 'The organiser will choose another partner.'}</p>
           <input value={reason} onChange={(e) => setReason(e.target.value)} className={input} placeholder="Reason" />
           <button disabled={reason.length < 5} onClick={() => a.run(async () => { await post(`/partner/bookings/${b.id}/cancel`, { reason }); reload() })} className={btn.accent}>Cancel booking</button>
         </div>

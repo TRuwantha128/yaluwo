@@ -8,6 +8,7 @@ import TripsPage from './pages/TripsPage'
 import CreateTrip from './pages/CreateTrip'
 import TripPage from './pages/trip/TripPage'
 import NotFound from './pages/NotFound'
+import BottomTabs from './components/BottomTabs'
 import PicksTray from './components/PicksTray'
 import { setLenis } from './lib/smoothScroll'
 import { RequireAuth } from './auth/guards'
@@ -35,11 +36,19 @@ const PartnerOffers = named(partner, 'PartnerOffers')
 const PartnerVehicles = named(partner, 'PartnerVehicles')
 const PartnerCalendar = named(partner, 'PartnerCalendar')
 const PartnerEarnings = named(partner, 'PartnerEarnings')
+const PartnerListings = lazy(() => import('./pages/partner/PartnerListings'))
+const HelpPage = lazy(() => import('./pages/HelpPage'))
+const services = () => import('./pages/ServicesPages')
+const ServicesPage = named(services, 'ServicesPage')
+const ListingPage = named(services, 'ListingPage')
+const StaffJoin = named(() => import('./pages/admin/AdminTeam'), 'StaffJoin')
 const AdminArea = lazy(() => import('./pages/admin/AdminArea'))
 const AdminLogin = named(() => import('./pages/admin/AdminShell'), 'AdminLogin')
 // Development only: try the camera without an account (this route is not in a production build)
 const CaptureTest = import.meta.env.DEV ? lazy(() => import('./pages/CaptureTest')) : null
-const PARTNER = ['DRIVER', 'FLEET']
+const DRIVERS = ['DRIVER', 'FLEET']
+const PARTNER = [...DRIVERS, 'SUPPLIER', 'GUIDE', 'ACTIVITY']
+const HOSTS = ['SUPPLIER', 'GUIDE', 'ACTIVITY']
 
 let lenis
 
@@ -78,6 +87,7 @@ export default function App() {
       <Suspense fallback={<div className="min-h-screen" />}>
         <Routes>
           <Route path="/admin/login" element={<AdminLogin />} />
+          <Route path="/admin/join/:token" element={<StaffJoin />} />
           <Route path="/admin/*" element={<RequireAuth admin><AdminArea /></RequireAuth>} />
         </Routes>
       </Suspense>
@@ -114,10 +124,15 @@ export default function App() {
             <Route path="/pay/cancelled" element={auth(<PaymentReturnPage cancelled />)} />
             <Route path="/partner" element={auth(<PartnerDashboard />, PARTNER)} />
             <Route path="/partner/requests" element={auth(<PartnerRequests />, PARTNER)} />
-            <Route path="/partner/offers" element={auth(<PartnerOffers />, PARTNER)} />
-            <Route path="/partner/vehicles" element={auth(<PartnerVehicles />, PARTNER)} />
-            <Route path="/partner/calendar" element={auth(<PartnerCalendar />, PARTNER)} />
+            <Route path="/partner/offers" element={auth(<PartnerOffers />, DRIVERS)} />
+            <Route path="/partner/vehicles" element={auth(<PartnerVehicles />, DRIVERS)} />
+            <Route path="/partner/calendar" element={auth(<PartnerCalendar />, DRIVERS)} />
             <Route path="/partner/earnings" element={auth(<PartnerEarnings />, PARTNER)} />
+            <Route path="/partner/listings" element={auth(<PartnerListings />, HOSTS)} />
+            <Route path="/stays" element={<ServicesPage page="stays" />} />
+            <Route path="/experiences" element={<ServicesPage page="experiences" />} />
+            <Route path="/listings/:id" element={<ListingPage />} />
+            <Route path="/help" element={<HelpPage />} />
             <Route path="/drivers/:id" element={<DriverProfile />} />
             <Route path="/people/:id" element={<PersonProfile />} />
             <Route path="/legal/:slug" element={<LegalPage />} />
@@ -131,6 +146,7 @@ export default function App() {
       </main>
       <Footer />
       <PicksTray />
+      <BottomTabs />
     </>
   )
 }

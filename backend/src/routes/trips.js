@@ -240,13 +240,14 @@ r.get('/trips/:code', optionalAuth, async (req, res) => {
 })
 
 async function bookingsFor(trip) {
-  const rows = await db('bookings as b').leftJoin('vehicles as v', 'v.id', 'b.vehicle_id').leftJoin('vehicle_types as vt', 'vt.id', 'v.type_id').leftJoin('users as u', 'u.id', 'b.partner_id')
-    .where('b.trip_id', trip.id).select('b.*', 'v.make', 'v.model', 'v.plate', 'v.seats', 'vt.name_en as vehicle_type', 'u.full_name as partner_name', 'u.phone as partner_phone')
+  const rows = await db('bookings as b').leftJoin('vehicles as v', 'v.id', 'b.vehicle_id').leftJoin('vehicle_types as vt', 'vt.id', 'v.type_id').leftJoin('users as u', 'u.id', 'b.partner_id').leftJoin('listings as l', 'l.id', 'b.listing_id')
+    .where('b.trip_id', trip.id).select('b.*', 'l.name as listing_name', 'l.place_name', 'l.lat as listing_lat', 'l.lng as listing_lng', 'v.make', 'v.model', 'v.plate', 'v.seats', 'vt.name_en as vehicle_type', 'u.full_name as partner_name', 'u.phone as partner_phone')
     .orderBy('b.id', 'desc')
   const confirmed = ['CONFIRMED', 'ONGOING', 'COMPLETED', 'CLOSED'].includes(trip.status)
   return rows.map((b) => ({
     id: b.id, code: b.code, kind: b.kind, status: b.status, amount: b.amount, expiresAt: b.expires_at,
     vehicle: b.vehicle_id ? { id: b.vehicle_id, name: `${b.make} ${b.model}`, type: b.vehicle_type, seats: b.seats, plate: confirmed ? b.plate : null } : null,
+    listing: b.listing_id ? { id: b.listing_id, name: b.listing_name, place: b.place_name, lat: Number(b.listing_lat), lng: Number(b.listing_lng) } : null, from: b.date_from, to: b.date_to,
     partner: { id: b.partner_id, firstName: b.partner_name?.split(' ')[0], phone: confirmed ? b.partner_phone : null },
     breakdown: parseJson(b.price_breakdown_json, null),
     cancelReason: b.cancel_reason,

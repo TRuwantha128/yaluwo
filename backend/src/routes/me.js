@@ -1,9 +1,11 @@
 import { Router } from 'express'
 import { z } from 'zod'
 import { db } from '../db/knex.js'
-import { parse, upload } from '../middleware/http.js'
-import { requireAuth } from '../middleware/auth.js'
-import { bad, conflict, notFound } from '../lib/errors.js'
+import { limiter, parse, upload } from '../middleware/http.js'
+import { hasStepUp, requireAuth } from '../middleware/auth.js'
+import { bad, conflict, needStepUp, notFound } from '../lib/errors.js'
+import { closeAccount, exportFor } from '../services/privacy.js'
+import { sendEmail } from '../services/messages.js'
 import { encrypt, lookupHash, mask } from '../lib/crypto.js'
 import { parseNic, ageOn } from '../lib/nic.js'
 import { addHours, colomboDate, now } from '../lib/time.js'
@@ -14,6 +16,8 @@ import { maskContacts } from '../lib/mask.js'
 import { publicSelf } from './auth.js'
 import { memberBalance } from '../services/trips.js'
 import { fmt } from '../services/money.js'
+import { env } from '../config/env.js'
+import { queueCheck } from '../services/identity.js'
 
 const r = Router()
 r.use(requireAuth)
@@ -68,6 +72,8 @@ const shapeVerification = (v) => ({
   number: v.number_enc ? '••••' : null,
   expiresOn: v.expires_on,
   submittedAt: v.created_at,
+  checking: v.status === 'PENDING' && ['QUEUED', 'RUNNING'].includes(v.auto_status),
+  auto: v.auto_result,
   vehicleId: v.vehicle_id,
 })
 
@@ -109,7 +115,8 @@ r.post('/consents', async (req, res) => {
 // NIC (or passport), a driving licence, or a police clearance. Files: front, back, selfie.
 r.post(
   '/verifications',
-  upload.fields([{ name: 'front', maxCount: 1 }, { name: 'back', maxCount: 1 }, { name: 'selfie', maxCount: 1 }]),
+  limiter(12, 60),
+  upload.fields(['front', 'back', 'selfie', 'left', 'right'].map((name) => ({ name, maxCount: 1 }))),
   async (req, res) => {
     const body = parse(
       z.object({
@@ -118,6 +125,8 @@ r.post(
         expiresOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
         licenceClasses: z.string().max(60).optional(),
         country: z.string().max(2).optional(),
+        source: z.enum(['camera', 'upload']).default('upload'), // photos taken live in the app, or files
+        faceConsent: z.enum(['true', 'false']).default('false').transform((x) => x === 'true'),
       }),
       req.body,
     )
@@ -146,26 +155,51 @@ r.post(
     const hash = lookupHash(`${body.type}:${number}`)
     const dup = await db('verifications').where({ number_hash: hash }).whereNot({ user_id: req.user.id }).whereIn('status', ['PENDING', 'APPROVED']).first()
     if (dup) throw conflict('This ID number is already linked to another account. Contact support if this is a mistake.')
-    details.checks.push({ name: 'Face match with ID photo', ok: null, note: 'No face-matching service connected yet: compare by eye' })
+    // The automatic face check runs only with the person's separate consent; otherwise staff compare by eye
+    const isId = body.type === 'NIC' || body.type === 'PASSPORT'
+    const auto = isId && body.faceConsent && env.identityCheck
+    if (auto) details.fromCamera = body.source === 'camera'
+    else if (isId) details.checks.push({ name: 'Face matches the ID photo', ok: null, note: body.faceConsent ? 'The automatic check is off: compare by eye' : 'The person chose no automatic face check: compare by eye' })
 
     const keys = {}
-    for (const f of ['front', 'back', 'selfie']) {
-      if (files[f]?.[0]) keys[f] = (await saveUpload(files[f][0], { kind: f === 'selfie' ? 'video' : 'document', folder: `id/${req.user.id}` })).key
+    for (const f of ['front', 'back', 'selfie', 'left', 'right']) {
+      if (files[f]?.[0]) keys[f] = (await saveUpload(files[f][0], { kind: ['front', 'back'].includes(f) ? 'document' : 'image', folder: `id/${req.user.id}` })).key
     }
     const hours = await setting('accounts.verification_hours')
     const id = await db.transaction(async (trx) => {
       await trx('verifications').where({ user_id: req.user.id, type: body.type }).whereIn('status', ['PENDING', 'RESUBMIT', 'REJECTED']).update({ status: 'REPLACED' })
       const [vid] = await trx('verifications').insert({
         user_id: req.user.id, type: body.type, number_enc: encrypt(number), number_hash: hash, file_keys: JSON.stringify(keys),
-        details: JSON.stringify(details), expires_on: body.expiresOn ?? null, due_at: addHours(now(), hours),
+        details: JSON.stringify(details), expires_on: body.expiresOn ?? null, due_at: addHours(now(), hours), auto_status: auto ? 'QUEUED' : null,
       })
+      if (isId && body.faceConsent) await trx('consents').insert({ user_id: req.user.id, page: 'face-check', version: 1, ip: req.ip, accepted_at: now() })
       return vid
     })
-    await notify(await adminIds(), { type: 'VERIFICATION_SUBMITTED', title: `New ${body.type.toLowerCase()} to check`, link: `/admin/verifications/${id}` })
+    if (auto) {
+      // Runs in the background; the page shows the result as soon as it is there
+      if (!env.isTest) queueCheck(id)
+      return res.status(201).json({ id, status: 'PENDING', checking: true, masked: mask(number), message: 'Checking your ID now.' })
+    }
+    await notify(await adminIds(db, 'VERIFICATION'), { type: 'VERIFICATION_SUBMITTED', title: `New ${body.type.toLowerCase()} to check`, link: `/admin/verifications/${id}` })
     pingAdmins('verifications')
     res.status(201).json({ id, status: 'PENDING', masked: mask(number), message: `We'll check it within ${hours} hours.` })
   },
 )
+
+// ---------- Your data (workflow section 23) ----------
+r.get('/export', limiter(5, 60), async (req, res) => {
+  res.set('Content-Disposition', 'attachment; filename="yaluwo-my-data.json"')
+  res.json(await exportFor(req.user.id))
+})
+
+r.post('/close-account', limiter(5, 60), async (req, res) => {
+  if (!hasStepUp(req)) throw needStepUp()
+  if (req.user.isAdmin) throw conflict('Staff and owner accounts are closed by the owner.')
+  if (req.user.status !== 'ACTIVE') throw conflict('Your account is being reviewed. Contact support.')
+  await closeAccount(req.user.id)
+  await sendEmail(req.user.email, 'Your Yaluwo account is closed', 'Your account and personal details were removed. Payment records are kept without your name because the law requires it. Your ID photos are deleted automatically later, as the privacy notice explains.')
+  res.json({ closed: true })
+})
 
 // ---------- My trips and what to do next ----------
 r.get('/trips', async (req, res) => {

@@ -54,6 +54,7 @@ export async function postMessage({ threadId, senderId, kind = 'TEXT', content =
 }
 
 export async function threadUnmasked(thread, trx = db) {
+  if (thread?.type === 'SUPPORT') return true // people write their own details to the support team
   if (!thread?.trip_id) return false
   const trip = await trx('trips').where({ id: thread.trip_id }).first()
   return UNMASKED_STATUSES.includes(trip?.status)
