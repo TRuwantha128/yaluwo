@@ -61,7 +61,7 @@ export default function DistrictPage() {
                 className={`group relative overflow-hidden rounded-3xl ${n === 0 && mosaic.length >= 3 ? 'md:row-span-2' : ''} ${n > 0 ? 'hidden md:block' : ''}`}
                 style={{ backgroundColor: coverOf(p).c }}
               >
-                <Photo photo={coverOf(p)} alt={p.name} large={n === 0} eager={n === 0} className="transition duration-700 group-hover:scale-105" />
+                <Photo photo={coverOf(p)} alt={p.name} large={n === 0} eager={n === 0} />
                 <span className="absolute bottom-3 left-3 rounded-full bg-black/45 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">{p.name}</span>
               </Link>
             ))}
@@ -80,7 +80,7 @@ export default function DistrictPage() {
                   <button
                     key={k}
                     onClick={() => setKind(k)}
-                    className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${kind === k ? 'bg-ink text-bg' : 'bg-surface ring-1 ring-line hover:ring-ink/30'}`}
+                    className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${kind === k ? 'bg-ink text-bg' : 'bg-surface ring-1 ring-inset ring-line hover:bg-surface-2'}`}
                   >
                     {k === 'all' ? 'All' : KIND_LABELS[k]}
                   </button>

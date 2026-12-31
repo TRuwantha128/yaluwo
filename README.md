@@ -167,7 +167,7 @@ Without an SMS gateway, codes go by email only. `DEMO_CODES=true` shows codes on
 
 **Maps and roads** – with no Google key the site uses OpenStreetMap: MapLibre draws the map (tiles from OpenFreeMap), the API gets road distances from an OSRM server and place names from Photon. These public servers are free and fine for a small site. `GOOGLE_MAPS_SERVER_KEY` (API) and `VITE_GOOGLE_MAPS_API_KEY` (website) switch to Google.
 
-**Trip helper (AI)** – set `ANTHROPIC_API_KEY` on Render and the home page shows "Describe the trip, Yaluwo draws it". It costs money per request and is hidden without a key.
+**Helper** – answers questions about places, routes, prices, weather, open trips and the person's own trips from Yaluwo's own data (`frontend/src/helper`). It is free and needs no key. With `GEMINI_API_KEY` (free plan) or `ANTHROPIC_API_KEY` (paid) on Render it also answers open questions, in Sinhala and Tamil too. Only the question and the public place list are sent, never account details.
 
 Make the secrets: `node -e "for (const k of ['JWT_SECRET','REFRESH_SECRET','DATA_KEY','FILE_SECRET']) console.log(k+'='+require('crypto').randomBytes(32).toString('hex'))"`
 

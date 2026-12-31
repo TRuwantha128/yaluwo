@@ -49,7 +49,7 @@ export default function LiveMap({ stops = [], line = null, places = [], picked =
     m.on('load', () => {
       m.addSource('route', { type: 'geojson', data: emptyLine })
       m.addLayer({ id: 'route-casing', type: 'line', source: 'route', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 9, 'line-opacity': 0.9 } })
-      m.addLayer({ id: 'route', type: 'line', source: 'route', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#2e3192', 'line-width': 5 } })
+      m.addLayer({ id: 'route', type: 'line', source: 'route', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#006580', 'line-width': 5 } })
       setReady(true)
     })
     const ro = new ResizeObserver(() => m.resize())
@@ -131,7 +131,7 @@ export default function LiveMap({ stops = [], line = null, places = [], picked =
   }, [JSON.stringify(stops.map((s) => [s.lat, s.lng])), line?.length, ready, JSON.stringify(padding), places.length])
 
   return (
-    <div className={`relative overflow-hidden bg-[#dfe7f2] ${className}`}>
+    <div className={`relative overflow-hidden bg-[#dbe9ee] ${className}`}>
       {/* inline style: the map library sets position: relative on its container */}
       <div ref={box} style={{ position: "absolute", inset: 0 }} />
       {failed && <p className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-muted">The map can't be drawn on this device (it needs WebGL). The route and prices still work.</p>}

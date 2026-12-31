@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { initials } from '../lib/format'
 
-// Avatar colours follow the theme
-const AVATAR_TONES = ['bg-brand text-on-brand', 'bg-mango text-night', 'bg-lagoon text-night', 'bg-orchid text-white', 'bg-coral text-night']
+// Soft tones, dark initials
+const AVATAR_TONES = ['bg-[#cfe9f1] text-[#07465a]', 'bg-[#ffe1b0] text-[#6b3a00]', 'bg-[#d3ecd9] text-[#0d5232]', 'bg-[#f6d5d2] text-[#7a2320]', 'bg-[#dcdff5] text-[#2c3479]']
 
 export function Avatar({ name = '', i = 0, size = 'h-8 w-8 text-xs', ring = true }) {
   return (
@@ -20,44 +20,31 @@ export function EmptySeat({ size = 'h-8 w-8' }) {
   return <span className={`${size} shrink-0 rounded-full border-2 border-dashed border-line bg-surface`} />
 }
 
-// A small marker above a section title: a mango tick and a plain-case label
-export function Eyebrow({ children, light = false }) {
-  return (
-    <span className={`inline-flex items-center gap-2.5 text-sm font-semibold ${light ? 'text-white/80' : 'text-brand'}`}>
-      <span className="h-[3px] w-7 rounded-full bg-accent" />
-      {children}
-    </span>
-  )
-}
-
-export function SectionTitle({ eyebrow, title, text, className = '', light = false }) {
+export function SectionTitle({ title, text, className = '' }) {
   return (
     <div className={className}>
-      {eyebrow && <Eyebrow light={light}>{eyebrow}</Eyebrow>}
-      <h2 className={`display mt-4 max-w-3xl text-[clamp(1.7rem,3.6vw,2.9rem)] ${light ? 'text-white' : ''}`}>{title}</h2>
-      {text && <p className={`mt-4 max-w-xl text-lg leading-relaxed ${light ? 'text-white/70' : 'text-muted'}`}>{text}</p>}
+      <h2 className="max-w-3xl text-[clamp(1.75rem,3.2vw,2.6rem)]">{title}</h2>
+      {text && <p className="mt-3 max-w-xl text-lg leading-relaxed text-muted">{text}</p>}
     </div>
   )
 }
 
-// The suitcase from the logo, with the name set in the lettering's sunset gradient
-export function Logo({ light = false, size = 'h-9' }) {
+// The suitcase from the logo and the name beside it
+export function Logo({ size = 'h-9' }) {
   return (
-    <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="Yaluwo home">
-      {/* On dark surfaces the indigo handle needs a white tile behind it */}
-      <span className={light ? 'rounded-xl bg-white px-1.5 py-1' : ''}><img src="/brand/mark.png" alt="" className={`${light ? 'h-7' : size} w-auto max-w-none`} /></span>
-      <span className={`font-display text-[1.15rem] font-bold tracking-[-0.04em] ${light ? 'text-white' : 'ink-sunset'}`}>yaluwo</span>
+    <Link to="/" className="flex shrink-0 items-center gap-2" aria-label="Yaluwo home">
+      <span className="rounded-lg dark:bg-white dark:px-1 dark:py-0.5"><img src="/brand/mark.png" alt="" className={`${size} w-auto max-w-none`} /></span>
+      <span className="text-[1.4rem] font-bold tracking-[-0.045em] [font-stretch:112%]">Yaluwo</span>
     </Link>
   )
 }
 
-const BTN = 'inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3 font-semibold transition active:translate-y-px disabled:pointer-events-none disabled:opacity-50'
+const BTN = 'inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 font-semibold transition-colors active:translate-y-px disabled:pointer-events-none disabled:opacity-50'
+// One action colour. "accent" is kept as a name so older screens use the same button.
 export const btn = {
-  primary: `${BTN} bg-brand text-on-brand hover:bg-brand-strong hover:text-white`,
-  accent: `${BTN} bg-accent text-on-accent hover:bg-accent-strong`,
-  ghost: `${BTN} bg-surface text-ink ring-1 ring-line hover:ring-ink/40`,
-  // On the dark indigo sections
-  glass: `${BTN} bg-white/10 text-white ring-1 ring-white/25 backdrop-blur hover:bg-white/20`,
+  primary: `${BTN} bg-brand text-on-brand hover:bg-brand-strong`,
+  accent: `${BTN} bg-brand text-on-brand hover:bg-brand-strong`,
+  ghost: `${BTN} bg-surface text-ink ring-1 ring-inset ring-line hover:bg-surface-2`,
 }
 
 // Simple illustrations, tinted with the theme colour, shown until a real photo exists
@@ -104,7 +91,7 @@ const ART = {
 export function Cover({ src, kind = 'hills', alt = '', className = '', children }) {
   const [ok, setOk] = useState(true)
   return (
-    <div className={`absolute inset-0 overflow-hidden bg-gradient-to-br from-brand to-brand-strong ${className}`}>
+    <div className={`absolute inset-0 overflow-hidden bg-[#0b5468] ${className}`}>
       {(!src || !ok) && (
         <svg viewBox="0 0 300 160" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full">
           {ART[kind] ?? ART.hills}

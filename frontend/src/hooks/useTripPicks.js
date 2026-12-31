@@ -90,3 +90,8 @@ export function useTripPicks() {
 // Trip stops (the shape CreateTrip uses) from the picks
 export const picksToStops = (list) =>
   list.map((p, i) => ({ name: p.name, lat: p.lat, lng: p.lng, placeId: p.placeId, kind: p.kind, nights: i === 0 ? 0 : (p.nights ?? 1) }))
+
+// Which places are already chosen, for buttons in long lists
+export function usePickedKeys() {
+  return new Set(useTripPicks().map((p) => p.key))
+}

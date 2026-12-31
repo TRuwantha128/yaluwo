@@ -309,12 +309,12 @@ export default function CaptureStudio({ shots, onDone, onCancel, onUseUploads })
   const ring = 2 * Math.PI * 49
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex flex-col bg-[#0b0c2c] text-white" role="dialog" aria-modal="true" aria-label="Camera">
+    <div className="fixed inset-0 z-[100] flex flex-col bg-[#081a21] text-white" role="dialog" aria-modal="true" aria-label="Camera">
       {/* top bar: which photo, and the way out */}
       <div className="flex items-center gap-3 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <ol className="flex flex-1 gap-1.5" aria-label={`Photo ${index + 1} of ${shots.length}`}>
           {shots.map((s, i) => (
-            <li key={s.key} className={`h-1.5 flex-1 rounded-full ${i < index || files[s.key] ? 'bg-mango' : i === index && stage !== 'starting' ? 'bg-white' : 'bg-white/25'}`} />
+            <li key={s.key} className={`h-1.5 flex-1 rounded-full ${i < index || files[s.key] ? 'bg-marigold' : i === index && stage !== 'starting' ? 'bg-white' : 'bg-white/25'}`} />
           ))}
         </ol>
         <button onClick={close} className="grid h-10 w-10 place-items-center rounded-xl hover:bg-white/10" aria-label="Close the camera"><X className="h-5 w-5" /></button>
@@ -322,7 +322,7 @@ export default function CaptureStudio({ shots, onDone, onCancel, onUseUploads })
 
       {stage === 'starting' && (
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 pb-10" role="status">
-          <span className="relative grid h-20 w-20 place-items-center"><span className="absolute inset-0 animate-ping rounded-full bg-mango/25" /><ScanFace className="h-12 w-12 text-mango" strokeWidth={1.5} /></span>
+          <span className="relative grid h-20 w-20 place-items-center"><span className="absolute inset-0 animate-ping rounded-full bg-marigold/25" /><ScanFace className="h-12 w-12 text-marigold" strokeWidth={1.5} /></span>
           <h2 className="display mt-6 text-3xl">Turning on the camera</h2>
           <p className="mt-3 text-white/70">If your browser asks, choose <b className="text-white">Allow</b>. Then look at the screen: each photo is taken by itself.</p>
           <ol className="mt-6 flex flex-wrap gap-2">{shots.map((s) => <li key={s.key} className="rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold">{s.title}</li>)}</ol>
@@ -335,7 +335,7 @@ export default function CaptureStudio({ shots, onDone, onCancel, onUseUploads })
           <h2 className="display text-2xl">The camera did not start</h2>
           <p className="mt-3 text-white/75" role="alert">{error}</p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <button onClick={start} className="inline-flex items-center gap-2 rounded-2xl bg-mango px-5 py-3 font-bold text-night"><RefreshCw className="h-4 w-4" /> Try again</button>
+            <button onClick={start} className="inline-flex items-center gap-2 rounded-2xl bg-marigold px-5 py-3 font-bold text-night"><RefreshCw className="h-4 w-4" /> Try again</button>
             {onUseUploads && <button onClick={() => { stop(); onUseUploads() }} className="inline-flex items-center gap-2 rounded-2xl bg-white/10 px-5 py-3 font-semibold ring-1 ring-white/20"><ImageUp className="h-4 w-4" /> Upload photos instead</button>}
           </div>
         </div>
@@ -374,14 +374,14 @@ export default function CaptureStudio({ shots, onDone, onCancel, onUseUploads })
                 ) : (
                   <div className="absolute" style={{ left: box.left, top: box.top, width: box.width, height: box.height }} aria-hidden>
                     {['left-0 top-0 border-l-4 border-t-4 rounded-tl-2xl', 'right-0 top-0 border-r-4 border-t-4 rounded-tr-2xl', 'left-0 bottom-0 border-l-4 border-b-4 rounded-bl-2xl', 'right-0 bottom-0 border-r-4 border-b-4 rounded-br-2xl'].map((c) => (
-                      <span key={c} className={`absolute h-9 w-9 transition-colors ${c} ${good ? 'border-mango' : 'border-white'}`} />
+                      <span key={c} className={`absolute h-9 w-9 transition-colors ${c} ${good ? 'border-marigold' : 'border-white'}`} />
                     ))}
                     <span className="absolute inset-x-3 bottom-0 h-1 overflow-hidden rounded-full bg-white/20"><span className="bg-sunset block h-full" style={{ width: `${hold * 100}%`, transition: 'width 0.14s linear' }} /></span>
                   </div>
                 )}
 
                 {arrow && (
-                  <div className={`turn-hint pointer-events-none absolute grid h-16 w-16 place-items-center rounded-full bg-mango text-night ${arrow}`} style={{ top: box.top + box.height / 2 - 32, left: arrow === 'left' ? Math.max(8, box.left - 76) : Math.min(box.stage.width - 72, box.left + box.width + 12) }} aria-hidden>
+                  <div className={`turn-hint pointer-events-none absolute grid h-16 w-16 place-items-center rounded-full bg-marigold text-night ${arrow}`} style={{ top: box.top + box.height / 2 - 32, left: arrow === 'left' ? Math.max(8, box.left - 76) : Math.min(box.stage.width - 72, box.left + box.width + 12) }} aria-hidden>
                     {arrow === 'left' ? <ArrowLeft className="h-8 w-8" /> : <ArrowRight className="h-8 w-8" />}
                   </div>
                 )}
@@ -406,7 +406,7 @@ export default function CaptureStudio({ shots, onDone, onCancel, onUseUploads })
               <>
                 <ul className="flex min-h-9 flex-wrap justify-center gap-2" aria-live="polite">
                   {checks.map((c) => (
-                    <li key={c.label} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors ${c.ok ? 'bg-mango text-night' : 'bg-white/10 text-white/85'}`}>
+                    <li key={c.label} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors ${c.ok ? 'bg-marigold text-night' : 'bg-white/10 text-white/85'}`}>
                       {c.ok ? <Check className="h-3.5 w-3.5" /> : <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" />} {c.label}
                     </li>
                   ))}
@@ -425,7 +425,7 @@ export default function CaptureStudio({ shots, onDone, onCancel, onUseUploads })
               <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
                 <p className="text-sm text-white/75 sm:mr-auto">{shot.kind === 'card' ? 'Can you read every word, with no glare?' : 'Is your whole face clear?'}</p>
                 <button onClick={retake} className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-white/10 px-5 py-3 font-semibold ring-1 ring-white/20 hover:bg-white/20 sm:w-auto"><RefreshCw className="h-4 w-4" /> Take it again</button>
-                <button onClick={accept} autoFocus className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-mango px-6 py-3 font-bold text-night hover:brightness-95 sm:w-auto"><Check className="h-4 w-4" /> {index + 1 < shots.length ? 'Use this photo' : 'Use this photo and finish'}</button>
+                <button onClick={accept} autoFocus className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-marigold px-6 py-3 font-bold text-night hover:brightness-95 sm:w-auto"><Check className="h-4 w-4" /> {index + 1 < shots.length ? 'Use this photo' : 'Use this photo and finish'}</button>
               </div>
             )}
           </div>

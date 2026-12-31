@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ArrowUpRight, Plus } from 'lucide-react'
+import { btn } from './ui'
 import DistrictMap from './DistrictMap'
 import { DISTRICTS, DISTRICT_BY_ID, KIND_LABELS, coverOf, districtUrl, placeUrl, placesIn } from '../lib/places'
 
@@ -15,10 +16,10 @@ export default function ExploreMap() {
   const cover = places.map(coverOf).find(Boolean)
 
   return (
-    <section id="explore" className="scroll-mt-20 border-y border-line bg-surface py-20 md:py-28">
+    <section id="explore" className="scroll-mt-20 py-20 md:py-28">
       <div className="wrap">
         <div className="max-w-2xl">
-          <h2 className="font-display text-[clamp(2rem,4.4vw,3.4rem)] font-bold leading-[1] tracking-[-0.025em] [font-stretch:90%]">Pick a district</h2>
+          <h2 className="text-[clamp(1.75rem,3.2vw,2.6rem)]">Pick a district</h2>
           <p className="mt-3 text-lg text-muted">{DISTRICTS.length} districts, from Jaffna to Galle. Tap one to see its places, then plan a trip through it.</p>
         </div>
 
@@ -49,15 +50,12 @@ export default function ExploreMap() {
               transition={{ duration: 0.25 }}
               aria-live="polite"
             >
-              <div className="relative aspect-[4/3] overflow-hidden rounded-[28px] bg-surface-2" style={{ backgroundColor: cover?.c }}>
+              <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-surface-2" style={{ backgroundColor: cover?.c }}>
                 {cover && <img src={cover.src} alt="" className="h-full w-full object-cover" />}
-                <div className="absolute inset-0 bg-[linear-gradient(0deg,color-mix(in_oklab,var(--night)_70%,transparent),transparent_55%)]" />
-                <div className="absolute inset-x-5 bottom-4 text-white">
-                  <p className="text-sm text-white/75">{d.province} Province</p>
-                  <h3 className="font-display text-3xl font-bold tracking-tight">{d.name}</h3>
                 </div>
-              </div>
-              <p className="mt-5 leading-relaxed text-muted">{d.blurb}</p>
+              <h3 className="mt-4 text-3xl font-bold">{d.name}</h3>
+              <p className="text-muted">{d.province} Province</p>
+              <p className="mt-3 leading-relaxed">{d.blurb}</p>
 
               {places.length === 0 && <p className="mt-5 text-sm text-muted">No places added for {d.name} yet.</p>}
               <ul className="mt-5 divide-y divide-line border-y border-line empty:hidden">
@@ -81,11 +79,11 @@ export default function ExploreMap() {
               </ul>
 
               <div className="mt-6 flex flex-wrap gap-3">
-                <Link to={districtUrl(d.id)} className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-bg transition hover:opacity-90">
+                <Link to={districtUrl(d.id)} className={btn.primary}>
                   All {places.length} {places.length === 1 ? 'place' : 'places'} in {d.name}
                 </Link>
                 {places[0] && (
-                  <Link to={`/trips/new?place=${places[0].id}`} className="inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-ink ring-1 ring-line transition hover:ring-ink/40">
+                  <Link to={`/trips/new?place=${places[0].id}`} className={btn.ghost}>
                     <Plus className="h-4 w-4" /> Plan a trip from {places[0].name}
                   </Link>
                 )}

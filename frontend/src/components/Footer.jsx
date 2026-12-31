@@ -27,25 +27,25 @@ const COLUMNS = {
 
 export default function Footer() {
   return (
-    <footer className="bg-night pb-16 text-white md:pb-0">
-      <div className="relative wrap grid gap-10 pb-14 pt-16 md:grid-cols-[2fr_1fr_1fr_1fr]">
-        <div>
-          <Logo light size="h-11" />
-          <p className="mt-5 max-w-xs text-white/65">Group travel across Sri Lanka, with people who have shown who they are.</p>
-          <p className="mt-6 text-sm text-white/65">In an emergency on the road: Police 119, Suwa Seriya ambulance 1990.</p>
+    <footer className="mt-auto border-t border-line bg-surface-2 pb-16 md:pb-0">
+      <div className="wrap grid gap-10 py-14 sm:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+        <div className="sm:col-span-3 lg:col-span-1">
+          <Logo />
+          <p className="mt-4 max-w-xs text-muted">Group travel across Sri Lanka, with people who have shown who they are.</p>
+          <p className="mt-5 max-w-xs text-sm">Emergency on the road: <a href="tel:119" className="font-semibold underline underline-offset-4">Police 119</a>, <a href="tel:1990" className="font-semibold underline underline-offset-4">Suwa Seriya ambulance 1990</a></p>
         </div>
         {Object.entries(COLUMNS).map(([title, links]) => (
           <nav key={title} aria-label={title}>
-            <p className="text-sm font-bold text-white/50">{title}</p>
-            <ul className="mt-4 space-y-3 text-white/80">
+            <p className="font-bold">{title}</p>
+            <ul className="mt-4 space-y-2.5 text-muted">
               {links.map(([label, to]) => (
-                <li key={label}><Link to={to} className="transition hover:text-mango">{label}</Link></li>
+                <li key={label}><Link to={to} className="hover:text-ink hover:underline hover:underline-offset-4">{label}</Link></li>
               ))}
             </ul>
           </nav>
         ))}
       </div>
-      <p className="wrap border-t border-white/10 py-6 text-sm text-white/45">© {new Date().getFullYear()} Yaluwo. Made in Sri Lanka.</p>
+      <p className="wrap border-t border-line py-6 text-sm text-muted">© {new Date().getFullYear()} Yaluwo. Made in Sri Lanka.</p>
     </footer>
   )
 }

@@ -10,6 +10,7 @@ import TripPage from './pages/trip/TripPage'
 import NotFound from './pages/NotFound'
 import BottomTabs from './components/BottomTabs'
 import PicksTray from './components/PicksTray'
+import HelperPanel from './helper/HelperPanel'
 import { setLenis } from './lib/smoothScroll'
 import { RequireAuth } from './auth/guards'
 import Signup from './pages/auth/Signup'
@@ -146,6 +147,7 @@ export default function App() {
       </main>
       <Footer />
       <PicksTray />
+      <HelperPanel />
       <BottomTabs />
     </>
   )

@@ -28,7 +28,7 @@ export default function StepUpDialog({ twoStep, onDone }) {
 
   return (
     <div className="fixed inset-0 z-[90] grid place-items-center bg-black/50 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="stepup-title">
-      <motion.form initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} onSubmit={submit} className="w-full max-w-sm rounded-3xl bg-surface p-6 shadow-2xl ring-1 ring-line">
+      <motion.form initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} onSubmit={submit} className="w-full max-w-sm rounded-3xl bg-surface p-6 shadow-[0_16px_48px_-12px_rgba(11,43,54,0.28)] ring-1 ring-line">
         <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand-soft text-brand">
           <ShieldCheck className="h-6 w-6" />
         </span>

@@ -2,7 +2,7 @@
 // { id (= trip code), code, title, status, startDate, endDate, seats, seatsLeft, stops: [{ name, lat, lng, nights, kind }],
 //   members: [{ name, role, ... }], price (per person estimate), vehicle, tags, womenOnly, cover, organiser, match }
 import { get } from './client'
-import { kindFor, PLACE_BY_ID } from '../lib/places'
+import { kindFor, photoNear, PLACE_BY_ID } from '../lib/places'
 
 export function shapeTrip(t) {
   return {
@@ -10,6 +10,8 @@ export function shapeTrip(t) {
     id: t.code,
     stops: (t.stops ?? []).map((s) => ({ ...s, kind: (s.placeRef && PLACE_BY_ID[s.placeRef]?.kind) || kindFor(s.name) })),
     members: t.members ?? [],
+    // No photo uploaded: show the place the trip is going to
+    cover: t.cover ?? photoNear((t.stops ?? []).at(-1)) ?? photoNear((t.stops ?? [])[1]),
   }
 }
 

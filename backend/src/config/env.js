@@ -78,11 +78,15 @@ export const env = {
   // The public servers are fine for a small site; run your own for heavy use. Empty turns them off.
   osrmUrl: (process.env.OSRM_URL ?? 'https://router.project-osrm.org').replace(/\/$/, ''),
   photonUrl: (process.env.PHOTON_URL ?? 'https://photon.komoot.io').replace(/\/$/, ''),
-  // Trip-planning helper. Without a key the helper is simply not shown on the website.
+  // Optional language model for the helper. Without a key the helper still answers from
+  // Yaluwo's own places, trips, prices and help pages.
   aiKey: process.env.ANTHROPIC_API_KEY ?? '',
   aiModel: process.env.AI_MODEL ?? 'claude-haiku-5-5',
+  geminiKey: process.env.GEMINI_API_KEY ?? '',
+  geminiModel: process.env.GEMINI_MODEL ?? 'gemini-3.5-flash-lite',
 }
 
+env.canAsk = Boolean(env.aiKey || env.geminiKey)
 env.canEmail = Boolean(env.smtp.host || env.resendKey || env.brevoKey)
 env.canSms = env.smsProvider !== 'dev' && Boolean(env.sms.apiKey)
 if (env.demoCodes && env.payhere.mode === 'live') throw new Error('DEMO_CODES=true is not allowed with live payments')

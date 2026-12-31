@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowUpRight, Search, X } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import DistrictMap from '../components/DistrictMap'
 import { PlaceCard, Photo } from '../components/places'
 import { Cover } from '../components/ui'
@@ -21,28 +21,19 @@ function DistrictCard({ district: d, active, onHover }) {
         onMouseLeave={() => onHover(null)}
         onFocus={() => onHover(d.id)}
         onBlur={() => onHover(null)}
-        className={`group relative block aspect-[4/3] overflow-hidden rounded-3xl ring-1 transition ${active ? 'ring-2 ring-accent' : 'ring-line'}`}
+        className="group block"
       >
+        <span className={`relative block aspect-[4/3] overflow-hidden rounded-3xl ${active ? 'outline-3 outline-offset-2 outline-accent' : ''}`}>
         {cover ? (
           <div className="absolute inset-0" style={{ backgroundColor: cover.c }}>
-            <Photo photo={cover} alt={d.name} className="transition duration-700 group-hover:scale-105" />
+            <Photo photo={cover} alt={d.name} />
           </div>
         ) : (
           <Cover kind="culture" alt={d.name} />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-        <div className="absolute inset-x-4 bottom-4 text-white">
-          <p className="text-xs font-medium text-white/75">{d.province} Province</p>
-          <div className="flex items-end justify-between gap-3">
-            <h3 className="text-2xl font-bold tracking-tight">{d.name}</h3>
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-[#0e1726] transition group-hover:bg-accent group-hover:text-on-accent">
-              <ArrowUpRight className="h-4 w-4" />
-            </span>
-          </div>
-          <p className="mt-1 text-sm text-white/85">
-            {places.length} {places.length === 1 ? 'place' : 'places'}
-          </p>
-        </div>
+        </span>
+        <span className="mt-3 block text-xl font-bold group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">{d.name}</span>
+        <span className="block text-muted">{places.length} {places.length === 1 ? 'place' : 'places'}, {d.province} Province</span>
       </Link>
     </motion.div>
   )
@@ -110,7 +101,7 @@ export default function DestinationsPage() {
                   <button
                     key={p}
                     onClick={() => setProvince(p)}
-                    className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${province === p ? 'bg-ink text-bg' : 'bg-surface ring-1 ring-line hover:ring-ink/30'}`}
+                    className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${province === p ? 'bg-ink text-bg' : 'bg-surface ring-1 ring-inset ring-line hover:bg-surface-2'}`}
                   >
                     {p === 'All' ? 'All 25 districts' : p}
                   </button>

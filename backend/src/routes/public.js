@@ -39,7 +39,7 @@ r.get('/config', async (_req, res) => {
     payments: { mode: env.payhere.mode },
     signup: { emailCode: true, phoneCode: phoneCodeNeeded(), demoCodes: env.demoCodes },
     routes: { google: Boolean(env.googleServerKey), roads: Boolean(env.googleServerKey || env.osrmUrl) },
-    assistant: Boolean(env.aiKey),
+    assistant: env.canAsk,
     environment: env.isProd ? 'live' : env.isTest ? 'test' : 'local',
   })
 })

@@ -30,7 +30,7 @@ export default function CodeBoxes({ value, onChange, onComplete, label, autoFocu
             }
           }}
           onFocus={(e) => e.target.select()}
-          className="font-display h-13 w-full min-w-0 rounded-2xl bg-surface text-center text-xl font-semibold ring-1 ring-line outline-none focus:ring-2 focus:ring-brand"
+          className="h-13 w-full min-w-0 rounded-2xl bg-surface text-center text-xl font-semibold ring-1 ring-line outline-none focus:ring-2 focus:ring-brand"
         />
       ))}
     </div>
@@ -46,7 +46,7 @@ export function CodeSent({ sent, target, onUse }) {
       </p>
       {sent.demoCode && (
         <p className="mt-3 rounded-xl bg-accent-soft px-3 py-2 text-sm"><b>Demo site.</b> The code is also shown here:{' '}
-          <button type="button" onClick={() => onUse(sent.demoCode)} className="font-display rounded-lg bg-accent px-2 py-0.5 font-semibold tracking-widest text-on-accent">{sent.demoCode}</button>
+          <button type="button" onClick={() => onUse(sent.demoCode)} className="rounded-lg bg-accent px-2 py-0.5 font-semibold tracking-widest text-on-accent">{sent.demoCode}</button>
         </p>
       )}
     </>

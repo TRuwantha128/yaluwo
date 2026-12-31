@@ -152,7 +152,7 @@ export default function GooglePlaces({ area, bounds }) {
               key={c.label}
               type="button"
               onClick={() => setCat(c)}
-              className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${cat === c ? 'bg-ink text-bg' : 'bg-surface ring-1 ring-line hover:ring-ink/30'}`}
+              className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${cat === c ? 'bg-ink text-bg' : 'bg-surface ring-1 ring-inset ring-line hover:bg-surface-2'}`}
             >
               {c.label}
             </button>
@@ -162,7 +162,7 @@ export default function GooglePlaces({ area, bounds }) {
               href={searchLink(`${c.find} in ${area}`)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-surface px-4 py-2 text-sm font-semibold ring-1 ring-line transition hover:ring-brand"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-surface px-4 py-2 text-sm font-semibold ring-1 ring-inset ring-line transition hover:ring-brand"
             >
               {c.label} <ExternalLink className="h-3.5 w-3.5 text-muted" />
             </a>
@@ -174,7 +174,7 @@ export default function GooglePlaces({ area, bounds }) {
           <Results text={text} bounds={bounds} />
         </div>
       ) : (
-        <p className="mt-4 text-sm text-muted">These open Google Maps. With a Google Maps key (see frontend/.env.example) the results show here, and you can select them for your trip.</p>
+        <p className="mt-4 text-sm text-muted">These open Google Maps in a new tab.</p>
       )}
     </div>
   )

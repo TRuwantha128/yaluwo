@@ -1,12 +1,12 @@
 {
-  "name": "Yaluwo · Travel Sri Lanka together",
+  "name": "Yaluwo: travel Sri Lanka together",
   "short_name": "Yaluwo",
-  "description": "Yaluwo (යාළුවෝ) helps you plan group trips across Sri Lanka: pick a route, fill the seats with verified travellers, share one driver, and pay only your own share.",
+  "description": "Yaluwo helps you plan group trips across Sri Lanka: pick a route, fill the seats with verified travellers, share one driver, and pay only your own share.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f7f8fa",
-  "theme_color": "#2e3192",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "/brand/mark-192.png",

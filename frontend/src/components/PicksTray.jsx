@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowDown, ArrowRight, ArrowUp, ChevronUp, MapPin, Trash2, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronUp, MapPin, Trash2, X } from 'lucide-react'
 import { tripPicks, useTripPicks } from '../hooks/useTripPicks'
 
 function Thumb({ pick, className = '' }) {
@@ -34,9 +34,9 @@ export default function PicksTray() {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 120, opacity: 0 }}
           transition={{ type: 'spring', stiffness: 380, damping: 34 }}
-          className="fixed bottom-3 left-3 right-[4.5rem] z-[55] mx-auto max-w-lg sm:bottom-5 sm:left-24 sm:right-24"
+          className="fixed bottom-3 left-3 right-[5.25rem] z-[55] mx-auto max-w-lg sm:bottom-5 sm:left-24 sm:right-24"
         >
-          <div className="overflow-hidden rounded-[28px] bg-surface/95 shadow-[0_20px_60px_rgba(0,0,0,0.25)] ring-1 ring-line backdrop-blur-xl">
+          <div className="overflow-hidden rounded-3xl bg-surface shadow-[0_16px_48px_-12px_rgba(11,43,54,0.35)] ring-1 ring-line">
             <AnimatePresence initial={false}>
               {open && (
                 <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} className="overflow-hidden">
@@ -85,8 +85,8 @@ export default function PicksTray() {
                   </span>
                 </span>
               </button>
-              <Link to="/trips/new?from=picks" className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-accent px-4 py-3 text-sm font-semibold text-on-accent transition hover:bg-accent-strong hover:text-white sm:px-5">
-                Plan trip <ArrowRight className="h-4 w-4" />
+              <Link to="/trips/new?from=picks" className="inline-flex shrink-0 items-center gap-1.5 rounded-2xl bg-brand px-4 py-3 text-sm font-semibold text-on-brand hover:bg-brand-strong sm:px-5">
+                Plan trip
               </Link>
               {!open && (
                 <button onClick={() => tripPicks.clear()} className="hidden h-10 w-10 shrink-0 place-items-center rounded-full text-muted hover:bg-surface-2 sm:grid" aria-label="Clear selected places">
