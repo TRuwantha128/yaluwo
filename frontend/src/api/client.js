@@ -33,10 +33,69 @@ export class ApiError extends Error {
   }
 }
 
+// The free server sleeps when nobody visits, and for about a minute its host may refuse the
+// first requests. Then the website waits for the server and tries again by itself.
+const WAIT_MS = 75000
+const IDLE_MS = 10 * 60000 // after this long without an answer, the server may be asleep
+const pause = (ms) => new Promise((done) => setTimeout(done, ms))
+const wakeListeners = new Set()
+let waking = null
+let lastAnswer = Date.now()
+export const onWaking = (fn) => {
+  wakeListeners.add(fn)
+  return () => wakeListeners.delete(fn)
+}
+// An answer from the host, not from Yaluwo (Yaluwo's own errors are JSON)
+const hostRefused = (res) => [429, 502, 503, 504].includes(res.status) && !(res.headers.get('content-type') ?? '').includes('application/json')
+
+// true when the server answers, false when it can't be reached
+export function wake() {
+  waking ??= (async () => {
+    if (globalThis.navigator?.onLine === false) return false
+    const end = Date.now() + WAIT_MS
+    const show = setTimeout(() => wakeListeners.forEach((l) => l(true)), 2500)
+    try {
+      while (Date.now() < end) {
+        try {
+          const res = await fetch(`${BASE}/health`, { cache: 'no-store', signal: AbortSignal.timeout(40000) })
+          if (res.ok && (await res.json()).ok) {
+            lastAnswer = Date.now()
+            return true
+          }
+        } catch {
+          // still asleep
+        }
+        if (globalThis.navigator?.onLine === false) return false
+        await pause(6000)
+      }
+      return false
+    } finally {
+      clearTimeout(show)
+      wakeListeners.forEach((l) => l(false))
+    }
+  })().finally(() => {
+    waking = null
+  })
+  return waking
+}
+
 // Ask for a new access token with the refresh cookie (one request at a time)
+const askRefresh = () => fetch(`${BASE}/auth/refresh`, { method: 'POST', credentials: 'include' })
+async function patientRefresh() {
+  let res = null
+  try {
+    res = await askRefresh()
+  } catch {
+    // no answer
+  }
+  if (res && !hostRefused(res)) return res
+  if (!(await wake())) throw new Error('No answer from the server')
+  return askRefresh()
+}
 export function refresh() {
-  refreshing ??= fetch(`${BASE}/auth/refresh`, { method: 'POST', credentials: 'include' })
+  refreshing ??= patientRefresh()
     .then(async (res) => {
+      lastAnswer = Date.now()
       if (!res.ok || res.status === 204) {
         auth.set(null)
         return null
@@ -93,11 +152,19 @@ export async function api(path, { method = 'GET', body, form, query, retry = tru
     headers['Content-Type'] = 'application/json'
     payload = JSON.stringify(body)
   }
-  let res
+  const send = () => fetch(url, { method, headers, body: payload, credentials: 'include' })
+  // Reading again is harmless, so a read that got no answer is repeated once the server is awake.
+  // Anything that changes data is sent only once: after a quiet time, the server is woken first.
+  if (method !== 'GET' && Date.now() - lastAnswer > IDLE_MS) await wake()
+  let res = null
   try {
-    res = await fetch(url, { method, headers, body: payload, credentials: 'include' })
+    res = await send()
   } catch {
-    // The request never reached the API (offline, or the server is still waking up)
+    // no answer: offline, or the server is asleep
+  }
+  if (method === 'GET' && (!res || hostRefused(res)) && (await wake())) res = await send().catch(() => null)
+  if (res && !hostRefused(res)) lastAnswer = Date.now()
+  else {
     throw new ApiError(0, { error: { code: 'NETWORK', message: "Can't reach the Yaluwo server. It may be waking up: wait a moment and try again." } })
   }
   if (res.status === 401 && retry && !path.startsWith('/auth/')) {
