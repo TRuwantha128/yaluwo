@@ -1,23 +1,21 @@
-import PhotoHero from '../components/home/PhotoHero'
+import AskHero from '../components/home/AskHero'
 import Planner from '../components/home/Planner'
 import ExploreMap from '../components/ExploreMap'
-import { FinalCall, ForDrivers, HowItWorks, OpenTrips, PhotoWall, Promises } from '../components/home/Sections'
+import { ForDrivers, HowItWorks, OpenTrips, Promises } from '../components/home/Sections'
 import { useTrips } from '../hooks/useTrips'
 
-// The home page: Sri Lanka in photos, then the product itself, a real map you can plan a route on.
+// The home page: ask, see places, draw the route on a real map, then join or start a trip
 export default function Home() {
   const { trips, loading, error } = useTrips()
   return (
     <>
-      <PhotoHero />
+      <AskHero />
       <Planner />
-      <PhotoWall />
-      <HowItWorks />
       <OpenTrips trips={trips} loading={loading} error={error} />
+      <HowItWorks />
       <ExploreMap />
       <Promises />
       <ForDrivers />
-      <FinalCall />
     </>
   )
 }

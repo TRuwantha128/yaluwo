@@ -57,6 +57,7 @@ Switches in *Admin, Settings*: `accounts.auto_approve_match` (0 = staff decide e
 | 20 Navigation | Done, with phone tabs |
 | 21 Languages and channels | English, in-app, email, SMS done. **Not built:** Sinhala, Tamil, web push, WhatsApp |
 | 22 Help and support | Done |
+| Helper (new) | "Ask Yaluwo" on every page: place facts, best months, weather, routes, road distance and price, open trips, the person's own trips and ID, help pages, emergency numbers. Free, no key. Add `GEMINI_API_KEY` (free plan) on Render for open questions and Sinhala or Tamil |
 | 23 Security and privacy | Done, except virus scanning, CAPTCHA and the full leaked-password list |
 | 24 Settings | Done. Season rules not built |
 | 25 Legal | The legal pages are still drafts: a lawyer must write them |

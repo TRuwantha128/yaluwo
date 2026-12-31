@@ -42,9 +42,9 @@ export default function TripsPage() {
 
   return (
     <div className="pb-20">
-      <PageHero place="horton" title="Find a trip" text="Search by any place on the route, not just where it ends.">
-      <div className="grid gap-2 rounded-[28px] bg-surface p-2 shadow-[0_30px_80px_-30px_color-mix(in_oklab,var(--night)_50%,transparent)] ring-1 ring-line md:grid-cols-[1.5fr_1fr_auto]">
-        <label className="flex items-center gap-3 rounded-2xl bg-surface-2 px-4">
+      <PageHero title="Find a trip" text="Search by any place on the route, not just where it ends.">
+      <div className="grid gap-2 rounded-3xl bg-surface-2 p-2 md:grid-cols-[1.5fr_1fr_auto]">
+        <label className="flex items-center gap-3 rounded-2xl bg-surface px-4">
           <Search className="h-5 w-5 text-muted" />
           <input value={place} onChange={(e) => set('place', e.target.value)} placeholder="Ella, Kandy, Mirissa…" className="h-12 w-full bg-transparent text-sm font-medium outline-none placeholder:text-muted" />
           {place && (
@@ -53,7 +53,7 @@ export default function TripsPage() {
             </button>
           )}
         </label>
-        <label className="flex items-center gap-3 rounded-2xl bg-surface-2 px-4">
+        <label className="flex items-center gap-3 rounded-2xl bg-surface px-4">
           <CalendarDays className="h-5 w-5 text-muted" />
           <select value={month} onChange={(e) => set('month', e.target.value)} className="h-12 w-full bg-transparent text-sm font-medium outline-none">
             <option value="">Any time</option>
@@ -64,7 +64,7 @@ export default function TripsPage() {
             ))}
           </select>
         </label>
-        <select value={sort} onChange={(e) => set('sort', e.target.value)} className="h-12 rounded-2xl bg-surface-2 px-4 text-sm font-semibold outline-none">
+        <select value={sort} onChange={(e) => set('sort', e.target.value)} className="h-12 rounded-2xl bg-surface px-4 text-sm font-semibold outline-none">
           <option value="soonest">Soonest first</option>
           <option value="newest">Newest</option>
           <option value="cheapest">Cheapest</option>
@@ -74,11 +74,11 @@ export default function TripsPage() {
 
       <div className="wrap">
       <div className="scrollbar-none mt-6 flex gap-2 overflow-x-auto pb-1">
-        <button onClick={() => set('women', women ? '' : '1')} className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition ${women ? 'bg-ink text-bg' : 'bg-surface ring-1 ring-line hover:ring-ink/30'}`}>
+        <button onClick={() => set('women', women ? '' : '1')} className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition ${women ? 'bg-ink text-bg' : 'bg-surface ring-1 ring-inset ring-line hover:bg-surface-2'}`}>
           Women only
         </button>
         {TAGS.map((t) => (
-          <button key={t} onClick={() => set('tag', tag === t ? '' : t)} className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition ${tag === t ? 'bg-ink text-bg' : 'bg-surface ring-1 ring-line hover:ring-ink/30'}`}>
+          <button key={t} onClick={() => set('tag', tag === t ? '' : t)} className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition ${tag === t ? 'bg-ink text-bg' : 'bg-surface ring-1 ring-inset ring-line hover:bg-surface-2'}`}>
             {t}
           </button>
         ))}
@@ -101,7 +101,7 @@ export default function TripsPage() {
             <EmptyTrips title="No trips match" text="Try another place or month, or create this trip yourself." />
           )
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+          <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {results.map((t) => (
               <TripCard key={t.id} trip={t} />
             ))}

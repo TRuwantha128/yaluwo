@@ -105,7 +105,7 @@ function CheckForm({ type, autoOpen, faceOk, onDone }) {
       </div>
 
       <Field label={`${t.label} number`} hint={t.hint} error={a.fields.number}>
-        <input value={number} onChange={(e) => setNumber(e.target.value)} className={`${input} font-display tracking-wider`} autoComplete="off" autoCapitalize="characters" />
+        <input value={number} onChange={(e) => setNumber(e.target.value)} className={`${input} tracking-wider`} autoComplete="off" autoCapitalize="characters" />
       </Field>
       {(type === 'LICENCE' || type === 'PASSPORT') && (
         <Field label="Expiry date" error={a.fields.expiresOn}>
@@ -147,13 +147,13 @@ function Checking({ onDone }) {
   }, [])
   const steps = ['Looking for a live person', 'Comparing your face with the ID photo', 'Reading the number on the card']
   return (
-    <div className="rounded-3xl bg-night p-8 text-white" role="status">
-      <span className="relative grid h-14 w-14 place-items-center"><span className="absolute inset-0 animate-ping rounded-full bg-mango/25" /><ScanFace className="h-9 w-9 text-mango" strokeWidth={1.5} /></span>
+    <div className="rounded-3xl bg-brand-soft p-8" role="status">
+      <span className="relative grid h-14 w-14 place-items-center"><span className="absolute inset-0 animate-ping rounded-full bg-brand/20" /><ScanFace className="h-9 w-9 text-brand" strokeWidth={1.5} /></span>
       <p className="display mt-5 text-2xl">Checking your ID</p>
       <ul className="mt-5 space-y-2.5">
-        {steps.map((s, i) => <li key={s} className={`flex items-center gap-2.5 transition-opacity ${step >= i ? '' : 'opacity-35'}`}>{step > i && i < steps.length - 1 ? <Check className="h-4 w-4 text-mango" /> : <Loader2 className={`h-4 w-4 ${step >= i ? 'animate-spin' : ''}`} />} {s}</li>)}
+        {steps.map((s, i) => <li key={s} className={`flex items-center gap-2.5 transition-opacity ${step >= i ? '' : 'opacity-35'}`}>{step > i && i < steps.length - 1 ? <Check className="h-4 w-4 text-brand" /> : <Loader2 className={`h-4 w-4 ${step >= i ? 'animate-spin' : ''}`} />} {s}</li>)}
       </ul>
-      <p className="mt-6 text-sm text-white/65">You can leave this page. If anything is unclear, a person looks at it and we email you.</p>
+      <p className="mt-6 text-sm text-muted">You can leave this page. If anything is unclear, a person looks at it and we email you.</p>
     </div>
   )
 }

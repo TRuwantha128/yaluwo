@@ -4,7 +4,6 @@ import { AnimatePresence, motion } from 'motion/react'
 import { AlertTriangle, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Car, Check, Clock, ImagePlus, Loader2, Moon, Route, Sparkles, Trash2, X } from 'lucide-react'
 import PlaceSearch from '../maps/PlaceSearch'
 import RouteMap from '../maps/RouteMap'
-import { MAPS_KEY } from '../maps/config'
 import { btn } from '../components/ui'
 import { Field, Notice, PageLoader, input, useAction } from '../components/form'
 import { get, post, put, upload } from '../api/client'
@@ -53,7 +52,7 @@ function StopsEditor({ stops, setStops, route, error }) {
             {QUICK.map((id) => {
               const p = PLACE_BY_ID[id]
               return (
-                <button key={id} type="button" onClick={() => add({ name: p.name, lat: p.lat, lng: p.lng, placeId: null, placeRef: p.id, kind: p.kind })} className="rounded-full bg-surface px-3 py-1.5 text-sm font-medium ring-1 ring-line hover:ring-brand">
+                <button key={id} type="button" onClick={() => add({ name: p.name, lat: p.lat, lng: p.lng, placeId: null, placeRef: p.id, kind: p.kind })} className="rounded-full bg-surface px-3 py-1.5 text-sm font-medium ring-1 ring-inset ring-line hover:ring-brand">
                   + {p.name}
                 </button>
               )
@@ -72,7 +71,7 @@ function StopsEditor({ stops, setStops, route, error }) {
             return (
               <motion.li key={`${s.name}-${i}`} layout initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 20 }}>
                 <div className="flex items-center gap-3 rounded-2xl bg-surface p-3 ring-1 ring-line">
-                  <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-bold ${i === 0 || i === stops.length - 1 ? 'bg-accent text-on-accent' : 'bg-brand text-on-brand'}`}>{i + 1}</span>
+                  <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-bold bg-brand text-on-brand`}>{i + 1}</span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{s.name}</p>
                     <p className="text-xs text-muted">{i === 0 ? 'Start' : i === stops.length - 1 ? 'Last stop' : `Stop ${i + 1}`}</p>
@@ -277,7 +276,6 @@ export default function CreateTrip() {
             <div className="space-y-4 lg:sticky lg:top-28 lg:self-start">
               <RouteMap stops={stops} className="h-[320px] rounded-3xl ring-1 ring-line lg:h-[400px]" />
               <RouteSummary stops={stops} route={route} seats={Number(form.seats) || 4} />
-              {!MAPS_KEY && <p className="text-xs text-muted">Free map preview. Add a Google Maps key (see frontend/.env.example) for the full interactive map and search.</p>}
             </div>
           </div>
         )}

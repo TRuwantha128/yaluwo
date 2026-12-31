@@ -205,7 +205,7 @@ export function AdminTrips() {
       <PageTitle title="Trips" />
       <div className="mb-4 flex flex-wrap gap-2">
         {['UNDER_REVIEW', 'OPEN', 'BOOKING', 'PAYMENT_DUE', 'CONFIRMED', 'ONGOING', 'COMPLETED', 'CANCELLED', ''].map((s) => <button key={s} onClick={() => setStatus(s)} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${status === s ? 'bg-ink text-bg' : 'bg-surface ring-1 ring-line'}`}>{s ? s.replace('_', ' ').toLowerCase() : 'all'}</button>)}
-        <form onSubmit={(e) => { e.preventDefault(); load() }} className="flex items-center gap-2 rounded-full bg-surface px-3 ring-1 ring-line"><Search className="h-4 w-4 text-muted" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Code or title" className="h-9 bg-transparent text-sm outline-none" /></form>
+        <form onSubmit={(e) => { e.preventDefault(); load() }} className="flex items-center gap-2 rounded-full bg-surface px-3 ring-1 ring-inset ring-line"><Search className="h-4 w-4 text-muted" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Code or title" className="h-9 bg-transparent text-sm outline-none" /></form>
       </div>
       {!rows ? <PageLoader /> : (
         <ul className="space-y-2">
@@ -236,7 +236,7 @@ export function AdminTrip() {
   const act = (fn) => a.run(async () => { await fn(); load() })
   return (
     <div>
-      <PageTitle title={t.title} text={`${t.code} · ${t.startDate} · ${t.stops.map((s) => s.name).join(' → ')}`} action={<StatusBadge status={t.status} />} />
+      <PageTitle title={t.title} text={`${t.code} · ${t.startDate} · ${t.stops.map((s) => s.name).join(', ')}`} action={<StatusBadge status={t.status} />} />
       <div className="grid gap-6 xl:grid-cols-[1.3fr_1fr]">
         <div className="space-y-4 rounded-3xl bg-surface p-5 ring-1 ring-line text-sm">
           <p><b>Organiser:</b> {t.organiser.firstName} {t.organiser.verified ? '(verified)' : '(not verified)'}</p>

@@ -86,7 +86,7 @@ function RequestCard({ b, reload }) {
           <p className="mt-2 text-lg font-bold">{b.trip.title}</p>
           <p className="text-sm text-muted">{b.trip.startDate} → {b.trip.endDate} · {b.group} people{b.kind === 'TRANSPORT' && ` · ${b.trip.km} km`} · {b.vehicle}</p>
           {b.dates && <p className="mt-1 text-sm font-semibold">{b.dates.from}{b.dates.to !== b.dates.from && ` to ${b.dates.to}`}</p>}
-          <p className="mt-1 flex flex-wrap items-center gap-1 text-sm"><Route className="h-4 w-4 text-brand" /> {b.trip.route.map((s) => `${s.name}${s.nights ? ` (${s.nights}n)` : ''}`).join(' → ')}</p>
+          <p className="mt-1 flex flex-wrap items-center gap-1 text-sm"><Route className="h-4 w-4 text-brand" /> {b.trip.route.map((s) => `${s.name}${s.nights ? ` (${s.nights}n)` : ''}`).join(', ')}</p>
         </div>
         <div className="text-right">
           <p className="text-2xl font-bold">{rs(b.amount)}</p>
@@ -183,7 +183,7 @@ export function PartnerOffers() {
                   <StatusBadge status={t.status} />
                   <p className="mt-2 text-lg font-bold">{t.title}</p>
                   <p className="text-sm text-muted">{t.startDate} → {t.endDate} · {t.group}/{t.seats} people · {t.km} km{t.flexible ? ' · flexible route' : ''}</p>
-                  <p className="mt-1 text-sm">{t.route.join(' → ')}</p>
+                  <p className="mt-1 text-sm">{t.route.join(', ')}</p>
                 </div>
               </div>
               <div className="mt-4 space-y-2">{t.options.map((o) => <OfferRow key={o.vehicleId} trip={t} option={o} reload={load} />)}</div>

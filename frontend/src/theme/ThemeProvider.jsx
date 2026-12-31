@@ -14,8 +14,8 @@ function initial() {
   return 'light'
 }
 
-const BRAND = { light: '#2e3192', dark: '#8f95ff' }
-const ACCENT = '#f68b1f'
+const BRAND = { light: '#006580', dark: '#5cc9e4' }
+const ACCENT = '#ffa51f'
 
 export function ThemeProvider({ children }) {
   const [mode, setMode] = useState(initial)

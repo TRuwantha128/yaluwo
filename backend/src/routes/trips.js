@@ -8,7 +8,7 @@ import { maskContacts } from '../lib/mask.js'
 import { addDays, addHours, colomboDate, colomboMidnight, daysBetween, now } from '../lib/time.js'
 import { setting, settings, activeRateCard, vehicleRates } from '../services/settings.js'
 import { computeLegs, returnKm, searchOsmPlaces } from '../services/routes.js'
-import { planTrip } from '../services/assistant.js'
+import { chat } from '../services/assistant.js'
 import { env } from '../config/env.js'
 import { haversineKm, memberShares, round2, suggestedTransportPrice, commissionOf } from '../services/pricing.js'
 import { saveUpload, signedUrl } from '../services/files.js'
@@ -65,16 +65,16 @@ r.get('/places/search', limiter(120), async (req, res) => {
   }
 })
 
-// The trip helper: a sentence in, a route out (only when ANTHROPIC_API_KEY is set)
-r.post('/assistant/plan', limiter(12), async (req, res) => {
+// Open questions for the helper (only when the server has a language model key)
+r.post('/assistant/chat', limiter(20), async (req, res) => {
   const body = parse(
     z.object({
-      prompt: z.string().trim().min(8, 'Say a little more: where, how many days, what you like.').max(600),
-      places: z.array(z.object({ id: z.string().max(60), name: z.string().max(120), district: z.string().max(60), kind: z.string().max(20), lat: z.number(), lng: z.number() })).min(5).max(400),
+      messages: z.array(z.object({ role: z.enum(['user', 'assistant']), text: z.string().trim().min(1).max(900) })).min(1).max(8).refine((m) => m[0].role === 'user' && m.at(-1).role === 'user', 'Ask a question'),
+      places: z.array(z.object({ id: z.string().max(60), name: z.string().max(120), about: z.string().max(300), season: z.string().max(40) })).min(1).max(80),
     }),
     req.body,
   )
-  res.json(await planTrip(body))
+  res.json(await chat(body))
 })
 
 async function drivingWarnings(legs) {

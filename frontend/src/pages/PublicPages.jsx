@@ -155,7 +155,7 @@ export function ConsentGate() {
   if (!pages.length) return null
   return (
     <div className="fixed inset-0 z-[80] grid place-items-center bg-black/50 px-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-3xl bg-surface p-6 shadow-2xl ring-1 ring-line">
+      <div className="w-full max-w-md rounded-3xl bg-surface p-6 shadow-[0_16px_48px_-12px_rgba(11,43,54,0.28)] ring-1 ring-line">
         <h2 className="text-xl font-bold">We've updated our terms</h2>
         <p className="mt-2 text-sm text-muted">Please read and accept the new version to keep using Yaluwo.</p>
         <ul className="mt-4 space-y-2 text-sm">{pages.map((p) => <li key={p.slug}><Link to={`/legal/${p.slug}`} target="_blank" className="font-semibold text-brand hover:underline">{p.title}</Link> <span className="text-muted">(version {p.version})</span></li>)}</ul>

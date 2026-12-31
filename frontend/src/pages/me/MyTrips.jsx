@@ -36,7 +36,7 @@ function TripRow({ t }) {
           {t.memberStatus === 'REQUESTED' && <span className="text-xs font-semibold text-accent">Request sent</span>}
         </div>
         <p className="mt-1 truncate font-bold">{t.title}</p>
-        <p className="truncate text-sm text-muted">{t.route.join(' → ')}</p>
+        <p className="truncate text-sm text-muted">{t.route.join(', ')}</p>
         <p className="mt-1 flex items-center gap-1 text-xs text-muted"><CalendarDays className="h-3.5 w-3.5" /> {t.startDate ?? 'No date yet'} · {t.members}/{t.seats} people</p>
       </div>
     </Link>

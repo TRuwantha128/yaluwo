@@ -19,13 +19,11 @@ export function ListingPhoto({ l, className = '' }) {
 export function ListingCard({ l }) {
   const [label, Icon] = KIND[l.kind]
   return (
-    <Link to={`/listings/${l.id}`} className="group overflow-hidden rounded-3xl bg-surface ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-[0_30px_50px_-36px_rgba(21,23,74,0.6)]">
-      <div className="relative aspect-[4/3] overflow-hidden"><ListingPhoto l={l} className="h-full w-full transition duration-700 group-hover:scale-[1.04]" /><span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-night/85 px-3 py-1.5 text-xs font-semibold text-white"><Icon className="h-3.5 w-3.5" /> {label}</span></div>
-      <div className="p-5">
-        <div className="flex items-start justify-between gap-3"><h3 className="text-lg font-bold">{l.name}</h3>{l.rating && <span className="inline-flex items-center gap-1 text-sm font-semibold"><Star className="h-4 w-4 fill-accent text-accent" /> {Number(l.rating).toFixed(1)}</span>}</div>
-        <p className="mt-1 flex items-center gap-1.5 text-sm text-muted"><MapPin className="h-4 w-4" /> {l.place}</p>
-        {l.from != null && <p className="mt-4 text-sm text-muted">from <b className="text-lg text-ink">{rs(l.from)}</b></p>}
-      </div>
+    <Link to={`/listings/${l.id}`} className="group block">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-3xl"><ListingPhoto l={l} className="h-full w-full" /><span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-sm font-semibold text-night"><Icon className="h-3.5 w-3.5" /> {label}</span></div>
+      <div className="mt-3.5 flex items-start justify-between gap-3"><h3 className="text-lg font-bold leading-snug group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">{l.name}</h3>{l.rating && <span className="inline-flex items-center gap-1 font-semibold"><Star className="h-4 w-4 fill-accent text-accent" /> {Number(l.rating).toFixed(1)}</span>}</div>
+      <p className="text-muted">{l.place}</p>
+      {l.from != null && <p className="mt-1 text-muted">From <b className="text-ink">{rs(l.from)}</b></p>}
     </Link>
   )
 }
@@ -46,11 +44,11 @@ export function ServicesPage({ page }) {
   }, [page, place])
   return (
     <div className="wrap pb-20 pt-28">
-      <h1 className="text-[clamp(1.8rem,4.4vw,3.2rem)]">{p.title}</h1>
+      <h1 className="text-[clamp(2.2rem,5vw,3.8rem)]">{p.title}</h1>
       <p className="mt-3 max-w-2xl text-lg text-muted">{p.text}</p>
       <label className="mt-7 flex max-w-md items-center gap-3 rounded-2xl bg-surface px-4 ring-1 ring-line focus-within:ring-2 focus-within:ring-brand"><Search className="h-5 w-5 text-muted" /><input value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Place or name, for example Ella" className="h-12 w-full bg-transparent font-medium outline-none" aria-label="Search" /></label>
       {error && <Notice tone="danger" className="mt-6">{error}</Notice>}
-      {!rows ? <PageLoader /> : rows.length ? <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{rows.map((l) => <ListingCard key={l.id} l={l} />)}</div> : (
+      {!rows ? <PageLoader /> : rows.length ? <div className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">{rows.map((l) => <ListingCard key={l.id} l={l} />)}</div> : (
         <div className="mt-10 rounded-3xl bg-surface p-8 ring-1 ring-line sm:p-12"><h2 className="text-2xl font-bold">{place ? `Nothing in "${place}" yet` : 'The first partners are joining now'}</h2><p className="mt-2 max-w-lg text-muted">Do you run one? Listing is free. You pay a commission only when a group books.</p><Link to={`/signup?role=${p.role}`} className={`${btn.accent} mt-6`}>{p.call}</Link></div>
       )}
     </div>

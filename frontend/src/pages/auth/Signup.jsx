@@ -130,7 +130,7 @@ export default function Signup() {
       <ol className="mb-8 flex gap-1.5" aria-label="Steps">
         {STEPS.map((label, i) => (
           <li key={label} className="flex-1" aria-current={i === step ? 'step' : undefined}>
-            <span className={`block h-1.5 rounded-full ${i < step ? 'bg-brand' : i === step ? 'bg-accent' : 'bg-line'}`} />
+            <span className={`block h-1.5 rounded-full ${i < step ? 'bg-brand' : i === step ? 'bg-brand' : 'bg-line'}`} />
             <span className={`mt-2 hidden text-xs font-semibold sm:block ${i === step ? 'text-ink' : 'text-muted'}`}>{label}</span>
           </li>
         ))}
@@ -225,9 +225,9 @@ export default function Signup() {
                 <input type="checkbox" checked={f.face} onChange={(e) => set('face')(e.target.checked)} className="mt-1 h-5 w-5 accent-[var(--brand)]" />
                 <span><b>Check my ID automatically (about a minute).</b> Yaluwo may compare my face with the photo on my ID by computer. It runs on Yaluwo's own server and no face data is kept, only the result. <span className="text-muted">Leave this off and a person compares them, within {config?.settings?.['accounts.verification_hours'] ?? 24} hours.</span></span>
               </label>
-              <div className="flex gap-4 rounded-2xl bg-night p-5 text-white">
-                <ScanFace className="h-9 w-9 shrink-0 text-mango" strokeWidth={1.5} />
-                <p className="text-white/80"><b className="text-white">Next, the camera turns on.</b> It photographs your face and {f.nationality === 'LK' ? 'both sides of your NIC' : 'your passport'} by itself. Have {f.nationality === 'LK' ? 'the card' : 'it'} in your hand.</p>
+              <div className="flex gap-4 rounded-2xl bg-brand-soft p-5">
+                <ScanFace className="h-9 w-9 shrink-0 text-brand" strokeWidth={1.5} />
+                <p><b>Next, the camera turns on.</b> It photographs your face and {f.nationality === 'LK' ? 'both sides of your NIC' : 'your passport'} by itself. Have {f.nationality === 'LK' ? 'the card' : 'it'} in your hand.</p>
               </div>
             </>
           )}

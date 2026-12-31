@@ -9,6 +9,9 @@ import NotFound from './NotFound'
 import { describeWeather, useLiveWeather } from '../hooks/useLiveWeather'
 import { DISTRICT_BY_ID, districtUrl, googleMapsLink, nearestPlaces, PLACE_BY_ID, placeUrl } from '../lib/places'
 import { btn } from '../components/ui'
+import SeasonBar from '../components/SeasonBar'
+import { seasonText } from '../helper/season'
+import { helper } from '../helper/store'
 
 function Lightbox({ photos, index, setIndex, name }) {
   const close = () => setIndex(null)
@@ -106,7 +109,7 @@ function Gallery({ place }) {
     <>
       <div className={`grid gap-2 self-start ${thumbs.length ? 'md:grid-cols-[3fr_1fr]' : ''}`}>
         <button onClick={() => setView(0)} className="group relative aspect-[16/10] overflow-hidden rounded-3xl" style={{ backgroundColor: main.c }} aria-label="Open photos">
-          <Photo photo={main} alt={place.name} large eager className="transition duration-700 group-hover:scale-[1.03]" />
+          <Photo photo={main} alt={place.name} large eager />
           <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/50 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">
             <Expand className="h-3.5 w-3.5" /> {photos.length > 1 ? `All ${photos.length} photos` : 'Full size'}
           </span>
@@ -127,7 +130,7 @@ function Gallery({ place }) {
                 {thumbs.map((p, i) => (
                   <button key={p.sm} onClick={() => setView(i + 1)} className="group relative overflow-hidden rounded-2xl" style={{ backgroundColor: p.c }} aria-label={`Open photo ${i + 2}`}>
                     <span className="absolute inset-0">
-                      <Photo photo={p} alt="" className="transition duration-500 group-hover:scale-105" />
+                      <Photo photo={p} alt="" />
                     </span>
                     {i === 3 && rest.length > 4 && <span className="absolute inset-0 grid place-items-center bg-black/50 text-lg font-bold text-white">+{rest.length - 4}</span>}
                   </button>
@@ -167,12 +170,12 @@ export default function PlacePage() {
 
           <div className="lg:pt-2">
             <p className="text-sm font-semibold text-brand">
-              {district.name} District · {district.province} Province
+              {district.name} District, {district.province} Province
             </p>
             <h1 className="mt-2 text-4xl font-bold leading-[1.05] tracking-[-0.03em] md:text-5xl">{place.name}</h1>
             <div className="mt-4 flex flex-wrap gap-2">
               {place.tags.map((t) => (
-                <Link key={t} to={`/trips?tag=${encodeURIComponent(t)}`} className="rounded-full bg-surface px-3 py-1.5 text-xs font-semibold ring-1 ring-line hover:ring-brand">
+                <Link key={t} to={`/trips?tag=${encodeURIComponent(t)}`} className="rounded-full bg-surface px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ring-line hover:ring-brand">
                   {t}
                 </Link>
               ))}
@@ -184,8 +187,13 @@ export default function PlacePage() {
             </div>
             <p className="mt-5 text-lg leading-relaxed">{place.about}</p>
 
-            <div className="mt-8 flex flex-col gap-3">
-              <PickButton place={place} className="!h-13 w-full !text-base" />
+            <div className="mt-6">
+              <p className="mb-2 font-semibold">When to go <span className="font-normal text-muted">{seasonText(place)}</span></p>
+              <SeasonBar place={place} />
+            </div>
+
+            <div className="mt-7 flex flex-col gap-3">
+              <PickButton place={place} label="Add to my route" className="!h-13 w-full !rounded-2xl !text-base ring-1 ring-inset ring-line" />
               <Link to={`/trips/new?place=${place.id}`} className={`${btn.primary} w-full`}>
                 <Navigation className="h-4 w-4" /> Plan a trip starting here
               </Link>
@@ -197,6 +205,7 @@ export default function PlacePage() {
                   <MapPinned className="h-4 w-4" /> Google Maps
                 </a>
               </div>
+              <button onClick={() => helper.open(`Tell me about ${place.name}`)} className="mt-1 self-start font-semibold text-brand underline underline-offset-4">Ask about {place.name}</button>
             </div>
           </div>
         </div>
@@ -215,7 +224,7 @@ export default function PlacePage() {
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">{p.name}</span>
                       <span className="text-xs text-muted">
-                        {DISTRICT_BY_ID[p.district].name} · about {p.km < 10 ? p.km.toFixed(1) : Math.round(p.km)} km away
+                        {DISTRICT_BY_ID[p.district].name}, about {p.km < 10 ? p.km.toFixed(1) : Math.round(p.km)} km away
                       </span>
                     </span>
                     <ArrowRight className="h-4 w-4 text-muted transition group-hover:translate-x-1 group-hover:text-ink" />

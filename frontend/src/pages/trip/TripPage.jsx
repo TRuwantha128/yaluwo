@@ -145,8 +145,8 @@ export default function TripPage() {
             <StatusBadge status={trip.status} />
             {trip.womenOnly && <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-on-accent">Women only</span>}
             {trip.genderRule === 'MEN' && <span className="rounded-full bg-brand px-2.5 py-1 text-xs font-semibold text-on-brand">Men only</span>}
-            {trip.flexible && <span className="rounded-full bg-surface px-2.5 py-1 text-xs font-semibold ring-1 ring-line">Flexible route</span>}
-            <span className="rounded-full bg-surface px-2.5 py-1 font-mono text-xs ring-1 ring-line">{trip.code}</span>
+            {trip.flexible && <span className="rounded-full bg-surface px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ring-line">Flexible route</span>}
+            <span className="rounded-full bg-surface px-2.5 py-1 font-mono text-xs ring-1 ring-inset ring-line">{trip.code}</span>
           </div>
           <h1 className="mt-3 text-4xl font-bold tracking-[-0.03em] md:text-5xl">{trip.title}</h1>
           <p className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-muted">
@@ -181,7 +181,7 @@ export default function TripPage() {
                 {trip.stops.map((s, i) => (
                   <li key={i}>
                     <div className="flex items-center gap-3 text-sm">
-                      <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold ${i === 0 || i === trip.stops.length - 1 ? 'bg-accent text-on-accent' : 'bg-brand text-on-brand'}`}>{i + 1}</span>
+                      <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold bg-brand text-on-brand`}>{i + 1}</span>
                       <span className="font-semibold">{s.name}</span>
                       <span className="text-muted">{stopDates(trip.startDate, trip.stops)[i]}{s.nights > 0 && ` · ${s.nights} ${s.nights === 1 ? 'night' : 'nights'}`}</span>
                     </div>

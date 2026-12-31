@@ -84,3 +84,10 @@ export const googleMapsLink = (p) =>
   p.placeId
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name)}&query_place_id=${p.placeId}`
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.name}, Sri Lanka`)}`
+
+// A photo of the closest known place (within 15 km) for a stop or trip that has none of its own
+export function photoNear(stop) {
+  if (stop?.lat == null) return undefined
+  const best = PLACES.filter((p) => p.photos.length).map((p) => [distanceKm(stop, p), p]).sort((a, b) => a[0] - b[0])[0]
+  return best[0] < 15 ? best[1].photos[0].src : undefined
+}
