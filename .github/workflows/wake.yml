@@ -14,7 +14,11 @@ jobs:
     timeout-minutes: 12
     steps:
       - run: |
-          up() { curl -sS --max-time 90 https://api.tharinduruwantha.dev/api/v1/health | grep -q '"ok":true'; }
+          up() {
+            curl -sS --max-time 90 -D head.txt -o body.txt https://api.tharinduruwantha.dev/api/v1/health || true
+            echo "$(head -n1 head.txt) | $(grep -iE '^(server|x-render-routing|retry-after|cf-mitigated):' head.txt | tr -d '\r' | tr '\n' ' ')| $(head -c 160 body.txt | tr '\n' ' ')"
+            grep -q '"ok":true' body.txt
+          }
           for i in 1 2 3 4 5 6; do
             # Awake: stay a little longer than a minute, so the jobs that run every minute have run
             if up; then sleep 75; up && echo 'The server is awake' && exit 0; fi
