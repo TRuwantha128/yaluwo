@@ -11,11 +11,13 @@ permissions: {}
 jobs:
   wake:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 12
     steps:
       - run: |
-          for i in 1 2 3 4 5; do
-            if curl -fsS --max-time 60 https://yaluwo-api.onrender.com/api/v1/health; then sleep 75; curl -fsS --max-time 60 https://yaluwo-api.onrender.com/api/v1/health && exit 0; fi
-            sleep 10
+          up() { curl -sS --max-time 90 https://api.tharinduruwantha.dev/api/v1/health | grep -q '"ok":true'; }
+          for i in 1 2 3 4 5 6; do
+            # Awake: stay a little longer than a minute, so the jobs that run every minute have run
+            if up; then sleep 75; up && echo 'The server is awake' && exit 0; fi
+            sleep 15
           done
-          exit 1
+          echo 'The server did not answer'; exit 1
