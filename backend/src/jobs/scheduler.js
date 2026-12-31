@@ -32,6 +32,7 @@ async function expireBookingRequests() {
     await db('bookings').where({ id: b.id, status: 'REQUESTED' }).update({ status: 'EXPIRED' })
     await notify(b.organiser_id, { type: 'BOOKING_EXPIRED', title: `A partner did not answer for ${b.title}`, body: 'Pick another one from the suggestions.', link: `/trips/${b.trip_code}#booking`, email: true })
   }
+  await db('guide_offers').where({ status: 'OPEN' }).where('valid_until', '<', now()).update({ status: 'EXPIRED' })
   await db('driver_offers').where({ status: 'OPEN' }).where('valid_until', '<', now()).update({ status: 'EXPIRED' })
   return rows.length
 }
@@ -227,9 +228,10 @@ async function documentExpiry() {
 
 // 11 pm in Sri Lanka: tell the organiser who has not tapped "Arrived safely" (section 16)
 export async function safeArrivalCheck() {
+  // A server that was asleep at 11 pm still sends it when it wakes, until 6 in the morning
   const hour = new Date(now().getTime() + 330 * 60000).getUTCHours()
-  if (hour !== 23) return 0
-  const night = colomboDate()
+  if (hour !== 23 && hour >= 6) return 0
+  const night = hour === 23 ? colomboDate() : addDays(colomboDate(), -1)
   // The last day has no night
   const trips = await db('trips').where({ status: 'ONGOING' }).where('start_date', '<=', night).where('end_date', '>', night)
   let n = 0

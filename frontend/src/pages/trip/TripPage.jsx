@@ -2,7 +2,7 @@ import { tr } from '../../i18n/runtime.js'
 import { formatDate } from '../../i18n/dates.js'
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { CalendarDays, Car, Check, Clock, Flag, Lock, MapPinned, MessageCircle, Pencil, Route, Share2 } from 'lucide-react'
+import { CalendarDays, Car, Check, Clock, Flag, Lock, MapPinned, MessageCircle, Pencil, Route } from 'lucide-react'
 import { get, post } from '../../api/client'
 import { useAuth } from '../../auth/AuthProvider'
 import { useTrip } from '../../hooks/useTrips'
@@ -15,6 +15,8 @@ import { dateRange, googleMapsRouteUrl, rs, stopDates, tripDays, nightsText } fr
 import NotFound from '../NotFound'
 import DayPlanner from '../../components/DayPlan'
 import { PollsPanel, TakeAlongPanel } from './GroupPanels'
+import { ExpensesPanel, GreenLine, GuidePanel, MatchBox, PackingPanel } from './TogetherPanels'
+import ShareCard from './ShareCard'
 import ServicesPanel from './ServicesPanel'
 import { PayPanel } from './TripMoney'
 import { BookingPanel, DisputePanel, DuringTripPanel, JoinPanel, MembersPanel, PaymentStatusPanel, PersonChip, RequestsPanel, ReviewPanel, Section } from './TripPanels'
@@ -175,9 +177,12 @@ export default function TripPage() {
             {inside && trip.myMoney && ['PAYMENT_DUE', 'CONFIRMED', 'ONGOING'].includes(trip.status) && <PayPanel trip={trip} />}
             {inside && ['BOOKING', 'PAYMENT_DUE', 'CONFIRMED', 'ONGOING', 'COMPLETED'].includes(trip.status) && <BookingPanel trip={trip} reload={reload} />}
             {inside && ['BOOKING', 'PAYMENT_DUE', 'CONFIRMED', 'ONGOING', 'COMPLETED'].includes(trip.status) && <ServicesPanel trip={trip} reload={reload} />}
+            {inside && role !== 'ADMIN' && <GuidePanel trip={trip} reload={reload} />}
             {role === 'ORGANISER' && <PaymentStatusPanel trip={trip} reload={reload} />}
             {(inside || role === 'PARTNER') && role !== 'ADMIN' && <DuringTripPanel trip={trip} reload={reload} />}
             {inside && role !== 'ADMIN' && <PollsPanel trip={trip} />}
+            {inside && role !== 'ADMIN' && <ExpensesPanel trip={trip} />}
+            {inside && role !== 'ADMIN' && <PackingPanel trip={trip} />}
             {inside && <ReviewPanel trip={trip} />}
 
             <Section title="Route" action={<a href={googleMapsRouteUrl(trip.stops)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline"><MapPinned className="h-4 w-4" /> Open in Google Maps</a>}>
@@ -202,11 +207,12 @@ export default function TripPage() {
 
           <aside className="min-w-0 space-y-6 lg:sticky lg:top-24 lg:self-start">
             <div className="rounded-3xl bg-surface p-6 ring-1 ring-line">
-              {trip.price && <p className="text-sm text-muted">Estimated per person<span className="block text-3xl font-bold tracking-tight text-ink">{rs(trip.price)}</span><span className="text-xs">transport share and booking fee; stays and food extra</span></p>}
+              {trip.price && <p className="text-sm text-muted">Estimated per person<span className="block text-3xl font-bold tracking-tight text-ink">{rs(Math.round(trip.price))}</span><span className="text-xs">transport share and booking fee; stays and food extra</span></p>}
               <div className="mt-5 border-t border-line pt-5"><PersonChip p={trip.organiser} sub={`Organiser${trip.organiser.tripsCompleted ? ` · ${trip.organiser.tripsCompleted} trips` : ''}`} /></div>
-              {trip.match != null && <p className="mt-4 rounded-2xl bg-brand-soft px-4 py-2 text-sm font-semibold text-brand">{trip.match}% match with your travel style</p>}
+              {role !== 'ORGANISER' && <MatchBox trip={trip} user={user} />}
+              <GreenLine trip={trip} />
               <div className="mt-4 flex items-center justify-between">
-                <button onClick={() => navigator.share?.({ title: trip.title, url: window.location.href }) ?? navigator.clipboard?.writeText(window.location.href)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand"><Share2 className="h-4 w-4" /> Share</button>
+                <ShareCard trip={trip} />
                 {user && !inside && <ReportTrip trip={trip} />}
               </div>
               {role === 'MEMBER' && <div className="mt-4 border-t border-line pt-4"><MemberBar trip={trip} reload={reload} /></div>}

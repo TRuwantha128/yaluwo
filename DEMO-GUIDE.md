@@ -21,6 +21,12 @@ For a competition or an exam. Practise it twice. Open the site one minute early:
 
 **Languages.** Press the language button at the top and choose සිංහල or தமிழ். Then type "දවස් 5යි, කඳු සහ එක වෙරළක්" in Draw your route: it draws the route from the Sinhala sentence.
 
+**Travel guides.** Open `/guides/join`, type a day price and show what the guide receives. Then log in as a guide: the desk shows only trips the licence allows, on days the guide is free.
+
+**The group's money.** On a locked trip, add "Lunch, 4,500" under Shared expenses. It works out who gives whom how much, in cents, and only the person who receives the money can say it arrived.
+
+**Budget.** `/budget`: change the number of people from 4 to 8 and show how the price for each person falls.
+
 ## How it is built, in one minute
 
 - **Website:** React and Vite, on Vercel. **Server:** Node and Express, on Render. **Database:** PostgreSQL, on Neon.
@@ -28,7 +34,12 @@ For a competition or an exam. Practise it twice. Open the site one minute early:
 - Every price and deadline is a setting with a history, not a number in the code.
 - Deadlines run by themselves: a job each minute closes unanswered requests and unpaid seats.
 
+- Every change runs 51 automatic tests on GitHub before it is published.
+
 ## Questions you may get
+
+- **How is the match worked out?** Six questions with weights: budget 25, smoking 20, pace 20, mornings 15, drinking 10, food 10. Answers next to each other count for half. The organiser counts as much as the rest of the group together. Smoking, drinking and food count but are never named, because that would tell strangers a person's habits or religion.
+- **How is the shortest order found?** With up to 7 stops in the middle it tries every order and stops early when one is already too long. With more it turns parts of the route around while that helps. The first and last stop stay.
 
 - **How do you match a face?** A neural network turns each face into 128 numbers. Two photos of one person give close numbers. It runs on our own server, and only the result is kept. On the free server it is switched off, and staff compare by eye.
 - **What if someone uses a photo of a photo?** The head must turn left and right. It does not stop a good deepfake, and we say so.

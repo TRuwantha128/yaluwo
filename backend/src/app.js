@@ -15,6 +15,8 @@ import paymentRoutes from './routes/payments.js'
 import serviceRoutes from './routes/services.js'
 import supportRoutes from './routes/support.js'
 import groupRoutes from './routes/group.js'
+import togetherRoutes from './routes/together.js'
+import { guideDesk, publicGuides } from './routes/guides.js'
 import listingRoutes from './routes/listings.js'
 import trustRoutes from './routes/trust.js'
 import adminCore from './routes/admin/core.js'
@@ -42,10 +44,13 @@ export function createApp() {
   api.use('/', paymentRoutes) // includes the PayHere webhook (no login)
   api.use('/', tripRoutes)
   api.use('/', groupRoutes)
+  api.use('/', togetherRoutes)
+  api.use('/', publicGuides)
   api.use('/', trustRoutes)
   api.use('/', serviceRoutes)
   api.use('/', supportRoutes)
   api.use('/', chatRoutes)
+  api.use('/partner/guide', guideDesk)
   api.use('/partner', listingRoutes)
   api.use('/partner', partnerRoutes)
   api.use('/admin', requireAuth, adminCore)

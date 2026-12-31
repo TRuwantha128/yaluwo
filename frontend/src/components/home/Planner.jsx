@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowDown, ArrowUp, Clock, List, Map as MapIcon, MapPin, Minus, Plus, Route, Trash2, Users, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Clock, List, Map as MapIcon, MapPin, Minus, Plus, Route, Trash2, Users, X, Wand2 } from 'lucide-react'
 import LiveMap from '../../maps/Map'
 import PlaceSearch from '../../maps/PlaceSearch'
 import { useRoadRoute } from '../../maps/useRoadRoute'
@@ -15,6 +15,7 @@ import { btn } from '../ui'
 import { input } from '../form'
 import { DayList } from '../DayPlan'
 import { buildDays } from '../../lib/dayplan'
+import { shorterOrder } from '../../lib/optimise'
 import { understand } from '../../helper/understand'
 import { planRoute } from '../../helper/planner'
 
@@ -89,6 +90,8 @@ export default function Planner() {
   const stops = useMemo(() => picksToStops(picks), [picks])
   const { route, loading, error } = useRoadRoute(stops, { seats })
   const line = useMemo(() => (stops.length > 1 ? routeLine(route, stops) : null), [route, stops])
+  const shorter = useMemo(() => shorterOrder(picks), [picks])
+  const [before, setBefore] = useState(null)
   const best = route?.prices?.[0]
   const maxGroup = settingOf(config, 'trips.max_group', 30)
 
@@ -181,6 +184,14 @@ export default function Planner() {
               </ol>
             )}
 
+            {shorter && (
+              <button onClick={() => { setBefore(picks); tripPicks.reorder(shorter.stops.map((p) => p.key)) }} className="flex w-full items-center gap-3 rounded-2xl bg-accent-soft px-4 py-3 text-left ring-1 ring-accent/30 hover:ring-accent">
+                <Wand2 className="h-5 w-5 shrink-0 text-accent" />
+                <span><b className="block">Use a shorter order</b><span className="text-sm">The same places, about {shorter.saved} km less driving.</span></span>
+              </button>
+            )}
+            {before && !shorter && before.length === picks.length && <p className="text-sm text-muted">Shorter order used. <button onClick={() => { tripPicks.reorder(before.map((p) => p.key)); setBefore(null) }} className="font-semibold text-brand hover:underline">Undo</button></p>}
+
             {stops.length === 1 && <p className="rounded-2xl bg-surface-2 px-4 py-3 text-sm text-muted">Add one more stop to see the road, the distance and the price.</p>}
 
             {stops.length > 1 && (
@@ -230,7 +241,8 @@ export default function Planner() {
                 <button onClick={() => tripPicks.clear()} className={`${btn.ghost} !px-4`}>Clear</button>
               </div>
             )}
-            <p className="text-sm text-muted">Rather join one? <Link to="/trips" className="font-semibold text-brand underline-offset-4 hover:underline">See the trips that are open</Link></p>
+            <p className="text-sm text-muted">Know what you can spend? <Link to="/budget" className="font-semibold text-brand underline-offset-4 hover:underline">Plan for a budget</Link></p>
+            <p className="-mt-3 text-sm text-muted">Rather join one? <Link to="/trips" className="font-semibold text-brand underline-offset-4 hover:underline">See the trips that are open</Link></p>
             </div>
           </div>
         </div>

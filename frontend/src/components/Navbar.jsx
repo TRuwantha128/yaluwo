@@ -9,12 +9,14 @@ import Notifications from './Notifications'
 import { lang } from '../i18n/runtime.js'
 import LanguageMenu from '../i18n/LanguageMenu'
 import DisplayMenu from '../theme/DisplayMenu'
+import { isGuide } from '../lib/guides'
 import { openSearch } from './QuickSearch'
 
 const PUBLIC_LINKS = [
   ['Plan a route', '/#plan'],
   ['Find trips', '/trips'],
   ['Destinations', '/places'],
+  ['Guides', '/guides'],
   ['Stays & food', '/stays'],
   ['Experiences', '/experiences'],
   ['For partners', '/#partners'],
@@ -22,6 +24,7 @@ const PUBLIC_LINKS = [
 const TRAVELLER_LINKS = [
   ['Find trips', '/trips'],
   ['Destinations', '/places'],
+  ['Guides', '/guides'],
   ['Stays & food', '/stays'],
   ['Experiences', '/experiences'],
   ['My trips', '/me'],
@@ -37,6 +40,13 @@ const HOST_LINKS = [
   ['Dashboard', '/partner'],
   ['Requests', '/partner/requests'],
   ['Listings', '/partner/listings'],
+  ['Earnings', '/partner/earnings'],
+]
+const GUIDE_LINKS = [
+  ['Dashboard', '/partner'],
+  ['Requests', '/partner/requests'],
+  ['Trips to guide', '/partner/guide-trips'],
+  ['Calendar', '/partner/guide-calendar'],
   ['Earnings', '/partner/earnings'],
 ]
 const drives = (user) => user.roles.some((r) => ['DRIVER', 'FLEET'].includes(r))
@@ -67,7 +77,7 @@ function AccountMenu() {
     <div ref={box} className="relative">
       <button onClick={() => setOpen(!open)} className="flex items-center gap-1 rounded-xl p-1 pr-2 hover:bg-surface-2" aria-label={`${initials(user.fullName)}, account menu`} aria-expanded={open}>
         <Avatar name={user.fullName} size="h-8 w-8 text-xs" ring={false} />
-        <ChevronDown className="h-4 w-4 text-muted @max-[19rem]:hidden" />
+        <ChevronDown className="h-4 w-4 text-muted @max-[21rem]:hidden" />
       </button>
       <AnimatePresence>
         {open && (
@@ -85,7 +95,7 @@ function AccountMenu() {
             <Link to="/settings/security" className={item}><Shield className="h-4 w-4" /> Login, security and data</Link>
             <Link to="/help" className={item}><LifeBuoy className="h-4 w-4" /> Help</Link>
             {isPartner && (
-              <button onClick={switchMode} className={item}><Repeat className="h-4 w-4" /> {mode === 'partner' ? 'Switch to travelling' : drives(user) ? 'Switch to driving' : 'Switch to hosting'}</button>
+              <button onClick={switchMode} className={item}><Repeat className="h-4 w-4" /> {mode === 'partner' ? 'Switch to travelling' : drives(user) ? 'Switch to driving' : isGuide(user) ? 'Switch to guiding' : 'Switch to hosting'}</button>
             )}
             <div className="my-1 border-t border-line" />
             <button onClick={async () => { await logout(); navigate('/') }} className={`${item} text-muted`}><LogOut className="h-4 w-4" /> Log out</button>
@@ -131,7 +141,7 @@ export default function Navbar() {
 
   useEffect(() => setOpen(false), [pathname, hash])
 
-  const links = !user ? PUBLIC_LINKS : mode === 'partner' ? (drives(user) ? PARTNER_LINKS : HOST_LINKS) : TRAVELLER_LINKS
+  const links = !user ? PUBLIC_LINKS : mode === 'partner' ? (drives(user) ? PARTNER_LINKS : isGuide(user) ? GUIDE_LINKS : HOST_LINKS) : TRAVELLER_LINKS
   const [row, fit] = useLinksThatFit(links)
   const allFit = fit >= links.length
   const linkClass = ({ isActive }) => `block whitespace-nowrap rounded-lg px-3 py-2 transition-colors ${isActive && !hash ? 'text-brand' : 'text-ink hover:bg-surface-2'}`

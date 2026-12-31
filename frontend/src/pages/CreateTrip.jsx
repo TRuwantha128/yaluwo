@@ -1,4 +1,5 @@
 import { tr } from '../i18n/runtime.js'
+import { shorterOrder } from '../lib/optimise'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
@@ -32,10 +33,17 @@ function StopsEditor({ stops, setStops, route, error }) {
   const remove = (i) => setStops((s) => s.filter((_, n) => n !== i))
   const setNights = (i, nights) => setStops((s) => s.map((x, n) => (n === i ? { ...x, nights } : x)))
   const warnings = route?.warnings ?? []
+  const shorter = shorterOrder(stops)
 
   return (
     <div>
       <PlaceSearch onSelect={add} placeholder={stops.length ? 'Add the next stop…' : 'Where does the trip start?'} />
+      {shorter && (
+        <button type="button" onClick={() => setStops(shorter.stops)} className="mt-4 flex w-full items-center gap-3 rounded-2xl bg-accent-soft px-4 py-3 text-left ring-1 ring-accent/30 hover:ring-accent">
+          <Sparkles className="h-5 w-5 shrink-0 text-accent" />
+          <span><b className="block">Use a shorter order</b><span className="text-sm">The same places, about {shorter.saved} km less driving.</span></span>
+        </button>
+      )}
       {stops.length === 0 && picks.length > 0 && (
         <button type="button" onClick={() => setStops(picksToStops(picks))} className="mt-4 flex w-full items-center gap-3 rounded-2xl bg-accent-soft px-4 py-3 text-left ring-1 ring-accent/30 transition hover:ring-accent">
           <Sparkles className="h-5 w-5 shrink-0 text-accent" />

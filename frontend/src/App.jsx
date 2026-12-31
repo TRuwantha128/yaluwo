@@ -43,6 +43,14 @@ const HelpPage = lazy(() => import('./pages/HelpPage'))
 const services = () => import('./pages/ServicesPages')
 const ServicesPage = named(services, 'ServicesPage')
 const ListingPage = named(services, 'ListingPage')
+const guides = () => import('./pages/GuidesPages')
+const GuidesPage = named(guides, 'GuidesPage')
+const GuideJoinPage = named(guides, 'GuideJoinPage')
+const desk = () => import('./pages/partner/GuideDesk')
+const GuideTrips = named(desk, 'GuideTrips')
+const GuideCalendar = named(desk, 'GuideCalendar')
+const GuideSheet = named(desk, 'GuideSheet')
+const BudgetPage = lazy(() => import('./pages/BudgetPage'))
 const team = () => import('./pages/admin/AdminTeam')
 const StaffJoin = named(team, 'StaffJoin')
 const OwnerSetup = named(team, 'OwnerSetup')
@@ -140,6 +148,12 @@ export default function App() {
             <Route path="/partner/calendar" element={auth(<PartnerCalendar />, DRIVERS)} />
             <Route path="/partner/earnings" element={auth(<PartnerEarnings />, PARTNER)} />
             <Route path="/partner/listings" element={auth(<PartnerListings />, HOSTS)} />
+            <Route path="/partner/guide-trips" element={auth(<GuideTrips />, ['GUIDE'])} />
+            <Route path="/partner/guide-calendar" element={auth(<GuideCalendar />, ['GUIDE'])} />
+            <Route path="/partner/jobs/:id" element={auth(<GuideSheet />, ['GUIDE'])} />
+            <Route path="/guides" element={<GuidesPage />} />
+            <Route path="/guides/join" element={<GuideJoinPage />} />
+            <Route path="/budget" element={<BudgetPage />} />
             <Route path="/stays" element={<ServicesPage page="stays" />} />
             <Route path="/experiences" element={<ServicesPage page="experiences" />} />
             <Route path="/listings/:id" element={<ListingPage />} />

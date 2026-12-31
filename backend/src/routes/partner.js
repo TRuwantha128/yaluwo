@@ -62,7 +62,7 @@ r.get('/dashboard', async (req, res) => {
     if (!vehicles.some((v) => v.status === 'APPROVED')) steps.push({ text: vehicles.length ? 'Finish your vehicle and send it for review' : 'Register your vehicle', link: '/partner/vehicles', done: false })
   } else {
     const listings = await db('listings').where({ owner_id: req.user.id })
-    if (!listings.some((l) => ['APPROVED', 'PAUSED'].includes(l.status))) steps.push({ text: listings.some((l) => l.status === 'PENDING') ? 'Your listing is being checked' : listings.length ? 'Finish your listing and send it for checking' : 'Add your first listing', link: '/partner/listings', done: false })
+    if (!listings.some((l) => ['APPROVED', 'PAUSED'].includes(l.status))) steps.push({ text: listings.some((l) => l.status === 'PENDING') ? 'Your listing is being checked' : listings.length ? 'Finish your listing and send it for checking' : req.user.roles.includes('GUIDE') ? 'Make your guide profile and add your SLTDA licence' : 'Add your first listing', link: '/partner/listings', done: false })
   }
   if (!req.user.totp_enabled) steps.push({ text: 'Turn on two-step login (needed for payouts)', link: '/settings/security', done: false })
   if (!bank || bank.status !== 'VERIFIED') steps.push({ text: bank?.status === 'PENDING' ? 'Bank account is being checked' : 'Add your bank account for payouts', link: '/partner/earnings', done: false })
@@ -214,7 +214,7 @@ r.get('/requests', async (req, res) => {
     out.push({
       id: b.id, code: b.code, status: b.status, amount: b.amount, net: b.partner_net, commission: b.commission, expiresAt: b.expires_at,
       trip: { code: b.trip_code, title: b.title, startDate: b.start_date, endDate: b.end_date, status: b.trip_status, km: b.total_km, route: stops.map((s) => ({ name: s.name, nights: s.nights })) },
-      kind: b.kind, vehicle: b.vehicle_id ? `${b.make} ${b.model} (${b.plate})` : b.listing_name ?? null, dates: b.date_from ? { from: b.date_from, to: b.date_to } : null, note: b.note,
+      kind: b.kind, sheet: b.kind === 'GUIDE' && b.status === 'ACCEPTED' && ['CONFIRMED', 'ONGOING'].includes(b.trip_status), vehicle: b.vehicle_id ? `${b.make} ${b.model} (${b.plate})` : b.listing_name ?? null, dates: b.date_from ? { from: b.date_from, to: b.date_to } : null, note: b.note,
       group: members.length,
       // Names and phone numbers only after Confirmed
       organiser: confirmed ? (() => { const o = members.find((m) => m.role === 'ORGANISER'); return o ? { name: o.full_name, phone: o.phone } : null })() : null,

@@ -9,6 +9,7 @@ import { addDays, addHours, colomboDate, colomboMidnight, daysBetween, now } fro
 import { setting, settings, activeRateCard, vehicleRates } from '../services/settings.js'
 import { computeLegs, returnKm, searchOsmPlaces } from '../services/routes.js'
 import { chat } from '../services/assistant.js'
+import { groupMatch } from '../services/match.js'
 import { env } from '../config/env.js'
 import { haversineKm, memberShares, round2, suggestedTransportPrice, commissionOf } from '../services/pricing.js'
 import { saveUpload, signedUrl } from '../services/files.js'
@@ -125,13 +126,23 @@ r.get('/trips', optionalAuth, async (req, res) => {
   res.json({ trips: await Promise.all(trips.map((t) => tripCard(t, { myPrefs, viewer: req.user }))) })
 })
 
-const QUIZ_KEYS = ['budget', 'pace', 'food', 'smoking', 'drinking', 'wake_time']
-async function matchPercent(myPrefs, organiserId) {
-  if (!myPrefs) return null
-  const theirs = await db('preferences').where({ user_id: organiserId }).first()
-  if (!theirs) return null
-  const same = QUIZ_KEYS.filter((k) => myPrefs[k] && myPrefs[k] === theirs[k]).length
-  return Math.round((same / QUIZ_KEYS.length) * 100)
+// How well one person's travel style fits a trip's organiser and group
+async function matchFor(prefs, organiserId, memberIds = []) {
+  if (!prefs) return null
+  const others = memberIds.filter((id) => ![String(organiserId), String(prefs.user_id)].includes(String(id)))
+  const rows = await db('preferences').whereIn('user_id', [organiserId, ...others])
+  return groupMatch(prefs, String(prefs.user_id) === String(organiserId) ? null : rows.find((x) => String(x.user_id) === String(organiserId)), rows.filter((x) => String(x.user_id) !== String(organiserId)))
+}
+
+// Badges are worked out from what really happened, so they cannot be bought or edited
+async function badgesOf(u, p) {
+  const out = parseJson(p?.badges, [])
+  const done = p?.trips_completed ?? 0
+  if (done >= 10) out.push('10 trips')
+  else if (done >= 5) out.push('5 trips')
+  const led = await db('trips').where({ organiser_id: u.id }).whereIn('status', ['COMPLETED', 'CLOSED']).count({ n: '*' }).first()
+  if (Number(led.n) >= 3 && u.id_verified_at && Number(p?.avg_rating ?? 0) >= 4) out.push('Trusted organiser')
+  return [...new Set(out)]
 }
 
 async function personCard(userId) {
@@ -145,13 +156,14 @@ async function personCard(userId) {
     rating: p?.avg_rating ?? null,
     reviews: p?.review_count ?? 0,
     tripsCompleted: p?.trips_completed ?? 0,
-    badges: p?.badges ? (typeof p.badges === 'string' ? JSON.parse(p.badges) : p.badges) : [],
+    badges: await badgesOf(u, p),
   }
 }
 
 async function tripCard(t, { myPrefs = null } = {}) {
   const stops = await db('trip_stops').where({ trip_id: t.id }).orderBy('position')
   const members = await activeMembers(t.id)
+  const match = await matchFor(myPrefs, t.organiser_id, members.map((m) => m.user_id))
   return {
     code: t.code,
     id: t.code,
@@ -175,7 +187,8 @@ async function tripCard(t, { myPrefs = null } = {}) {
     routeSource: t.route_source,
     organiser: await personCard(t.organiser_id),
     members: await Promise.all(members.map(async (m) => ({ ...(await personCard(m.user_id)), memberId: m.id, role: m.role, name: m.full_name.split(' ')[0] }))),
-    match: await matchPercent(myPrefs, t.organiser_id),
+    match: match?.score ?? null,
+    matchWhy: match && { good: match.good, talk: match.talk },
   }
 }
 const parseJson = (v, fallback) => (v == null ? fallback : typeof v === 'string' ? JSON.parse(v) : v)
@@ -229,8 +242,9 @@ r.get('/trips/:code', optionalAuth, async (req, res) => {
       out.familyLink = Boolean(await db('trip_shares').where({ trip_id: trip.id, user_id: req.user.id }).whereNull('revoked_at').first())
     }
     if (v.role === 'ORGANISER' || v.role === 'ADMIN') {
+      const members = await activeMembers(trip.id)
       const reqs = await db('trip_members as m').join('users as u', 'u.id', 'm.user_id').where({ 'm.trip_id': trip.id, 'm.status': 'REQUESTED' }).select('m.*')
-      out.requests = await Promise.all(reqs.map(async (m) => ({ memberId: m.id, message: m.message, expiresAt: m.expires_at, threadId: m.request_thread_id, person: await personCard(m.user_id), match: await matchPercent(await db('preferences').where({ user_id: m.user_id }).first(), trip.organiser_id) })))
+      out.requests = await Promise.all(reqs.map(async (m) => ({ memberId: m.id, message: m.message, expiresAt: m.expires_at, threadId: m.request_thread_id, person: await personCard(m.user_id), match: (await matchFor(await db('preferences').where({ user_id: m.user_id }).first(), trip.organiser_id, members.map((x) => x.user_id)))?.score ?? null })))
       out.paymentStatus = await Promise.all((await activeMembers(trip.id)).map(async (m) => ({ name: m.full_name.split(' ')[0], ...(await memberBalance(m)) })))
       if (trip.status === 'UNDER_REVIEW' || trip.status === 'DRAFT') {
         const dep = await db('payments').where({ trip_id: trip.id, purpose: 'DEPOSIT' }).whereIn('status', ['PAID', 'UNDER_REVIEW']).first()
@@ -254,6 +268,7 @@ async function bookingsFor(trip) {
     partner: { id: b.partner_id, firstName: b.partner_name?.split(' ')[0], phone: confirmed ? b.partner_phone : null },
     breakdown: parseJson(b.price_breakdown_json, null),
     cancelReason: b.cancel_reason,
+    partnerNote: b.partner_note,
   }))
 }
 

@@ -1,0 +1,23 @@
+# The free server sleeps when nobody visits, and its timed jobs (deadlines, reminders, the 11 pm
+# "arrived safely" check) sleep with it. This wakes it every hour, and just after 11 pm in Sri Lanka
+# (17:30 UTC). It only opens the public health page. Not needed on a server that never sleeps.
+name: Wake the server for timed jobs
+on:
+  schedule:
+    - cron: '10 * * * *'
+    - cron: '33 17 * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - run: |
+          up() { curl -sS --max-time 90 https://api.tharinduruwantha.dev/api/v1/health | grep -q '"ok":true'; }
+          for i in 1 2 3 4 5 6; do
+            # Awake: stay a little longer than a minute, so the jobs that run every minute have run
+            if up; then sleep 75; up && echo 'The server is awake' && exit 0; fi
+            sleep 15
+          done
+          echo 'The server did not answer'; exit 1

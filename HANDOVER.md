@@ -46,13 +46,15 @@ Switches in *Admin, Settings*: `accounts.auto_approve_match` (0 = staff decide e
 | 6 Creating a trip | Road routes done. Train, bus and walking legs not built |
 | 7, 8 Review, joining, chat | Done. No Translate button |
 | 9 Transport | Rate card, requests and offers done. **Not built:** drivers' own standing rates and special prices, self-drive rental, return seats |
-| 10 Guides and activities | Registration, licence check, listing, booking, reviews done. **Not built:** the guide rate card, extra hours |
+| 10 Guides and activities | Registration, licence check, listing, booking, reviews done. Guides have their own page (`/guides/join`), login (`/login?as=guide`), search (`/guides`), trips to offer on, calendar, a sheet for the day and a note to the group. National and chauffeur guides may offer on any trip, area and site guides only near their place. **Not built:** the guide rate card, extra hours |
 | 11 Food and stays | Listings, availability, booking near each stop done. Day planner done: times from the road, meals, sights, notes, swap, calendar file, print. **Not built:** each person ordering their own dishes, order ahead, rooms plan |
 | 12 Booking and cost split | Done, split equally, with group polls |
 | 13, 14 Paying and payouts | Done with PayHere, bank slips and bank files. Tips not built |
 | 15 Changes, cancellations, disputes | Cancellations, refunds, disputes done. Changing dates or route after booking not built |
-| 16 During the trip | Check-in, SOS, offline trip pass, family link and Arrived safely (11 pm check tells the organiser) done. **Not built:** live location on the family link, telling the emergency contact, shared wallet |
-| 17 Reviews and badges | Done. Public replies not built |
+| 16 During the trip | Check-in, SOS, offline trip pass, family link and Arrived safely (11 pm check tells the organiser) done. **Not built:** live location on the family link, telling the emergency contact, shared wallet. Shared expenses are a notebook: no money moves |
+| 17 Reviews and badges | Done, with badges for 5 and 10 trips and trusted organiser (3 finished trips, rating 4 or more). Public replies not built |
+| Planning (new) | Budget page (`/budget`), shorter order of stops, packing list from the route, who brings what, match with the whole group, CO₂ estimate, share picture and link preview for each trip |
+| Timed jobs | They run inside the server, so they stop when a free server sleeps. `.github/workflows/wake.yml` wakes it every hour. GitHub can start these late and switches them off after 60 days without a change to the code, so a server that never sleeps is the real answer before launch |
 | 18 Advertising | Not built |
 | 19 Admin | Today inbox, reports, CSV downloads done. Away mode and daily email not built |
 | 20 Navigation | Done, with phone tabs and quick search (Ctrl K) |
@@ -73,4 +75,4 @@ Switches in *Admin, Settings*: `accounts.auto_approve_match` (0 = staff decide e
 
 ## Tests
 
-`cd backend && npm test`: 35 tests, all passing. An automatic accessibility check (axe, WCAG 2.2 AA rules) finds no problems on more than 30 pages. The main pages were checked in six colour sets, light and dark. Automatic checks find only part of what a person with a screen reader would. The full sign-up was also run in a real browser with a simulated camera.
+`cd backend && npm test`: 43 tests. `cd frontend && npm test`: 8 tests. GitHub runs both, and builds the website, on every pull request (`.github/workflows/test.yml`). An automatic accessibility check (axe, WCAG 2.2 AA rules) finds no problems on more than 30 pages. The main pages were checked in six colour sets, light and dark. Automatic checks find only part of what a person with a screen reader would. The full sign-up was also run in a real browser with a simulated camera.

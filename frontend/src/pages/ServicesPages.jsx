@@ -5,6 +5,7 @@ import { get } from '../api/client'
 import { Notice, PageLoader } from '../components/form'
 import { btn } from '../components/ui'
 import { rs } from '../lib/format'
+import { tr } from '../i18n/runtime.js'
 import NotFound from './NotFound'
 
 export const KIND = { STAY: ['Stay', BedDouble], FOOD: ['Food', Utensils], GUIDE: ['Guide', Compass], ACTIVITY: ['Activity', Waves] }
@@ -13,7 +14,8 @@ export const GUIDE_TYPE = { NATIONAL: 'SLTDA national guide', CHAUFFEUR: 'SLTDA 
 
 export function ListingPhoto({ l, className = '' }) {
   const Icon = KIND[l.kind][1]
-  return l.photos?.[0] ? <img src={l.photos[0].url ?? l.photos[0]} alt="" loading="lazy" className={`object-cover ${className}`} /> : <span className={`grid place-items-center bg-surface-2 text-muted ${className}`}><Icon className="h-8 w-8" /></span>
+  const [gone, setGone] = useState(false) // the file is missing: show the icon, not a broken picture
+  return l.photos?.[0] && !gone ? <img src={l.photos[0].url ?? l.photos[0]} onError={() => setGone(true)} alt="" loading="lazy" className={`object-cover ${className}`} /> : <span className={`grid place-items-center bg-surface-2 text-muted ${className}`}><Icon className="h-8 w-8" /></span>
 }
 
 export function ListingCard({ l }) {
@@ -74,8 +76,16 @@ export function ListingPage() {
         <div>
           <h1 className="text-[clamp(1.7rem,3.6vw,2.6rem)]">{l.name}</h1>
           <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-muted"><span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4" /> {l.place}</span>{l.rating && <span className="inline-flex items-center gap-1.5"><Star className="h-4 w-4 fill-accent text-accent" /> {Number(l.rating).toFixed(1)} from {l.reviews} reviews</span>}{l.details.guideType && <span className="inline-flex items-center gap-1.5 text-brand"><BadgeCheck className="h-4 w-4" /> {GUIDE_TYPE[l.details.guideType]}</span>}<span className="inline-flex items-center gap-1.5">Hosted by {l.host.firstName}{l.host.verified && <BadgeCheck className="h-4 w-4 text-brand" aria-label="Verified" />}</span></p>
+          {l.kind === 'GUIDE' && (
+            <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-4 border-y border-line py-5">
+              {l.details.years != null && <div><dt className="text-sm text-muted">Guiding for</dt><dd className="text-xl font-bold">{l.details.years === 1 ? '1 year' : `${l.details.years} years`}</dd></div>}
+              {l.details.languages?.length > 0 && <div><dt className="text-sm text-muted">Languages</dt><dd className="text-xl font-bold">{l.details.languages.map(tr).join(', ')}</dd></div>}
+              {l.details.skills?.length > 0 && <div><dt className="text-sm text-muted">Knows best</dt><dd className="text-xl font-bold">{l.details.skills.map(tr).join(', ')}</dd></div>}
+              {l.details.drives && <div><dt className="text-sm text-muted">Vehicle</dt><dd className="text-xl font-bold">Can also drive</dd></div>}
+            </dl>
+          )}
           <p className="mt-6 whitespace-pre-line leading-relaxed">{l.description}</p>
-          {l.details.languages?.length > 0 && <p className="mt-4 text-sm text-muted">Speaks {l.details.languages.join(', ')}</p>}
+          {l.kind !== 'GUIDE' && l.details.languages?.length > 0 && <p className="mt-4 text-sm text-muted">Speaks {l.details.languages.join(', ')}</p>}
           {l.details.bring && <p className="mt-2 text-sm text-muted">Bring: {l.details.bring}</p>}
           {d.reviews.length > 0 && <><h2 className="mt-10 text-xl font-bold">Reviews</h2><ul className="mt-4 space-y-3">{d.reviews.map((r) => <li key={r.id} className="rounded-2xl bg-surface p-5 ring-1 ring-line"><p className="text-sm font-semibold">{r.by} · {Number(r.overall).toFixed(1)} <span className="font-normal text-muted">{r.tag}</span></p>{r.comment && <p className="mt-2">{r.comment}</p>}</li>)}</ul></>}
         </div>

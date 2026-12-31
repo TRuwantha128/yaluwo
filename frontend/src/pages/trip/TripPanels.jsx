@@ -10,7 +10,7 @@ import { rs } from '../../lib/format'
 const Section = ({ id, title, text, children, action }) => (
   <section id={id} className="scroll-mt-28 rounded-3xl bg-surface p-6 ring-1 ring-line">
     <div className="flex flex-wrap items-start justify-between gap-3">
-      <div>
+      <div className="min-w-0 flex-1 basis-48">
         <h2 className="text-xl font-bold tracking-tight">{title}</h2>
         {text && <p className="mt-1 text-sm text-muted">{text}</p>}
       </div>

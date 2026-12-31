@@ -8,6 +8,7 @@ import { useConfig } from '../config/useConfig'
 import { NEXT_MONTHS } from '../lib/format'
 
 const SORTS = {
+  match: (a, b) => (b.match ?? -1) - (a.match ?? -1),
   soonest: (a, b) => (a.startDate || '9999').localeCompare(b.startDate || '9999'),
   newest: (a, b) => String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? '')),
   cheapest: (a, b) => (a.price ?? Infinity) - (b.price ?? Infinity),
@@ -65,6 +66,7 @@ export default function TripsPage() {
           </select>
         </label>
         <select aria-label="Order" value={sort} onChange={(e) => set('sort', e.target.value)} className="h-12 rounded-2xl bg-surface px-4 text-sm font-semibold outline-none">
+          {trips.some((t) => t.match != null) && <option value="match">Best match first</option>}
           <option value="soonest">Soonest first</option>
           <option value="newest">Newest</option>
           <option value="cheapest">Cheapest</option>

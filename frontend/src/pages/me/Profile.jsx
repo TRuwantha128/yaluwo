@@ -6,7 +6,7 @@ import { useConfig } from '../../config/useConfig'
 import { Field, Notice, PageLoader, input, useAction } from '../../components/form'
 import { Avatar, btn } from '../../components/ui'
 
-// The 6-question travel-style quiz (powers the match % on trips)
+// The 6-question travel-style quiz (the match on trips comes from it: backend/src/services/match.js)
 const QUIZ = [
   ['budget', 'Budget', [['SAVER', 'Saver'], ['MID', 'Mid-range'], ['COMFORT', 'Comfort']]],
   ['pace', 'Pace', [['SLOW', 'Slow, lots of rest'], ['BALANCED', 'Balanced'], ['PACKED', 'See everything']]],

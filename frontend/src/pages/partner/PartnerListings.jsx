@@ -7,20 +7,32 @@ import { FilePick, Field, Notice, PageLoader, StatusBadge, input, useAction } fr
 import { btn } from '../../components/ui'
 import { PLACES } from '../../lib/places'
 import { GUIDE_TYPE, KIND, PER } from '../ServicesPages'
+import { GUIDE_LANGUAGES, GUIDE_SKILLS } from '../../lib/guides'
 import PartnerShell from './PartnerShell'
 
 const NEW_ITEM = { STAY: { unit: 'NIGHT', name: '', price: '', capacity: 2, quantity: 1 }, FOOD: { unit: 'PERSON', name: '', price: '', capacity: 1, quantity: 30 }, GUIDE: { unit: 'DAY', name: 'Full day', price: '', capacity: 10, quantity: 1 }, ACTIVITY: { unit: 'PERSON', name: '', price: '', capacity: 1, quantity: 10 } }
 const HINT = { STAY: 'One line for each room type.', FOOD: 'Set menus work best for groups.', GUIDE: 'Your price for a full day, and for one site visit if you do those.', ACTIVITY: 'Per person, or per group for a jeep or boat.' }
 const QTY = { NIGHT: 'Rooms like this', PERSON: 'Places a day', GROUP: 'Groups a day', DAY: 'Groups a day' }
 
+function Chips({ label, all, on, flip }) {
+  return (
+    <fieldset className="sm:col-span-2">
+      <legend className="text-sm font-semibold">{label}</legend>
+      <div className="mt-2 flex flex-wrap gap-2">{all.map((x) => <button key={x} type="button" aria-pressed={on.includes(x)} onClick={() => flip(x)} className={`rounded-full px-3.5 py-2 text-sm font-medium ring-1 ring-inset ${on.includes(x) ? 'bg-ink text-bg ring-ink' : 'ring-line hover:bg-surface-2'}`}>{x}</button>)}</div>
+    </fieldset>
+  )
+}
+
 function Basics({ kinds, listing, onSaved, onCancel }) {
   const start = PLACES.find((p) => listing && Math.abs(p.lat - listing.lat) < 0.001 && Math.abs(p.lng - listing.lng) < 0.001) ?? PLACES.find((p) => p.id === 'kandy') ?? PLACES[0]
-  const [f, setF] = useState({ kind: listing?.kind ?? kinds[0], name: listing?.name ?? '', description: listing?.description ?? '', base: start.id, lat: listing?.lat ?? start.lat, lng: listing?.lng ?? start.lng, guideType: listing?.details.guideType ?? '', languages: listing?.details.languages?.join(', ') ?? '', bring: listing?.details.bring ?? '' })
+  const [f, setF] = useState({ kind: listing?.kind ?? kinds[0], name: listing?.name ?? '', description: listing?.description ?? '', base: start.id, lat: listing?.lat ?? start.lat, lng: listing?.lng ?? start.lng, guideType: listing?.details.guideType ?? '', languages: listing?.details.languages?.join(', ') ?? '', bring: listing?.details.bring ?? '', years: listing?.details.years ?? '', skills: listing?.details.skills ?? [], drives: listing?.details.drives ?? false })
+  const speaks = f.languages.split(',').map((x) => x.trim()).filter(Boolean)
+  const flip = (list, x) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x])
   const a = useAction()
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
   const save = (e) => {
     e.preventDefault()
-    const body = { kind: f.kind, name: f.name, description: f.description, placeName: PLACES.find((p) => p.id === f.base).name, lat: f.lat, lng: f.lng, details: { ...(f.kind === 'GUIDE' && { guideType: f.guideType || undefined }), languages: f.languages.split(',').map((x) => x.trim()).filter(Boolean), bring: f.bring || undefined } }
+    const body = { kind: f.kind, name: f.name, description: f.description, placeName: PLACES.find((p) => p.id === f.base).name, lat: f.lat, lng: f.lng, details: { ...(f.kind === 'GUIDE' && { guideType: f.guideType || undefined, years: f.years === '' ? undefined : Number(f.years), skills: f.skills, drives: f.drives }), languages: f.languages.split(',').map((x) => x.trim()).filter(Boolean), bring: f.bring || undefined } }
     a.run(async () => onSaved((listing ? await put(`/partner/listings/${listing.id}`, body) : await post('/partner/listings', body)).listing))
   }
   const here = () => navigator.geolocation?.getCurrentPosition((p) => setF((x) => ({ ...x, lat: p.coords.latitude, lng: p.coords.longitude })), () => a.setError('Your location could not be read. The town centre is used instead.'))
@@ -34,7 +46,15 @@ function Basics({ kinds, listing, onSaved, onCancel }) {
         <button type="button" onClick={here} className="mt-2 text-sm font-semibold text-brand hover:underline">I am there now: use my exact location</button>
       </Field>
       <Field label="Description" hint="no phone numbers or links" error={a.fields.description} className="sm:col-span-2"><textarea value={f.description} onChange={set('description')} rows={4} maxLength={2000} className={`${input} h-auto py-3`} /></Field>
-      {['GUIDE', 'ACTIVITY'].includes(f.kind) && <Field label="Languages" hint="separate with commas"><input value={f.languages} onChange={set('languages')} className={input} placeholder="English, Sinhala" /></Field>}
+      {f.kind === 'GUIDE' && (
+        <>
+          <Chips label="Languages you guide in" all={GUIDE_LANGUAGES} on={speaks} flip={(x) => setF({ ...f, languages: flip(speaks, x).join(', ') })} />
+          <Chips label="What you know best" all={GUIDE_SKILLS} on={f.skills} flip={(x) => setF({ ...f, skills: flip(f.skills, x) })} />
+          <Field label="Years as a guide"><input type="number" min={0} max={60} value={f.years} onChange={set('years')} className={input} /></Field>
+          <label className="flex items-center gap-3 self-end pb-3 font-semibold"><input type="checkbox" checked={f.drives} onChange={(e) => setF({ ...f, drives: e.target.checked })} className="h-5 w-5 accent-[var(--brand)]" /> <span>I can also drive the group</span></label>
+        </>
+      )}
+      {f.kind === 'ACTIVITY' && <Field label="Languages" hint="separate with commas"><input value={f.languages} onChange={set('languages')} className={input} placeholder="English, Sinhala" /></Field>}
       {f.kind === 'ACTIVITY' && <Field label="What to bring"><input value={f.bring} onChange={set('bring')} className={input} placeholder="Towel, sunscreen" /></Field>}
       {a.error && <Notice tone="danger" className="sm:col-span-2">{a.error}</Notice>}
       <div className="flex gap-2 sm:col-span-2"><button type="button" onClick={onCancel} className={btn.ghost}>Cancel</button><button disabled={a.busy} className={btn.primary}>{a.busy && <Loader2 className="h-4 w-4 animate-spin" />} Save</button></div>

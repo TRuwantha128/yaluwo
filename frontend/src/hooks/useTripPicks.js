@@ -73,6 +73,8 @@ export const tripPicks = {
     ;[next[i], next[i + dir]] = [next[i + dir], next[i]]
     write(next)
   },
+  // The same places in another order; the first stop never has nights
+  reorder: (keys) => write(keys.map((k) => picks.find((x) => x.key === k)).filter(Boolean)),
   add: (p) => {
     if (!picks.some((x) => x.key === pickKey(p))) write([...picks, toPick(p)])
   },
@@ -89,7 +91,7 @@ export function useTripPicks() {
 
 // Trip stops (the shape CreateTrip uses) from the picks
 export const picksToStops = (list) =>
-  list.map((p, i) => ({ name: p.name, lat: p.lat, lng: p.lng, placeId: p.placeId, kind: p.kind, nights: i === 0 ? 0 : (p.nights ?? 1) }))
+  list.map((p, i) => ({ name: p.name, lat: p.lat, lng: p.lng, placeId: p.placeId, placeRef: p.id ?? null, kind: p.kind, nights: i === 0 ? 0 : (p.nights ?? 1) }))
 
 // Which places are already chosen, for buttons in long lists
 export function usePickedKeys() {

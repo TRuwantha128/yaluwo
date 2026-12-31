@@ -1,3 +1,10 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/trips/:code(YLW-[0-9]+-[0-9]+)",
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|LinkedInBot|Slackbot|Discordbot|Viber|SkypeUriPreview|Pinterest).*" }],
+      "destination": "/api/share?code=:code"
+    },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
 }

@@ -1,11 +1,20 @@
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthProvider'
-import { CalendarDays, Car, Gauge, HandCoins, Inbox, LayoutList, Send } from 'lucide-react'
+import { isGuide } from '../../lib/guides'
+import { CalendarDays, Car, IdCard, Gauge, HandCoins, Inbox, LayoutList, Send } from 'lucide-react'
 
 const HOST_TABS = [
   ['/partner', 'Dashboard', Gauge],
   ['/partner/requests', 'Requests', Inbox],
   ['/partner/listings', 'Listings', LayoutList],
+  ['/partner/earnings', 'Earnings', HandCoins],
+]
+const GUIDE_TABS = [
+  ['/partner', 'Dashboard', Gauge],
+  ['/partner/requests', 'Requests', Inbox],
+  ['/partner/guide-trips', 'Trips to guide', Send],
+  ['/partner/guide-calendar', 'Calendar', CalendarDays],
+  ['/partner/listings', 'My profile', IdCard],
   ['/partner/earnings', 'Earnings', HandCoins],
 ]
 const TABS = [
@@ -19,7 +28,7 @@ const TABS = [
 
 export default function PartnerShell({ title, text, children, action }) {
   const { user } = useAuth()
-  const tabs = user.roles.some((r) => ['DRIVER', 'FLEET'].includes(r)) ? TABS : HOST_TABS
+  const tabs = user.roles.some((r) => ['DRIVER', 'FLEET'].includes(r)) ? TABS : isGuide(user) ? GUIDE_TABS : HOST_TABS
   return (
     <div className="wrap pb-16 pt-24">
       <nav className="scrollbar-none -mx-4 flex gap-1 overflow-x-auto px-4 pb-2" aria-label="Partner menu">
