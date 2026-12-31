@@ -30,11 +30,11 @@ export function SectionTitle({ title, text, className = '' }) {
 }
 
 // The suitcase from the logo and the name beside it
-export function Logo({ size = 'h-9' }) {
+export function Logo({ size = 'h-9', word = '' }) {
   return (
     <Link to="/" className="flex shrink-0 items-center gap-2" aria-label="Yaluwo home">
       <span className="rounded-lg dark:bg-white dark:px-1 dark:py-0.5"><img src="/brand/mark.png" alt="" className={`${size} w-auto max-w-none`} /></span>
-      <span className="text-[1.4rem] font-bold tracking-[-0.045em] [font-stretch:112%]">Yaluwo</span>
+      <span className={`text-[1.4rem] font-bold tracking-[-0.045em] [font-stretch:112%] ${word}`}>Yaluwo</span>
     </Link>
   )
 }

@@ -67,6 +67,8 @@ export const env = {
   // Automatic face and card check. It needs about 350 MB of memory for a few seconds:
   // set IDENTITY_CHECK=off on a server smaller than 1 GB, and staff compare every ID by eye.
   identityCheck: process.env.IDENTITY_CHECK !== 'off',
+  // The address that may create the one owner admin at /admin/setup (only while there is no owner)
+  ownerEmail: (process.env.OWNER_EMAIL ?? '').trim().toLowerCase(),
   payhere: {
     mode: process.env.PAYHERE_MODE ?? 'simulate', // simulate | sandbox | live
     merchantId: process.env.PAYHERE_MERCHANT_ID || (process.env.PAYHERE_MODE === 'live' ? '' : 'SIM-MERCHANT'),

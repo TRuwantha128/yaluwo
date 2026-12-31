@@ -237,6 +237,54 @@ test('during the trip: Ongoing at midnight, check-in, fuel advance, SOS', async 
   ok(await call('post', `/admin/sos/${today.items[0].id}/handled`, admin.token))
 })
 
+test('the group: polls, day plan, family link, arrived safely at 11 pm', async () => {
+  // Polls: only the organiser asks, members vote once and may change it
+  const q = { question: 'Where do we eat on day 2?', options: ['Rice and curry', 'Seafood'] }
+  assert.equal((await call('post', `/trips/${tripCode}/polls`, joiners[0].token).send(q)).status, 403)
+  assert.equal((await call('get', `/trips/${tripCode}/polls`, driver.token)).status, 403)
+  assert.equal((await call('post', `/trips/${tripCode}/polls`, organiser.token).send({ ...q, options: ['Same', 'same'] })).status, 400)
+  const poll = ok(await call('post', `/trips/${tripCode}/polls`, organiser.token).send(q), 201).polls[0]
+  ok(await call('post', `/polls/${poll.id}/vote`, joiners[0].token).send({ option: 0 }))
+  const voted = ok(await call('post', `/polls/${poll.id}/vote`, joiners[0].token).send({ option: 1 })).polls[0]
+  assert.deepEqual([voted.votes, voted.myVote, voted.options[1].votes], [1, 1, 1])
+  assert.equal((await call('post', `/polls/${poll.id}/vote`, joiners[1].token).send({ option: 3 })).status, 400)
+  ok(await call('post', `/polls/${poll.id}/close`, organiser.token))
+  assert.equal((await call('post', `/polls/${poll.id}/vote`, joiners[1].token).send({ option: 0 })).status, 409)
+
+  // Day plan: the organiser changes it, everyone sees it
+  const plan = { start: '07:30', meals: { breakfast: true, lunch: true, dinner: false }, skip: ['ella-rock'], notes: { 2: 'Tea factory first' } }
+  assert.equal((await call('put', `/trips/${tripCode}/day-plan`, joiners[0].token).send(plan)).status, 403)
+  ok(await call('put', `/trips/${tripCode}/day-plan`, organiser.token).send(plan))
+  assert.deepEqual(ok(await call('get', `/trips/${tripCode}`, joiners[0].token)).trip.dayPlan, plan)
+
+  // Family link: no login, own news only, and an old link stops when a new one is made
+  const first = ok(await call('post', `/trips/${tripCode}/share`, joiners[0].token), 201).link.split('/').pop()
+  const second = ok(await call('post', `/trips/${tripCode}/share`, joiners[0].token), 201).link.split('/').pop()
+  assert.equal((await call('get', `/follow/${first}`)).status, 404)
+  ok(await call('post', `/trips/${tripCode}/arrived`, joiners[0].token))
+  ok(await call('post', `/trips/${tripCode}/arrived`, joiners[0].token)) // twice is fine
+  const follow = ok(await call('get', `/follow/${second}`))
+  assert.equal(follow.arrived.length, 1)
+  assert.ok(follow.vehicle.plate)
+  const text = JSON.stringify(follow)
+  for (const p of [organiser, joiners[1], joiners[2]]) assert.ok(!text.includes(p.email ?? '@example'), 'nobody else is named')
+  assert.ok(!/\+94|share_amount|amount/.test(text), 'no phone numbers or money')
+
+  // 11 pm: the organiser hears once about those who did not tap
+  const at = new Date(`${colomboDate()}T23:05:00+05:30`)
+  setClock(() => at)
+  await runJobs()
+  await runJobs()
+  const notes = await db('notifications').where({ type: 'NOT_ARRIVED' })
+  assert.equal(notes.length, 1)
+  assert.equal(String(notes[0].user_id), String((await db('trips').where({ code: tripCode }).first()).organiser_id))
+  moveClock(0)
+
+  // Taking the link back
+  ok(await call('delete', `/trips/${tripCode}/share`, joiners[0].token))
+  assert.equal((await call('get', `/follow/${second}`)).status, 404)
+})
+
 test('after the trip: Completed, blind reviews, payouts Ready, released and paid, Closed', async () => {
   moveClock(3)
   await runJobs()

@@ -98,17 +98,17 @@ export function AdminStaff() {
 }
 
 // The page behind the invitation link
-export function StaffJoin() {
+export function StaffJoin({ base = '/staff-join' }) {
   const { token } = useParams()
   const navigate = useNavigate()
   const [d, setD] = useState(null)
-  const [f, setF] = useState({ phone: '', password: '', confirm: '', code: '' })
+  const [f, setF] = useState({ name: '', phone: '', password: '', confirm: '', code: '' })
   const [codes, setCodes] = useState(null)
   const a = useAction()
-  useEffect(() => { a.run(async () => setD(await get(`/staff-join/${token}`))) }, [token])
+  useEffect(() => { a.run(async () => setD(await get(`${base}/${token}`))) }, [token])
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
   return (
-    <div className="grid min-h-screen place-items-center bg-bg px-4 py-10">
+    <main className="grid min-h-screen place-items-center bg-bg px-4 py-10">
       <div className="w-full max-w-md rounded-3xl bg-surface p-8 shadow-xl ring-1 ring-line">
         <Logo />
         {codes ? (
@@ -119,9 +119,10 @@ export function StaffJoin() {
             <button onClick={() => navigate('/admin/login')} className={`${btn.primary} mt-6 w-full`}>I saved them. Log in</button>
           </>
         ) : !d ? (a.error ? <Notice tone="danger" className="mt-6">{a.error}</Notice> : <PageLoader />) : (
-          <form onSubmit={(e) => { e.preventDefault(); a.run(async () => setCodes((await post(`/staff-join/${token}`, f)).backupCodes)) }} className="mt-6 space-y-4">
-            <h1 className="text-2xl font-bold">Welcome, {d.name.split(' ')[0]}</h1>
+          <form onSubmit={(e) => { e.preventDefault(); a.run(async () => setCodes((await post(`${base}/${token}`, f)).backupCodes)) }} className="mt-6 space-y-4">
+            <h1 className="text-2xl font-bold">{d.owner ? 'Create the owner account' : `Welcome, ${d.name.split(' ')[0]}`}</h1>
             <p className="text-sm text-muted">{d.email}</p>
+            {d.owner && <Field label="Full name" error={a.fields.name}><input value={f.name} onChange={set('name')} autoComplete="name" className={input} /></Field>}
             <Field label="Mobile number" error={a.fields.phone}><input type="tel" value={f.phone} onChange={set('phone')} placeholder="077 123 4567" className={input} /></Field>
             <Field label="Password" hint={`at least ${d.minPassword} characters`} error={a.fields.password}><input type="password" autoComplete="new-password" value={f.password} onChange={set('password')} className={input} /></Field>
             <Field label="Type it again" error={a.fields.confirm}><input type="password" autoComplete="new-password" value={f.confirm} onChange={set('confirm')} className={input} /></Field>
@@ -131,11 +132,35 @@ export function StaffJoin() {
             </div>
             <Field label="6-digit code from the app" error={a.fields.code}><input inputMode="numeric" value={f.code} onChange={set('code')} className={`${input} text-center tracking-[0.4em]`} /></Field>
             {a.error && <Notice tone="danger">{a.error}</Notice>}
-            <button disabled={a.busy || f.code.length < 6} className={`${btn.primary} w-full`}>{a.busy && <Loader2 className="h-4 w-4 animate-spin" />} Join the team</button>
+            <button disabled={a.busy || f.code.length < 6} className={`${btn.primary} w-full`}>{a.busy && <Loader2 className="h-4 w-4 animate-spin" />} {d.owner ? 'Create the owner account' : 'Join the team'}</button>
           </form>
         )}
       </div>
-    </div>
+    </main>
+  )
+}
+
+// /admin/setup: open only while the site has no owner (see backend/src/routes/admin/setup.js)
+export function OwnerSetup() {
+  const [open, setOpen] = useState(null)
+  const [sent, setSent] = useState(false)
+  const a = useAction()
+  useEffect(() => { get('/owner-setup').then(() => setOpen(true)).catch(() => setOpen(false)) }, [])
+  if (open === null) return <PageLoader />
+  return (
+    <main className="grid min-h-screen place-items-center bg-bg px-4 py-10">
+      <div className="w-full max-w-md rounded-3xl bg-surface p-8 ring-1 ring-line">
+        <Logo />
+        <h1 className="mt-6 text-2xl">{open ? 'First-time setup' : 'Setup is closed'}</h1>
+        {!open ? <p className="mt-3 text-muted">The owner account exists already, or setup is not switched on. <Link to="/admin/login" className="font-semibold text-brand underline underline-offset-4">Log in</Link></p> : sent ? <Notice tone="success" className="mt-5">A link is on its way to the owner's email. It lasts one hour. Check the spam folder too.</Notice> : (
+          <>
+            <p className="mt-3 text-muted">This site has no owner yet. We email a link to the address set on the server. Have your phone ready with Google Authenticator or a similar app.</p>
+            {a.error && <Notice tone="danger" className="mt-4">{a.error}</Notice>}
+            <button disabled={a.busy} onClick={() => a.run(async () => { await post('/owner-setup'); setSent(true) })} className={`${btn.primary} mt-6 w-full`}>Email me the link</button>
+          </>
+        )}
+      </div>
+    </main>
   )
 }
 

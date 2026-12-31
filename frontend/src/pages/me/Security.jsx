@@ -91,7 +91,7 @@ function YourData() {
         <div className="mt-4 rounded-2xl bg-surface-2 p-4">
           <p className="font-semibold">Close your account for good?</p>
           <p className="mt-1 text-sm text-muted">Your login, profile, quiz and contacts are removed now. Payment records stay without your name. Your ID photos are deleted automatically later. This cannot be undone.</p>
-          <div className="mt-3 flex flex-wrap gap-2"><button onClick={() => setClosing(false)} className={btn.ghost}>Keep my account</button><button disabled={a.busy} onClick={() => a.run(async () => { await post('/me/close-account'); await logout(); navigate('/') })} className="inline-flex items-center gap-2 rounded-2xl bg-danger px-6 py-3 font-semibold text-white">Close it for good</button></div>
+          <div className="mt-3 flex flex-wrap gap-2"><button onClick={() => setClosing(false)} className={btn.ghost}>Keep my account</button><button disabled={a.busy} onClick={() => a.run(async () => { await post('/me/close-account'); await logout(); navigate('/') })} className="inline-flex items-center gap-2 rounded-2xl bg-danger px-6 py-3 font-semibold text-white dark:text-black">Close it for good</button></div>
         </div>
       )}
       {a.error && <Notice tone="danger" className="mt-3">{a.error}</Notice>}

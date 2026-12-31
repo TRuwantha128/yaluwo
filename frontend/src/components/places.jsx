@@ -25,12 +25,12 @@ export function Photo({ photo, alt = '', large = false, className = '', eager = 
 }
 
 // Cover photo of a place, or its illustration if it has no photos yet
-export function PlaceCover({ place, large = false, className = '', eager = false }) {
+export function PlaceCover({ place, large = false, className = '', eager = false, alt = place.name }) {
   const photo = coverOf(place)
-  if (!photo) return <Cover kind={place.kind} alt={place.name} className={className} />
+  if (!photo) return <Cover kind={place.kind} alt={alt} className={className} />
   return (
     <div className="absolute inset-0 overflow-hidden" style={{ backgroundColor: photo.c }}>
-      <Photo photo={photo} alt={place.name} large={large} eager={eager} className={className} />
+      <Photo photo={photo} alt={alt} large={large} eager={eager} className={className} />
     </div>
   )
 }
@@ -54,7 +54,7 @@ export function PickButton({ place, size = 'md', className = '', label = 'Add' }
         tripPicks.toggle(place)
       }}
       aria-pressed={picked}
-      aria-label={picked ? `Remove ${place.name} from your trip` : `Add ${place.name} to your trip`}
+      aria-label={picked ? `Added: ${place.name}. Press to remove` : `${label}: ${place.name}`}
       className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full font-semibold shadow-sm transition ${
         small ? 'h-9 px-3 text-xs' : 'h-11 px-5 text-sm'
       } ${picked ? 'bg-accent text-on-accent' : 'bg-white text-night hover:bg-[#f0f4f5]'} ${className}`}
@@ -73,7 +73,7 @@ export function PlaceCard({ place, showDistrict = false, onHover }) {
     <article onMouseEnter={() => onHover?.(place.id)} onMouseLeave={() => onHover?.(null)} className="group relative">
       <Link to={placeUrl(place)} className="block">
         <div className={`relative aspect-[4/3] overflow-hidden rounded-3xl ${picked ? 'outline-3 outline-offset-2 outline-accent' : ''}`}>
-          <PlaceCover place={place} />
+          <PlaceCover place={place} alt="" />
           {count === 0 && <span className="absolute bottom-3 left-3 rounded-full bg-white px-3 py-1 text-sm font-medium text-night">No photo yet</span>}
         </div>
         <h3 className="mt-3.5 text-lg font-bold leading-snug group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">{place.name}</h3>

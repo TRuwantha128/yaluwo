@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
+import { useTheme } from '../theme/ThemeProvider'
 
 // A real, zoomable map of Sri Lanka with no API key: OpenStreetMap data drawn by MapLibre,
 // tiles from OpenFreeMap. It shows numbered stops, the road line between them, and a
@@ -21,6 +22,9 @@ export default function LiveMap({ stops = [], line = null, places = [], picked =
   const placeMarkers = useRef(new Map())
   const click = useRef(onPlaceClick)
   click.current = onPlaceClick
+  const { theme } = useTheme()
+  const colour = useRef(theme.line)
+  colour.current = theme.line
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)
 
@@ -49,7 +53,7 @@ export default function LiveMap({ stops = [], line = null, places = [], picked =
     m.on('load', () => {
       m.addSource('route', { type: 'geojson', data: emptyLine })
       m.addLayer({ id: 'route-casing', type: 'line', source: 'route', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 9, 'line-opacity': 0.9 } })
-      m.addLayer({ id: 'route', type: 'line', source: 'route', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#006580', 'line-width': 5 } })
+      m.addLayer({ id: 'route', type: 'line', source: 'route', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': colour.current, 'line-width': 5 } })
       setReady(true)
     })
     const ro = new ResizeObserver(() => m.resize())
@@ -62,6 +66,11 @@ export default function LiveMap({ stops = [], line = null, places = [], picked =
     // the map is created once; later changes go through the effects below
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // ----- the road follows the chosen colours -----
+  useEffect(() => {
+    if (ready) map.current?.setPaintProperty('route', 'line-color', theme.line)
+  }, [theme.line, ready])
 
   // ----- photo pins -----
   useEffect(() => {

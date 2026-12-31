@@ -61,7 +61,7 @@ export default function DistrictPage() {
                 className={`group relative overflow-hidden rounded-3xl ${n === 0 && mosaic.length >= 3 ? 'md:row-span-2' : ''} ${n > 0 ? 'hidden md:block' : ''}`}
                 style={{ backgroundColor: coverOf(p).c }}
               >
-                <Photo photo={coverOf(p)} alt={p.name} large={n === 0} eager={n === 0} />
+                <Photo photo={coverOf(p)} alt="" large={n === 0} eager={n === 0} />
                 <span className="absolute bottom-3 left-3 rounded-full bg-black/45 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">{p.name}</span>
               </Link>
             ))}
@@ -117,13 +117,13 @@ export default function DistrictPage() {
         </section>
 
         <nav className="mt-16 flex items-center justify-between gap-4 border-t border-line pt-6">
-          <Link to={districtUrl(prev.id)} className="group flex items-center gap-2 font-semibold">
+          <Link to={districtUrl(prev.id)} className="group flex min-w-0 items-center gap-2 font-semibold">
             <ArrowLeft className="h-4 w-4 transition group-hover:-translate-x-1" /> {prev.name}
           </Link>
           <Link to="/places" className="text-sm font-semibold text-muted hover:text-ink">
             All districts
           </Link>
-          <Link to={districtUrl(next.id)} className="group flex items-center gap-2 font-semibold">
+          <Link to={districtUrl(next.id)} className="group flex min-w-0 items-center gap-2 font-semibold">
             {next.name} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
           </Link>
         </nav>

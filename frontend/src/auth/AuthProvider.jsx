@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { io } from 'socket.io-client'
 import { API_ORIGIN, auth, get, onStepUpNeeded, post, refresh, restoreSession } from '../api/client'
+import { clearPasses } from '../lib/pass'
 import StepUpDialog from './StepUpDialog'
 
 const AuthContext = createContext(null)
@@ -77,6 +78,7 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(async () => {
     await post('/auth/logout').catch(() => null)
+    clearPasses()
     auth.set(null)
     setUser(null)
   }, [])

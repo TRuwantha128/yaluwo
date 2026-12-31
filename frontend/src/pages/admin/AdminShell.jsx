@@ -5,6 +5,7 @@ import { get } from '../../api/client'
 import { useAuth, useLive } from '../../auth/AuthProvider'
 import { useConfig } from '../../config/useConfig'
 import { Logo } from '../../components/ui'
+import DisplayMenu from '../../theme/DisplayMenu'
 import { LoginForm } from '../auth/Login'
 
 const NAV = [
@@ -35,11 +36,11 @@ export default function AdminShell({ children }) {
   const total = (kinds) => (kinds ? kinds.reduce((s, k) => s + (counts[k] ?? 0), 0) : Object.values(counts).reduce((s, n) => s + n, 0))
 
   return (
-    <div className="min-h-screen bg-bg lg:grid lg:grid-cols-[260px_1fr]">
+    <div className="min-h-screen bg-bg [&_.admin-display>div]:sm:left-0 [&_.admin-display>div]:sm:right-auto lg:grid lg:grid-cols-[260px_1fr]">
       <aside className="border-b border-line bg-surface lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-r">
         <div className="flex items-center justify-between px-5 py-4">
           <Logo />
-          <span className="rounded-full bg-ink px-2 py-0.5 text-[10px] font-bold text-bg">Admin</span>
+          <span className="flex items-center gap-1"><span className="rounded-full bg-ink px-2.5 py-1 text-xs font-bold text-bg">{user.isOwner ? 'Owner' : 'Staff'}</span><DisplayMenu className="admin-display" /></span>
         </div>
         <nav className="scrollbar-none flex gap-1 overflow-x-auto px-3 pb-3 lg:block lg:space-y-0.5 lg:overflow-visible">
           {NAV.filter((n) => !n[4] || user.isOwner || n.slice(4).some((p) => user.permissions.includes(p))).map(([to, label, Icon, kinds]) => {
@@ -72,14 +73,14 @@ export default function AdminShell({ children }) {
 
 export function AdminLogin() {
   return (
-    <div className="grid min-h-screen place-items-center bg-bg px-4">
+    <main className="grid min-h-screen place-items-center bg-bg px-4">
       <div className="w-full max-w-sm rounded-3xl bg-surface p-8 shadow-xl ring-1 ring-line">
         <Logo />
         <h1 className="mt-6 text-2xl font-bold tracking-tight">Yaluwo team</h1>
         <p className="mt-1 text-sm text-muted">Password and authenticator code. Sessions end after 30 minutes idle.</p>
         <div className="mt-6"><LoginForm admin /></div>
       </div>
-    </div>
+    </main>
   )
 }
 

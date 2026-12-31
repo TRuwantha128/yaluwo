@@ -11,6 +11,8 @@ import { Notice, PageLoader, StatusBadge, input, useAction } from '../../compone
 import { Cover, btn } from '../../components/ui'
 import { dateRange, googleMapsRouteUrl, rs, stopDates, tripDays } from '../../lib/format'
 import NotFound from '../NotFound'
+import DayPlanner from '../../components/DayPlan'
+import { PollsPanel, TakeAlongPanel } from './GroupPanels'
 import ServicesPanel from './ServicesPanel'
 import { PayPanel } from './TripMoney'
 import { BookingPanel, DisputePanel, DuringTripPanel, JoinPanel, MembersPanel, PaymentStatusPanel, PersonChip, RequestsPanel, ReviewPanel, Section } from './TripPanels'
@@ -163,8 +165,8 @@ export default function TripPage() {
         {trip.status === 'CANCELLED' && <Notice tone="danger" className="mt-6">This trip was cancelled{trip.cancelReason ? `: ${trip.cancelReason}` : '.'} Anything paid is refunded.</Notice>}
         {trip.rejectedReason && trip.status === 'DRAFT' && <Notice tone="warning" className="mt-6">Yaluwo asked for changes: {trip.rejectedReason}</Notice>}
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-[1.35fr_1fr]">
-          <div className="space-y-6">
+        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[1.35fr_1fr]">
+          <div className="min-w-0 space-y-6">
             {role === 'ORGANISER' && <OrganiserBar trip={trip} reload={reload} />}
             {role === 'ORGANISER' && <RequestsPanel trip={trip} reload={reload} />}
             <JoinPanel trip={trip} user={user} reload={reload} />
@@ -173,6 +175,7 @@ export default function TripPage() {
             {inside && ['BOOKING', 'PAYMENT_DUE', 'CONFIRMED', 'ONGOING', 'COMPLETED'].includes(trip.status) && <ServicesPanel trip={trip} reload={reload} />}
             {role === 'ORGANISER' && <PaymentStatusPanel trip={trip} reload={reload} />}
             {(inside || role === 'PARTNER') && role !== 'ADMIN' && <DuringTripPanel trip={trip} reload={reload} />}
+            {inside && role !== 'ADMIN' && <PollsPanel trip={trip} />}
             {inside && <ReviewPanel trip={trip} />}
 
             <Section title="Route" action={<a href={googleMapsRouteUrl(trip.stops)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline"><MapPinned className="h-4 w-4" /> Open in Google Maps</a>}>
@@ -190,11 +193,12 @@ export default function TripPage() {
                 ))}
               </ol>
             </Section>
+            {trip.stops.length > 1 && <Section title="Day by day"><DayPlanner key={JSON.stringify(trip.dayPlan)} trip={trip} canEdit={role === 'ORGANISER' && !['COMPLETED', 'CLOSED', 'CANCELLED'].includes(trip.status)} /></Section>}
             {trip.description && <Section title="About this trip"><p className="whitespace-pre-wrap">{trip.description}</p></Section>}
             {inside && <DisputePanel trip={trip} />}
           </div>
 
-          <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+          <aside className="min-w-0 space-y-6 lg:sticky lg:top-24 lg:self-start">
             <div className="rounded-3xl bg-surface p-6 ring-1 ring-line">
               {trip.price && <p className="text-sm text-muted">Estimated per person<span className="block text-3xl font-bold tracking-tight text-ink">{rs(trip.price)}</span><span className="text-xs">transport share and booking fee; stays and food extra</span></p>}
               <div className="mt-5 border-t border-line pt-5"><PersonChip p={trip.organiser} sub={`Organiser${trip.organiser.tripsCompleted ? ` · ${trip.organiser.tripsCompleted} trips` : ''}`} /></div>
@@ -205,6 +209,7 @@ export default function TripPage() {
               </div>
               {role === 'MEMBER' && <div className="mt-4 border-t border-line pt-4"><MemberBar trip={trip} reload={reload} /></div>}
             </div>
+            {inside && role !== 'ADMIN' && <TakeAlongPanel trip={trip} />}
             <MembersPanel trip={trip} reload={reload} />
             {inside && trip.threadId && (
               <div>

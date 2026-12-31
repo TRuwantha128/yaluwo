@@ -11,7 +11,8 @@ Checked against *Platform Workflow v3*. Setup steps are in `README.md`.
 5. **A permanent disk** for `STORAGE_DIR`. Without one, ID photos and slips disappear at every restart.
 6. **Back up the database**, then deploy. Migration 007 runs by itself when the API starts and only adds tables and columns.
 7. **Everyone with an account** enters a code at their next login.
-8. Invite staff: *Admin, Staff*. Test one real NIC of each kind (old and new) with your own phones.
+8. **Create the owner admin**: set `OWNER_EMAIL` on the server, then open `/admin/setup`. It closes for good once the owner exists.
+9. Invite staff: *Admin, Staff*. Test one real NIC of each kind (old and new) with your own phones.
 
 ## How login and ID checks work now
 
@@ -46,15 +47,16 @@ Switches in *Admin, Settings*: `accounts.auto_approve_match` (0 = staff decide e
 | 7, 8 Review, joining, chat | Done. No Translate button |
 | 9 Transport | Rate card, requests and offers done. **Not built:** drivers' own standing rates and special prices, self-drive rental, return seats |
 | 10 Guides and activities | Registration, licence check, listing, booking, reviews done. **Not built:** the guide rate card, extra hours |
-| 11 Food and stays | Listings, availability, booking near each stop done. **Not built:** day planner timeline, each person ordering their own dishes, order ahead, rooms plan |
-| 12 Booking and cost split | Done, split equally. Group polls not built |
+| 11 Food and stays | Listings, availability, booking near each stop done. Day planner done: times from the road, meals, sights, notes, swap, calendar file, print. **Not built:** each person ordering their own dishes, order ahead, rooms plan |
+| 12 Booking and cost split | Done, split equally, with group polls |
 | 13, 14 Paying and payouts | Done with PayHere, bank slips and bank files. Tips not built |
 | 15 Changes, cancellations, disputes | Cancellations, refunds, disputes done. Changing dates or route after booking not built |
-| 16 During the trip | Check-in and SOS done. **Not built:** offline trip pass, share my trip, arrived safely, shared wallet |
+| 16 During the trip | Check-in, SOS, offline trip pass, family link and Arrived safely (11 pm check tells the organiser) done. **Not built:** live location on the family link, telling the emergency contact, shared wallet |
 | 17 Reviews and badges | Done. Public replies not built |
 | 18 Advertising | Not built |
 | 19 Admin | Today inbox, reports, CSV downloads done. Away mode and daily email not built |
-| 20 Navigation | Done, with phone tabs |
+| 20 Navigation | Done, with phone tabs and quick search (Ctrl K) |
+| Colours and reading (new) | Six colour sets, light and dark, text size, contrast, less movement. The choice is kept on the device |
 | 21 Languages and channels | English, in-app, email, SMS done. **Not built:** Sinhala, Tamil, web push, WhatsApp |
 | 22 Help and support | Done |
 | Helper (new) | "Ask Yaluwo" on every page: place facts, best months, weather, routes, road distance and price, open trips, the person's own trips and ID, help pages, emergency numbers. Free, no key. Add `GEMINI_API_KEY` (free plan) on Render for open questions and Sinhala or Tamil |
@@ -71,4 +73,4 @@ Switches in *Admin, Settings*: `accounts.auto_approve_match` (0 = staff decide e
 
 ## Tests
 
-`cd backend && npm test`: 30 tests, all passing. The full sign-up was also run in a real browser with a simulated camera.
+`cd backend && npm test`: 35 tests, all passing. An automatic accessibility check (axe, WCAG 2.2 AA rules) finds no problems on more than 30 pages. The main pages were checked in six colour sets, light and dark. Automatic checks find only part of what a person with a screen reader would. The full sign-up was also run in a real browser with a simulated camera.

@@ -1,0 +1,39 @@
+# Showing Yaluwo in 8 minutes
+
+For a competition or an exam. Practise it twice. Open the site one minute early: the free server sleeps and needs up to a minute to wake.
+
+## The story
+
+"In Sri Lanka a van costs the same with 2 people or 8. Yaluwo fills the seats with people who have proved who they are, and each person pays only their own share."
+
+## What to show
+
+| Minute | Do this | Say this |
+|---|---|---|
+| 1 | Home page: type *quiet beaches in the east* | "The page is a question, and the photos are the answer." |
+| 2 | Ask *5 days, hills and one beach*, then *How much for 4 people?*, then *Show on the map* | "It plans from our own places and real road distances. It needs no paid AI service." |
+| 3 | Open *See it day by day* | "It works out where the group is at each hour, so lunch is on the road, not back in the hotel." |
+| 4 | Sign up: the email code, then the camera | "Real codes, and the camera takes the photos itself, with the head turned both ways." |
+| 5 | Admin: Verifications, then Staff | "The computer never rejects anyone. A person decides, and staff see only the screens for their role." |
+| 6 | A trip page: poll, day plan, trip pass, family link | "Turn off the internet: the pass still opens." |
+| 7 | The palette button: change the colour, then the text size | "One choice changes every page. All six colour sets pass the contrast rule." |
+| 8 | Audit log and Growth and money | "Every staff action is recorded." |
+
+## How it is built, in one minute
+
+- **Website:** React and Vite, on Vercel. **Server:** Node and Express, on Render. **Database:** PostgreSQL, on Neon.
+- The website never talks to the database. It asks the server, and the server checks who is asking every time.
+- Every price and deadline is a setting with a history, not a number in the code.
+- Deadlines run by themselves: a job each minute closes unanswered requests and unpaid seats.
+
+## Questions you may get
+
+- **How do you match a face?** A neural network turns each face into 128 numbers. Two photos of one person give close numbers. It runs on our own server, and only the result is kept. On the free server it is switched off, and staff compare by eye.
+- **What if someone uses a photo of a photo?** The head must turn left and right. It does not stop a good deepfake, and we say so.
+- **Where are ID numbers kept?** Encrypted (AES-256-GCM). After sending it, a person sees only the last digits of their own.
+- **What stops someone taking the money and leaving?** Travellers pay Yaluwo, and the driver is paid after the trip.
+- **Is Ask Yaluwo an AI?** It reads the sentence with rules and answers from our own data, so it cannot invent a place. A language model can be added with one key.
+- **What is not finished?** Be honest: `HANDOVER.md` has the list. Payments are in test mode.
+
+Read `backend/src/services/pricing.js`, `backend/src/routes/auth.js` and `frontend/src/helper/planner.js` before you present. They are short, and they are the parts people ask about.
+If your exam or competition has rules about help from AI tools, follow them and say what help you had.

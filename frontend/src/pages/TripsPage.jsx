@@ -46,7 +46,7 @@ export default function TripsPage() {
       <div className="grid gap-2 rounded-3xl bg-surface-2 p-2 md:grid-cols-[1.5fr_1fr_auto]">
         <label className="flex items-center gap-3 rounded-2xl bg-surface px-4">
           <Search className="h-5 w-5 text-muted" />
-          <input value={place} onChange={(e) => set('place', e.target.value)} placeholder="Ella, Kandy, Mirissa…" className="h-12 w-full bg-transparent text-sm font-medium outline-none placeholder:text-muted" />
+          <input aria-label="Place on the route" value={place} onChange={(e) => set('place', e.target.value)} placeholder="Ella, Kandy, Mirissa…" className="h-12 w-full bg-transparent text-sm font-medium outline-none placeholder:text-muted" />
           {place && (
             <button onClick={() => set('place', '')} aria-label="Clear">
               <X className="h-4 w-4 text-muted" />
@@ -55,7 +55,7 @@ export default function TripsPage() {
         </label>
         <label className="flex items-center gap-3 rounded-2xl bg-surface px-4">
           <CalendarDays className="h-5 w-5 text-muted" />
-          <select value={month} onChange={(e) => set('month', e.target.value)} className="h-12 w-full bg-transparent text-sm font-medium outline-none">
+          <select aria-label="Month" value={month} onChange={(e) => set('month', e.target.value)} className="h-12 w-full bg-transparent text-sm font-medium outline-none">
             <option value="">Any time</option>
             {NEXT_MONTHS.map((m) => (
               <option key={m.value} value={m.value}>
@@ -64,7 +64,7 @@ export default function TripsPage() {
             ))}
           </select>
         </label>
-        <select value={sort} onChange={(e) => set('sort', e.target.value)} className="h-12 rounded-2xl bg-surface px-4 text-sm font-semibold outline-none">
+        <select aria-label="Order" value={sort} onChange={(e) => set('sort', e.target.value)} className="h-12 rounded-2xl bg-surface px-4 text-sm font-semibold outline-none">
           <option value="soonest">Soonest first</option>
           <option value="newest">Newest</option>
           <option value="cheapest">Cheapest</option>
@@ -84,6 +84,7 @@ export default function TripsPage() {
         ))}
       </div>
 
+      <h2 className="sr-only">Trips</h2>
       <p className="mt-8 text-sm font-semibold text-muted">
         {loading ? 'Loading…' : `${results.length} ${results.length === 1 ? 'trip' : 'trips'}`}
         {filtered && results.length !== trips.length && (

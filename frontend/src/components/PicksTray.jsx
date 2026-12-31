@@ -24,7 +24,7 @@ export default function PicksTray() {
   }, [picks.length])
 
   // The home page planner and the trip form already show the route
-  if (pathname === '/' || pathname.startsWith('/trips/new')) return null
+  if (pathname === '/' || /^\/(trips\/new|follow|trips\/[^/]+\/pass)/.test(pathname)) return null
 
   return (
     <AnimatePresence>

@@ -9,6 +9,9 @@ import { ThemeProvider } from './theme/ThemeProvider'
 import MapsProvider from './maps/MapsProvider'
 import { AuthProvider } from './auth/AuthProvider'
 
+// Offline support, on the published site only
+if (import.meta.env.PROD && 'serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => null))
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
