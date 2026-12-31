@@ -7,6 +7,7 @@ import { findPlaces } from '../../helper/answer'
 import { understand } from '../../helper/understand'
 import { planRoute } from '../../helper/planner'
 import { helper } from '../../helper/store'
+import { tr } from '../../i18n/runtime.js'
 import { useVoice } from '../../helper/useVoice'
 
 // The first screen is a question. The photos under it are the answer, and change while you type.
@@ -40,7 +41,7 @@ export default function AskHero() {
           <button aria-label="Ask" className="flex h-12 shrink-0 items-center gap-2 rounded-2xl bg-brand px-3.5 font-semibold text-on-brand hover:bg-brand-strong sm:px-5"><span className="hidden sm:inline">Ask</span><ArrowUp className="h-5 w-5 sm:hidden" /></button>
         </form>
         <div className="scrollbar-none mx-[-20px] mt-4 flex gap-2 overflow-x-auto px-[20px] sm:mx-0 sm:flex-wrap sm:px-0">
-          {TRY.map((t) => <button key={t} onClick={() => setText(text === t ? '' : t)} aria-pressed={text === t} className={`shrink-0 rounded-full px-4 py-2 font-medium ring-1 ring-inset ${text === t ? 'bg-ink text-bg ring-ink' : 'ring-line hover:bg-surface-2'}`}>{t}</button>)}
+          {TRY.map((t) => <button key={t} onClick={() => setText(text === tr(t) ? '' : tr(t))} aria-pressed={text === tr(t)} className={`shrink-0 rounded-full px-4 py-2 font-medium ring-1 ring-inset ${text === tr(t) ? 'bg-ink text-bg ring-ink' : 'ring-line hover:bg-surface-2'}`}>{t}</button>)}
         </div>
       </div>
 

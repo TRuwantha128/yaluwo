@@ -1,3 +1,4 @@
+import { LOCALE } from '../../i18n/runtime.js'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { get, post, put } from '../../api/client'
@@ -43,7 +44,7 @@ function Settings() {
   return (
     <div className="space-y-8">
       <Notice>Every change is a new version, never an edit. Fee changes give partners {d.notice.fees} days' notice, rate cards {d.notice.rates}. Existing bookings keep their price.</Notice>
-      {d.scheduled.length > 0 && <div className="rounded-3xl bg-accent-soft p-5"><p className="font-bold">Scheduled changes</p>{d.scheduled.map((s) => <p key={`${s.key}${s.version}`} className="text-sm">{s.label}: {JSON.stringify(s.value)} from {new Date(s.effectiveFrom).toLocaleDateString('en-GB')}</p>)}</div>}
+      {d.scheduled.length > 0 && <div className="rounded-3xl bg-accent-soft p-5"><p className="font-bold">Scheduled changes</p>{d.scheduled.map((s) => <p key={`${s.key}${s.version}`} className="text-sm">{s.label}: {JSON.stringify(s.value)} from {new Date(s.effectiveFrom).toLocaleDateString(LOCALE)}</p>)}</div>}
       {Object.entries(GROUPS).map(([g, label]) => (
         <section key={g}>
           <h2 className="mb-2 text-sm font-bold text-muted">{label}</h2>
@@ -90,7 +91,7 @@ function RateCards() {
       {cards.map((c) => (
         <div key={c.id} className="rounded-3xl bg-surface p-5 ring-1 ring-line">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="font-bold">Rate card v{c.version} {c.effectiveFrom && <span className="font-normal text-muted">· from {new Date(c.effectiveFrom).toLocaleDateString('en-GB')}</span>}</p>
+            <p className="font-bold">Rate card v{c.version} {c.effectiveFrom && <span className="font-normal text-muted">· from {new Date(c.effectiveFrom).toLocaleDateString(LOCALE)}</span>}</p>
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge status={c.status} />
               {c.status === 'DRAFT' && <><button onClick={() => a.run(async () => setImpact({ ...impact, [c.id]: await get(`/admin/rate-cards/${c.id}/impact`) }))} className={`${btn.ghost} !py-1.5 text-sm`}>See impact</button><button onClick={() => a.run(async () => { await post(`/admin/rate-cards/${c.id}/approve`); load() })} className={`${btn.primary} !py-1.5 text-sm`}>Approve</button></>}

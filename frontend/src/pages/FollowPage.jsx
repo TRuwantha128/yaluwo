@@ -1,3 +1,4 @@
+import { formatDateTime } from '../i18n/dates.js'
 import { useEffect, useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { Car, Check, Moon } from 'lucide-react'
@@ -8,7 +9,7 @@ import { buildDays } from '../lib/dayplan'
 import { dateRange } from '../lib/format'
 import RouteMap from '../maps/RouteMap'
 
-const when = (d) => new Date(d).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Colombo' })
+const when = (d) => formatDateTime(d)
 
 // What family sees from the link: read-only, no login (workflow section 16)
 export default function FollowPage() {

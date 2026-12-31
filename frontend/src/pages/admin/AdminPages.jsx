@@ -1,3 +1,4 @@
+import { LOCALE } from '../../i18n/runtime.js'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AlertTriangle, ArrowRight, Check, CheckCircle2, ExternalLink, Search, XCircle } from 'lucide-react'
@@ -8,7 +9,7 @@ import { btn } from '../../components/ui'
 import { rs } from '../../lib/format'
 import { PageTitle } from './AdminShell'
 
-const when = (d) => (d ? new Date(d).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : '')
+const when = (d) => (d ? new Date(d).toLocaleString(LOCALE, { dateStyle: 'medium', timeStyle: 'short' }) : '')
 
 // ---------- Today inbox ----------
 export function AdminToday() {

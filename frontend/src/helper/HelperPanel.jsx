@@ -1,3 +1,5 @@
+import { formatDate } from '../i18n/dates.js'
+import { LOCALE, tr } from '../i18n/runtime.js'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
@@ -18,9 +20,9 @@ const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window
 function speak(text) {
   const s = window.speechSynthesis
   if (s.speaking) return s.cancel()
-  s.speak(Object.assign(new SpeechSynthesisUtterance(text), { lang: 'en-GB' }))
+  s.speak(Object.assign(new SpeechSynthesisUtterance(tr(text)), { lang: LOCALE }))
 }
-const dayName = (d, i) => (i === 0 ? 'Today' : new Date(d).toLocaleDateString('en-GB', { weekday: 'short' }))
+const dayName = (d, i) => (i === 0 ? 'Today' : formatDate(new Date(d), { weekday: 'short' }))
 
 function PlaceRow({ place }) {
   const on = usePickedKeys().has(`yaluwo:${place.id}`)
@@ -49,7 +51,7 @@ function RouteBlock({ stops }) {
         {stops.map((s, i) => (
           <li key={s.place.id + i} className="relative pb-3 last:pb-0">
             <span className="absolute -left-[1.42rem] top-1.5 h-2.5 w-2.5 rounded-full bg-brand ring-4 ring-surface" />
-            <p className="font-semibold">{s.place.name} <span className="font-normal text-muted">{i === 0 && !s.nights ? 'start' : s.nights ? `${s.nights} ${s.nights === 1 ? 'night' : 'nights'}` : ''}</span></p>
+            <p className="font-semibold">{s.place.name} <span className="font-normal text-muted">{i === 0 && !s.nights ? 'start' : s.nights ? s.nights === 1 ? '1 night' : `${s.nights} nights` : ''}</span></p>
             {s.see?.length > 0 && <p className="text-sm text-muted">Close by: {s.see.map((p, n) => <span key={p.id}>{n > 0 && ', '}<Link to={placeUrl(p)} className="underline underline-offset-2 hover:text-ink">{p.name}</Link></span>)}</p>}
           </li>
         ))}

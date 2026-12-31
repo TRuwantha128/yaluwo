@@ -86,7 +86,7 @@ export default function TripsPage() {
 
       <h2 className="sr-only">Trips</h2>
       <p className="mt-8 text-sm font-semibold text-muted">
-        {loading ? 'Loading…' : `${results.length} ${results.length === 1 ? 'trip' : 'trips'}`}
+        {loading ? 'Loading…' : results.length === 1 ? '1 trip' : `${results.length} trips`}
         {filtered && results.length !== trips.length && (
           <button onClick={() => setParams({}, { replace: true })} className="ml-3 text-brand hover:underline">
             Clear filters

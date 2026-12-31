@@ -1,3 +1,4 @@
+import { formatDate } from '../i18n/dates.js'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Bed, CalendarPlus, Car, Flag, MapPin, Printer, Shuffle, Utensils } from 'lucide-react'
@@ -9,7 +10,7 @@ import { Notice, input, useAction } from './form'
 import { btn } from './ui'
 
 const ICON = { drive: Car, meal: Utensils, visit: MapPin, arrive: MapPin, sleep: Bed, end: Flag }
-const dayLabel = (startDate, n) => (startDate ? addDays(startDate, n - 1).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : '')
+const dayLabel = (startDate, n) => (startDate ? formatDate(addDays(startDate, n - 1), { weekday: 'short', day: 'numeric', month: 'short' }) : '')
 
 // Each day as a timeline. onSwap shows a button on every sight to get another suggestion.
 export function DayList({ days, startDate, onSwap, all = false }) {

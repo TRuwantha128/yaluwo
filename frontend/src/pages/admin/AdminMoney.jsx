@@ -1,3 +1,4 @@
+import { LOCALE } from '../../i18n/runtime.js'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Download, ExternalLink, Upload } from 'lucide-react'
@@ -7,7 +8,7 @@ import { btn } from '../../components/ui'
 import { rs } from '../../lib/format'
 import { PageTitle } from './AdminShell'
 
-const when = (d) => (d ? new Date(d).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : '')
+const when = (d) => (d ? new Date(d).toLocaleString(LOCALE, { dateStyle: 'medium', timeStyle: 'short' }) : '')
 const TABS = [['incoming', 'Incoming'], ['slips', 'Slips to check'], ['settlements', 'Settlements'], ['held', 'Held'], ['ready', 'Ready'], ['batches', 'Sent and paid'], ['refunds', 'Refunds'], ['chargebacks', 'Chargebacks'], ['revenue', 'Revenue']]
 
 function Table({ head, rows, empty = 'Nothing here' }) {

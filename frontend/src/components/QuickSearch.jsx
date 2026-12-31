@@ -1,3 +1,4 @@
+import { tr } from '../i18n/runtime.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowRight, MapPin, MessageCircleQuestion, Search } from 'lucide-react'
@@ -34,7 +35,7 @@ export default function QuickSearch() {
     const pages = [...PAGES, ...(user ? MINE : [['Log in', '/login', 'account'], ['Sign up', '/signup', 'register account']])].filter(([t, , k]) => !w || `${t} ${k}`.toLowerCase().includes(w))
     if (!w) return pages.map(([title, to]) => ({ title, to, Icon: ArrowRight }))
     const places = searchPlaces(w, 6).map((p) => ({ title: p.name, sub: DISTRICT_BY_ID[p.district].name, to: placeUrl(p), photo: coverOf(p)?.sm, Icon: MapPin }))
-    const districts = DISTRICTS.filter((d) => d.name.toLowerCase().startsWith(w)).map((d) => ({ title: `${d.name} District`, to: districtUrl(d.id), Icon: MapPin }))
+    const districts = DISTRICTS.filter((d) => d.name.toLowerCase().startsWith(w) || tr(d.name).startsWith(w)).map((d) => ({ title: `${d.name} District`, to: districtUrl(d.id), Icon: MapPin }))
     return [...places, ...districts, ...pages.map(([title, to]) => ({ title, to, Icon: ArrowRight })), { title: `Ask: ${q.trim()}`, ask: q.trim(), Icon: MessageCircleQuestion }]
   }, [q, user])
   const go = (r) => {

@@ -6,6 +6,7 @@
 // hills | beach | culture | city | wildlife
 
 import { DEST_PLACES, DISTRICTS } from '../data/destinations'
+import { tr } from '../i18n/runtime.js'
 
 export { DISTRICTS }
 export const DISTRICT_BY_ID = Object.fromEntries(DISTRICTS.map((d) => [d.id, d]))
@@ -37,10 +38,12 @@ export function searchPlaces(query, limit = 6) {
   const q = query.trim().toLowerCase()
   if (!q) return []
   const score = (p) => {
-    const n = p.name.toLowerCase()
-    if (n.startsWith(q)) return 0
-    if (n.includes(q)) return 1
-    if (DISTRICT_BY_ID[p.district].name.toLowerCase().includes(q)) return 2
+    // English names always work; so do the Sinhala or Tamil ones when that language is chosen
+    const names = [p.name, tr(p.name)].map((n) => n.toLowerCase())
+    if (names.some((n) => n.startsWith(q))) return 0
+    if (names.some((n) => n.includes(q))) return 1
+    const d = DISTRICT_BY_ID[p.district].name
+    if (d.toLowerCase().includes(q) || tr(d).includes(q)) return 2
     if (p.region.toLowerCase().includes(q) || p.tags.some((t) => t.toLowerCase() === q)) return 3
     if (q.length > 3 && p.about.toLowerCase().includes(q)) return 4
     return 9

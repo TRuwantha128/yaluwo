@@ -1,4 +1,5 @@
 import { get, post } from '../api/client'
+import { tr } from '../i18n/runtime.js'
 import { listTrips } from '../api/trips'
 import { DISTRICT_BY_ID, KIND_LABELS, PLACES, distanceKm, nearestPlaces } from '../lib/places'
 import { rs } from '../lib/format'
@@ -10,7 +11,7 @@ import { MONTHS, goodMonths, inSeason, seasonText } from './season'
 // Facts come from Yaluwo's own places, trips, prices and help pages, so nothing is made up.
 // A language model (if the server has a key) only answers what this file cannot.
 
-const hm = (min) => (min >= 60 ? `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ''}` : `${min} min`)
+const hm = (min) => (min < 60 ? `${min} min` : min % 60 ? `${Math.floor(min / 60)} h ${`${min % 60} min`}` : `${min / 60} h`)
 const list = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`)
 const LIKES = { Relaxed: 'a slow day', Hills: 'cool hills', Beach: 'the beach', Surf: 'surfing', Food: 'eating well', Culture: 'history and temples', 'Train ride': 'train rides' }
 const STATUS = { DRAFT: 'still a draft', UNDER_REVIEW: 'being checked by Yaluwo', OPEN: 'open for people to join', FULL: 'full', BOOKING: 'booking transport', PAYMENT_DUE: 'waiting for payments', CONFIRMED: 'confirmed', ONGOING: 'happening now', COMPLETED: 'finished', CLOSED: 'closed', CANCELLED: 'cancelled' }
@@ -137,7 +138,7 @@ export async function answer(text, { user = null, last = null, config = null, hi
 
   if (place && has(/\b(best time|best month|season|when (should|to|can|is)|which month|good time)\b/)) {
     const m = u.month
-    return { text: `${place.name}: ${goodMonths(place).length === 12 ? 'good all year' : `usually best from ${seasonText(place)}`}.${m ? ` ${MONTHS[m - 1]} is ${inSeason(place, m) ? 'inside' : 'outside'} that season.` : ''} ${place.about}`, places: [place], season: place }
+    return { text: `${tr(place.name)}: ${goodMonths(place).length === 12 ? 'good all year' : `usually best from ${seasonText(place)}`}.${m ? ` ${MONTHS[m - 1]} is ${inSeason(place, m) ? 'inside' : 'outside'} that season.` : ''} ${tr(place.about)}`, places: [place], season: place }
   }
 
   // Just two places: "Kandy to Ella"
@@ -175,8 +176,9 @@ export async function answer(text, { user = null, last = null, config = null, hi
   const found = findPlaces(u, 6)
   if (found.length) {
     const what = u.kinds.length ? u.kinds.map((k) => KIND_LABELS[k].toLowerCase()).join(' and ') : u.interests.length ? `places for ${list(u.interests.map((x) => LIKES[x] ?? x.toLowerCase()))}` : 'places'
+    const What = what[0].toUpperCase() + what.slice(1)
     const where = place && !u.districts.length ? ` near ${list(u.places.map((p) => p.name))}` : u.districts.length ? ` in ${list(u.districts.map((d) => DISTRICT_BY_ID[d].name))}` : u.coast ? ` in the ${u.coast}` : ''
-    return { text: `${what[0].toUpperCase()}${what.slice(1)}${where}${u.month ? ` that are usually good in ${MONTHS[u.month - 1]}` : ''}:`, places: found, chips: [`Plan 5 days with ${found[0].name}`] }
+    return { text: `${tr(What)}${where}${u.month ? ` that are usually good in ${MONTHS[u.month - 1]}` : ''}:`, places: found, chips: [`Plan 5 days with ${found[0].name}`] }
   }
 
   // Not something Yaluwo's own data can answer: ask the language model, if there is one

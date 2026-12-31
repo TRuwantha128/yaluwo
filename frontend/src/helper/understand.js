@@ -1,5 +1,6 @@
 import { DISTRICTS, PLACES, PLACE_BY_ID } from '../lib/places'
 import { MONTHS } from './season'
+import { toEnglish } from './local'
 
 // Turns a sentence into facts: which places, what they like, how long, how many people, when.
 export const clean = (s) => ` ${s.toLowerCase().replace(/[’']/g, '').replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ').trim()} `
@@ -48,7 +49,8 @@ const NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eigh
 const n = (x) => NUM[x] ?? Number(x)
 const N = '(\\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)'
 
-export function understand(text) {
+export function understand(said) {
+  const text = toEnglish(said)
   let t = clean(text)
   const full = t
   const found = []

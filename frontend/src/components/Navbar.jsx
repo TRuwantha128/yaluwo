@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { BadgeCheck, ChevronDown, CreditCard, LifeBuoy, LogOut, Map, Menu, MessageCircle, Plus, Repeat, Search, Shield, User, X } from 'lucide-react'
@@ -6,6 +6,8 @@ import { Avatar, Logo, btn } from './ui'
 import { useAuth } from '../auth/AuthProvider'
 import { initials } from '../lib/format'
 import Notifications from './Notifications'
+import { lang } from '../i18n/runtime.js'
+import LanguageMenu from '../i18n/LanguageMenu'
 import DisplayMenu from '../theme/DisplayMenu'
 import { openSearch } from './QuickSearch'
 
@@ -94,6 +96,26 @@ function AccountMenu() {
   )
 }
 
+// The bar is one line. Links that do not fit (long words, small laptop, large text) wrap to a hidden
+// second row; they are taken out of the tab order here and stay reachable in the menu button's list.
+function useLinksThatFit(links) {
+  const row = useRef(null)
+  const [fit, setFit] = useState(links.length)
+  useLayoutEffect(() => {
+    const el = row.current
+    const measure = () => {
+      const items = [...el.children]
+      setFit(items.filter((li) => li.offsetWidth && li.offsetTop === items[0].offsetTop && li.offsetLeft + li.offsetWidth <= el.clientWidth + 1).length)
+    }
+    measure()
+    const seen = new ResizeObserver(measure)
+    seen.observe(el)
+    document.fonts?.ready.then(measure)
+    return () => seen.disconnect()
+  }, [links])
+  return [row, fit]
+}
+
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
@@ -110,7 +132,9 @@ export default function Navbar() {
   useEffect(() => setOpen(false), [pathname, hash])
 
   const links = !user ? PUBLIC_LINKS : mode === 'partner' ? (drives(user) ? PARTNER_LINKS : HOST_LINKS) : TRAVELLER_LINKS
-  const linkClass = ({ isActive }) => `rounded-lg px-3 py-2 transition-colors ${isActive && !hash ? 'text-brand' : 'text-ink hover:bg-surface-2'}`
+  const [row, fit] = useLinksThatFit(links)
+  const allFit = fit >= links.length
+  const linkClass = ({ isActive }) => `block whitespace-nowrap rounded-lg px-3 py-2 transition-colors ${isActive && !hash ? 'text-brand' : 'text-ink hover:bg-surface-2'}`
   const icon = 'grid h-10 w-10 place-items-center rounded-full text-ink hover:bg-surface-2'
 
   return (
@@ -118,9 +142,9 @@ export default function Navbar() {
       <nav className="wrap @container" aria-label="Main">
         <div className="flex h-[var(--nav)] items-center gap-2 sm:gap-4">
         <Logo word={user ? '@max-[19rem]:hidden' : ''} />
-        <ul className="ml-4 hidden items-center text-[0.94rem] font-semibold lg:flex">
-          {links.map(([label, to]) => (
-            <li key={label}>
+        <ul ref={row} className="relative ml-3 hidden h-12 min-w-0 flex-1 flex-wrap items-center gap-y-6 overflow-hidden p-1 text-[0.94rem] font-semibold lg:flex">
+          {links.map(([label, to], i) => (
+            <li key={label} className={i < fit ? '' : 'invisible'}>
               {to.includes('#') ? (
                 <Link to={to} className={linkClass({ isActive: false })}>{label}</Link>
               ) : (
@@ -129,13 +153,14 @@ export default function Navbar() {
             </li>
           ))}
         </ul>
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex shrink-0 items-center gap-1">
           <button onClick={openSearch} className={`${icon} @max-[24rem]:!hidden`} aria-label="Search everything" title="Search (Ctrl K)"><Search className="h-5 w-5" /></button>
-          <DisplayMenu />
+          <LanguageMenu />
+          <DisplayMenu className="@max-[22rem]:hidden" />
           {ready && !user && (
             <>
-              <Link to="/login" className="hidden rounded-2xl px-4 py-2.5 text-[0.94rem] font-semibold hover:bg-surface-2 sm:block">Log in</Link>
-              <Link to="/signup" className={`${btn.primary} whitespace-nowrap !px-4 !py-2.5 text-[0.94rem] @max-[20rem]:!hidden`}>Sign up</Link>
+              <Link to="/login" className="hidden whitespace-nowrap rounded-2xl px-4 py-2.5 text-[0.94rem] font-semibold hover:bg-surface-2 sm:block">Log in</Link>
+              <Link to="/signup" className={`${btn.primary} whitespace-nowrap !px-4 !py-2.5 text-[0.94rem] ${lang === 'en' ? '@max-[20rem]:!hidden' : '@max-[24rem]:!hidden'}`}>Sign up</Link>
             </>
           )}
           {user && (
@@ -153,7 +178,7 @@ export default function Navbar() {
               <AccountMenu />
             </>
           )}
-          <button onClick={() => setOpen(!open)} className={`${icon} lg:!hidden`} aria-label="Menu" aria-expanded={open}>
+          <button onClick={() => setOpen(!open)} className={`${icon} ${allFit ? 'lg:!hidden' : ''}`} aria-label="Menu" aria-expanded={open}>
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
@@ -162,7 +187,7 @@ export default function Navbar() {
 
       <AnimatePresence initial={false}>
         {open && (
-          <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden lg:hidden">
+          <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} transition={{ duration: 0.2 }} className={`overflow-hidden ${allFit ? 'lg:hidden' : ''}`}>
             <ul className="wrap divide-y divide-line border-t border-line pb-4 text-lg font-semibold">
               {links.map(([label, to]) => <li key={label}><Link to={to} onClick={() => setOpen(false)} className="block py-3.5">{label}</Link></li>)}
               {user && mode !== 'partner' && <li><Link to="/trips/new" className="block py-3.5 text-brand">Create a trip</Link></li>}

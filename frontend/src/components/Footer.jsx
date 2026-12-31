@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { LanguageLinks } from '../i18n/LanguageMenu'
 import { Logo } from './ui'
 
 const COLUMNS = {
@@ -32,6 +33,7 @@ export default function Footer() {
         <div className="sm:col-span-3 lg:col-span-1">
           <Logo />
           <p className="mt-4 max-w-xs text-muted">Group travel across Sri Lanka, with people who have shown who they are.</p>
+          <div className="mt-5"><LanguageLinks /></div>
           <p className="mt-5 max-w-xs text-sm">Emergency on the road: <a href="tel:119" className="font-semibold underline underline-offset-4">Police 119</a>, <a href="tel:1990" className="font-semibold underline underline-offset-4">Suwa Seriya ambulance 1990</a></p>
         </div>
         {Object.entries(COLUMNS).map(([title, links]) => (

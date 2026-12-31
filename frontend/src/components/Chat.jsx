@@ -1,3 +1,4 @@
+import { formatDate } from '../i18n/dates.js'
 import { useEffect, useRef, useState } from 'react'
 import { Flag, ImagePlus, Loader2, Lock, MapPin, Send } from 'lucide-react'
 import { get, post, upload } from '../api/client'
@@ -5,7 +6,7 @@ import { useAuth, useLive } from '../auth/AuthProvider'
 import { Notice } from './form'
 
 const time = (d) => new Date(d).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
-const day = (d) => new Date(d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
+const day = (d) => formatDate(new Date(d), { weekday: 'short', day: 'numeric', month: 'short' })
 
 // One chat thread. Phone numbers, emails and links stay hidden until the trip is Confirmed.
 export default function Chat({ threadId, className = '', compact = false }) {

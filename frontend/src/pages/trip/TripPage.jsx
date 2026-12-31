@@ -1,3 +1,5 @@
+import { tr } from '../../i18n/runtime.js'
+import { formatDate } from '../../i18n/dates.js'
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { CalendarDays, Car, Check, Clock, Flag, Lock, MapPinned, MessageCircle, Pencil, Route, Share2 } from 'lucide-react'
@@ -9,7 +11,7 @@ import RouteMap from '../../maps/RouteMap'
 import Chat from '../../components/Chat'
 import { Notice, PageLoader, StatusBadge, input, useAction } from '../../components/form'
 import { Cover, btn } from '../../components/ui'
-import { dateRange, googleMapsRouteUrl, rs, stopDates, tripDays } from '../../lib/format'
+import { dateRange, googleMapsRouteUrl, rs, stopDates, tripDays, nightsText } from '../../lib/format'
 import NotFound from '../NotFound'
 import DayPlanner from '../../components/DayPlan'
 import { PollsPanel, TakeAlongPanel } from './GroupPanels'
@@ -186,7 +188,7 @@ export default function TripPage() {
                     <div className="flex items-center gap-3 text-sm">
                       <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold bg-brand text-on-brand`}>{i + 1}</span>
                       <span className="font-semibold">{s.name}</span>
-                      <span className="text-muted">{stopDates(trip.startDate, trip.stops)[i]}{s.nights > 0 && ` · ${s.nights} ${s.nights === 1 ? 'night' : 'nights'}`}</span>
+                      <span className="text-muted">{stopDates(trip.startDate, trip.stops)[i]}{s.nights > 0 && ` · ${tr(nightsText(s.nights))}`}</span>
                     </div>
                     {legs[i] && i < trip.stops.length - 1 && <p className="ml-3.5 border-l-2 border-dotted border-line py-2 pl-6 text-xs text-muted">{legs[i].km} km · {hm(legs[i].minutes)}</p>}
                   </li>
@@ -219,7 +221,7 @@ export default function TripPage() {
             )}
             {inside && trip.history?.length > 0 && (
               <Section title="Trip history">
-                <ol className="space-y-2 text-sm">{trip.history.slice(0, 12).map((h, i) => <li key={i} className="flex justify-between gap-3"><span>{h.text}</span><span className="shrink-0 text-xs text-muted">{new Date(h.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span></li>)}</ol>
+                <ol className="space-y-2 text-sm">{trip.history.slice(0, 12).map((h, i) => <li key={i} className="flex justify-between gap-3"><span>{h.text}</span><span className="shrink-0 text-xs text-muted">{formatDate(new Date(h.at), { day: 'numeric', month: 'short' })}</span></li>)}</ol>
               </Section>
             )}
           </aside>
