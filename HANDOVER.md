@@ -57,7 +57,7 @@ Switches in *Admin, Settings*: `accounts.auto_approve_match` (0 = staff decide e
 | 19 Admin | Today inbox, reports, CSV downloads done. Away mode and daily email not built |
 | 20 Navigation | Done, with phone tabs and quick search (Ctrl K) |
 | Colours and reading (new) | Six colour sets, light and dark, text size, contrast, less movement. The choice is kept on the device |
-| 21 Languages and channels | English, Sinhala and Tamil for everything visitors and travellers see, in-app, email, SMS done. Partner and staff screens, emails, SMS, notices from the server and the legal pages are still English. **Have a native speaker read the Sinhala and Tamil before launch**, above all the ID consent and refund texts. **Not built:** web push, WhatsApp |
+| 21 Languages and channels | English, Sinhala and Tamil for everything visitors, travellers and partners see, in-app, email, SMS done. Staff screens, emails, SMS, notices from the server and the legal pages are still English. **Have a native speaker read the Sinhala and Tamil before launch**, above all the ID consent and refund texts. **Not built:** web push, WhatsApp |
 | 22 Help and support | Done |
 | Helper (new) | "Ask Yaluwo" on every page: place facts, best months, weather, routes, road distance and price, open trips, the person's own trips and ID, help pages, emergency numbers. Free, no key. Add `GEMINI_API_KEY` (free plan) on Render for open questions. It understands everyday Sinhala and Tamil questions without a key |
 | 23 Security and privacy | Done, except virus scanning, CAPTCHA and the full leaked-password list |
