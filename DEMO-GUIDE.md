@@ -19,6 +19,8 @@ For a competition or an exam. Practise it twice. Open the site one minute early:
 | 7 | The palette button: change the colour, then the text size | "One choice changes every page. All six colour sets pass the contrast rule." |
 | 8 | Audit log and Growth and money | "Every staff action is recorded." |
 
+**Languages.** Press the language button at the top and choose සිංහල or தமிழ். Then type "දවස් 5යි, කඳු සහ එක වෙරළක්" in Draw your route: it draws the route from the Sinhala sentence.
+
 ## How it is built, in one minute
 
 - **Website:** React and Vite, on Vercel. **Server:** Node and Express, on Render. **Database:** PostgreSQL, on Neon.

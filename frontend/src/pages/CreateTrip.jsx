@@ -1,3 +1,4 @@
+import { tr } from '../i18n/runtime.js'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
@@ -12,7 +13,7 @@ import { useConfig, settingOf } from '../config/useConfig'
 import { compressImage } from '../lib/image'
 import { PLACE_BY_ID } from '../lib/places'
 import { picksToStops, tripPicks, useTripPicks } from '../hooks/useTripPicks'
-import { dateRange, rs, stopDates, totalNights, tripDays } from '../lib/format'
+import { dateRange, rs, stopDates, totalNights, tripDays, nightsText } from '../lib/format'
 import { DepositPanel } from './trip/TripMoney'
 
 const QUICK = ['colombo', 'kandy', 'ella', 'sigiriya', 'mirissa', 'galle', 'arugam', 'nuwara']
@@ -79,7 +80,7 @@ function StopsEditor({ stops, setStops, route, error }) {
                   <label className="flex items-center gap-1.5 rounded-xl bg-surface-2 px-2.5 py-1.5 text-xs font-semibold">
                     <Moon className="h-3.5 w-3.5 text-muted" />
                     <select value={s.nights} onChange={(e) => setNights(i, Number(e.target.value))} className="bg-transparent outline-none" aria-label={`Nights in ${s.name}`}>
-                      {Array.from({ length: 11 }, (_, n) => <option key={n} value={n}>{n} {n === 1 ? 'night' : 'nights'}</option>)}
+                      {Array.from({ length: 11 }, (_, n) => <option key={n} value={n}>{nightsText(n)}</option>)}
                     </select>
                   </label>
                   <div className="flex">
@@ -357,7 +358,7 @@ export default function CreateTrip() {
                   <li key={i} className="flex items-center gap-3 text-sm">
                     <span className="grid h-7 w-7 place-items-center rounded-full bg-brand-soft text-xs font-bold text-brand">{i + 1}</span>
                     <span className="font-semibold">{s.name}</span>
-                    <span className="text-muted">{stopDates(form.startDate, stops)[i]}{s.nights > 0 && ` · ${s.nights} ${s.nights === 1 ? 'night' : 'nights'}`}</span>
+                    <span className="text-muted">{stopDates(form.startDate, stops)[i]}{s.nights > 0 && ` · ${tr(nightsText(s.nights))}`}</span>
                   </li>
                 ))}
               </ol>

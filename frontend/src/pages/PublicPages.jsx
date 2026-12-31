@@ -1,3 +1,4 @@
+import { formatDate } from '../i18n/dates.js'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { BadgeCheck, Car, Clock, Languages, ShieldCheck, Star, Snowflake } from 'lucide-react'
@@ -135,7 +136,7 @@ export function LegalPage() {
   if (!page) return <PageLoader />
   return (
     <article className="mx-auto max-w-3xl px-4 pb-16 pt-28">
-      <p className="text-sm text-muted">Version {page.version}{page.publishedAt ? ` · ${new Date(page.publishedAt).toLocaleDateString('en-GB', { dateStyle: 'long' })}` : ''}</p>
+      <p className="text-sm text-muted">Version {page.version}{page.publishedAt ? ` · ${formatDate(new Date(page.publishedAt), { dateStyle: 'long' })}` : ''}</p>
       <h1 className="mt-1 text-3xl font-bold tracking-tight md:text-4xl">{page.title}</h1>
       <div className="mt-8"><LegalBody body={page.body.replace(/^#\s+.*\n+/, '')} /></div>
     </article>

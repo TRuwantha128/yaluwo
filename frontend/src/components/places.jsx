@@ -1,3 +1,4 @@
+import { tr } from '../i18n/runtime.js'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
@@ -54,7 +55,7 @@ export function PickButton({ place, size = 'md', className = '', label = 'Add' }
         tripPicks.toggle(place)
       }}
       aria-pressed={picked}
-      aria-label={picked ? `Added: ${place.name}. Press to remove` : `${label}: ${place.name}`}
+      aria-label={picked ? `Added: ${place.name}. Press to remove` : `${tr(label)}: ${tr(place.name)}`}
       className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full font-semibold shadow-sm transition ${
         small ? 'h-9 px-3 text-xs' : 'h-11 px-5 text-sm'
       } ${picked ? 'bg-accent text-on-accent' : 'bg-white text-night hover:bg-[#f0f4f5]'} ${className}`}

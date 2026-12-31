@@ -1,3 +1,5 @@
+import { formatDate } from '../../i18n/dates.js'
+import { LOCALE } from '../../i18n/runtime.js'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, Check, CheckCircle2, Circle, Loader2, Plus, Route, X } from 'lucide-react'
@@ -310,8 +312,8 @@ export function PartnerCalendar() {
               const s = statusOf(d)
               return (
                 <button key={d} onClick={() => toggle(d)} className={`rounded-2xl p-2 text-left text-xs ring-1 transition ${s === 'BOOKED' ? 'bg-brand text-on-brand ring-brand' : s === 'BLOCKED' ? 'bg-surface-2 text-muted line-through ring-line' : 'bg-surface ring-line hover:ring-brand'}`}>
-                  <span className="block font-bold">{new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>
-                  <span>{s === 'BOOKED' ? 'Booked' : s === 'BLOCKED' ? 'Blocked' : new Date(d).toLocaleDateString('en-GB', { weekday: 'short' })}</span>
+                  <span className="block font-bold">{formatDate(new Date(d), { day: 'numeric', month: 'short' })}</span>
+                  <span>{s === 'BOOKED' ? 'Booked' : s === 'BLOCKED' ? 'Blocked' : formatDate(new Date(d), { weekday: 'short' })}</span>
                 </button>
               )
             })}
@@ -366,7 +368,7 @@ export function PartnerEarnings() {
             <p className="font-semibold">{account.bank}, {account.branch} · {account.account} · {account.holder}</p>
             <StatusBadge status={account.status} />
             {account.reason && <p className="text-sm text-danger">{account.reason}</p>}
-            {account.payoutsHoldUntil && new Date(account.payoutsHoldUntil) > new Date() && <p className="text-sm text-accent">Payouts paused until {new Date(account.payoutsHoldUntil).toLocaleString('en-GB')}</p>}
+            {account.payoutsHoldUntil && new Date(account.payoutsHoldUntil) > new Date() && <p className="text-sm text-accent">Payouts paused until {new Date(account.payoutsHoldUntil).toLocaleString(LOCALE)}</p>}
           </div>
         ) : (
           <div className="mt-4"><BankForm onDone={() => { setAdding(false); load() }} /></div>

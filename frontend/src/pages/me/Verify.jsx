@@ -1,3 +1,4 @@
+import { formatDateTime } from '../../i18n/dates.js'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { BadgeCheck, Camera, Check, Clock, ImageUp, Loader2, RefreshCw, ScanFace, ShieldCheck } from 'lucide-react'
@@ -218,7 +219,7 @@ export default function Verify() {
         ) : current?.status === 'PENDING' ? (
           <div className="rounded-3xl bg-surface p-8 ring-1 ring-line">
             <p className="flex items-center gap-2 text-lg font-bold"><Clock className="h-5 w-5 text-accent" /> Being checked</p>
-            <p className="mt-2 text-muted">Sent {new Date(current.submittedAt).toLocaleString('en-GB')}. {current.auto ? 'The automatic check was not certain, so a person on the Yaluwo team is comparing your photos. This is common with older ID photos and does not count against you.' : 'A person on the Yaluwo team is checking it.'} You'll get an email when it's done.</p>
+            <p className="mt-2 text-muted">Sent {formatDateTime(current.submittedAt)}. {current.auto ? 'The automatic check was not certain, so a person on the Yaluwo team is comparing your photos. This is common with older ID photos and does not count against you.' : 'A person on the Yaluwo team is checking it.'} You'll get an email when it's done.</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link to="/trips" className={btn.primary}>Browse trips while you wait</Link>
               <Link to="/me/profile" className={btn.ghost}>Take the travel-style quiz</Link>

@@ -29,7 +29,7 @@
   --color-success: var(--success);
   --color-danger: var(--danger);
 
-  --font-sans: "Mona Sans Variable", ui-sans-serif, system-ui, "Noto Sans Sinhala", "Iskoola Pota", sans-serif;
+  --font-sans: "Mona Sans Variable", "Noto Sans Sinhala Variable", "Noto Sans Tamil Variable", ui-sans-serif, system-ui, "Iskoola Pota", "Nirmala UI", sans-serif;
   --font-display: var(--font-sans);
 }
 
@@ -132,6 +132,15 @@ h1, h2, .display {
   text-wrap: balance;
 }
 h3 { letter-spacing: -0.012em; }
+/* Sinhala and Tamil letters are taller and joined differently: more room between lines, no squeezing */
+/* In the base layer on purpose: there, !important wins over the !leading-… classes */
+@layer base {
+  :is([lang="si"], [lang="ta"]) :is(h1, h2, h3, .display) { letter-spacing: 0; line-height: 1.28 !important; font-stretch: 100%; }
+  :is(html[lang="si"], html[lang="ta"]) :is([class*="leading-"], [class*="!leading-"]) { line-height: 1.5 !important; }
+  :is(html[lang="si"], html[lang="ta"]) :is(h1, h2, h3, p, a, button) { overflow-wrap: anywhere; }
+  :is(html[lang="si"], html[lang="ta"]) h1 { font-size: clamp(1.75rem, 4.2vw, 3.3rem) !important; line-height: 1.3 !important; }
+  :is(html[lang="si"], html[lang="ta"]) button, :is(html[lang="si"], html[lang="ta"]) nav a { line-height: 1.4; }
+}
 /* Marigold is too light to read as text on white */
 .text-accent { color: var(--accent-text); }
 
@@ -178,6 +187,7 @@ h3 { letter-spacing: -0.012em; }
 }
 
 /* ---------- The live map (src/maps/LiveMap.jsx) ---------- */
+.ylw-pin.is-gone { visibility: hidden; }
 .ylw-pin {
   width: 42px;
   height: 42px;
@@ -188,7 +198,26 @@ h3 { letter-spacing: -0.012em; }
   cursor: pointer;
   transition: width 0.15s, height 0.15s, border-color 0.15s;
 }
-.ylw-pin:hover, .ylw-pin:focus-visible { width: 56px; height: 56px; z-index: 3; }
+.ylw-pin:hover { border-color: var(--accent); z-index: 6 !important; }
+.ylw-pin::after {
+  content: attr(data-name);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  display: none;
+  width: max-content;
+  max-width: 14rem;
+  border-radius: 8px;
+  padding: 4px 10px;
+  background: var(--ink);
+  color: var(--bg);
+  font: 600 13px/1.4 var(--font-sans);
+  pointer-events: none;
+}
+.ylw-pin:hover::after { display: block; }
+/* No room for the photo here: a dot until the map is closer */
+.ylw-pin.is-dot { width: 16px; height: 16px; border-width: 2.5px; background-image: none !important; background-color: var(--c); }
 .ylw-pin.is-picked { border-color: var(--accent); width: 50px; height: 50px; z-index: 2; }
 .ylw-stop {
   display: grid;

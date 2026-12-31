@@ -1,9 +1,12 @@
-const dayFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' })
-const fullFmt = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
+import { formatDate } from '../i18n/dates.js'
+const dayFmt = { format: (d) => formatDate(d, { day: 'numeric', month: 'short' }) }
+const fullFmt = { format: (d) => formatDate(d, { weekday: 'short', day: 'numeric', month: 'short' }) }
 
 export const rs = (n) => `Rs ${Number(n || 0).toLocaleString('en-LK')}`
 
 export const totalNights = (stops) => stops.reduce((sum, s) => sum + Number(s.nights || 0), 0)
+
+export const nightsText = (n) => (n === 1 ? '1 night' : `${n} nights`)
 
 export const tripDays = (stops) => totalNights(stops) + 1
 
@@ -60,7 +63,7 @@ export function googleMapsRouteUrl(stops) {
   return `https://www.google.com/maps/dir/?${params}`
 }
 // The next 12 months, for "when" pickers
-const monthFmt = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' })
+const monthFmt = { format: (d) => formatDate(d, { month: 'long', year: 'numeric' }) }
 export const NEXT_MONTHS = Array.from({ length: 12 }, (_, i) => {
   const d = new Date()
   d.setDate(1)

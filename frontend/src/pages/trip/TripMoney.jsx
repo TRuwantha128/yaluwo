@@ -1,3 +1,4 @@
+import { formatDateTime } from '../../i18n/dates.js'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Building2, Check, Copy, CreditCard, Loader2, ShieldCheck } from 'lucide-react'
@@ -111,7 +112,7 @@ export function PayPanel({ trip }) {
           <h2 className="text-xl font-bold tracking-tight">Your share</h2>
           <p className="mt-1 text-sm text-muted">You pay Yaluwo only your own amount. Yaluwo holds it until the trip ends.</p>
         </div>
-        {trip.paymentDueAt && m.balance > 0 && <span className="rounded-full bg-accent-soft px-3 py-1.5 text-sm">Pay by {new Date(trip.paymentDueAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })} · <Countdown to={trip.paymentDueAt} /></span>}
+        {trip.paymentDueAt && m.balance > 0 && <span className="rounded-full bg-accent-soft px-3 py-1.5 text-sm">Pay by {formatDateTime(trip.paymentDueAt)} · <Countdown to={trip.paymentDueAt} /></span>}
       </div>
       <dl className="mt-5 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
         <div className="rounded-2xl bg-surface-2 p-3"><dt className="text-muted">Your share</dt><dd className="text-lg font-bold">{rs(m.share)}</dd></div>

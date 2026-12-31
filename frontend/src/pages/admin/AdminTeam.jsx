@@ -1,3 +1,4 @@
+import { LOCALE } from '../../i18n/runtime.js'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Copy, Download, Loader2, MailPlus, Star } from 'lucide-react'
@@ -9,7 +10,7 @@ import { Logo, btn } from '../../components/ui'
 import { rs } from '../../lib/format'
 import { PageTitle } from './AdminShell'
 
-const when = (d) => (d ? new Date(d).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : 'never')
+const when = (d) => (d ? new Date(d).toLocaleString(LOCALE, { dateStyle: 'medium', timeStyle: 'short' }) : 'never')
 const ROLE_TEXT = {
   VERIFICATION: ['Verification', 'IDs, licences, vehicles, listings, first trips'],
   FINANCE: ['Finance', 'Payments, slips, payouts, refunds, disputes'],

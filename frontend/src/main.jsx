@@ -7,12 +7,13 @@ import './index.css'
 import App from './App.jsx'
 import { ThemeProvider } from './theme/ThemeProvider'
 import MapsProvider from './maps/MapsProvider'
+import { loadLanguage } from './i18n/runtime.js'
 import { AuthProvider } from './auth/AuthProvider'
 
 // Offline support, on the published site only
 if (import.meta.env.PROD && 'serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => null))
 
-createRoot(document.getElementById('root')).render(
+loadLanguage().then(() => createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <ThemeProvider>
@@ -24,4 +25,4 @@ createRoot(document.getElementById('root')).render(
       </ThemeProvider>
     </BrowserRouter>
   </StrictMode>,
-)
+))

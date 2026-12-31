@@ -1,3 +1,4 @@
+import { formatDateTime } from '../../i18n/dates.js'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { MapPinned, Phone, Printer, WifiOff } from 'lucide-react'
@@ -33,7 +34,7 @@ export default function PassPage() {
   if (!pass) return state === 'offline' ? <div className="mx-auto max-w-xl px-5 pb-20 pt-32"><h1 className="text-3xl">This pass is not on this phone yet</h1><p className="mt-3 text-muted">Open it once while you have signal. After that it works offline.</p></div> : <PageLoader />
   return (
     <div className="mx-auto max-w-2xl px-5 pb-20 pt-24 md:pt-28">
-      {state === 'offline' && <p className="mb-5 flex items-center gap-3 rounded-2xl bg-accent-soft px-4 py-3 font-medium" role="status"><WifiOff className="h-5 w-5 shrink-0" /> No connection. This is the copy saved on {new Date(pass.savedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}.</p>}
+      {state === 'offline' && <p className="mb-5 flex items-center gap-3 rounded-2xl bg-accent-soft px-4 py-3 font-medium" role="status"><WifiOff className="h-5 w-5 shrink-0" /> No connection. This is the copy saved on {formatDateTime(pass.savedAt)}.</p>}
       <div className="flex items-start justify-between gap-5 rounded-3xl bg-brand p-6 text-on-brand sm:p-8">
         <div className="min-w-0">
           <h1 className="text-[clamp(1.6rem,5vw,2.4rem)]">{pass.title}</h1>
