@@ -4,14 +4,14 @@
 name: Wake the server for timed jobs
 on:
   schedule:
-    - cron: '10 * * * *'
-    - cron: '33 17 * * *'
+    - cron: '23 * * * *'
+    - cron: '37 17 * * *'
   workflow_dispatch:
 permissions: {}
 jobs:
   wake:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - run: |
           up() {
@@ -19,7 +19,7 @@ jobs:
             echo "$(head -n1 head.txt) | $(grep -iE '^(server|x-render-routing|retry-after|cf-mitigated):' head.txt | tr -d '\r' | tr '\n' ' ')| $(head -c 160 body.txt | tr '\n' ' ')"
             grep -q '"ok":true' body.txt
           }
-          for i in 1 2 3 4 5 6; do
+          for i in $(seq 20); do
             # Awake: stay a little longer than a minute, so the jobs that run every minute have run
             if up; then sleep 75; up && echo 'The server is awake' && exit 0; fi
             sleep 15
