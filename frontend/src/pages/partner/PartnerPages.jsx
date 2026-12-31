@@ -9,6 +9,7 @@ import { useConfig } from '../../config/useConfig'
 import { Countdown, FilePick, Field, Notice, PageLoader, StatusBadge, input, useAction } from '../../components/form'
 import { btn } from '../../components/ui'
 import { rs } from '../../lib/format'
+import { isGuide } from '../../lib/guides'
 import { PLACES } from '../../lib/places'
 import PartnerShell from './PartnerShell'
 
@@ -58,10 +59,10 @@ export function PartnerDashboard() {
       <section className="mt-8 grid gap-6 lg:grid-cols-2">
         <div className="rounded-3xl bg-surface p-6 ring-1 ring-line">
           <h2 className="text-lg font-bold">New requests</h2>
-          {d.requests.length === 0 ? <p className="mt-3 text-sm text-muted">{drives ? 'No requests waiting. Find trips near you and send offers.' : 'No requests waiting. Groups passing your place see your listing when they book.'}</p> : (
+          {d.requests.length === 0 ? <p className="mt-3 text-sm text-muted">{drives || isGuide(user) ? 'No requests waiting. Find trips near you and send offers.' : 'No requests waiting. Groups passing your place see your listing when they book.'}</p> : (
             <ul className="mt-3 space-y-2">{d.requests.map((r) => <li key={r.id}><Link to="/partner/requests" className="flex items-center justify-between rounded-2xl bg-surface-2 px-4 py-3 text-sm"><span><b>{r.trip}</b><span className="block text-muted">{r.startDate} · {rs(r.amount)}</span></span><Countdown to={r.expiresAt} /></Link></li>)}</ul>
           )}
-          <Link to={drives ? '/partner/offers' : '/partner/listings'} className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">{drives ? 'Find trips near you' : 'Your listings'} <ArrowRight className="h-4 w-4" /></Link>
+          <Link to={drives ? '/partner/offers' : isGuide(user) ? '/partner/guide-trips' : '/partner/listings'} className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">{drives ? 'Find trips near you' : isGuide(user) ? 'Trips to guide' : 'Your listings'} <ArrowRight className="h-4 w-4" /></Link>
         </div>
         <div className="rounded-3xl bg-surface p-6 ring-1 ring-line">
           <h2 className="text-lg font-bold">Upcoming trips</h2>
@@ -118,6 +119,7 @@ function RequestCard({ b, reload }) {
           </>
         )}
         {b.status === 'ACCEPTED' && !['ONGOING', 'COMPLETED', 'CLOSED'].includes(b.trip.status) && !cancel && <button onClick={() => setCancel(true)} className={`${btn.ghost} text-danger`}>Cancel booking</button>}
+        {b.sheet && <Link to={`/partner/jobs/${b.id}`} className={btn.primary}>Guide sheet</Link>}
         {['ONGOING', 'CONFIRMED'].includes(b.trip.status) && <Link to={`/trips/${b.trip.code}`} className={btn.ghost}>Trip page (check-in, SOS)</Link>}
         {b.trip.status === 'COMPLETED' && <Link to={`/trips/${b.trip.code}#review`} className={btn.ghost}>Rate the group</Link>}
       </div>

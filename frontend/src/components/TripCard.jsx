@@ -14,6 +14,7 @@ export default function TripCard({ trip: t, preview = false }) {
     <Wrapper to={preview ? undefined : `/trips/${t.id}`} className="group block">
       <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-surface-2">
         <Cover src={t.cover} kind={t.stops[1]?.kind ?? t.stops[0]?.kind} alt={t.title} />
+        {t.match != null && !preview && <span className="absolute right-3 top-3 rounded-full bg-white px-3 py-1 text-sm font-bold text-night">{t.match}% match</span>}
         {t.womenOnly && <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-sm font-semibold text-night">Women only</span>}
       </div>
       <div className="mt-3.5 flex items-start justify-between gap-4">

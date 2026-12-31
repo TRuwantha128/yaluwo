@@ -8,6 +8,8 @@ const COLUMNS = {
     ['Create a trip', '/trips/new'],
     ['Destinations', '/places'],
     ['Plan a route', '/#plan'],
+    ['Plan for a budget', '/budget'],
+    ['Find a guide', '/guides'],
   ],
   Yaluwo: [
     ['How it works', '/#how'],
@@ -15,8 +17,9 @@ const COLUMNS = {
     ['Help centre', '/help'],
     ['Drive with Yaluwo', '/signup?role=DRIVER'],
     ['List your hotel or restaurant', '/signup?role=SUPPLIER'],
-    ['Become a guide', '/signup?role=GUIDE'],
+    ['Become a guide', '/guides/join'],
     ['Log in', '/login'],
+    ['Guide login', '/login?as=guide'],
   ],
   Legal: [
     ['Terms of use', '/legal/terms'],

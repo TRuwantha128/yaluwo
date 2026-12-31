@@ -28,6 +28,9 @@ const schema = z.object({
   details: z.object({
     guideType: z.enum(['NATIONAL', 'CHAUFFEUR', 'AREA', 'SITE']).optional(),
     languages: z.array(z.string().max(30)).max(10).optional(),
+    years: z.coerce.number().int().min(0).max(60).optional(),
+    skills: z.array(z.string().max(30)).max(10).optional(),
+    drives: z.boolean().optional(),
     tags: z.array(z.string().max(30)).max(12).optional(),
     bring: z.string().max(300).optional(),
     minutes: z.coerce.number().int().min(10).max(2000).optional(),

@@ -271,6 +271,7 @@ export async function cancelBookingsAndPayouts(trip, reason, trx = db) {
   await trx('payouts').where({ trip_id: trip.id }).whereIn('status', ['HELD', 'WAITING_SETTLEMENT', 'READY', 'FROZEN']).update({ status: 'CANCELLED' })
   await trx('availability').whereIn('booking_id', bookings.map((b) => b.id)).del()
   await trx('driver_offers').where({ trip_id: trip.id, status: 'OPEN' }).update({ status: 'EXPIRED' })
+  await trx('guide_offers').where({ trip_id: trip.id, status: 'OPEN' }).update({ status: 'EXPIRED' })
 }
 
 // Cancel the whole trip. by: ORGANISER | ADMIN | SYSTEM

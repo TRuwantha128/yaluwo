@@ -72,7 +72,7 @@ function CodeStep({ first, onDone, onBack }) {
   )
 }
 
-export function LoginForm({ admin = false }) {
+export function LoginForm({ admin = false, guide = false }) {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const { login } = useAuth()
@@ -112,13 +112,20 @@ export function LoginForm({ admin = false }) {
       </button>
       <div className="flex justify-between text-sm">
         <Link to="/forgot-password" className="font-semibold text-brand hover:underline">Forgot password?</Link>
-        {!admin && <Link to="/signup" className="font-semibold text-brand hover:underline">Create an account</Link>}
+        {!admin && <Link to={guide ? '/signup?role=GUIDE' : '/signup'} className="font-semibold text-brand hover:underline">Create an account</Link>}
       </div>
     </form>
   )
 }
 
 export default function Login() {
+  const [params] = useSearchParams()
+  if (params.get('as') === 'guide') return (
+    <AuthShell title="Guide login" text="Your requests, calendar and trips to guide." photo="adams">
+      <LoginForm guide />
+      <p className="mt-8 border-t border-line pt-5 text-muted">New here? <Link to="/guides/join" className="font-semibold text-brand hover:underline">How guiding with Yaluwo works</Link></p>
+    </AuthShell>
+  )
   return (
     <AuthShell title="Welcome back" text="Log in to see your trips, messages and payments." photo="sigiriya">
       <LoginForm />

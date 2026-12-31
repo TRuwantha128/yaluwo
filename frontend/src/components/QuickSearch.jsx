@@ -10,7 +10,7 @@ export const openSearch = () => window.dispatchEvent(new Event('yaluwo:search'))
 
 const PAGES = [
   ['Find trips', '/trips', 'join group open'], ['Create a trip', '/trips/new', 'plan new start organise'], ['Plan a route on the map', '/#plan', 'draw road'], ['All destinations', '/places', 'places map districts'],
-  ['Stays and food', '/stays', 'hotel room restaurant eat'], ['Guides and activities', '/experiences', 'tour safari surf'], ['Help', '/help', 'support refund problem contact'],
+  ['Stays and food', '/stays', 'hotel room restaurant eat'], ['Find a guide', '/guides', 'guide licensed sltda tour'], ['Plan for a budget', '/budget', 'budget money cheap price'], ['Activities', '/experiences', 'tour safari surf'], ['Help', '/help', 'support refund problem contact'],
 ]
 const MINE = [['My trips', '/me', 'bookings'], ['Messages', '/messages', 'chat'], ['Payments and refunds', '/me/payments', 'money receipt slip'], ['My ID check', '/verify', 'nic verify passport licence'], ['Profile and travel quiz', '/me/profile', 'photo bio emergency'], ['Login, security and data', '/settings/security', 'password two-step delete']]
 

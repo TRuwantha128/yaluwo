@@ -64,6 +64,14 @@ r.get('/', async (req, res) => {
   })
 })
 
+// A traveller who is also a licensed guide adds the guide desk to the same account
+r.post('/guide', async (req, res) => {
+  if (req.user.isAdmin) throw conflict('Staff accounts cannot be guides.')
+  if (req.user.status !== 'ACTIVE') throw conflict('Your account is being reviewed. Contact support.')
+  await db('user_roles').insert({ user_id: req.user.id, role: 'GUIDE' }).onConflict(['user_id', 'role']).ignore()
+  res.status(201).json({ ok: true })
+})
+
 const shapeVerification = (v) => ({
   id: v.id,
   type: v.type,

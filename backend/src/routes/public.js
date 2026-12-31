@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import { db } from '../db/knex.js'
 import { env } from '../config/env.js'
 import { notFound, forbidden } from '../lib/errors.js'
+import { limiter } from '../middleware/http.js'
 import { allSettings, activeRateCard, vehicleRates, lookups } from '../services/settings.js'
 import { checkSignature, filePath } from '../services/files.js'
 import { phoneCodeNeeded } from './auth.js'
@@ -59,6 +60,23 @@ r.get(/^\/files\/(.+)$/, async (req, res) => {
   res.set('Cache-Control', 'private, max-age=300')
   res.set('X-Content-Type-Options', 'nosniff')
   res.sendFile(full)
+})
+
+// The picture WhatsApp and Facebook show for a trip: its own cover, or the first place on the route
+r.get('/trips/:code/share.jpg', limiter(120), async (req, res) => {
+  const trip = await db('trips').where({ code: String(req.params.code).toUpperCase(), hidden: false }).whereIn('status', ['OPEN', 'FULL', 'BOOKING', 'PAYMENT_DUE', 'CONFIRMED', 'ONGOING', 'COMPLETED', 'CLOSED']).first()
+  if (!trip) throw notFound('This trip')
+  let source = trip.cover_key && fs.existsSync(filePath(trip.cover_key)) ? filePath(trip.cover_key) : null
+  if (!source) {
+    const stops = await db('trip_stops').where({ trip_id: trip.id }).orderBy('position')
+    for (const id of [...stops.slice(1), stops[0]].map((s) => s?.place_ref).filter((x) => /^[a-z0-9-]{2,60}$/.test(x ?? ''))) {
+      const photo = await fetch(`${env.appUrl}/media/destinations/${id}/1.webp`, { signal: AbortSignal.timeout(5000) }).catch(() => null)
+      if (photo?.ok && photo.headers.get('content-type')?.startsWith('image/')) { source = Buffer.from(await photo.arrayBuffer()); break }
+    }
+  }
+  if (!source) return res.redirect(302, `${env.appUrl}/brand/og-image.jpg`)
+  const { default: sharp } = await import('sharp')
+  res.set({ 'Cache-Control': 'public, max-age=3600', 'Content-Type': 'image/jpeg', 'Cross-Origin-Resource-Policy': 'cross-origin' }).send(await sharp(source).resize(1200, 630, { fit: 'cover' }).jpeg({ quality: 82 }).toBuffer())
 })
 
 r.get('/health', async (_req, res) => {

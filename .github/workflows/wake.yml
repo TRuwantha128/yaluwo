@@ -1,0 +1,21 @@
+# The free server sleeps when nobody visits, and its timed jobs (deadlines, reminders, the 11 pm
+# "arrived safely" check) sleep with it. This wakes it every hour, and just after 11 pm in Sri Lanka
+# (17:30 UTC). It only opens the public health page. Not needed on a server that never sleeps.
+name: Wake the server for timed jobs
+on:
+  schedule:
+    - cron: '10 * * * *'
+    - cron: '33 17 * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - run: |
+          for i in 1 2 3 4 5; do
+            if curl -fsS --max-time 60 https://yaluwo-api.onrender.com/api/v1/health; then sleep 75; curl -fsS --max-time 60 https://yaluwo-api.onrender.com/api/v1/health && exit 0; fi
+            sleep 10
+          done
+          exit 1
