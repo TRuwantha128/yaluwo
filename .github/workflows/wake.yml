@@ -19,9 +19,9 @@ jobs:
             echo "$(head -n1 head.txt) | $(grep -iE '^(server|x-render-routing|retry-after|cf-mitigated):' head.txt | tr -d '\r' | tr '\n' ' ')| $(head -c 160 body.txt | tr '\n' ' ')"
             grep -q '"ok":true' body.txt
           }
-          for i in $(seq 20); do
+          for i in $(seq 12); do
             # Awake: stay a little longer than a minute, so the jobs that run every minute have run
             if up; then sleep 75; up && echo 'The server is awake' && exit 0; fi
-            sleep 15
+            sleep 45 # the host asks for some patience after a refusal
           done
           echo 'The server did not answer'; exit 1
