@@ -309,7 +309,7 @@ export default function CaptureStudio({ shots, onDone, onCancel, onUseUploads })
   const ring = 2 * Math.PI * 49
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex flex-col bg-[#0b0c2c] text-white" role="dialog" aria-modal="true" aria-label="Camera">
+    <div className="fixed inset-0 z-[100] flex flex-col bg-[#081a21] text-white" role="dialog" aria-modal="true" aria-label="Camera">
       {/* top bar: which photo, and the way out */}
       <div className="flex items-center gap-3 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <ol className="flex flex-1 gap-1.5" aria-label={`Photo ${index + 1} of ${shots.length}`}>
