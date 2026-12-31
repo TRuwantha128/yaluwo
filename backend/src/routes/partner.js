@@ -16,7 +16,9 @@ import { fmt, partnerCancelsBooking } from '../services/money.js'
 import { sendEmail } from '../services/messages.js'
 
 const r = Router()
-r.use(requireAuth, requireRole('DRIVER', 'FLEET'))
+r.use(requireAuth, requireRole('DRIVER', 'FLEET', 'SUPPLIER', 'GUIDE', 'ACTIVITY'))
+// Vehicles and driver offers are only for transport partners
+r.use(['/vehicles', '/availability', '/trips-nearby', '/offers'], requireRole('DRIVER', 'FLEET'))
 
 const PHOTO_ANGLES = ['FRONT', 'BACK', 'LEFT', 'RIGHT', 'FRONT_SEATS', 'BACK_SEATS', 'LUGGAGE']
 const MIN_PHOTOS = 6
@@ -54,8 +56,14 @@ r.get('/dashboard', async (req, res) => {
 
   const steps = []
   if (!req.user.id_verified_at) steps.push({ text: 'Verify your NIC and selfie', link: '/verify', done: false })
-  if (!licence || licence.status !== 'APPROVED') steps.push({ text: licence?.status === 'PENDING' ? 'Driving licence is being checked' : 'Add your driving licence', link: '/verify?type=LICENCE', done: false })
-  if (!vehicles.some((v) => v.status === 'APPROVED')) steps.push({ text: vehicles.length ? 'Finish your vehicle and send it for review' : 'Register your vehicle', link: '/partner/vehicles', done: false })
+  const drives = req.user.roles.some((x) => ['DRIVER', 'FLEET'].includes(x))
+  if (drives) {
+    if (!licence || licence.status !== 'APPROVED') steps.push({ text: licence?.status === 'PENDING' ? 'Driving licence is being checked' : 'Add your driving licence', link: '/verify?type=LICENCE', done: false })
+    if (!vehicles.some((v) => v.status === 'APPROVED')) steps.push({ text: vehicles.length ? 'Finish your vehicle and send it for review' : 'Register your vehicle', link: '/partner/vehicles', done: false })
+  } else {
+    const listings = await db('listings').where({ owner_id: req.user.id })
+    if (!listings.some((l) => ['APPROVED', 'PAUSED'].includes(l.status))) steps.push({ text: listings.some((l) => l.status === 'PENDING') ? 'Your listing is being checked' : listings.length ? 'Finish your listing and send it for checking' : 'Add your first listing', link: '/partner/listings', done: false })
+  }
   if (!req.user.totp_enabled) steps.push({ text: 'Turn on two-step login (needed for payouts)', link: '/settings/security', done: false })
   if (!bank || bank.status !== 'VERIFIED') steps.push({ text: bank?.status === 'PENDING' ? 'Bank account is being checked' : 'Add your bank account for payouts', link: '/partner/earnings', done: false })
 
@@ -194,9 +202,9 @@ r.put('/availability', async (req, res) => {
 
 // ---------- Requests and bookings ----------
 r.get('/requests', async (req, res) => {
-  const rows = await db('bookings as b').join('trips as t', 't.id', 'b.trip_id').leftJoin('vehicles as v', 'v.id', 'b.vehicle_id')
+  const rows = await db('bookings as b').join('trips as t', 't.id', 'b.trip_id').leftJoin('vehicles as v', 'v.id', 'b.vehicle_id').leftJoin('listings as l', 'l.id', 'b.listing_id')
     .where('b.partner_id', req.user.id).whereNotIn('b.status', ['EXPIRED']).orderBy('b.id', 'desc').limit(100)
-    .select('b.*', 't.code as trip_code', 't.title', 't.start_date', 't.end_date', 't.status as trip_status', 't.total_km', 'v.make', 'v.model', 'v.plate')
+    .select('b.*', 't.code as trip_code', 't.title', 't.start_date', 't.end_date', 't.status as trip_status', 't.total_km', 'v.make', 'v.model', 'v.plate', 'l.name as listing_name')
   const out = []
   for (const b of rows) {
     const stops = await db('trip_stops').where({ trip_id: b.trip_id }).orderBy('position')
@@ -206,7 +214,7 @@ r.get('/requests', async (req, res) => {
     out.push({
       id: b.id, code: b.code, status: b.status, amount: b.amount, net: b.partner_net, commission: b.commission, expiresAt: b.expires_at,
       trip: { code: b.trip_code, title: b.title, startDate: b.start_date, endDate: b.end_date, status: b.trip_status, km: b.total_km, route: stops.map((s) => ({ name: s.name, nights: s.nights })) },
-      vehicle: b.vehicle_id ? `${b.make} ${b.model} (${b.plate})` : null,
+      kind: b.kind, vehicle: b.vehicle_id ? `${b.make} ${b.model} (${b.plate})` : b.listing_name ?? null, dates: b.date_from ? { from: b.date_from, to: b.date_to } : null, note: b.note,
       group: members.length,
       // Names and phone numbers only after Confirmed
       organiser: confirmed ? (() => { const o = members.find((m) => m.role === 'ORGANISER'); return o ? { name: o.full_name, phone: o.phone } : null })() : null,
@@ -230,12 +238,12 @@ r.post('/bookings/:id/accept', requireActive, async (req, res) => {
     if (b.status !== 'REQUESTED') throw conflict('This request has already been answered.')
     if (new Date(b.expires_at) < now()) throw conflict('This request has expired.')
     const trip = await trx('trips').where({ id: b.trip_id }).first()
-    const clash = await trx('bookings as x').join('trips as t', 't.id', 'x.trip_id').where('x.vehicle_id', b.vehicle_id).where('x.status', 'ACCEPTED').whereNot('x.id', b.id)
+    const clash = b.vehicle_id && await trx('bookings as x').join('trips as t', 't.id', 'x.trip_id').where('x.vehicle_id', b.vehicle_id).where('x.status', 'ACCEPTED').whereNot('x.id', b.id)
       .where('t.start_date', '<=', trip.end_date).where('t.end_date', '>=', trip.start_date).first()
     if (clash) throw conflict('This vehicle is already booked on these dates.')
     await trx('bookings').where({ id: b.id }).update({ status: 'ACCEPTED', accepted_at: now() })
-    await history(trip.id, req.user.id, 'BOOKING_ACCEPTED', `${req.user.full_name.split(' ')[0]} accepted the transport request`, null, trx)
-    await notify(trip.organiser_id, { type: 'BOOKING_ACCEPTED', title: `Transport accepted for ${trip.title}`, body: 'When every partner has answered, ask the group to pay.', link: `/trips/${trip.code}#booking`, email: true }, trx)
+    await history(trip.id, req.user.id, 'BOOKING_ACCEPTED', `${req.user.full_name.split(' ')[0]} accepted the booking request`, null, trx)
+    await notify(trip.organiser_id, { type: 'BOOKING_ACCEPTED', title: `${b.kind === 'TRANSPORT' ? 'Transport' : 'Booking'} accepted for ${trip.title}`, body: 'When every partner has answered, ask the group to pay.', link: `/trips/${trip.code}#booking`, email: true }, trx)
   })
   res.json({ status: 'ACCEPTED' })
 })
@@ -247,7 +255,7 @@ r.post('/bookings/:id/decline', async (req, res) => {
     if (b.status !== 'REQUESTED') throw conflict('This request has already been answered.')
     await trx('bookings').where({ id: b.id }).update({ status: 'DECLINED', cancel_reason: reason })
     const trip = await trx('trips').where({ id: b.trip_id }).first()
-    await notify(trip.organiser_id, { type: 'BOOKING_DECLINED', title: `A driver declined ${trip.title}`, body: 'Choose another one from the list.', link: `/trips/${trip.code}#booking`, email: true }, trx)
+    await notify(trip.organiser_id, { type: 'BOOKING_DECLINED', title: `A partner declined ${trip.title}`, body: 'Choose another one from the list.', link: `/trips/${trip.code}#booking`, email: true }, trx)
   })
   res.json({ status: 'DECLINED' })
 })
@@ -262,7 +270,7 @@ r.post('/bookings/:id/cancel', async (req, res) => {
     if (['ONGOING', 'COMPLETED', 'CLOSED'].includes(trip.status)) throw conflict('The trip has started. Contact support.')
     if (trip.status === 'BOOKING') {
       await trx('bookings').where({ id: b.id }).update({ status: 'CANCELLED_BY_PARTNER', cancelled_at: now(), cancel_reason: reason })
-      await notify(trip.organiser_id, { type: 'PARTNER_CANCELLED', title: 'A driver withdrew', body: reason, link: `/trips/${trip.code}#booking`, email: true }, trx)
+      await notify(trip.organiser_id, { type: 'PARTNER_CANCELLED', title: 'A partner withdrew', body: reason, link: `/trips/${trip.code}#booking`, email: true }, trx)
       return
     }
     await partnerCancelsBooking(b, reason, trx)

@@ -37,7 +37,7 @@ Or in the terminal (Windows, PostgreSQL 16; change `16` to your version):
 cd backend
 npm install
 npm run make-env      # asks for your PostgreSQL password, creates backend/.env with fresh secrets
-npm run migrate       # creates the 53 tables and the starting settings
+npm run migrate       # creates the 59 tables and the starting settings
 npm run setup-admin   # creates the ONE owner admin (asks for email, phone, password; scan the QR with Google Authenticator)
 npm run dev           # http://localhost:8080/api/v1
 ```
@@ -65,7 +65,7 @@ With the `.env` defaults everything works offline:
 
 | Thing | Local behaviour | For real use |
 |---|---|---|
-| Email and SMS codes | Printed in the API terminal and shown in **Admin → Dev outbox** | `SMTP_*` and an SMS gateway (Dialog / Mobitel / Notify.lk) |
+| Email and SMS codes | Not sent: printed in the API terminal and shown in **Admin → Dev outbox** | `SMTP_*` and an SMS gateway (Dialog / Mobitel / Notify.lk) |
 | Card payments | `PAYHERE_MODE=simulate`: an in-site test page sends a correctly signed notice | `PAYHERE_MODE=sandbox` with your sandbox merchant ID and secret, then `live` |
 | Distances | Estimated from straight-line distance × road factor | `GOOGLE_MAPS_SERVER_KEY` (Routes API) |
 | Map and place search | Free preview + Yaluwo's 89 places | `frontend/.env.local` → `VITE_GOOGLE_MAPS_API_KEY` |
@@ -99,7 +99,7 @@ Date,Description,Amount,Reference
 
 ```bash
 cd backend
-npm test      # 19 tests: the whole Gate 1 flow and the cancellation, refund, dispute and settings rules
+npm test      # 30 tests: the whole Gate 1 flow, codes, ID checks, staff, support, partner services, privacy and money rules
 ```
 
 Tests use the `yaluwo_test` database and never touch your real data.
@@ -112,9 +112,9 @@ Tests use the `yaluwo_test` database and never touch your real data.
 - Travellers pay a 5 % booking fee; partners pay 10 % commission.
 - Every price, fee, deadline and list lives in *Admin → Settings and rates* (versioned, with notice periods), never in code.
 
-## 9. Not in Phase 1 yet
+## 9. What is done and what is not
 
-Hotels and food suppliers, guides, activities, ads, Sinhala and Tamil, web push and WhatsApp, staff accounts (invite-only), automatic face matching.
+See **HANDOVER.md**: what is done, what is not, and the steps before real customers.
 
 ## 10. Security notes
 
@@ -152,7 +152,7 @@ SMTP_HOST=  SMTP_PORT=587  SMTP_USER=  SMTP_PASSWORD=  MAIL_FROM=
 STORAGE_DIR=/var/data/private   (only with a Render disk mounted at /var/data)
 ```
 
-**Sign-up codes** – while payments are not live (`PAYHERE_MODE` is `simulate` or `sandbox`) the code is also shown on the sign-up page ("Test mode"), so accounts can be made even when the email does not arrive. With `PAYHERE_MODE=live` that stops, and a working sender is required:
+**Codes** are really sent, for sign-up and for each login on a new device. A sender is required before you deploy, or nobody can sign up or log in:
 
 ```
 MAIL_FROM="Yaluwo <no-reply@your-domain>"   the address must belong to a domain verified with the email service,
@@ -161,7 +161,9 @@ RESEND_API_KEY=...  or  BREVO_API_KEY=...   email over HTTPS (Render's free plan
 SMS_PROVIDER=notifylk  (or textlk) with SMS_USER_ID, SMS_API_KEY, SMS_SENDER_ID
 ```
 
-Without an SMS gateway, sign-up asks for the email code only.
+Without an SMS gateway, codes go by email only. `DEMO_CODES=true` shows codes on the page: private demos only.
+
+**ID check** runs on the API server itself and needs about 350 MB of free memory for a few seconds. Use a server with at least 1 GB (Render's free plan has 512 MB), or set `IDENTITY_CHECK=off` and staff compare every ID.
 
 **Maps and roads** – with no Google key the site uses OpenStreetMap: MapLibre draws the map (tiles from OpenFreeMap), the API gets road distances from an OSRM server and place names from Photon. These public servers are free and fine for a small site. `GOOGLE_MAPS_SERVER_KEY` (API) and `VITE_GOOGLE_MAPS_API_KEY` (website) switch to Google.
 

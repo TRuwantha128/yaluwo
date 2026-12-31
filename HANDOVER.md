@@ -1,0 +1,73 @@
+# Yaluwo handover
+
+Checked against *Platform Workflow v3*. Setup steps are in `README.md`.
+
+## Before you put this online (in this order)
+
+1. **Email service.** Set `RESEND_API_KEY` or `BREVO_API_KEY`, and `MAIL_FROM` with an address on a domain verified there. Without it nobody can sign up, or log in on a new device.
+2. **SMS gateway.** `SMS_PROVIDER=notifylk` or `textlk`, with its key and an approved sender ID. Without it codes go by email only and mobile numbers stay unconfirmed.
+3. **Remove `DEMO_CODES`** from the server if it is there.
+4. **Server memory.** The face check needs about 350 MB for a few seconds. Use 1 GB or more, or set `IDENTITY_CHECK=off` and staff compare every ID.
+5. **A permanent disk** for `STORAGE_DIR`. Without one, ID photos and slips disappear at every restart.
+6. **Back up the database**, then deploy. Migration 007 runs by itself when the API starts and only adds tables and columns.
+7. **Everyone with an account** enters a code at their next login.
+8. Invite staff: *Admin, Staff*. Test one real NIC of each kind (old and new) with your own phones.
+
+## How login and ID checks work now
+
+| Step | What happens |
+|---|---|
+| Sign up | Email and mobile are each confirmed with a real 6-digit code: 5 minutes, 5 guesses, 3 codes an hour |
+| Log in | Password, then a code by SMS or email on a new device. A trusted device skips the code for 30 days |
+| Camera | Turns on by itself after sign-up: face, head turned left, head turned right, NIC front, NIC back |
+| Automatic check | Same face as the ID photo, live person, number on the card, name on the card, birth date, gender, one account per NIC |
+| Every check passes | Approved at once |
+| Anything unsure, or a different face | Waits for staff with the score and photos side by side. The computer never rejects anyone |
+| Staff | Invited by the owner, two-step login, only the screens for their role, every view logged |
+
+Switches in *Admin, Settings*: `accounts.auto_approve_match` (0 = staff decide every ID), `accounts.face_match_pass` (80), `accounts.face_match_fail` (50), `accounts.login_code`, `accounts.trusted_device_days`.
+
+**Limits, stated plainly**
+
+- Measured on 8 people from public sample photos: the same person scored 75 to 97%, different people at most 36%. That is a small test and not of Sri Lankan faces or real NICs. Watch the first 50 to 100 real checks before trusting the automatic approval.
+- It compares faces and reads the card. It cannot tell whether a card is genuine. Only an official ID-checking service can.
+- Old NICs have no English name, so they always go to staff. So do passports and uploaded photos.
+- The head turn stops a printed photo. It does not stop a good video or deepfake.
+
+## Workflow v3: what is done
+
+| Section | State |
+|---|---|
+| 2 Trip lifecycle | Done |
+| 3 Accounts and verification | Done |
+| 4 Passwords, owner, staff | Done, except: a second person approving large payouts and fee changes (step-up confirmation is used), and the 48-hour owner email change |
+| 5 Public profiles | Done. No 360 degree or video tour |
+| 6 Creating a trip | Road routes done. Train, bus and walking legs not built |
+| 7, 8 Review, joining, chat | Done. No Translate button |
+| 9 Transport | Rate card, requests and offers done. **Not built:** drivers' own standing rates and special prices, self-drive rental, return seats |
+| 10 Guides and activities | Registration, licence check, listing, booking, reviews done. **Not built:** the guide rate card, extra hours |
+| 11 Food and stays | Listings, availability, booking near each stop done. **Not built:** day planner timeline, each person ordering their own dishes, order ahead, rooms plan |
+| 12 Booking and cost split | Done, split equally. Group polls not built |
+| 13, 14 Paying and payouts | Done with PayHere, bank slips and bank files. Tips not built |
+| 15 Changes, cancellations, disputes | Cancellations, refunds, disputes done. Changing dates or route after booking not built |
+| 16 During the trip | Check-in and SOS done. **Not built:** offline trip pass, share my trip, arrived safely, shared wallet |
+| 17 Reviews and badges | Done. Public replies not built |
+| 18 Advertising | Not built |
+| 19 Admin | Today inbox, reports, CSV downloads done. Away mode and daily email not built |
+| 20 Navigation | Done, with phone tabs |
+| 21 Languages and channels | English, in-app, email, SMS done. **Not built:** Sinhala, Tamil, web push, WhatsApp |
+| 22 Help and support | Done |
+| 23 Security and privacy | Done, except virus scanning, CAPTCHA and the full leaked-password list |
+| 24 Settings | Done. Season rules not built |
+| 25 Legal | The legal pages are still drafts: a lawyer must write them |
+
+## Needed from people, not code
+
+- PayHere merchant approval and live keys (`PAYHERE_MODE=live`).
+- A lawyer for the legal pages, including the face check wording. Sri Lanka's data protection duties apply from 1 January 2027, according to the workflow document.
+- An accountant for VAT and invoices, and the bank's agreement to hold customer money.
+- An independent security test before real money.
+
+## Tests
+
+`cd backend && npm test`: 30 tests, all passing. The full sign-up was also run in a real browser with a simulated camera.

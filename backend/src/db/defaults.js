@@ -110,3 +110,30 @@ export const LEGAL_PAGES = [
   ['community', 'Community guidelines', true],
   ['partner-agreement', 'Partner agreement', false],
 ]
+
+// Added by migration 007 (not in DEFAULT_SETTINGS: databases made before it already ran 005)
+export const NEW_SETTINGS = [
+  ['accounts.login_code', 'deadlines', 1, 'on/off', 'Send a code when someone logs in on a new device (1 = on, 0 = off)', 0, 1],
+  ['accounts.trusted_device_days', 'deadlines', 30, 'days', 'A device that entered a login code is trusted for', 0, 180],
+  ['accounts.auto_approve_match', 'deadlines', 1, 'on/off', 'Approve an NIC without staff when every automatic check passes (1 = on, 0 = staff decide all)', 0, 1],
+  ['accounts.face_match_pass', 'deadlines', 80, '%', 'Face match needed for automatic approval', 70, 99],
+  ['accounts.face_match_fail', 'deadlines', 50, '%', 'Below this the faces are marked as different', 10, 69],
+  ['accounts.id_keep_months', 'deadlines', 12, 'months', 'ID photos are deleted this long after an account closes', 1, 60],
+  ['partners.stay_radius_km', 'deadlines', 10, 'km', 'Hotels shown within this distance of a stop', 1, 100],
+  ['partners.meal_radius_km', 'deadlines', 5, 'km', 'Restaurants shown within this distance of a stop', 1, 100],
+  ['partners.activity_radius_km', 'deadlines', 25, 'km', 'Activities and guides shown within this distance of a stop', 1, 200],
+  ['support.urgent_minutes', 'deadlines', 15, 'minutes', 'First reply to an urgent ticket', 1, 240],
+  ['support.high_hours', 'deadlines', 4, 'hours', 'First reply to a payment ticket', 1, 48],
+  ['support.normal_hours', 'deadlines', 24, 'hours', 'First reply to other tickets', 1, 168],
+  ['staff.invite_hours', 'deadlines', 48, 'hours', 'A staff invitation lasts', 1, 168],
+]
+
+export const HELP_ARTICLES = [
+  ['codes', 'I did not get my code', 'Codes arrive within a minute and last 5 minutes.\n\n- Check the spam or promotions folder for the email.\n- Check that the mobile number is right and your phone has signal.\n- You can ask for 3 codes an hour. Only the newest code works.\n\nYaluwo staff never ask for your code. Do not share it with anyone.'],
+  ['id-check', 'How the ID check works', 'The camera takes your face straight on, then with your head turned each way, then both sides of your ID.\n\nThe system compares your face with the photo on your ID and reads the number on the card. If everything clearly matches, you are verified in about a minute.\n\nIf the photo on your ID is old or something could not be read, a person on the Yaluwo team checks it, normally within 24 hours. This is common and does not count against you.'],
+  ['id-old-photo', 'My ID photo is old and I look different', 'That is fine. When the automatic check is not sure, your photos go to a person on the team. You do not need to do anything. You will get an email with the decision.'],
+  ['paying', 'How paying works', 'Each person pays only their own share, to Yaluwo. Pay by card, wallet or bank transfer from the trip page before the deadline.\n\nNever pay a member or a driver directly for a booked service. Payments outside Yaluwo are not protected.'],
+  ['refunds', 'Cancelling and refunds', 'Open the trip and choose Cancel my seat. You see the exact refund before you confirm.\n\nCard refunds take several working days, set by your bank.'],
+  ['safety', 'Staying safe on a trip', 'Check in at the first pickup. The SOS button on the trip page tells your group and Yaluwo where you are.\n\nIn an emergency call Police 119 or Suwa Seriya ambulance 1990 first.'],
+  ['partners', 'When do partners get paid?', 'Your payout becomes Ready 24 hours after the trip ends, when the money has reached the bank and there is no open dispute. You need two-step login and an approved bank account.'],
+]

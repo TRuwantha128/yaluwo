@@ -29,7 +29,10 @@ export async function notify(userIds, { type, title, body = '', link = null, ema
 // (a moment later, so a surrounding transaction has committed)
 export const pingAdmins = (what) => setTimeout(() => emitToAdmins('inbox', { what, at: Date.now() }), 300)
 
-export async function adminIds(trx = db) {
-  const rows = await trx('user_roles').where({ role: 'ADMIN' }).select('user_id')
-  return rows.map((r) => r.user_id)
+// The owner, plus active staff who hold the permission (for example VERIFICATION)
+export async function adminIds(trx = db, permission = null) {
+  const owners = await trx('user_roles').where({ role: 'ADMIN' }).select('user_id')
+  if (!permission) return owners.map((r) => r.user_id)
+  const staff = await trx('admin_permissions as p').join('users as u', 'u.id', 'p.user_id').where({ 'p.permission': permission, 'u.status': 'ACTIVE' }).select('p.user_id')
+  return [...new Set([...owners, ...staff].map((r) => r.user_id))]
 }

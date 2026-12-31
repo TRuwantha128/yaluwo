@@ -250,3 +250,10 @@ h2, h3 { letter-spacing: -0.015em; }
 /* Home hero: each photo eases in very slowly while it is on screen */
 @keyframes hero-drift { from { transform: scale(1.0); } to { transform: scale(1.07); } }
 .hero-drift { animation: hero-drift 9s ease-out forwards; }
+
+/* The arrow that shows which way to turn your head */
+.turn-hint { animation: turn-hint 0.9s ease-in-out infinite alternate; }
+.turn-hint.left { --by: -10px; }
+.turn-hint.right { --by: 10px; }
+@keyframes turn-hint { to { transform: translateX(var(--by)); } }
+@media (prefers-reduced-motion: reduce) { .turn-hint { animation: none; } }

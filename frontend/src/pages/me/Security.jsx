@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { BadgeCheck, Copy, KeyRound, Loader2, LogOut, ShieldCheck, Smartphone } from 'lucide-react'
-import { post } from '../../api/client'
+import { BadgeCheck, Copy, Download, KeyRound, Loader2, LogOut, ShieldCheck, Smartphone } from 'lucide-react'
+import { get, post } from '../../api/client'
+import CodeBoxes, { CodeSent } from '../../components/CodeBoxes'
 import { useAuth } from '../../auth/AuthProvider'
 import { useConfig } from '../../config/useConfig'
 import { Field, Notice, input, useAction } from '../../components/form'
@@ -46,6 +47,55 @@ function TwoStep() {
         {a.error && <Notice tone="danger" className="mt-3">{a.error}</Notice>}
       </div>
     </div>
+  )
+}
+
+// Accounts made before SMS was connected still have to confirm the number
+function PhoneCheck() {
+  const { user, reloadUser } = useAuth()
+  const config = useConfig()
+  const [sent, setSent] = useState(null)
+  const [code, setCode] = useState('')
+  const a = useAction()
+  if (user.phoneVerified || !config?.signup?.phoneCode) return null
+  const verify = (c) => a.run(async () => { await post('/auth/phone/verify', { code: c }); reloadUser() })
+  return (
+    <section className="rounded-3xl bg-surface p-6 ring-1 ring-line">
+      <h2 className="text-xl font-bold tracking-tight">Confirm your mobile number</h2>
+      <p className="mt-1 text-sm text-muted">{user.phone} is not confirmed yet. Drivers and your group rely on it on the day.</p>
+      {sent ? <div className="mt-4 max-w-sm space-y-3"><CodeSent sent={{ ...sent, channel: 'SMS' }} target={user.phone} onUse={(c) => { setCode(c); verify(c) }} /><CodeBoxes autoFocus value={code} onChange={setCode} onComplete={verify} label="SMS code" /></div> : <button disabled={a.busy} onClick={() => a.run(async () => setSent(await post('/auth/phone/send')))} className={`${btn.primary} mt-4`}>Send me a code</button>}
+      {a.error && <Notice tone="danger" className="mt-3">{a.error}</Notice>}
+    </section>
+  )
+}
+
+function YourData() {
+  const { logout } = useAuth()
+  const navigate = useNavigate()
+  const [closing, setClosing] = useState(false)
+  const a = useAction()
+  return (
+    <section className="rounded-3xl bg-surface p-6 ring-1 ring-line">
+      <h2 className="text-xl font-bold tracking-tight">Your data</h2>
+      <p className="mt-1 text-sm text-muted">Download everything Yaluwo holds about you, or close your account.</p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button disabled={a.busy} onClick={() => a.run(async () => {
+          const data = await get('/me/export')
+          const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }))
+          Object.assign(document.createElement('a'), { href: url, download: 'yaluwo-my-data.json' }).click()
+          setTimeout(() => URL.revokeObjectURL(url), 10000)
+        })} className={btn.ghost}><Download className="h-4 w-4" /> Download my data</button>
+        {!closing && <button onClick={() => setClosing(true)} className={`${btn.ghost} text-danger`}>Close my account</button>}
+      </div>
+      {closing && (
+        <div className="mt-4 rounded-2xl bg-surface-2 p-4">
+          <p className="font-semibold">Close your account for good?</p>
+          <p className="mt-1 text-sm text-muted">Your login, profile, quiz and contacts are removed now. Payment records stay without your name. Your ID photos are deleted automatically later. This cannot be undone.</p>
+          <div className="mt-3 flex flex-wrap gap-2"><button onClick={() => setClosing(false)} className={btn.ghost}>Keep my account</button><button disabled={a.busy} onClick={() => a.run(async () => { await post('/me/close-account'); await logout(); navigate('/') })} className="inline-flex items-center gap-2 rounded-2xl bg-danger px-6 py-3 font-semibold text-white">Close it for good</button></div>
+        </div>
+      )}
+      {a.error && <Notice tone="danger" className="mt-3">{a.error}</Notice>}
+    </section>
   )
 }
 
@@ -94,8 +144,11 @@ export default function Security() {
         <h2 className="flex items-center gap-2 text-xl font-bold tracking-tight"><LogOut className="h-5 w-5" /> Devices</h2>
         <p className="mt-1 text-sm text-muted">Logged in somewhere you don't recognise? End every session, including this one.</p>
         {out.error && <Notice tone="danger" className="mt-3">{out.error}</Notice>}
-        <button onClick={() => out.run(async () => { await post('/auth/sessions/revoke-all'); await logout(); navigate('/login') })} className={`${btn.ghost} mt-4`}>Log out of all devices</button>
+        <button onClick={() => out.run(async () => { await post('/auth/sessions/revoke-all'); await logout(); navigate(user.isAdmin ? '/admin/login' : '/login') })} className={`${btn.ghost} mt-4`}>Log out of all devices</button>
       </section>
+
+      {!user.isAdmin && <PhoneCheck />}
+      {!user.isAdmin && <YourData />}
     </div>
   )
 }

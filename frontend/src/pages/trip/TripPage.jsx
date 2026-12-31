@@ -11,6 +11,7 @@ import { Notice, PageLoader, StatusBadge, input, useAction } from '../../compone
 import { Cover, btn } from '../../components/ui'
 import { dateRange, googleMapsRouteUrl, rs, stopDates, tripDays } from '../../lib/format'
 import NotFound from '../NotFound'
+import ServicesPanel from './ServicesPanel'
 import { PayPanel } from './TripMoney'
 import { BookingPanel, DisputePanel, DuringTripPanel, JoinPanel, MembersPanel, PaymentStatusPanel, PersonChip, RequestsPanel, ReviewPanel, Section } from './TripPanels'
 
@@ -169,6 +170,7 @@ export default function TripPage() {
             <JoinPanel trip={trip} user={user} reload={reload} />
             {inside && trip.myMoney && ['PAYMENT_DUE', 'CONFIRMED', 'ONGOING'].includes(trip.status) && <PayPanel trip={trip} />}
             {inside && ['BOOKING', 'PAYMENT_DUE', 'CONFIRMED', 'ONGOING', 'COMPLETED'].includes(trip.status) && <BookingPanel trip={trip} reload={reload} />}
+            {inside && ['BOOKING', 'PAYMENT_DUE', 'CONFIRMED', 'ONGOING', 'COMPLETED'].includes(trip.status) && <ServicesPanel trip={trip} reload={reload} />}
             {role === 'ORGANISER' && <PaymentStatusPanel trip={trip} reload={reload} />}
             {(inside || role === 'PARTNER') && role !== 'ADMIN' && <DuringTripPanel trip={trip} reload={reload} />}
             {inside && <ReviewPanel trip={trip} />}
@@ -194,7 +196,7 @@ export default function TripPage() {
 
           <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
             <div className="rounded-3xl bg-surface p-6 ring-1 ring-line">
-              {trip.price && <p className="text-sm text-muted">Estimated per person<span className="block text-3xl font-bold tracking-tight text-ink">{rs(trip.price)}</span><span className="text-xs">transport share + booking fee; stays and food extra</span></p>}
+              {trip.price && <p className="text-sm text-muted">Estimated per person<span className="block text-3xl font-bold tracking-tight text-ink">{rs(trip.price)}</span><span className="text-xs">transport share and booking fee; stays and food extra</span></p>}
               <div className="mt-5 border-t border-line pt-5"><PersonChip p={trip.organiser} sub={`Organiser${trip.organiser.tripsCompleted ? ` · ${trip.organiser.tripsCompleted} trips` : ''}`} /></div>
               {trip.match != null && <p className="mt-4 rounded-2xl bg-brand-soft px-4 py-2 text-sm font-semibold text-brand">{trip.match}% match with your travel style</p>}
               <div className="mt-4 flex items-center justify-between">

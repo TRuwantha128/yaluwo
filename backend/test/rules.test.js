@@ -1,7 +1,7 @@
 // Section 15 and the deadline rules: cancellations, refunds, non-payment, disputes, settings.
 import { test, before, after, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { call, createOwner, db, ok, png, resetDb, stepUp } from './helpers.js'
+import { login as logIn, call, createOwner, db, ok, png, resetDb, stepUp } from './helpers.js'
 import { addDays, colomboDate, setClock } from '../src/lib/time.js'
 import { hashPassword } from '../src/lib/passwords.js'
 import { encrypt } from '../src/lib/crypto.js'
@@ -22,7 +22,7 @@ async function person({ gender = 'MALE', verified = true, role = null } = {}) {
   await db('user_roles').insert({ user_id: id, role: 'TRAVELLER' })
   if (role) await db('user_roles').insert({ user_id: id, role })
   await db('profiles').insert({ user_id: id })
-  const login = ok(await call('post', '/auth/login').send({ identifier: `p${n}@test.lk`, password: PASSWORD }))
+  const login = await logIn(`p${n}@test.lk`, PASSWORD)
   return { id, token: login.accessToken, email: `p${n}@test.lk` }
 }
 

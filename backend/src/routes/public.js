@@ -5,6 +5,9 @@ import { env } from '../config/env.js'
 import { notFound, forbidden } from '../lib/errors.js'
 import { allSettings, activeRateCard, vehicleRates, lookups } from '../services/settings.js'
 import { checkSignature, filePath } from '../services/files.js'
+import { phoneCodeNeeded } from './auth.js'
+
+
 
 const r = Router()
 
@@ -34,7 +37,7 @@ r.get('/config', async (_req, res) => {
     lists,
     legal: Object.values(latest),
     payments: { mode: env.payhere.mode },
-    signup: { emailCode: true, phoneCode: env.canSms || env.isTest, demoCodes: env.demoCodes },
+    signup: { emailCode: true, phoneCode: phoneCodeNeeded(), demoCodes: env.demoCodes },
     routes: { google: Boolean(env.googleServerKey), roads: Boolean(env.googleServerKey || env.osrmUrl) },
     assistant: Boolean(env.aiKey),
     environment: env.isProd ? 'live' : env.isTest ? 'test' : 'local',

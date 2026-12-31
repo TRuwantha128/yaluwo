@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { BadgeCheck, ChevronDown, CreditCard, LogOut, Map, Menu, MessageCircle, Moon, Plus, Repeat, Shield, Sun, User, X } from 'lucide-react'
+import { BadgeCheck, ChevronDown, CreditCard, LifeBuoy, LogOut, Map, Menu, MessageCircle, Moon, Plus, Repeat, Shield, Sun, User, X } from 'lucide-react'
 import { Avatar, Logo } from './ui'
 import { useAuth } from '../auth/AuthProvider'
 import Notifications from './Notifications'
@@ -11,13 +11,15 @@ const PUBLIC_LINKS = [
   ['Plan a route', '/#plan'],
   ['Find trips', '/trips'],
   ['Destinations', '/places'],
-  ['How it works', '/#how'],
-  ['Safety', '/#safety'],
-  ['For drivers', '/#partners'],
+  ['Stays & food', '/stays'],
+  ['Experiences', '/experiences'],
+  ['For partners', '/#partners'],
 ]
 const TRAVELLER_LINKS = [
   ['Find trips', '/trips'],
   ['Destinations', '/places'],
+  ['Stays & food', '/stays'],
+  ['Experiences', '/experiences'],
   ['My trips', '/me'],
 ]
 const PARTNER_LINKS = [
@@ -26,6 +28,14 @@ const PARTNER_LINKS = [
   ['Find trips', '/partner/offers'],
   ['Earnings', '/partner/earnings'],
 ]
+
+const HOST_LINKS = [
+  ['Dashboard', '/partner'],
+  ['Requests', '/partner/requests'],
+  ['Listings', '/partner/listings'],
+  ['Earnings', '/partner/earnings'],
+]
+const drives = (user) => user.roles.some((r) => ['DRIVER', 'FLEET'].includes(r))
 
 function AccountMenu() {
   const { user, logout, isPartner, mode, setMode } = useAuth()
@@ -68,9 +78,10 @@ function AccountMenu() {
             <Link to="/me" className={item}><Map className="h-4 w-4" /> My trips</Link>
             <Link to="/me/profile" className={item}><User className="h-4 w-4" /> Profile</Link>
             <Link to="/me/payments" className={item}><CreditCard className="h-4 w-4" /> Payments</Link>
-            <Link to="/settings/security" className={item}><Shield className="h-4 w-4" /> Login and security</Link>
+            <Link to="/settings/security" className={item}><Shield className="h-4 w-4" /> Login, security and data</Link>
+            <Link to="/help" className={item}><LifeBuoy className="h-4 w-4" /> Help</Link>
             {isPartner && (
-              <button onClick={switchMode} className={item}><Repeat className="h-4 w-4" /> {mode === 'partner' ? 'Switch to travelling' : 'Switch to driving'}</button>
+              <button onClick={switchMode} className={item}><Repeat className="h-4 w-4" /> {mode === 'partner' ? 'Switch to travelling' : drives(user) ? 'Switch to driving' : 'Switch to hosting'}</button>
             )}
             <div className="my-1 border-t border-line" />
             <button onClick={async () => { await logout(); navigate('/') }} className={`${item} text-muted`}><LogOut className="h-4 w-4" /> Log out</button>
@@ -97,7 +108,7 @@ export default function Navbar() {
   useEffect(() => setOpen(false), [pathname])
 
   const { mode: colour, toggle } = useTheme()
-  const links = !user ? PUBLIC_LINKS : mode === 'partner' ? PARTNER_LINKS : TRAVELLER_LINKS
+  const links = !user ? PUBLIC_LINKS : mode === 'partner' ? (drives(user) ? PARTNER_LINKS : HOST_LINKS) : TRAVELLER_LINKS
   const linkClass = ({ isActive }) =>
     `rounded-xl px-3.5 py-2 transition ${isActive && !hash ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white'}`
   const icon = 'grid h-10 w-10 place-items-center rounded-xl text-white/85 hover:bg-white/10 hover:text-white'
@@ -123,7 +134,7 @@ export default function Navbar() {
           ))}
         </ul>
         <div className="flex items-center gap-1">
-          <button onClick={toggle} className={icon} aria-label={colour === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
+          <button onClick={toggle} className={`${icon} ${user ? '!hidden sm:!grid' : ''}`} aria-label={colour === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
             {colour === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
           </button>
           {ready && !user && (
@@ -139,7 +150,7 @@ export default function Navbar() {
                   <Plus className="h-4 w-4" /> Create a trip
                 </Link>
               )}
-              <Link to="/messages" className={`relative ${icon}`} aria-label={`Messages${unread.messages ? `, ${unread.messages} unread` : ''}`}>
+              <Link to="/messages" className={`relative ${icon} !hidden md:!grid`} aria-label={`Messages${unread.messages ? `, ${unread.messages} unread` : ''}`}>
                 <MessageCircle className="h-5 w-5" />
                 {unread.messages > 0 && <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-on-accent">{unread.messages > 9 ? '9+' : unread.messages}</span>}
               </Link>
@@ -161,6 +172,7 @@ export default function Navbar() {
                 <Link to={to} onClick={() => setOpen(false)} className="block rounded-2xl px-4 py-3 font-semibold hover:bg-white/10">{label}</Link>
               </li>
             ))}
+            {user && <li className="sm:hidden"><button onClick={toggle} className="block w-full rounded-2xl px-4 py-3 text-left font-semibold hover:bg-white/10">{colour === 'dark' ? 'Light mode' : 'Dark mode'}</button></li>}
             {user && mode !== 'partner' && (
               <li><Link to="/trips/new" className="block rounded-2xl px-4 py-3 font-semibold text-mango hover:bg-white/10">Create a trip</Link></li>
             )}

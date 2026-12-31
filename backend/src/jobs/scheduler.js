@@ -8,6 +8,8 @@ import { cancelTrip, createRefund, fmt, maybeConfirm, refundMember } from '../se
 import { promotePayouts } from '../services/payouts.js'
 import { expireOldSlips } from '../services/slips.js'
 import { publishAllForTrip } from '../services/reviews.js'
+import { resumeChecks } from '../services/identity.js'
+import { deleteOldIdPhotos } from '../services/privacy.js'
 import { continueWithFewer } from '../routes/trips.js'
 
 // "Every deadline has an automatic outcome" (workflow principle 6).
@@ -27,7 +29,7 @@ async function expireBookingRequests() {
   const rows = await db('bookings as b').join('trips as t', 't.id', 'b.trip_id').where('b.status', 'REQUESTED').where('b.expires_at', '<', now()).select('b.*', 't.organiser_id', 't.title', 't.code as trip_code')
   for (const b of rows) {
     await db('bookings').where({ id: b.id, status: 'REQUESTED' }).update({ status: 'EXPIRED' })
-    await notify(b.organiser_id, { type: 'BOOKING_EXPIRED', title: `A driver did not answer for ${b.title}`, body: 'Pick another one from the suggestions.', link: `/trips/${b.trip_code}#booking`, email: true })
+    await notify(b.organiser_id, { type: 'BOOKING_EXPIRED', title: `A partner did not answer for ${b.title}`, body: 'Pick another one from the suggestions.', link: `/trips/${b.trip_code}#booking`, email: true })
   }
   await db('driver_offers').where({ status: 'OPEN' }).where('valid_until', '<', now()).update({ status: 'EXPIRED' })
   return rows.length
@@ -211,6 +213,7 @@ async function documentExpiry() {
     if (v.expires_on < today) {
       await db('verifications').where({ id: v.id }).update({ status: 'EXPIRED' })
       if (v.type === 'VEHICLE' && v.vehicle_id) await db('vehicles').where({ id: v.vehicle_id }).update({ status: 'PENDING' })
+      if (v.listing_id) await db('listings').where({ id: v.listing_id }).update({ status: 'REJECTED', reject_reason: 'The licence has expired. Send the new one.' })
       await notify(v.user_id, { type: 'DOCUMENT_EXPIRED', title: `Your ${v.type.toLowerCase()} document has expired`, body: 'You are hidden from search until you upload a new one.', link: '/partner', email: true })
       continue
     }
@@ -221,7 +224,7 @@ async function documentExpiry() {
   await db('ledger_entries').where('status', 'WAITING_SETTLEMENT').whereIn('payment_id', db('payments').select('id').where('settled_on', '<=', today)).update({ status: 'HELD' })
 }
 
-const JOBS = { expireJoinRequests, expireBookingRequests, paymentDeadlines, unpaidDecisionTimeouts, startDateRules, startAndCompleteTrips, reviewWindow, promotePayouts: () => promotePayouts(), expireOldSlips: () => expireOldSlips(), activateRateCards, documentExpiry }
+const JOBS = { expireJoinRequests, expireBookingRequests, paymentDeadlines, unpaidDecisionTimeouts, startDateRules, startAndCompleteTrips, reviewWindow, promotePayouts: () => promotePayouts(), expireOldSlips: () => expireOldSlips(), activateRateCards, documentExpiry, resumeChecks: () => resumeChecks(), deleteOldIdPhotos: () => deleteOldIdPhotos() }
 
 export async function runJobs() {
   const results = {}

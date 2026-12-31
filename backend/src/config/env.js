@@ -61,10 +61,12 @@ export const env = {
     apiKey: process.env.SMS_API_KEY ?? '',
     senderId: process.env.SMS_SENDER_ID ?? '',
   },
-  // Test codes: the sign-up code is also shown on the sign-up page, so an account can be
-  // made even when the email does not arrive. On while payments are not live (simulate or
-  // sandbox); always off with live payments. DEMO_CODES=false turns it off earlier.
-  demoCodes: process.env.DEMO_CODES ? process.env.DEMO_CODES === 'true' : !isTest && (process.env.PAYHERE_MODE ?? 'simulate') !== 'live',
+  // The code is shown on the page instead of only being sent. Off unless DEMO_CODES=true is
+  // set on purpose, because it lets anyone sign up with an address that is not theirs.
+  demoCodes: process.env.DEMO_CODES === 'true',
+  // Automatic face and card check. It needs about 350 MB of memory for a few seconds:
+  // set IDENTITY_CHECK=off on a server smaller than 1 GB, and staff compare every ID by eye.
+  identityCheck: process.env.IDENTITY_CHECK !== 'off',
   payhere: {
     mode: process.env.PAYHERE_MODE ?? 'simulate', // simulate | sandbox | live
     merchantId: process.env.PAYHERE_MERCHANT_ID || (process.env.PAYHERE_MODE === 'live' ? '' : 'SIM-MERCHANT'),

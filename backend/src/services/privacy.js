@@ -1,0 +1,82 @@
+import fs from 'node:fs/promises'
+import { db } from '../db/knex.js'
+import { randomToken, sha256 } from '../lib/crypto.js'
+import { now } from '../lib/time.js'
+import { conflict } from '../lib/errors.js'
+import { setting } from './settings.js'
+import { filePath } from './files.js'
+import { ACTIVE_STATUSES } from './trips.js'
+import { revokeAll } from './sessions.js'
+
+const json = (v, d) => (v == null ? d : typeof v === 'string' ? JSON.parse(v) : v)
+
+// Everything Yaluwo holds about one person, for "Download my data" (workflow section 23)
+export async function exportFor(userId) {
+  const u = await db('users').where({ id: userId }).first()
+  const mine = (table, col = 'user_id') => db(table).where({ [col]: userId })
+  const pick = (rows, keys) => rows.map((r) => Object.fromEntries(keys.map((k) => [k, r[k]])))
+  return {
+    madeAt: now().toISOString(),
+    account: pick([u], ['id', 'email', 'phone', 'full_name', 'gender', 'date_of_birth', 'nationality', 'status', 'created_at', 'id_verified_at', 'email_verified_at', 'phone_verified_at', 'last_login_at'])[0],
+    roles: (await mine('user_roles')).map((r) => r.role),
+    profile: pick(await mine('profiles'), ['bio', 'languages', 'avg_rating', 'review_count', 'trips_completed', 'badges'])[0] ?? null,
+    travelStyle: pick(await mine('preferences'), ['budget', 'pace', 'food', 'smoking', 'drinking', 'wake_time'])[0] ?? null,
+    emergencyContacts: pick(await mine('emergency_contacts'), ['name', 'phone', 'relationship']),
+    idChecks: pick(await mine('verifications'), ['type', 'status', 'face_score', 'created_at', 'reviewed_at', 'expires_on', 'reason']),
+    consents: pick(await mine('consents'), ['page', 'version', 'accepted_at', 'ip']),
+    trips: await db('trip_members as m').join('trips as t', 't.id', 'm.trip_id').where('m.user_id', userId).select('t.code', 't.title', 't.start_date', 't.end_date', 'm.role', 'm.status', 'm.share_amount', 'm.fee_amount'),
+    payments: pick(await mine('payments'), ['order_id', 'purpose', 'channel', 'amount', 'status', 'paid_at', 'refunded_amount']),
+    refunds: pick(await mine('refunds'), ['amount', 'reason', 'status', 'created_at', 'processed_at']),
+    payouts: pick(await mine('payouts', 'partner_id'), ['kind', 'gross', 'commission', 'amount', 'status', 'paid_at']),
+    vehicles: pick(await mine('vehicles', 'owner_id'), ['make', 'model', 'year', 'plate', 'seats', 'status']),
+    listings: pick(await mine('listings', 'owner_id'), ['kind', 'name', 'place_name', 'status']),
+    reviewsWritten: pick(await mine('reviews', 'reviewer_id'), ['subject_type', 'overall', 'comment', 'created_at']),
+    messagesSent: pick(await mine('messages', 'sender_id'), ['thread_id', 'content', 'created_at']),
+    supportTickets: pick(await mine('support_tickets'), ['code', 'subject', 'status', 'created_at']),
+    devices: pick(await mine('refresh_tokens'), ['device', 'ip', 'created_at', 'revoked_at']),
+  }
+}
+
+// Closing an account: the login and the personal details go at once. Payments and bookings stay
+// (accounting), without the person's name. ID photos go after the time in the settings.
+export async function closeAccount(userId) {
+  const trip = await db('trip_members as m').join('trips as t', 't.id', 'm.trip_id').where({ 'm.user_id': userId, 'm.status': 'APPROVED' }).whereIn('t.status', ACTIVE_STATUSES).first('t.title')
+  if (trip) throw conflict(`You are still in "${trip.title}". Leave or finish the trip first.`)
+  const booking = await db('bookings as b').join('trips as t', 't.id', 'b.trip_id').where('b.partner_id', userId).whereIn('b.status', ['REQUESTED', 'ACCEPTED']).first('t.title')
+  if (booking) throw conflict(`You still have a booking for "${booking.title}".`)
+  const owed = await db('payouts').where({ partner_id: userId }).whereNotIn('status', ['PAID', 'CANCELLED']).first()
+  if (owed) throw conflict('You still have a payout on the way. Close the account after it is paid.')
+  const refund = await db('refunds').where({ user_id: userId, status: 'PENDING' }).first()
+  if (refund) throw conflict('You still have a refund on the way. Close the account after it arrives.')
+  const profile = await db('profiles').where({ user_id: userId }).first()
+  await db.transaction(async (trx) => {
+    await trx('users').where({ id: userId }).update({
+      email: `closed-${userId}@deleted.invalid`, phone: `closed-${userId}`, full_name: 'Closed account', password_hash: sha256(randomToken()), totp_secret_enc: null, totp_enabled: false,
+      date_of_birth: null, status: 'BANNED', status_reason: 'CLOSED_BY_USER', id_verified_at: null, last_login_ip: null, updated_at: now(),
+    })
+    await trx('profiles').where({ user_id: userId }).update({ photo_key: null, bio: null, languages: null })
+    for (const t of ['preferences', 'emergency_contacts', 'backup_codes', 'password_history', 'security_tokens', 'notifications']) await trx(t).where({ user_id: userId }).del()
+    await trx('vehicles').where({ owner_id: userId }).update({ status: 'SUSPENDED' })
+    await trx('listings').where({ owner_id: userId }).update({ status: 'PAUSED' })
+    await trx('verifications').where({ user_id: userId }).whereIn('status', ['PENDING', 'APPROVED']).update({ status: 'REPLACED' }) // the same person may come back later
+    await revokeAll(userId, null, trx)
+  })
+  if (profile?.photo_key) await fs.rm(filePath(profile.photo_key), { force: true })
+}
+
+// ID photos of closed accounts, 12 months later, unless a dispute is still open
+export async function deleteOldIdPhotos() {
+  const months = await setting('accounts.id_keep_months')
+  const before = new Date(now())
+  before.setMonth(before.getMonth() - months)
+  const rows = await db('verifications as v').join('users as u', 'u.id', 'v.user_id').where('u.status_reason', 'CLOSED_BY_USER').where('u.updated_at', '<', before).whereNotNull('v.file_keys').select('v.id', 'v.file_keys', 'v.user_id').limit(50)
+  let n = 0
+  for (const v of rows) {
+    const open = await db('disputes as d').join('bookings as b', 'b.id', 'd.booking_id').whereNot('d.status', 'DECIDED').where((w) => w.where('b.partner_id', v.user_id).orWhere('d.opened_by', v.user_id)).first('d.id')
+    if (open) continue
+    for (const key of Object.values(json(v.file_keys, {}))) await fs.rm(filePath(key), { force: true })
+    await db('verifications').where({ id: v.id }).update({ file_keys: null, number_enc: null })
+    n++
+  }
+  return n
+}

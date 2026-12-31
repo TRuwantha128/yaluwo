@@ -13,7 +13,7 @@ import { addHours, addMinutes, colomboDate, now } from '../lib/time.js'
 import { ageOn } from '../lib/nic.js'
 import { settings, setting } from '../services/settings.js'
 import { sendEmail, sendSms } from '../services/messages.js'
-import { cookieOptions, endSession, issueSession, refreshSession, revokeAll, REFRESH_COOKIE } from '../services/sessions.js'
+import { cookieOptions, endSession, isTrustedDevice, issueSession, refreshSession, revokeAll, trustDevice, REFRESH_COOKIE } from '../services/sessions.js'
 import { audit } from '../services/audit.js'
 import { notify, adminIds } from '../services/notify.js'
 
@@ -30,26 +30,25 @@ const phone = z
 
 const PARTNER_ROLES = ['DRIVER', 'FLEET', 'SUPPLIER', 'GUIDE', 'ACTIVITY']
 
-// The mobile number is confirmed by SMS code whenever a code can reach the person
-// (a real gateway, or demo codes). Without either, sign-up asks for the email code only
-// and the number stays "not confirmed" until a gateway is connected.
-export const phoneCodeNeeded = () => env.canSms || env.isTest
+// The mobile number is confirmed by SMS code. Only a live server with no SMS gateway skips it:
+// the number then stays "not confirmed" and the person is asked again once a gateway is connected.
+export const phoneCodeNeeded = () => env.canSms || env.demoCodes || !env.isProd
 
 // ---------- Codes (6 digits, 5 minutes, at most 3 an hour) ----------
 async function sendCode({ channel, target, purpose }) {
   const { minutes, perHour } = await settings({ minutes: 'accounts.otp_minutes', perHour: 'accounts.otp_per_hour' })
   const can = channel === 'EMAIL' ? env.canEmail : env.canSms
   // Nothing can deliver this code and it may not be shown on the page: say so instead of pretending
-  if (!can && !env.demoCodes && !env.isTest) throw unavailable(channel === 'EMAIL' ? 'Email sending is not set up on the server yet. Please tell the site owner.' : 'SMS sending is not set up on the server yet.')
+  if (!can && !env.demoCodes && env.isProd) throw unavailable(channel === 'EMAIL' ? 'Email sending is not set up on the server yet. Please tell the site owner.' : 'SMS sending is not set up on the server yet.')
   const recent = await db('otp_codes').where({ target, purpose }).where('created_at', '>', addHours(now(), -1)).count({ n: '*' }).first()
   if (recent.n >= perHour) throw tooMany('Too many codes requested. Try again in an hour.')
   const code = randomDigits(6)
   await db('otp_codes').insert({ target, channel, purpose, code_hash: sha256(`${target}:${code}`), expires_at: addMinutes(now(), minutes) })
   const text = `Your Yaluwo code is ${code}. It expires in ${minutes} minutes. Never share it with anyone.`
-  const delivered = channel === 'EMAIL' ? await sendEmail(target, `Your Yaluwo code: ${code}`, text) : await sendSms(target, text)
+  const delivered = channel === 'EMAIL' ? await sendEmail(target, `Your Yaluwo code: ${code}`, text, { code }) : await sendSms(target, text)
   if (!delivered && can && !env.demoCodes) throw unavailable(`We could not send the code by ${channel === 'EMAIL' ? 'email' : 'SMS'} just now. Check the ${channel === 'EMAIL' ? 'address' : 'number'} and try again.`)
-  // Test mode (payments not live): the page shows the code too, so sign-up never depends on the email arriving
-  return { minutes, delivered, demoCode: env.demoCodes ? code : undefined }
+  // local: no provider on this computer, so the code is in the API terminal and the dev outbox
+  return { minutes, delivered, local: !delivered && !env.isProd, demoCode: env.demoCodes ? code : undefined }
 }
 
 async function checkCode({ target, purpose, code }) {
@@ -69,8 +68,7 @@ r.post('/otp/send', limiter(20), async (req, res) => {
   const taken = await db('users').where(body.channel === 'EMAIL' ? { email: target } : { phone: target }).first()
   if (taken) throw conflict(body.channel === 'EMAIL' ? 'An account with this email already exists. Log in instead.' : 'This mobile number is already used by an account.')
   if (body.channel === 'SMS' && !phoneCodeNeeded()) return res.json({ sent: false, skipped: true, target })
-  const { minutes, delivered, demoCode } = await sendCode({ channel: body.channel, target, purpose: body.purpose })
-  res.json({ sent: true, target, minutes, delivered, demoCode })
+  res.json({ sent: true, target, ...(await sendCode({ channel: body.channel, target, purpose: body.purpose })) })
 })
 
 r.post('/otp/verify', limiter(30), async (req, res) => {
@@ -142,6 +140,7 @@ r.post('/register', limiter(10), async (req, res) => {
 
   const user = await loadUser(userId)
   const session = await issueSession(req, res, user, { notifyNewDevice: false })
+  await trustDevice(req, res, userId) // both contacts were just confirmed on this device
   res.status(201).json({ ...session, user: publicSelf(user) })
 })
 
@@ -177,8 +176,64 @@ r.post('/login', limiter(20), async (req, res) => {
   if (user.totp_enabled) {
     return res.json({ mfaRequired: true, mfaToken: signShort({ typ: 'mfa', sub: String(user.id) }, 5) })
   }
+  // A password alone is not enough on a device we have not seen: send a code (SMS first, or email)
+  if ((await setting('accounts.login_code')) && !(await isTrustedDevice(req, user.id))) {
+    return res.json(await startLoginCode(user))
+  }
   const session = await issueSession(req, res, full)
   res.json({ ...session, user: publicSelf(full) })
+})
+
+// ---------- Login code (new devices) ----------
+const maskEmail = (v) => v.replace(/^(.)(.*)(@.*)$/, (_, a, b, c) => `${a}${'•'.repeat(Math.min(6, Math.max(2, b.length)))}${c}`)
+const maskPhone = (v) => `${v.slice(0, 5)}••••${v.slice(-2)}`
+
+async function startLoginCode(user, wanted = null) {
+  const sms = Boolean(user.phone_verified_at) && phoneCodeNeeded()
+  const channel = wanted === 'EMAIL' || !sms ? 'EMAIL' : 'SMS'
+  const target = channel === 'EMAIL' ? user.email : user.phone
+  const sent = await sendCode({ channel, target, purpose: 'LOGIN' })
+  return {
+    codeRequired: true,
+    loginToken: signShort({ typ: 'login', sub: String(user.id), channel }, 15),
+    channel, target: channel === 'EMAIL' ? maskEmail(target) : maskPhone(target), other: sms ? (channel === 'SMS' ? 'EMAIL' : 'SMS') : null, ...sent,
+  }
+}
+
+async function loginTokenUser(token) {
+  const p = verifyShort(token, 'login')
+  const user = p && (await db('users').where({ id: p.sub }).first())
+  if (!user || ['BANNED', 'LOCKED'].includes(user.status)) throw unauthorized('The login took too long. Start again.')
+  return { user, channel: p.channel }
+}
+
+r.post('/login/code/resend', limiter(10), async (req, res) => {
+  const body = parse(z.object({ loginToken: z.string(), channel: z.enum(['EMAIL', 'SMS']) }), req.body)
+  const { user } = await loginTokenUser(body.loginToken)
+  res.json(await startLoginCode(user, body.channel))
+})
+
+r.post('/login/code', limiter(20), async (req, res) => {
+  const body = parse(z.object({ loginToken: z.string(), code: z.string().regex(/^\d{6}$/, 'Enter the 6-digit code'), remember: z.boolean().default(true) }), req.body)
+  const { user, channel } = await loginTokenUser(body.loginToken)
+  await checkCode({ target: channel === 'EMAIL' ? user.email : user.phone, purpose: 'LOGIN', code: body.code })
+  const full = await loadUser(user.id)
+  const session = await issueSession(req, res, full)
+  if (body.remember) await trustDevice(req, res, user.id)
+  res.json({ ...session, user: publicSelf(full) })
+})
+
+// ---------- Confirm the mobile number later (accounts made before SMS was connected) ----------
+r.post('/phone/send', requireAuth, limiter(10), async (req, res) => {
+  if (req.user.phone_verified_at) throw conflict('Your mobile number is already confirmed.')
+  if (!phoneCodeNeeded()) throw unavailable('SMS sending is not set up on the server yet.')
+  res.json({ sent: true, ...(await sendCode({ channel: 'SMS', target: req.user.phone, purpose: 'PHONE' })) })
+})
+r.post('/phone/verify', requireAuth, limiter(20), async (req, res) => {
+  const { code } = parse(z.object({ code: z.string().regex(/^\d{6}$/, 'Enter the 6-digit code') }), req.body)
+  await checkCode({ target: req.user.phone, purpose: 'PHONE', code })
+  await db('users').where({ id: req.user.id }).update({ phone_verified_at: now() })
+  res.json({ ok: true })
 })
 
 async function useBackupCode(userId, code) {
@@ -365,7 +420,12 @@ r.post('/password/reset', limiter(10), async (req, res) => {
     row = await db('security_tokens').where({ token_hash: sha256(body.token), purpose: 'RESET_EMAIL' }).first()
   } else if (body.phone && body.smsCode) {
     const user = await db('users').where({ phone: parse(phone, body.phone) }).first()
-    if (user) row = await db('security_tokens').where({ user_id: user.id, purpose: 'RESET_SMS', token_hash: sha256(`${user.id}:${body.smsCode}`) }).first()
+    if (user) {
+      // Only the newest code counts, and it can be guessed 5 times at most
+      const latest = await db('security_tokens').where({ user_id: user.id, purpose: 'RESET_SMS' }).orderBy('id', 'desc').first()
+      if (latest && latest.tries < 5 && latest.token_hash === sha256(`${user.id}:${body.smsCode}`)) row = latest
+      else if (latest) await db('security_tokens').where({ id: latest.id }).increment('tries', 1)
+    }
   }
   if (!row || row.used_at || new Date(row.expires_at) < now()) throw bad('This reset link or code has expired. Ask for a new one.')
   const user = await db('users').where({ id: row.user_id }).first()
@@ -404,6 +464,7 @@ export function publicSelf(u) {
     id: u.id,
     email: u.email,
     phone: u.phone,
+    phoneVerified: Boolean(u.phone_verified_at),
     fullName: u.full_name,
     firstName: u.full_name.split(' ')[0],
     gender: u.gender,

@@ -3,7 +3,7 @@ import helmet from 'helmet'
 import cors from 'cors'
 import cookieParser from 'cookie-parser'
 import { env } from './config/env.js'
-import { errorHandler } from './middleware/http.js'
+import { errorHandler, limiter } from './middleware/http.js'
 import { requireAuth } from './middleware/auth.js'
 import authRoutes from './routes/auth.js'
 import publicRoutes from './routes/public.js'
@@ -12,8 +12,12 @@ import tripRoutes from './routes/trips.js'
 import chatRoutes from './routes/chat.js'
 import partnerRoutes from './routes/partner.js'
 import paymentRoutes from './routes/payments.js'
+import serviceRoutes from './routes/services.js'
+import supportRoutes from './routes/support.js'
+import listingRoutes from './routes/listings.js'
 import trustRoutes from './routes/trust.js'
 import adminCore from './routes/admin/core.js'
+import adminTeam, { staffJoin } from './routes/admin/team.js'
 import adminMoney from './routes/admin/money.js'
 import adminSettings from './routes/admin/settings.js'
 
@@ -30,14 +34,19 @@ export function createApp() {
   const api = express.Router()
   api.use('/auth', authRoutes)
   api.use('/', publicRoutes)
+  api.use('/staff-join', limiter(20), staffJoin)
   api.use('/me', meRoutes)
   api.use('/', paymentRoutes) // includes the PayHere webhook (no login)
   api.use('/', tripRoutes)
   api.use('/', trustRoutes)
+  api.use('/', serviceRoutes)
+  api.use('/', supportRoutes)
   api.use('/', chatRoutes)
+  api.use('/partner', listingRoutes)
   api.use('/partner', partnerRoutes)
   api.use('/admin', requireAuth, adminCore)
   api.use('/admin', requireAuth, adminSettings)
+  api.use('/admin', requireAuth, adminTeam)
   api.use('/admin', requireAuth, adminMoney)
   api.use((req, res) => res.status(404).json({ error: { code: 'NOT_FOUND', message: `No API route ${req.method} ${req.path}` } }))
 

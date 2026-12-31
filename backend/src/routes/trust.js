@@ -18,6 +18,8 @@ const CRITERIA = {
   USER: ['trust', 'punctuality', 'friendliness'],
   DRIVER: ['safe_driving', 'punctuality', 'communication', 'route_knowledge'],
   VEHICLE: ['cleanliness', 'comfort', 'matched_photos', 'ac_condition'],
+  LISTING: ['matched_listing', 'cleanliness', 'value'],
+  GUIDE_LISTING: ['knowledge', 'language', 'punctuality', 'care'],
   GROUP: ['respect', 'on_time'],
 }
 
@@ -30,8 +32,12 @@ r.get('/trips/:code/reviews/todo', requireAuth, async (req, res) => {
   if (me?.checked_in_at) {
     const others = await db('trip_members as m').join('users as u', 'u.id', 'm.user_id').where({ 'm.trip_id': trip.id, 'm.status': 'APPROVED' }).whereNot('m.user_id', req.user.id).whereNotNull('m.checked_in_at').select('u.id', 'u.full_name')
     for (const o of others) items.push({ subjectType: 'USER', subjectId: o.id, label: o.full_name.split(' ')[0], criteria: CRITERIA.USER })
-    const bookings = await db('bookings as b').join('users as u', 'u.id', 'b.partner_id').leftJoin('vehicles as v', 'v.id', 'b.vehicle_id').where({ 'b.trip_id': trip.id, 'b.status': 'COMPLETED' }).select('b.*', 'u.full_name', 'v.make', 'v.model')
+    const bookings = await db('bookings as b').join('users as u', 'u.id', 'b.partner_id').leftJoin('vehicles as v', 'v.id', 'b.vehicle_id').leftJoin('listings as l', 'l.id', 'b.listing_id').where({ 'b.trip_id': trip.id, 'b.status': 'COMPLETED' }).select('b.*', 'u.full_name', 'v.make', 'v.model', 'l.name as listing_name')
     for (const b of bookings) {
+      if (b.listing_id) {
+        if (!items.some((i) => i.subjectType === 'LISTING' && i.subjectId === b.listing_id)) items.push({ subjectType: 'LISTING', subjectId: b.listing_id, bookingId: b.id, label: b.listing_name, criteria: b.kind === 'GUIDE' ? CRITERIA.GUIDE_LISTING : CRITERIA.LISTING })
+        continue
+      }
       items.push({ subjectType: 'DRIVER', subjectId: b.partner_id, bookingId: b.id, label: `Driver: ${b.full_name.split(' ')[0]}`, criteria: CRITERIA.DRIVER, tip: true })
       if (b.vehicle_id) items.push({ subjectType: 'VEHICLE', subjectId: b.vehicle_id, bookingId: b.id, label: `Vehicle: ${b.make} ${b.model}`, criteria: CRITERIA.VEHICLE })
     }
@@ -46,9 +52,9 @@ r.get('/trips/:code/reviews/todo', requireAuth, async (req, res) => {
 
 r.post('/trips/:code/reviews', requireAuth, upload.array('photos', 5), async (req, res) => {
   const body = parse(z.object({
-    subjectType: z.enum(['USER', 'DRIVER', 'VEHICLE']),
+    subjectType: z.enum(['USER', 'DRIVER', 'VEHICLE', 'LISTING']),
     subjectId: z.coerce.number().int(),
-    scores: z.union([z.string(), z.record(z.coerce.number())]).transform((v) => (typeof v === 'string' ? JSON.parse(v) : v)),
+    scores: z.union([z.string(), z.record(z.string(), z.coerce.number())]).transform((v) => (typeof v === 'string' ? JSON.parse(v) : v)),
     comment: z.string().max(2000).optional(),
   }), req.body)
   const trip = await tripByCode(req.params.code)
@@ -61,7 +67,7 @@ r.post('/trips/:code/reviews', requireAuth, upload.array('photos', 5), async (re
   const overall = Math.round((values.reduce((a, b) => a + b, 0) / values.length) * 100) / 100
   const keys = []
   for (const f of req.files ?? []) keys.push((await saveUpload(f, { kind: 'image', folder: `reviews/${trip.id}` })).key)
-  const booking = body.subjectType !== 'USER' ? await db('bookings').where({ trip_id: trip.id, status: 'COMPLETED' }).where(body.subjectType === 'DRIVER' ? { partner_id: body.subjectId } : { vehicle_id: body.subjectId }).first() : myBooking
+  const booking = body.subjectType !== 'USER' ? await db('bookings').where({ trip_id: trip.id, status: 'COMPLETED' }).where({ DRIVER: { partner_id: body.subjectId, kind: 'TRANSPORT' }, VEHICLE: { vehicle_id: body.subjectId }, LISTING: { listing_id: body.subjectId } }[body.subjectType]).first() : myBooking
   if (body.subjectType !== 'USER' && !booking) throw notFound('This booking')
   const [id] = await db('reviews').insert({
     trip_id: trip.id, booking_id: booking?.id ?? null, reviewer_id: req.user.id, subject_type: myBooking && body.subjectType === 'USER' ? 'USER' : body.subjectType, subject_id: body.subjectId,
@@ -72,7 +78,7 @@ r.post('/trips/:code/reviews', requireAuth, upload.array('photos', 5), async (re
 })
 
 // Public reviews of a person, driver or vehicle (only once visible)
-async function reviewsOf(type, id) {
+export async function reviewsOf(type, id) {
   const rows = await db('reviews as r').join('users as u', 'u.id', 'r.reviewer_id').join('trips as t', 't.id', 'r.trip_id').where({ 'r.subject_type': type, 'r.subject_id': id, 'r.hidden': false })
     .whereNotNull('r.visible_at').where('r.visible_at', '<=', now()).select('r.*', 'u.full_name', 't.start_date').orderBy('r.id', 'desc').limit(50)
   return rows.map((x) => ({ id: x.id, overall: x.overall, scores: typeof x.scores_json === 'string' ? JSON.parse(x.scores_json) : x.scores_json, comment: x.comment, by: x.full_name.split(' ')[0], tag: `Verified trip · ${new Date(x.start_date).toLocaleString('en-GB', { month: 'short', year: 'numeric' })}`, photos: (typeof x.photo_keys === 'string' ? JSON.parse(x.photo_keys) : x.photo_keys ?? []).map((k) => signedUrl(k, 3600)) }))

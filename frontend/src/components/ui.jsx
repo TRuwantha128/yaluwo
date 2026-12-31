@@ -43,9 +43,9 @@ export function SectionTitle({ eyebrow, title, text, className = '', light = fal
 // The suitcase from the logo, with the name set in the lettering's sunset gradient
 export function Logo({ light = false, size = 'h-9' }) {
   return (
-    <Link to="/" className="flex items-center gap-2.5" aria-label="Yaluwo home">
+    <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="Yaluwo home">
       {/* On dark surfaces the indigo handle needs a white tile behind it */}
-      <span className={light ? 'rounded-xl bg-white px-1.5 py-1' : ''}><img src="/brand/mark.png" alt="" className={`${light ? 'h-7' : size} w-auto`} /></span>
+      <span className={light ? 'rounded-xl bg-white px-1.5 py-1' : ''}><img src="/brand/mark.png" alt="" className={`${light ? 'h-7' : size} w-auto max-w-none`} /></span>
       <span className={`font-display text-[1.15rem] font-bold tracking-[-0.04em] ${light ? 'text-white' : 'ink-sunset'}`}>yaluwo</span>
     </Link>
   )

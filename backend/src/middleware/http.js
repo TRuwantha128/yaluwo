@@ -9,7 +9,7 @@ export function parse(schema, data) {
   const r = schema.safeParse(data)
   if (!r.success) {
     const fields = {}
-    for (const issue of r.error.issues) fields[issue.path.join('.') || 'body'] ??= issue.message
+    for (const issue of r.error.issues) fields[issue.path.join('.') || 'body'] ??= /^Invalid (input|option)/.test(issue.message) ? 'Please check this field.' : issue.message
     throw bad(Object.values(fields)[0] ?? 'Please check the form.', { fields })
   }
   return r.data

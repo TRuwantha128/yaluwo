@@ -10,7 +10,7 @@ export async function publishReviewsIfBothRated(tripId, trx = db) {
   const touched = new Set()
   for (const r of hidden) {
     // The other side of this pair: the subject reviewing the reviewer
-    const subjectUser = r.subject_type === 'VEHICLE' ? (await trx('vehicles').where({ id: r.subject_id }).first())?.owner_id : r.subject_id
+    const subjectUser = r.subject_type === 'LISTING' ? (await trx('listings').where({ id: r.subject_id }).first())?.owner_id : r.subject_type === 'VEHICLE' ? (await trx('vehicles').where({ id: r.subject_id }).first())?.owner_id : r.subject_id
     const back = await trx('reviews').where({ trip_id: tripId, reviewer_id: subjectUser, subject_id: r.reviewer_id }).whereIn('subject_type', ['USER']).first()
     if (back) {
       await trx('reviews').whereIn('id', [r.id, back.id]).whereNull('visible_at').update({ visible_at: now() })
@@ -37,12 +37,12 @@ export async function publishAllForTrip(tripId, trx = db) {
 // Average rating, badges (5+ reviews above 4.5) and auto-suspension (5+ reviews below 2.5)
 export async function recomputeRatings(type, id, trx = db) {
   const { minReviews, badgeAvg, suspendAvg } = await settings({ minReviews: 'quality.badge_min_reviews', badgeAvg: 'quality.badge_min_avg', suspendAvg: 'quality.suspend_max_avg' })
-  const subjectTypes = type === 'VEHICLE' ? ['VEHICLE'] : type === 'DRIVER' ? ['DRIVER'] : ['USER']
+  const subjectTypes = ['VEHICLE', 'LISTING'].includes(type) ? [type] : type === 'DRIVER' ? ['DRIVER'] : ['USER']
   const stats = await trx('reviews').where({ subject_id: id, hidden: false }).whereIn('subject_type', subjectTypes).whereNotNull('visible_at').avg({ avg: 'overall' }).count({ n: '*' }).first()
   const avg = stats.avg == null ? null : Math.round(Number(stats.avg) * 100) / 100
   const n = Number(stats.n)
-  if (type === 'VEHICLE') {
-    await trx('vehicles').where({ id }).update({ avg_rating: avg, review_count: n })
+  if (type === 'VEHICLE' || type === 'LISTING') {
+    await trx(type === 'LISTING' ? 'listings' : 'vehicles').where({ id }).update({ avg_rating: avg, review_count: n })
     return
   }
   const profile = await trx('profiles').where({ user_id: id }).first()

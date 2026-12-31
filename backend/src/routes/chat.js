@@ -6,6 +6,7 @@ import { requireAuth, requireActive } from '../middleware/auth.js'
 import { bad, forbidden, notFound } from '../lib/errors.js'
 import { now } from '../lib/time.js'
 import { postMessage, shapeMessage, threadUnmasked } from '../services/chat.js'
+import { supportMessageSent } from './support.js'
 import { saveUpload } from '../services/files.js'
 import { adminIds, notify, pingAdmins } from '../services/notify.js'
 
@@ -25,7 +26,11 @@ async function threadTitle(t, userId) {
     const others = await db('thread_participants as p').join('users as u', 'u.id', 'p.user_id').where('p.thread_id', t.id).whereNot('p.user_id', userId).select('u.full_name')
     return { title: others.map((o) => o.full_name.split(' ')[0]).join(', ') || 'Request', subtitle: `Join request · ${trip.title}`, link: `/trips/${trip.code}`, tripCode: trip.code }
   }
-  return { title: t.type === 'SUPPORT' ? 'Yaluwo support' : 'Chat', subtitle: '' }
+  if (t.type === 'SUPPORT') {
+    const ticket = await db('support_tickets').where({ thread_id: t.id }).first()
+    return { title: ticket?.subject ?? 'Yaluwo support', subtitle: `Yaluwo support${ticket ? ` · ${ticket.code}` : ''}`, link: '/help' }
+  }
+  return { title: 'Chat', subtitle: '' }
 }
 
 r.get('/threads', async (req, res) => {
@@ -53,7 +58,7 @@ r.get('/threads/:id/messages', async (req, res) => {
   const people = await db('thread_participants as p').join('users as u', 'u.id', 'p.user_id').where({ 'p.thread_id': thread.id, 'p.active': true }).select('u.id', 'u.full_name', 'u.phone')
   res.json({
     thread: { id: thread.id, type: thread.type, unmasked, ...(await threadTitle(thread, req.user.id)) },
-    people: people.map((p) => ({ id: p.id, firstName: p.full_name.split(' ')[0], phone: unmasked ? p.phone : null })),
+    people: people.map((p) => ({ id: p.id, firstName: p.full_name.split(' ')[0], phone: unmasked && thread.type !== 'SUPPORT' ? p.phone : null })),
     messages: rows.map((m) => shapeMessage(m, { viewerId: req.user.id, unmasked, senderName: m.full_name })),
   })
 })
@@ -67,6 +72,7 @@ r.post('/threads/:id/messages', requireActive, limiter(120, 5), upload.array('ph
   for (const f of photos) keys.push((await saveUpload(f, { kind: 'image', folder: `chat/${req.params.id}` })).key)
   const kind = body.lat != null ? 'LOCATION' : photos.length ? 'PHOTO' : 'TEXT'
   const { message, masked } = await postMessage({ threadId: Number(req.params.id), senderId: req.user.id, kind, content: body.content.trim() || (kind === 'LOCATION' ? 'Shared a location' : ''), attachmentKeys: keys.length ? keys : null, lat: body.lat ?? null, lng: body.lng ?? null })
+  await supportMessageSent(req.params.id, req.user)
   res.status(201).json({ message: shapeMessage(message, { viewerId: req.user.id, unmasked: !masked, senderName: req.user.full_name }), contactHidden: masked })
 })
 
