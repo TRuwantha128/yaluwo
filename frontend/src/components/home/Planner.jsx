@@ -12,6 +12,8 @@ import { settingOf, useConfig } from '../../config/useConfig'
 import { rs, tripDays } from '../../lib/format'
 import { btn } from '../ui'
 import { input } from '../form'
+import { DayList } from '../DayPlan'
+import { buildDays } from '../../lib/dayplan'
 import { understand } from '../../helper/understand'
 import { planRoute } from '../../helper/planner'
 
@@ -193,6 +195,13 @@ export default function Planner() {
                   </>
                 )}
               </div>
+            )}
+
+            {stops.length > 1 && route && (
+              <details className="rounded-3xl bg-surface-2 p-5">
+                <summary className="cursor-pointer font-semibold">See it day by day</summary>
+                <div className="mt-4"><DayList days={buildDays({ stops, legs: route.legs })} /></div>
+              </details>
             )}
 
             {stops.length > 1 && (

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BadgeCheck, Car, Check, Loader2, MapPin, MessageCircle, Phone, ShieldAlert, Siren, Star, Users, X } from 'lucide-react'
+import { BadgeCheck, Car, Check, Loader2, MapPin, MessageCircle, Phone, ShieldAlert, Siren, Star, Users, X, Moon } from 'lucide-react'
 import { get, post, upload } from '../../api/client'
 import { useConfig, settingOf } from '../../config/useConfig'
 import { Countdown, Field, Notice, StatusBadge, input, useAction } from '../../components/form'
@@ -253,14 +253,17 @@ export function DuringTripPanel({ trip, reload }) {
       setSos(await post(`/trips/${trip.code}/sos`, pos ? { lat: pos.latitude, lng: pos.longitude } : {}))
     })
   return (
-    <Section title="Today" text="Check in at the first pickup. SOS tells your group and Yaluwo where you are.">
+    <Section title="Today" text="Check in at the first pickup. Each night, tap Arrived safely by 11 pm, or your organiser is told. SOS tells your group and Yaluwo where you are.">
       <div className="flex flex-wrap gap-3">
         {trip.checkedIn ? (
           <span className="inline-flex items-center gap-2 rounded-full bg-[color-mix(in_oklab,var(--success)_14%,var(--surface))] px-5 py-3 font-semibold text-success"><Check className="h-5 w-5" /> Checked in</span>
         ) : (
           <button onClick={() => a.run(async () => { await post(`/trips/${trip.code}/checkin`); reload() })} className={btn.primary}><MapPin className="h-5 w-5" /> Check in</button>
         )}
-        <button onClick={sendSos} className="inline-flex items-center gap-2 rounded-full bg-danger px-6 py-3 font-bold text-white"><Siren className="h-5 w-5" /> SOS</button>
+        {trip.status === 'ONGOING' && trip.arrivedTonight != null && (trip.arrivedTonight
+          ? <span className="inline-flex items-center gap-2 rounded-full bg-[color-mix(in_oklab,var(--success)_14%,var(--surface))] px-5 py-3 font-semibold text-success"><Check className="h-5 w-5" /> Arrived safely tonight</span>
+          : <button onClick={() => a.run(async () => { await post(`/trips/${trip.code}/arrived`); reload() })} className={btn.ghost}><Moon className="h-5 w-5" /> Arrived safely</button>)}
+        <button onClick={sendSos} className="inline-flex items-center gap-2 rounded-full bg-danger px-6 py-3 font-bold text-white dark:text-black"><Siren className="h-5 w-5" /> SOS</button>
       </div>
       {sos && (
         <Notice tone="danger" className="mt-4">

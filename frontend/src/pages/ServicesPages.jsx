@@ -48,7 +48,7 @@ export function ServicesPage({ page }) {
       <p className="mt-3 max-w-2xl text-lg text-muted">{p.text}</p>
       <label className="mt-7 flex max-w-md items-center gap-3 rounded-2xl bg-surface px-4 ring-1 ring-line focus-within:ring-2 focus-within:ring-brand"><Search className="h-5 w-5 text-muted" /><input value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Place or name, for example Ella" className="h-12 w-full bg-transparent font-medium outline-none" aria-label="Search" /></label>
       {error && <Notice tone="danger" className="mt-6">{error}</Notice>}
-      {!rows ? <PageLoader /> : rows.length ? <div className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">{rows.map((l) => <ListingCard key={l.id} l={l} />)}</div> : (
+      {!rows ? <PageLoader /> : rows.length ? <><h2 className="sr-only">Results</h2><div className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">{rows.map((l) => <ListingCard key={l.id} l={l} />)}</div></> : (
         <div className="mt-10 rounded-3xl bg-surface p-8 ring-1 ring-line sm:p-12"><h2 className="text-2xl font-bold">{place ? `Nothing in "${place}" yet` : 'The first partners are joining now'}</h2><p className="mt-2 max-w-lg text-muted">Do you run one? Listing is free. You pay a commission only when a group books.</p><Link to={`/signup?role=${p.role}`} className={`${btn.accent} mt-6`}>{p.call}</Link></div>
       )}
     </div>

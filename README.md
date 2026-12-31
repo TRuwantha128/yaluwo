@@ -171,7 +171,9 @@ Without an SMS gateway, codes go by email only. `DEMO_CODES=true` shows codes on
 
 Make the secrets: `node -e "for (const k of ['JWT_SECRET','REFRESH_SECRET','DATA_KEY','FILE_SECRET']) console.log(k+'='+require('crypto').randomBytes(32).toString('hex'))"`
 
-**Owner admin on the hosted database** – put the same values in `backend/.env.production` (never committed), then in PowerShell:
+**Owner admin on the hosted site** – add `OWNER_EMAIL` with your work email on Render, wait for the deploy, then open `https://your-site/admin/setup` and press *Email me the link*. The link lasts one hour. The page closes for good once the owner exists. Then log in at `/admin/login`.
+
+Or from your computer: put the same values in `backend/.env.production` (never committed), then in PowerShell:
 
 ```powershell
 cd backend

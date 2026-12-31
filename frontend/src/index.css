@@ -49,42 +49,64 @@
   --nav: 4.25rem;
 }
 
-:root, .nav-pop {
-  --brand: #006580;
-  --brand-strong: #004d62;
-  --brand-soft: #e3f3f7;
+/*
+  The visitor picks a colour set (src/theme). Each set gives three colours; everything else
+  (soft fills, lines, greys, dark backgrounds) is mixed from them, so the whole site changes together.
+*/
+:root {
+  --c: #006580; --c-dark: #5cc9e4; --soft: #e1f2f7; --accent: #ffa51f; --accent-text: #9a5200;
+}
+[data-colour="tea"]    { --soft: #e3f3e8; --c: #1d6a3c; --c-dark: #7fd39c; --accent: #ffb938; --accent-text: #8a5200; }
+[data-colour="orchid"] { --soft: #f7e7f8; --c: #85308b; --c-dark: #e29be6; --accent: #ff9f4a; --accent-text: #a04400; }
+[data-colour="indigo"] { --soft: #e9e9fc; --c: #3f3bb3; --c-dark: #adb0ff; --accent: #45bdf5; --accent-text: #005f8c; }
+[data-colour="sunset"] { --soft: #fde9e6; --c: #b0342a; --c-dark: #ff9c8f; --accent: #ffc06b; --accent-text: #8a5200; }
+[data-colour="ink"]    { --soft: #e6eff3; --c: #24343b; --c-dark: #c3d3d9; --accent: #26b7ea; --accent-text: #00608a; }
+
+:root {
+  --brand: var(--c);
+  --brand-strong: color-mix(in oklab, var(--c) 76%, black);
+  --brand-soft: var(--soft);
   --on-brand: #ffffff;
-  --accent: #ffa51f;
-  --accent-text: #9a5200;
   --on-accent: #1d2327;
   --bg: #ffffff;
   --surface: #ffffff;
-  --surface-2: #f0f4f5;
-  --ink: #10242c;
-  --muted: #566a72;
-  --line: #dbe4e7;
+  --surface-2: color-mix(in oklab, var(--c) 5%, #f4f6f6);
+  --ink: color-mix(in oklab, var(--c) 18%, #0d171b);
+  --muted: color-mix(in oklab, var(--c) 14%, #55646a);
+  --line: color-mix(in oklab, var(--c) 12%, #e2e8ea);
   --brand-ui: var(--brand);
-  --success: #0b7a50;
+  --success: #08683f;
   --danger: #c0283f;
   color-scheme: light;
 }
 
-[data-mode="dark"], [data-mode="dark"] .nav-pop {
-  --brand: #5cc9e4;
-  --brand-strong: #8fdcf0;
-  --brand-soft: #143641;
-  --on-brand: #06222b;
-  --accent-text: #ffbd5c;
-  --bg: #0a191f;
-  --surface: #10242c;
-  --surface-2: #18323c;
-  --ink: #ecf4f6;
-  --muted: #9cb3bb;
-  --line: #25424d;
+[data-mode="dark"] {
+  --brand: var(--c-dark);
+  --brand-strong: color-mix(in oklab, var(--c-dark) 78%, white);
+  --brand-soft: color-mix(in oklab, var(--c-dark) 17%, #101b20);
+  --on-brand: #0a171c;
+  --accent-text: color-mix(in oklab, var(--accent) 80%, white);
+  --bg: color-mix(in oklab, var(--c) 9%, #0b1316);
+  --surface: color-mix(in oklab, var(--c) 12%, #121c20);
+  --surface-2: color-mix(in oklab, var(--c) 16%, #1b272c);
+  --ink: #eef4f6;
+  --muted: color-mix(in oklab, var(--c-dark) 14%, #a6b4ba);
+  --line: color-mix(in oklab, var(--c) 20%, #2b3a41);
   --success: #46cf9b;
   --danger: #ff8091;
   color-scheme: dark;
 }
+
+/* Reading options */
+[data-size="large"] { font-size: 112.5%; }
+[data-size="larger"] { font-size: 128%; }
+[data-contrast] { --muted: var(--ink); --line: color-mix(in oklab, var(--ink) 55%, var(--surface)); --brand: color-mix(in oklab, var(--c) 82%, black); }
+[data-contrast][data-mode="dark"] { --brand: color-mix(in oklab, var(--c-dark) 70%, white); --bg: #000; }
+[data-contrast] :is(p, li) > a:not([class*="rounded"]) { text-decoration: underline; }
+[data-calm] *, [data-calm] *::before, [data-calm] *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+
+/* Columns may always shrink to the screen, however large the text is */
+@layer base { .grid > * { min-width: 0; } }
 
 html {
   background: var(--bg);
@@ -167,7 +189,7 @@ h3 { letter-spacing: -0.012em; }
   transition: width 0.15s, height 0.15s, border-color 0.15s;
 }
 .ylw-pin:hover, .ylw-pin:focus-visible { width: 56px; height: 56px; z-index: 3; }
-.ylw-pin.is-picked { border-color: #ffa51f; width: 50px; height: 50px; z-index: 2; }
+.ylw-pin.is-picked { border-color: var(--accent); width: 50px; height: 50px; z-index: 2; }
 .ylw-stop {
   display: grid;
   place-items: center;
@@ -176,8 +198,8 @@ h3 { letter-spacing: -0.012em; }
   margin-bottom: 4px;
   border-radius: 9999px 9999px 9999px 2px;
   transform: rotate(-45deg);
-  background: #006580;
-  color: #fff;
+  background: var(--brand);
+  color: var(--on-brand);
   font: 700 13px/1 var(--font-display);
   border: 2px solid #fff;
   box-shadow: 0 6px 14px -4px rgba(11, 43, 54, 0.6);
@@ -193,3 +215,11 @@ h3 { letter-spacing: -0.012em; }
 .turn-hint.right { --by: 10px; }
 @keyframes turn-hint { to { transform: translateX(var(--by)); } }
 @media (prefers-reduced-motion: reduce) { .turn-hint { animation: none; } }
+
+/* Printing the day plan or the trip pass: just the plan, black on white */
+@media print {
+  header, footer, nav, .no-print, [role="dialog"] { display: none !important; }
+  :root { --ink: #000; --muted: #333; --surface: #fff; --surface-2: #fff; --brand-soft: #fff; --bg: #fff; }
+  main { padding: 0 !important; }
+  .print-keep { break-inside: avoid; }
+}

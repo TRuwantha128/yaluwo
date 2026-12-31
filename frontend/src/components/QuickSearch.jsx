@@ -1,0 +1,72 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { ArrowRight, MapPin, MessageCircleQuestion, Search } from 'lucide-react'
+import { useAuth } from '../auth/AuthProvider'
+import { helper } from '../helper/store'
+import { DISTRICTS, DISTRICT_BY_ID, coverOf, districtUrl, placeUrl, searchPlaces } from '../lib/places'
+
+export const openSearch = () => window.dispatchEvent(new Event('yaluwo:search'))
+
+const PAGES = [
+  ['Find trips', '/trips', 'join group open'], ['Create a trip', '/trips/new', 'plan new start organise'], ['Plan a route on the map', '/#plan', 'draw road'], ['All destinations', '/places', 'places map districts'],
+  ['Stays and food', '/stays', 'hotel room restaurant eat'], ['Guides and activities', '/experiences', 'tour safari surf'], ['Help', '/help', 'support refund problem contact'],
+]
+const MINE = [['My trips', '/me', 'bookings'], ['Messages', '/messages', 'chat'], ['Payments and refunds', '/me/payments', 'money receipt slip'], ['My ID check', '/verify', 'nic verify passport licence'], ['Profile and travel quiz', '/me/profile', 'photo bio emergency'], ['Login, security and data', '/settings/security', 'password two-step delete']]
+
+// Ctrl K (or Cmd K): one box for every page, place and question
+export default function QuickSearch() {
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  const box = useRef(null)
+  const [q, setQ] = useState('')
+  const [at, setAt] = useState(0)
+  useEffect(() => {
+    const open = () => { setQ(''); setAt(0); if (!box.current.open) box.current.showModal() }
+    const key = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); open() }
+    }
+    window.addEventListener('yaluwo:search', open)
+    window.addEventListener('keydown', key)
+    return () => { window.removeEventListener('yaluwo:search', open); window.removeEventListener('keydown', key) }
+  }, [])
+  const rows = useMemo(() => {
+    const w = q.trim().toLowerCase()
+    const pages = [...PAGES, ...(user ? MINE : [['Log in', '/login', 'account'], ['Sign up', '/signup', 'register account']])].filter(([t, , k]) => !w || `${t} ${k}`.toLowerCase().includes(w))
+    if (!w) return pages.map(([title, to]) => ({ title, to, Icon: ArrowRight }))
+    const places = searchPlaces(w, 6).map((p) => ({ title: p.name, sub: DISTRICT_BY_ID[p.district].name, to: placeUrl(p), photo: coverOf(p)?.sm, Icon: MapPin }))
+    const districts = DISTRICTS.filter((d) => d.name.toLowerCase().startsWith(w)).map((d) => ({ title: `${d.name} District`, to: districtUrl(d.id), Icon: MapPin }))
+    return [...places, ...districts, ...pages.map(([title, to]) => ({ title, to, Icon: ArrowRight })), { title: `Ask: ${q.trim()}`, ask: q.trim(), Icon: MessageCircleQuestion }]
+  }, [q, user])
+  const go = (r) => {
+    if (!r) return
+    box.current.close()
+    r.ask ? helper.open(r.ask) : navigate(r.to)
+  }
+  const key = (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault()
+      const next = (at + (e.key === 'ArrowDown' ? 1 : rows.length - 1)) % rows.length
+      setAt(next)
+      document.getElementById(`qs-${next}`)?.scrollIntoView({ block: 'nearest' })
+    } else if (e.key === 'Enter') {
+      e.preventDefault()
+      go(rows[at])
+    }
+  }
+  return (
+    <dialog ref={box} aria-label="Search everything" onClick={(e) => e.target === box.current && box.current.close()} className="mx-auto mt-[12vh] w-[min(38rem,calc(100vw-1.5rem))] rounded-3xl bg-surface p-0 text-ink shadow-[0_30px_90px_-20px_rgba(0,0,0,0.5)] ring-1 ring-line backdrop:bg-black/45" data-lenis-prevent>
+      <div className="flex items-center gap-3 border-b border-line px-5">
+        <Search className="h-5 w-5 shrink-0" />
+        <input autoFocus value={q} onChange={(e) => { setQ(e.target.value); setAt(0) }} onKeyDown={key} role="combobox" aria-expanded="true" aria-controls="qs-list" aria-activedescendant={`qs-${at}`} aria-label="Search pages and places" placeholder="A place, a page or a question" className="h-16 w-full bg-transparent text-lg outline-none placeholder:text-muted" />
+      </div>
+      <ul id="qs-list" role="listbox" aria-label="Results" className="max-h-[52vh] overflow-y-auto p-2">
+        {rows.map((r, i) => (
+          <li key={r.title + i} id={`qs-${i}`} role="option" aria-selected={i === at} onMouseMove={() => setAt(i)} onClick={() => go(r)} className={`flex cursor-pointer items-center gap-3 rounded-2xl px-3 py-2.5 ${i === at ? 'bg-brand-soft' : ''}`}>
+            {r.photo ? <img src={r.photo} alt="" className="h-9 w-9 rounded-lg object-cover" /> : <span className="grid h-9 w-9 place-items-center rounded-lg bg-surface-2"><r.Icon className="h-4 w-4" /></span>}
+            <span className="min-w-0 flex-1 truncate font-semibold">{r.title}</span>{r.sub && <span className="text-sm text-muted">{r.sub}</span>}
+          </li>
+        ))}
+      </ul>
+    </dialog>
+  )
+}

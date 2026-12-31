@@ -1,35 +1,66 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { MotionConfig } from 'motion/react'
 
-// Light or dark. The brand colours are fixed (src/index.css); only the mode is the visitor's choice.
-const KEY = 'yaluwo.mode'
+// What the visitor chooses about the look: a colour set, light or dark, text size,
+// stronger contrast and less movement. src/index.css turns each choice into the whole site's look.
+const KEY = 'yaluwo.display'
+const OLD = 'yaluwo.mode'
+
+// [id, name, light brand, dark brand, second colour]: the same values as in index.css, for the maps and swatches
+export const COLOURS = [
+  ['lagoon', 'Lagoon and marigold', '#006580', '#5cc9e4', '#ffa51f'],
+  ['tea', 'Tea hills and saffron', '#1d6a3c', '#7fd39c', '#ffb938'],
+  ['orchid', 'Orchid and mango', '#85308b', '#e29be6', '#ff9f4a'],
+  ['indigo', 'Indigo and sky', '#3f3bb3', '#adb0ff', '#45bdf5'],
+  ['sunset', 'Sunset and sand', '#b0342a', '#ff9c8f', '#ffc06b'],
+  ['ink', 'Ink and lagoon', '#24343b', '#c3d3d9', '#26b7ea'],
+]
+export const SIZES = [['normal', 'Normal'], ['large', 'Large'], ['larger', 'Larger']]
+const DEFAULTS = { mode: 'light', colour: 'lagoon', size: 'normal', contrast: false, calm: false }
 const ThemeContext = createContext(null)
 
 function initial() {
   try {
-    const saved = localStorage.getItem(KEY)
-    if (saved === 'dark' || saved === 'light') return saved
+    const saved = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }
+    if (!localStorage.getItem(KEY) && localStorage.getItem(OLD) === 'dark') saved.mode = 'dark'
+    if (!COLOURS.some(([id]) => id === saved.colour)) saved.colour = 'lagoon'
+    return saved
   } catch {
-    /* storage blocked */
+    return DEFAULTS
   }
-  return 'light'
 }
 
-const BRAND = { light: '#006580', dark: '#5cc9e4' }
-const ACCENT = '#ffa51f'
-
 export function ThemeProvider({ children }) {
-  const [mode, setMode] = useState(initial)
+  const [display, setDisplay] = useState(initial)
   useEffect(() => {
-    document.documentElement.dataset.mode = mode
+    const root = document.documentElement
+    root.dataset.mode = display.mode
+    root.dataset.colour = display.colour
+    root.dataset.size = display.size
+    root.toggleAttribute('data-contrast', display.contrast)
+    root.toggleAttribute('data-calm', display.calm)
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', display.mode === 'dark' ? '#0c171c' : '#ffffff')
     try {
-      localStorage.setItem(KEY, mode)
+      localStorage.setItem(KEY, JSON.stringify(display))
     } catch {
       /* the choice still works for this visit */
     }
-  }, [mode])
-  // theme keeps the old shape ({ mode, brand, accent }) for the maps that tint themselves
-  const value = { theme: { mode, brand: BRAND[mode], accent: ACCENT }, mode, toggle: () => setMode((m) => (m === 'dark' ? 'light' : 'dark')) }
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
+  }, [display])
+  const value = useMemo(() => {
+    const [, , light, dark, accent] = COLOURS.find(([id]) => id === display.colour)
+    const change = (next) => setDisplay((d) => ({ ...d, ...next }))
+    return {
+      display, change, reset: () => setDisplay(DEFAULTS), changed: JSON.stringify(display) !== JSON.stringify(DEFAULTS),
+      mode: display.mode, toggle: () => change({ mode: display.mode === 'dark' ? 'light' : 'dark' }),
+      // for the maps, which cannot read the page's colours
+      theme: { mode: display.mode, brand: display.mode === 'dark' ? dark : light, line: light, accent },
+    }
+  }, [display])
+  return (
+    <ThemeContext.Provider value={value}>
+      <MotionConfig reducedMotion={display.calm ? 'always' : 'user'}>{children}</MotionConfig>
+    </ThemeContext.Provider>
+  )
 }
 
 export const useTheme = () => useContext(ThemeContext)

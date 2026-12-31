@@ -10,6 +10,7 @@ import { expireOldSlips } from '../services/slips.js'
 import { publishAllForTrip } from '../services/reviews.js'
 import { resumeChecks } from '../services/identity.js'
 import { deleteOldIdPhotos } from '../services/privacy.js'
+import { missingTonight } from '../routes/group.js'
 import { continueWithFewer } from '../routes/trips.js'
 
 // "Every deadline has an automatic outcome" (workflow principle 6).
@@ -224,7 +225,26 @@ async function documentExpiry() {
   await db('ledger_entries').where('status', 'WAITING_SETTLEMENT').whereIn('payment_id', db('payments').select('id').where('settled_on', '<=', today)).update({ status: 'HELD' })
 }
 
-const JOBS = { expireJoinRequests, expireBookingRequests, paymentDeadlines, unpaidDecisionTimeouts, startDateRules, startAndCompleteTrips, reviewWindow, promotePayouts: () => promotePayouts(), expireOldSlips: () => expireOldSlips(), activateRateCards, documentExpiry, resumeChecks: () => resumeChecks(), deleteOldIdPhotos: () => deleteOldIdPhotos() }
+// 11 pm in Sri Lanka: tell the organiser who has not tapped "Arrived safely" (section 16)
+export async function safeArrivalCheck() {
+  const hour = new Date(now().getTime() + 330 * 60000).getUTCHours()
+  if (hour !== 23) return 0
+  const night = colomboDate()
+  // The last day has no night
+  const trips = await db('trips').where({ status: 'ONGOING' }).where('start_date', '<=', night).where('end_date', '>', night)
+  let n = 0
+  for (const trip of trips) {
+    const sent = jsonArr(trip.reminders_sent)
+    if (sent.includes(`safe-${night}`)) continue
+    const missing = await missingTonight(trip, night)
+    if (missing.length) await notify(trip.organiser_id, { type: 'NOT_ARRIVED', title: `Not marked as arrived: ${missing.map((m) => m.full_name.split(' ')[0]).join(', ')}`, body: `${trip.title}. Please check that they are safe.`, link: `/trips/${trip.code}`, email: true, sms: true })
+    await db('trips').where({ id: trip.id }).update({ reminders_sent: JSON.stringify([...sent, `safe-${night}`]) })
+    n += missing.length
+  }
+  return n
+}
+
+const JOBS = { safeArrivalCheck, expireJoinRequests, expireBookingRequests, paymentDeadlines, unpaidDecisionTimeouts, startDateRules, startAndCompleteTrips, reviewWindow, promotePayouts: () => promotePayouts(), expireOldSlips: () => expireOldSlips(), activateRateCards, documentExpiry, resumeChecks: () => resumeChecks(), deleteOldIdPhotos: () => deleteOldIdPhotos() }
 
 export async function runJobs() {
   const results = {}

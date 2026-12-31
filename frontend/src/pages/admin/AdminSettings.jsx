@@ -25,7 +25,7 @@ function SettingRow({ s, onSaved, notice }) {
         <p className="text-sm font-semibold">{s.label}</p>
         <p className="font-mono text-[11px] text-muted">{s.key} · v{s.version}{s.min != null ? ` · ${s.min}–${s.max}` : ''}{days ? ` · ${days} days' notice` : ''}{s.needsStepUp ? ' · needs confirmation' : ''}</p>
       </div>
-      {isObj ? <textarea value={value} onChange={(e) => setValue(e.target.value)} rows={3} className="rounded-xl bg-surface-2 px-3 py-2 font-mono text-xs" /> : <div className="flex items-center gap-2"><input value={value} onChange={(e) => setValue(e.target.value)} className="h-10 w-full rounded-xl bg-surface-2 px-3 text-sm" />{s.unit && <span className="text-xs text-muted">{s.unit}</span>}</div>}
+      {isObj ? <textarea aria-label={s.label} value={value} onChange={(e) => setValue(e.target.value)} rows={3} className="rounded-xl bg-surface-2 px-3 py-2 font-mono text-xs" /> : <div className="flex items-center gap-2"><input aria-label={s.label} value={value} onChange={(e) => setValue(e.target.value)} className="h-10 w-full rounded-xl bg-surface-2 px-3 text-sm" />{s.unit && <span className="text-xs text-muted">{s.unit}</span>}</div>}
       <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="h-10 rounded-xl bg-surface-2 px-3 text-sm" aria-label="Starts on" title="Starts on (empty = as soon as allowed)" />
       <button onClick={() => a.run(async () => { await put(`/admin/settings/${s.key}`, { value: parsed(), effectiveFrom: from || undefined }); onSaved() })} className={`${btn.ghost} !py-2 text-sm`}>Save</button>
       {a.error && <p className="text-xs text-danger md:col-span-4">{a.error}</p>}

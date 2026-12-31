@@ -108,7 +108,7 @@ function Gallery({ place }) {
   return (
     <>
       <div className={`grid gap-2 self-start ${thumbs.length ? 'md:grid-cols-[3fr_1fr]' : ''}`}>
-        <button onClick={() => setView(0)} className="group relative aspect-[16/10] overflow-hidden rounded-3xl" style={{ backgroundColor: main.c }} aria-label="Open photos">
+        <button onClick={() => setView(0)} className="group relative aspect-[16/10] overflow-hidden rounded-3xl" style={{ backgroundColor: main.c }} aria-label={photos.length > 1 ? `All ${photos.length} photos` : `Full size photo of ${place.name}`}>
           <Photo photo={main} alt={place.name} large eager />
           <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/50 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">
             <Expand className="h-3.5 w-3.5" /> {photos.length > 1 ? `All ${photos.length} photos` : 'Full size'}
@@ -119,7 +119,7 @@ function Gallery({ place }) {
             {/* Phones: a row of thumbnails */}
             <div className="scrollbar-none flex gap-2 overflow-x-auto md:hidden">
               {thumbs.map((p, i) => (
-                <button key={p.sm} onClick={() => setView(i + 1)} className="relative aspect-[4/3] w-32 shrink-0 overflow-hidden rounded-2xl" style={{ backgroundColor: p.c }} aria-label={`Open photo ${i + 2}`}>
+                <button key={p.sm} onClick={() => setView(i + 1)} className="relative aspect-[4/3] w-32 shrink-0 overflow-hidden rounded-2xl" style={{ backgroundColor: p.c }} aria-label={`${i === 3 && rest.length > 4 ? `+${rest.length - 4}, ` : ''}open photo ${i + 2}`}>
                   <Photo photo={p} alt="" />
                 </button>
               ))}
@@ -128,7 +128,7 @@ function Gallery({ place }) {
             <div className="relative hidden md:block">
               <div className="absolute inset-0 grid gap-2" style={{ gridTemplateRows: `repeat(${thumbs.length}, minmax(0, 1fr))` }}>
                 {thumbs.map((p, i) => (
-                  <button key={p.sm} onClick={() => setView(i + 1)} className="group relative overflow-hidden rounded-2xl" style={{ backgroundColor: p.c }} aria-label={`Open photo ${i + 2}`}>
+                  <button key={p.sm} onClick={() => setView(i + 1)} className="group relative overflow-hidden rounded-2xl" style={{ backgroundColor: p.c }} aria-label={`${i === 3 && rest.length > 4 ? `+${rest.length - 4}, ` : ''}open photo ${i + 2}`}>
                     <span className="absolute inset-0">
                       <Photo photo={p} alt="" />
                     </span>

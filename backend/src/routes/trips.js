@@ -211,6 +211,7 @@ r.get('/trips/:code', optionalAuth, async (req, res) => {
     rejectedReason: inside ? trip.rejected_reason : null,
     cancelReason: trip.cancel_reason,
     needsRebook: Boolean(trip.needs_rebook),
+    dayPlan: parseJson(trip.day_plan, null),
     viewer: { role: v.role, memberStatus: v.member?.status ?? null, requestExpiresAt: v.member?.status === 'REQUESTED' ? v.member.expires_at : null },
   }
   if (v.role === 'PARTNER' && v.booking) out.checkedIn = Boolean(v.booking.partner_checked_in_at)
@@ -224,6 +225,8 @@ r.get('/trips/:code', optionalAuth, async (req, res) => {
       out.myMoney = { share: v.member.share_amount, fee: v.member.fee_amount, ...bal }
       out.myPayments = (await db('payments').where({ member_id: v.member.id }).whereNot('status', 'CANCELLED').orderBy('id', 'desc')).map((p) => ({ id: p.id, orderId: p.order_id, amount: p.amount, channel: p.channel, status: p.status, reference: p.reference }))
       out.checkedIn = Boolean(v.member.checked_in_at)
+      out.arrivedTonight = Boolean(await db('safe_arrivals').where({ trip_id: trip.id, user_id: req.user.id, night: colomboDate() }).first())
+      out.familyLink = Boolean(await db('trip_shares').where({ trip_id: trip.id, user_id: req.user.id }).whereNull('revoked_at').first())
     }
     if (v.role === 'ORGANISER' || v.role === 'ADMIN') {
       const reqs = await db('trip_members as m').join('users as u', 'u.id', 'm.user_id').where({ 'm.trip_id': trip.id, 'm.status': 'REQUESTED' }).select('m.*')

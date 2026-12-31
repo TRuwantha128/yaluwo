@@ -247,9 +247,9 @@ export default function CreateTrip() {
 
       <ol className="mt-8 flex max-w-xl items-center gap-2">
         {STEPS.map((s, i) => (
-          <li key={s} className="flex flex-1 items-center gap-2">
+          <li key={s} className="flex min-w-0 flex-1 items-center gap-2">
             <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-bold transition ${i < step ? 'bg-success text-white' : i === step ? 'bg-brand text-on-brand' : 'bg-surface text-muted ring-1 ring-line'}`}>{i < step ? <Check className="h-4 w-4" /> : i + 1}</span>
-            <span className={`text-sm font-semibold ${i === step ? '' : 'text-muted'}`}>{s}</span>
+            <span className={`truncate text-sm font-semibold ${i === step ? 'shrink-0' : 'text-muted'}`}>{s}</span>
             {i < STEPS.length - 1 && <span className={`h-0.5 flex-1 rounded-full ${i < step ? 'bg-success' : 'bg-line'}`} />}
           </li>
         ))}

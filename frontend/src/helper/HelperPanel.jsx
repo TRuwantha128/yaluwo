@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowUp, Check, MessageCircleQuestion, Mic, Phone, Plus, RotateCcw, X } from 'lucide-react'
+import { ArrowUp, Check, MessageCircleQuestion, Mic, Phone, Plus, RotateCcw, Volume2, X } from 'lucide-react'
 import { useAuth } from '../auth/AuthProvider'
 import { useConfig } from '../config/useConfig'
 import { tripPicks, usePickedKeys } from '../hooks/useTripPicks'
@@ -13,6 +13,13 @@ import { STARTERS, answer } from './answer'
 import { helper, useHelper } from './store'
 import { useVoice } from './useVoice'
 
+const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window
+// Reads an answer aloud; pressing again stops it
+function speak(text) {
+  const s = window.speechSynthesis
+  if (s.speaking) return s.cancel()
+  s.speak(Object.assign(new SpeechSynthesisUtterance(text), { lang: 'en-GB' }))
+}
 const dayName = (d, i) => (i === 0 ? 'Today' : new Date(d).toLocaleDateString('en-GB', { weekday: 'short' }))
 
 function PlaceRow({ place }) {
@@ -55,6 +62,8 @@ function RouteBlock({ stops }) {
   )
 }
 
+const HELLO = { from: 'helper', text: 'Ask about a place, a route, a price, the weather, open trips or your own trip.', chips: STARTERS }
+
 function Answer({ m, ask, latest }) {
   return (
     <div className="max-w-full">
@@ -73,6 +82,7 @@ function Answer({ m, ask, latest }) {
       {m.near?.length > 0 && <><p className="mt-2 text-sm font-semibold text-muted">Close by</p><ul className="divide-y divide-line">{m.near.map((p) => <PlaceRow key={p.id} place={p} />)}</ul></>}
       {m.trips?.length > 0 && <ul className="mt-2 divide-y divide-line">{m.trips.map((t) => <li key={t.id}><Link to={`/trips/${t.id}`} className="flex justify-between gap-3 py-2.5 hover:underline"><span className="min-w-0"><b className="block truncate">{t.title}</b><span className="text-sm text-muted">{dateRange(t.startDate, t.stops)}, {t.seatsLeft} seats left</span></span>{t.price && <b className="shrink-0">{rs(Math.round(t.price))}</b>}</Link></li>)}</ul>}
       {m.links?.length > 0 && <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1">{m.links.map(([label, to]) => <Link key={to + label} to={to} className="font-semibold text-brand underline underline-offset-4">{label}</Link>)}</p>}
+      {canSpeak && m !== HELLO && <button onClick={() => speak(m.article ? `${m.article.title}. ${m.article.body}` : m.text)} className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><Volume2 className="h-4 w-4" /> Listen</button>}
       {m.ai && <p className="mt-2 text-sm text-muted">Written by an AI model. Check anything important before you travel.</p>}
       {latest && m.chips?.length > 0 && <Chips items={m.chips} ask={ask} className="mt-4" />}
     </div>
@@ -83,7 +93,6 @@ export function Chips({ items, ask, className = '' }) {
   return <div className={`flex flex-wrap gap-2 ${className}`}>{items.map((c) => <button key={c} type="button" onClick={() => ask(c)} className="rounded-full px-3.5 py-2 text-left text-sm font-medium ring-1 ring-inset ring-line hover:bg-surface-2">{c}</button>)}</div>
 }
 
-const HELLO = { from: 'helper', text: 'Ask about a place, a route, a price, the weather, open trips or your own trip.', chips: STARTERS }
 
 export default function HelperPanel() {
   const { open, ask: waiting } = useHelper()
@@ -150,7 +159,7 @@ export default function HelperPanel() {
     return () => window.removeEventListener('scroll', look)
   }, [])
   // Screens with their own buttons at the bottom
-  const quiet = /^\/(trips\/new|trips\/[^/]+\/edit|verify|pay|messages)/.test(pathname)
+  const quiet = /^\/(trips\/new|trips\/[^/]+\/(edit|pass)|verify|pay|messages)/.test(pathname)
   const lift = user && !user.isAdmin ? 'bottom-[5.25rem] md:bottom-6' : 'bottom-4 md:bottom-6'
   return (
     <>

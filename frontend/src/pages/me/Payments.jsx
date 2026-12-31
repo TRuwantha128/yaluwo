@@ -19,7 +19,7 @@ export default function Payments() {
       <section className="mt-8 overflow-hidden rounded-3xl bg-surface ring-1 ring-line">
         <table className="w-full text-sm">
           <thead className="bg-surface-2 text-left text-xs text-muted">
-            <tr><th className="px-4 py-3">Trip</th><th className="px-4 py-3">Amount</th><th className="hidden px-4 py-3 sm:table-cell">Method</th><th className="px-4 py-3">Status</th><th className="px-4 py-3" /></tr>
+            <tr><th className="px-4 py-3">Trip</th><th className="px-4 py-3">Amount</th><th className="hidden px-4 py-3 sm:table-cell">Method</th><th className="px-4 py-3">Status</th><th className="px-4 py-3"><span className="sr-only">Actions</span></th></tr>
           </thead>
           <tbody>
             {data.payments.length === 0 && <tr><td colSpan={5} className="px-4 py-8 text-center text-muted">No payments yet</td></tr>}

@@ -10,6 +10,7 @@ import TripPage from './pages/trip/TripPage'
 import NotFound from './pages/NotFound'
 import BottomTabs from './components/BottomTabs'
 import PicksTray from './components/PicksTray'
+import QuickSearch from './components/QuickSearch'
 import HelperPanel from './helper/HelperPanel'
 import { setLenis } from './lib/smoothScroll'
 import { RequireAuth } from './auth/guards'
@@ -42,7 +43,11 @@ const HelpPage = lazy(() => import('./pages/HelpPage'))
 const services = () => import('./pages/ServicesPages')
 const ServicesPage = named(services, 'ServicesPage')
 const ListingPage = named(services, 'ListingPage')
-const StaffJoin = named(() => import('./pages/admin/AdminTeam'), 'StaffJoin')
+const team = () => import('./pages/admin/AdminTeam')
+const StaffJoin = named(team, 'StaffJoin')
+const OwnerSetup = named(team, 'OwnerSetup')
+const PassPage = lazy(() => import('./pages/trip/PassPage'))
+const FollowPage = lazy(() => import('./pages/FollowPage'))
 const AdminArea = lazy(() => import('./pages/admin/AdminArea'))
 const AdminLogin = named(() => import('./pages/admin/AdminShell'), 'AdminLogin')
 // Development only: try the camera without an account (this route is not in a production build)
@@ -89,6 +94,8 @@ export default function App() {
         <Routes>
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/admin/join/:token" element={<StaffJoin />} />
+          <Route path="/admin/setup" element={<OwnerSetup />} />
+          <Route path="/admin/setup/:token" element={<StaffJoin base="/owner-setup" />} />
           <Route path="/admin/*" element={<RequireAuth admin><AdminArea /></RequireAuth>} />
         </Routes>
       </Suspense>
@@ -98,17 +105,20 @@ export default function App() {
   const auth = (el, role) => <RequireAuth role={role}>{el}</RequireAuth>
   return (
     <>
+      <a href="#main" className="sr-only z-[90] rounded-2xl bg-brand px-5 py-3 font-semibold text-on-brand focus:not-sr-only focus:fixed focus:left-3 focus:top-3">Skip to the content</a>
       <ScrollManager />
       <ConsentGate />
       <Navbar />
-      <main>
+      <main id="main" tabIndex={-1} className="outline-none">
         <Suspense fallback={<div className="min-h-screen" />}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/trips" element={<TripsPage />} />
             <Route path="/trips/new" element={auth(<CreateTrip />)} />
             <Route path="/trips/:code/edit" element={auth(<CreateTrip />)} />
+            <Route path="/trips/:code/pass" element={<PassPage />} />
             <Route path="/trips/:id" element={<TripPage />} />
+            <Route path="/follow/:token" element={<FollowPage />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/login" element={<Login />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -148,6 +158,7 @@ export default function App() {
       <Footer />
       <PicksTray />
       <HelperPanel />
+      <QuickSearch />
       <BottomTabs />
     </>
   )

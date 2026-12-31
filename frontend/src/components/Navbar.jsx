@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { BadgeCheck, ChevronDown, CreditCard, LifeBuoy, LogOut, Map, Menu, MessageCircle, Moon, Plus, Repeat, Shield, Sun, User, X } from 'lucide-react'
+import { BadgeCheck, ChevronDown, CreditCard, LifeBuoy, LogOut, Map, Menu, MessageCircle, Plus, Repeat, Search, Shield, User, X } from 'lucide-react'
 import { Avatar, Logo, btn } from './ui'
 import { useAuth } from '../auth/AuthProvider'
+import { initials } from '../lib/format'
 import Notifications from './Notifications'
-import { useTheme } from '../theme/ThemeProvider'
+import DisplayMenu from '../theme/DisplayMenu'
+import { openSearch } from './QuickSearch'
 
 const PUBLIC_LINKS = [
   ['Plan a route', '/#plan'],
@@ -61,9 +63,9 @@ function AccountMenu() {
 
   return (
     <div ref={box} className="relative">
-      <button onClick={() => setOpen(!open)} className="flex items-center gap-1 rounded-xl p-1 pr-2 hover:bg-surface-2" aria-label="Account menu" aria-expanded={open}>
+      <button onClick={() => setOpen(!open)} className="flex items-center gap-1 rounded-xl p-1 pr-2 hover:bg-surface-2" aria-label={`${initials(user.fullName)}, account menu`} aria-expanded={open}>
         <Avatar name={user.fullName} size="h-8 w-8 text-xs" ring={false} />
-        <ChevronDown className="h-4 w-4 text-muted" />
+        <ChevronDown className="h-4 w-4 text-muted @max-[19rem]:hidden" />
       </button>
       <AnimatePresence>
         {open && (
@@ -107,15 +109,15 @@ export default function Navbar() {
 
   useEffect(() => setOpen(false), [pathname, hash])
 
-  const { mode: colour, toggle } = useTheme()
   const links = !user ? PUBLIC_LINKS : mode === 'partner' ? (drives(user) ? PARTNER_LINKS : HOST_LINKS) : TRAVELLER_LINKS
   const linkClass = ({ isActive }) => `rounded-lg px-3 py-2 transition-colors ${isActive && !hash ? 'text-brand' : 'text-ink hover:bg-surface-2'}`
   const icon = 'grid h-10 w-10 place-items-center rounded-full text-ink hover:bg-surface-2'
 
   return (
     <header className={`fixed inset-x-0 top-0 z-50 border-b bg-bg transition-colors ${scrolled || open ? 'border-line' : 'border-transparent'}`}>
-      <nav className="wrap flex h-[var(--nav)] items-center gap-4" aria-label="Main">
-        <Logo />
+      <nav className="wrap @container" aria-label="Main">
+        <div className="flex h-[var(--nav)] items-center gap-2 sm:gap-4">
+        <Logo word={user ? '@max-[19rem]:hidden' : ''} />
         <ul className="ml-4 hidden items-center text-[0.94rem] font-semibold lg:flex">
           {links.map(([label, to]) => (
             <li key={label}>
@@ -128,13 +130,12 @@ export default function Navbar() {
           ))}
         </ul>
         <div className="ml-auto flex items-center gap-1">
-          <button onClick={toggle} className={`${icon} !hidden sm:!grid`} aria-label={colour === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
-            {colour === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-          </button>
+          <button onClick={openSearch} className={`${icon} @max-[24rem]:!hidden`} aria-label="Search everything" title="Search (Ctrl K)"><Search className="h-5 w-5" /></button>
+          <DisplayMenu />
           {ready && !user && (
             <>
               <Link to="/login" className="hidden rounded-2xl px-4 py-2.5 text-[0.94rem] font-semibold hover:bg-surface-2 sm:block">Log in</Link>
-              <Link to="/signup" className={`${btn.primary} !px-4 !py-2.5 text-[0.94rem]`}>Sign up</Link>
+              <Link to="/signup" className={`${btn.primary} whitespace-nowrap !px-4 !py-2.5 text-[0.94rem] @max-[20rem]:!hidden`}>Sign up</Link>
             </>
           )}
           {user && (
@@ -156,6 +157,7 @@ export default function Navbar() {
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
+        </div>
       </nav>
 
       <AnimatePresence initial={false}>
@@ -165,7 +167,8 @@ export default function Navbar() {
               {links.map(([label, to]) => <li key={label}><Link to={to} onClick={() => setOpen(false)} className="block py-3.5">{label}</Link></li>)}
               {user && mode !== 'partner' && <li><Link to="/trips/new" className="block py-3.5 text-brand">Create a trip</Link></li>}
               {!user && <li><Link to="/login" className="block py-3.5">Log in</Link></li>}
-              <li className="sm:hidden"><button onClick={toggle} className="block w-full py-3.5 text-left">{colour === 'dark' ? 'Light mode' : 'Dark mode'}</button></li>
+              {!user && <li><Link to="/signup" className="block py-3.5">Sign up</Link></li>}
+              <li><button onClick={() => { setOpen(false); openSearch() }} className="block w-full py-3.5 text-left">Search</button></li>
             </ul>
           </motion.div>
         )}
