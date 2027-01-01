@@ -109,3 +109,14 @@ Say clearly that the people and the money in the demo are made up.
 - **Find a date together** and **Ready?** need a real private trip, so they are not in the practice trip.
 
 If a judge asks where the ticket prices come from: each price shows the month and the office that sells it. Most were read in travel guides, because the office's own page could not be opened. Check them before a real launch.
+
+## New: Yaluwo World
+
+1. Open `/world` and point at countries on the map. Ask a judge: "Which country do you dream about?" and type it in the search.
+2. Open one famous place, show the photos, then scroll to **You can feel this in Sri Lanka too**. This is the idea of the whole part: the world brings people to Sri Lanka.
+3. Press the heart on two or three places, open **My world list**, and press **Plan this trip**. The dream list becomes a real trip in Sri Lanka.
+4. If a judge asks "Can I book a driver in Japan?", the answer is no, and it is on purpose: a Sri Lankan driver has no licence, permit or insurance there. People can vote for their country instead. Drivers, guides and hosts need a Sri Lankan mobile number to sign up.
+
+The photos come live from Wikipedia, so this part needs internet.
+
+The trip page is shorter now: **Today, Plan, Group, Money, Photos**. In the practice trip the list "Demo" opens the right tab by itself.

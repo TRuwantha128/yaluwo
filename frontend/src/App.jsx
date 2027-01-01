@@ -16,7 +16,6 @@ import DemoBar, { DemoStart } from './demo/Demo'
 import { SharingPill } from './pages/trip/LivePanel'
 import { setLenis } from './lib/smoothScroll'
 import { RequireAuth } from './auth/guards'
-import Signup from './pages/auth/Signup'
 import Login, { ForgotPassword, NotMe, ResetPassword } from './pages/auth/Login'
 import { ConsentGate, DriverProfile, LegalPage, PersonProfile } from './pages/PublicPages'
 import { PaymentReturnPage, PaymentTestPage } from './pages/trip/TripMoney'
@@ -52,6 +51,11 @@ const desk = () => import('./pages/partner/GuideDesk')
 const GuideTrips = named(desk, 'GuideTrips')
 const GuideCalendar = named(desk, 'GuideCalendar')
 const GuideSheet = named(desk, 'GuideSheet')
+const Signup = lazy(() => import('./pages/auth/Signup'))
+const WorldPage = lazy(() => import('./pages/world/WorldPage'))
+const CountryPage = lazy(() => import('./pages/world/CountryPage'))
+const WorldPlacePage = lazy(() => import('./pages/world/WorldPlacePage'))
+const MyWorldPage = lazy(() => import('./pages/world/MyWorldPage'))
 const StoryPage = lazy(() => import('./pages/StoryPage'))
 const TrainPage = lazy(() => import('./pages/TrainPage'))
 const PhrasesPage = lazy(() => import('./pages/PhrasesPage'))
@@ -196,6 +200,10 @@ export default function App() {
             <Route path="/drivers/:id" element={<DriverProfile />} />
             <Route path="/people/:id" element={<PersonProfile />} />
             <Route path="/legal/:slug" element={<LegalPage />} />
+            <Route path="/world" element={<WorldPage />} />
+            <Route path="/world/list" element={<MyWorldPage />} />
+            <Route path="/world/:cc" element={<CountryPage />} />
+            <Route path="/world/:cc/:place" element={<WorldPlacePage />} />
             <Route path="/places" element={<DestinationsPage />} />
             <Route path="/places/:districtId" element={<DistrictPage />} />
             <Route path="/places/:districtId/:placeId" element={<PlacePage />} />

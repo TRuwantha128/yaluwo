@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import { z } from 'zod'
+import { PARTNER_ONLY_HERE, isLocalPhone } from '../lib/countries.js'
 import { db } from '../db/knex.js'
 import { limiter, parse, upload } from '../middleware/http.js'
 import { hasStepUp, requireAuth } from '../middleware/auth.js'
@@ -69,6 +70,7 @@ r.get('/', async (req, res) => {
 r.post('/guide', async (req, res) => {
   if (req.user.isAdmin) throw conflict('Staff accounts cannot be guides.')
   if (req.user.status !== 'ACTIVE') throw conflict('Your account is being reviewed. Contact support.')
+  if (!isLocalPhone(req.user.phone)) throw conflict(PARTNER_ONLY_HERE)
   await db('user_roles').insert({ user_id: req.user.id, role: 'GUIDE' }).onConflict(['user_id', 'role']).ignore()
   res.status(201).json({ ok: true })
 })

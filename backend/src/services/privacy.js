@@ -25,6 +25,7 @@ export async function exportFor(userId) {
     roadReports: pick(await mine('road_reports'), ['kind', 'place', 'note', 'created_at']),
     freeDays: pick(await mine('trip_free_days'), ['days']),
     readyAnswers: pick(await mine('trip_ready'), ['answer', 'note']),
+    countryVote: pick(await mine('country_votes'), ['country', 'role', 'created_at'])[0] ?? null,
     seats: pick(await mine('trip_seats'), ['seat']),
     foodOnTrips: pick(await mine('trip_meals'), ['diets', 'note']),
     university: pick(await mine('campus_members'), ['campus', 'until'])[0] ?? null,
@@ -88,7 +89,7 @@ export async function closeAccount(userId) {
       date_of_birth: null, status: 'BANNED', status_reason: 'CLOSED_BY_USER', id_verified_at: null, last_login_ip: null, updated_at: now(),
     })
     await trx('profiles').where({ user_id: userId }).update({ photo_key: null, bio: null, languages: null })
-    for (const t of ['preferences', 'emergency_contacts', 'backup_codes', 'password_history', 'security_tokens', 'notifications', 'trip_photos', 'trip_waitlist', 'push_devices', 'safety_checks', 'road_reports', 'trip_alerts', 'trip_pickups', 'follows', 'campus_members', 'trip_meals', 'trip_free_days', 'trip_ready', 'trip_seats', 'trip_front_asks', 'trip_room_people', 'trip_gather_here', 'trip_repeats', 'lost_items', 'lost_answers', 'invite_codes', 'invites_used']) await trx(t).where({ user_id: userId }).del()
+    for (const t of ['preferences', 'emergency_contacts', 'backup_codes', 'password_history', 'security_tokens', 'notifications', 'trip_photos', 'trip_waitlist', 'push_devices', 'safety_checks', 'road_reports', 'trip_alerts', 'trip_pickups', 'follows', 'campus_members', 'trip_meals', 'trip_free_days', 'trip_ready', 'country_votes', 'trip_seats', 'trip_front_asks', 'trip_room_people', 'trip_gather_here', 'trip_repeats', 'lost_items', 'lost_answers', 'invite_codes', 'invites_used']) await trx(t).where({ user_id: userId }).del()
     await trx('follows').where({ followed_id: userId }).del()
     await trx('voice_notes').whereIn('message_id', trx('messages').where({ sender_id: userId, kind: 'VOICE' }).select('id')).del()
     await trx('vehicles').where({ owner_id: userId }).update({ status: 'SUSPENDED' })

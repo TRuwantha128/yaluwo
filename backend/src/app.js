@@ -20,6 +20,7 @@ import roadRoutes from './routes/road.js'
 import beforeRoutes from './routes/before.js'
 import lifeRoutes from './routes/grouplife.js'
 import nextRoutes from './routes/next.js'
+import worldRoutes from './routes/world.js'
 import afterRoutes from './routes/afterwards.js'
 import alertRoutes from './routes/alerts.js'
 import { driverDeals, publicDeals } from './routes/deals.js'
@@ -53,6 +54,7 @@ export function createApp() {
   api.use('/', beforeRoutes) // /trips/:code/dates, /ready, /seats, /way-stops (POST)
   api.use('/', lifeRoutes) // /trips/:code/gather, /meals, /rooms, /summary, /rates
   api.use('/', nextRoutes) // /me/first-steps, /me/campus, /help-near, /trips/:code/repeat
+  api.use('/', worldRoutes) // /world/votes
   api.use('/', storyRoutes) // before the signed files, which also live under /files
   api.use('/', publicRoutes)
   api.use('/staff-join', limiter(20), staffJoin)

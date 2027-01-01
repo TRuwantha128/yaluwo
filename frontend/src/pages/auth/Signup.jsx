@@ -8,6 +8,7 @@ import { useAuth } from '../../auth/AuthProvider'
 import { useConfig } from '../../config/useConfig'
 import { Field, Notice, input, useAction } from '../../components/form'
 import { btn } from '../../components/ui'
+import { COUNTRIES, COUNTRY, nameOf } from '../../lib/world'
 import CodeBoxes, { CodeSent } from '../../components/CodeBoxes'
 
 // One contact (email or mobile) confirmed with a 6-digit code
@@ -91,8 +92,10 @@ export default function Signup() {
   const phoneCode = config?.signup?.phoneCode ?? true
   const [step, setStep] = useState(0)
   const [show, setShow] = useState(false)
-  const [f, setF] = useState({ email: '', phone: '', emailProof: null, phoneProof: null, fullName: '', gender: '', dateOfBirth: '', nationality: 'LK', password: '', confirm: '', partnerRole: ROLES.some((r) => r.id && r.id === params.get('role')) ? params.get('role') : null, accept: false, face: false })
+  const [f, setF] = useState({ email: '', phone: '', emailProof: null, phoneProof: null, fullName: '', gender: '', dateOfBirth: '', nationality: COUNTRY[params.get('from')?.toUpperCase()] ? params.get('from').toUpperCase() : 'LK', password: '', confirm: '', partnerRole: ROLES.some((r) => r.id && r.id === params.get('role')) ? params.get('role') : null, accept: false, face: false })
   const set = (k) => (v) => setF((x) => ({ ...x, [k]: v?.target ? v.target.value : v }))
+  // Partners work in Sri Lanka only; the server asks for the same
+  const local = /^(0|\+?94)\d{9}$/.test(f.phone.replace(/[\s-]/g, ''))
   const a = useAction()
   // A friend's link: kept while the person looks around before signing up
   const [invite] = useState(() => {
@@ -105,6 +108,7 @@ export default function Signup() {
     }
   })
   const [friend, setFriend] = useState('')
+  useEffect(() => { if (!local && f.partnerRole && step === 2) setF((x) => ({ ...x, partnerRole: null })) }, [local, f.partnerRole, step])
   useEffect(() => { if (invite) get(`/invites/${invite}`).then((r) => setFriend(r.name)).catch(() => null) }, [invite])
   const min = config?.settings?.['accounts.password_min'] ?? 10
   const minAge = config?.settings?.['accounts.min_age'] ?? 18
@@ -114,7 +118,7 @@ export default function Signup() {
   const canNext = [
     f.emailProof && (phoneCode ? f.phoneProof : phoneOk),
     f.fullName.trim().length >= 3 && f.gender && f.dateOfBirth && f.password.length >= min && f.password === f.confirm,
-    true,
+    local || !f.partnerRole,
     f.accept,
   ][step]
 
@@ -162,6 +166,7 @@ export default function Signup() {
               )}
             </>
           )}
+          {step === 0 && <p className="text-sm text-muted">From another country? Use your own mobile number and start with + and your country code, like +49 or +91.</p>}
           {step === 1 && (
             <>
               <Field label="Full name" hint="as on your NIC or passport" error={a.fields.fullName}>
@@ -179,9 +184,10 @@ export default function Signup() {
                   <input type="date" value={f.dateOfBirth} onChange={set('dateOfBirth')} className={input} max={new Date().toISOString().slice(0, 10)} />
                 </Field>
               </div>
-              <Field label="Nationality">
+              <Field label="Nationality" hint={f.nationality === 'LK' ? undefined : 'checked with your passport'}>
                 <select value={f.nationality} onChange={set('nationality')} className={input}>
                   <option value="LK">Sri Lankan (NIC)</option>
+                  {[...COUNTRIES].sort((x, y) => nameOf(x).localeCompare(nameOf(y))).map((c) => <option key={c.cc} value={c.cc} translate="no">{nameOf(c)}</option>)}
                   <option value="XX">Other country (passport)</option>
                 </select>
               </Field>
@@ -205,7 +211,8 @@ export default function Signup() {
           {step === 2 && (
             <div className="space-y-2">
               <p className="text-muted">Everyone is a traveller. You can also be one kind of partner, and switch between the two in the menu.</p>
-              {ROLES.map((r) => (
+              {!local && <Notice>Your mobile number is from another country, so you join as a traveller. Yaluwo drivers, guides and hosts work only in Sri Lanka and need a Sri Lankan mobile number. <Link to="/world" className="font-semibold underline">Vote for your country</Link></Notice>}
+              {ROLES.filter((r) => local || !r.id).map((r) => (
                 <button
                   key={r.title}
                   type="button"

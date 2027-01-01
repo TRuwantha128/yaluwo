@@ -476,6 +476,7 @@ export async function answer(method, path, body = {}, query = {}) {
   if (path === '/routes/compute') return (await realRoad(body)) ?? estimate(body.stops, Number(body.seats) || 4)
   if (path === '/rates') return undefined // today's real rates
   if (path === '/way-stops') return undefined // real places on the real road
+  if (method === 'GET' && path === '/world/votes') return undefined // real votes; a vote needs an account
   if (path === '/help-near') return undefined // real hospitals, from the real server
   const team = demoTeam() && (await import('./team')).TEAM
   const hit = (team || []).find(([m, re]) => m === method && re.test(path)) ?? TABLE.find(([m, re]) => m === method && re.test(path))

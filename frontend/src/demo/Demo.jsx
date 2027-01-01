@@ -65,8 +65,9 @@ export default function DemoBar() {
     // The part of the page is there once the trip has loaded
     let tries = 0
     const look = setInterval(() => {
+      window.dispatchEvent(new CustomEvent('yaluwo:part', { detail: part })) // the trip page opens the right tab
       const el = document.getElementById(part)
-      if (el) {
+      if (el?.getClientRects().length) {
         clearInterval(look)
         setTimeout(() => window.scrollTo({ top: document.getElementById(part).getBoundingClientRect().top + window.scrollY - 100, behavior: 'auto' }), 350)
       } else if (++tries > 30) clearInterval(look)
