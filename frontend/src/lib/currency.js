@@ -10,8 +10,8 @@ let state = { code: read(), rates: null }
 let asked = false
 const listeners = new Set()
 const change = (next) => { state = { ...state, ...next }; listeners.forEach((l) => l()) }
-function load() {
-  if (asked || !state.code) return
+function load(always) {
+  if (asked || (!always && !state.code)) return
   asked = true
   get('/rates').then((r) => change({ rates: r.rates })).catch(() => { asked = false })
 }
@@ -23,6 +23,11 @@ export function setCurrency(code) {
 export function useCurrency() {
   load()
   return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => state)
+}
+// Some gates ask for dollars
+export function useRates() {
+  load(true)
+  return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => state.rates)
 }
 // 10500 rupees -> "$31". Round numbers, because it is only about that much.
 export function inMoney(rupees, code, rate) {

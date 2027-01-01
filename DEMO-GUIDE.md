@@ -38,7 +38,7 @@ For a competition or an exam. Practise it twice. Open the site one minute early:
 - Every price and deadline is a setting with a history, not a number in the code.
 - Deadlines run by themselves: a job each minute closes unanswered requests and unpaid seats.
 
-- Every change runs 133 automatic tests on GitHub before it is published.
+- Every change runs 141 automatic tests on GitHub before it is published.
 
 ## Questions you may get
 
@@ -99,3 +99,13 @@ Say clearly that the people and the money in the demo are made up.
 - **Rooms**: nobody is put in a room. Everyone inside has to say yes.
 - **Prices in your money**: tap EN at the top and choose US dollar.
 - **Sunrise and sunset**: on each place page, and on each day of a trip.
+
+## New: before and after the trip
+
+- **Watch the trip again**: in the practice trip open the list "Demo" and tap "Watch the trip again", then Play. The road draws itself and the photos come up. This is a good last picture for your talk.
+- **Seats**: "Give the front seat to Kavya" in the same list.
+- **Entrance tickets**: open the page of Sigiriya. A Sri Lankan and a visitor from abroad pay very different prices.
+- **Budget**: `/budget` now counts the entrance tickets. Switch between "Sri Lankan" and "From another country".
+- **Find a date together** and **Ready?** need a real private trip, so they are not in the practice trip.
+
+If a judge asks where the ticket prices come from: each price shows the month and the office that sells it. Most were read in travel guides, because the office's own page could not be opened. Check them before a real launch.

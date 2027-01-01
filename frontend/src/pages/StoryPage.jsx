@@ -9,6 +9,7 @@ import { carbonSaved } from '../lib/green'
 import { tr } from '../i18n/runtime.js'
 import { formatDate } from '../i18n/dates.js'
 import { dayAfter, dayPlaces } from '../lib/rain'
+import Replay from '../components/Replay'
 import RouteMap from '../maps/RouteMap'
 
 const placePhoto = (s, n = 0) => {
@@ -53,6 +54,8 @@ export default function StoryPage() {
       <div className="wrap max-w-5xl pb-20">
         {s.intro && <p className="max-w-2xl whitespace-pre-line py-12 text-xl leading-relaxed" translate="no">{s.intro}</p>}
         <p className={`text-2xl font-semibold leading-snug ${s.intro ? '' : 'pt-12'}`}>{s.people} people shared the road for {s.km.toLocaleString('en-LK')} km over {days.length} days.{green ? <> <span className="text-success">Travelling together saved about {green.kg} kg of CO₂.</span></> : null}</p>
+        <h2 className="mb-4 mt-12 text-3xl">Watch the trip again</h2>
+        <Replay stops={s.stops} startDate={s.startDate} photos={s.photos} />
         <RouteMap stops={s.stops} className="mt-8 h-[340px] rounded-3xl ring-1 ring-line md:h-[440px]" />
         {days.map((d) => (
           <section key={d.n} className="mt-14">

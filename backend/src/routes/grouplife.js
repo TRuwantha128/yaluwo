@@ -241,7 +241,7 @@ r.get('/trips/:code/summary', requireAuth, async (req, res) => {
     stops: stops.map((s) => ({ name: s.name, lat: Number(s.lat), lng: Number(s.lng), nights: s.nights, placeRef: s.place_ref })),
     people: members.map(name),
     money: { yaluwo: Number((await memberBalance(me)).credit) || 0, shared: byKind, groupShared: Math.round(spent.reduce((s, x) => s + x.amount, 0) * 100) / 100 },
-    photos: photos.slice(0, 12).map((p) => ({ id: p.id, url: signedLink(`trip-photos/${p.id}`, 3600), w: p.width, h: p.height, caption: p.caption })),
+    photos: photos.slice(0, 24).map((p) => ({ id: p.id, url: signedLink(`trip-photos/${p.id}`, 3600), w: p.width, h: p.height, caption: p.caption, day: p.day })),
   })
 })
 export default r

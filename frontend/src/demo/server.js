@@ -230,6 +230,9 @@ const threadOf = (t) => ({ id: t.threadId, type: 'TRIP', title: t.title, subtitl
 const REPLIES = ['Sounds good to me!', 'Yes, let us do that.', 'I am in. What time?', 'Nice. I will tell the others.']
 
 // [method, path, answer]. :x matches one part of the path.
+let seats = { 1: 1, 2: 2, 3: 5 }
+let frontAsks = [3]
+const seatsView = (c) => (c !== LIVE_TRIP ? { open: false } : { open: true, me: '1', cars: [{ id: '61', name: 'Toyota KDH', seats: 9, taken: GROUP.filter(([id]) => seats[id]).map(([id, name]) => ({ seat: seats[id], id: String(id), name })) }], asks: GROUP.filter(([id]) => frontAsks.includes(id) && seats[id] !== 1).map(([id, name]) => ({ id: String(id), name })), without: GROUP.filter(([id]) => !seats[id]).map(([, name]) => name) })
 let gather = null
 const GROUP = [[1, 'Asha'], [2, 'Nimal'], [3, 'Kavya'], [4, 'Ishan']]
 const gatherView = (c) => (c !== LIVE_TRIP ? { gather: null, canSet: false } : { canSet: true, gather: gather && { ...gather, mine: gather.here.includes(1), people: GROUP.map(([id, name]) => ({ id: String(id), name, here: gather.here.includes(id) })) } })
@@ -379,6 +382,15 @@ const ROUTES = [
   ['PUT', '/me/emergency-contact', (_p, b) => { contact = { ...b, email: b.email.replace(/^(.).*(@.*)$/, '$1•••$2'), stopped: false }; return { ok: true } }],
   ['PUT', '/trips/:c/meeting', (p, b) => { Object.assign(trip(code(p)), { startTime: b.time, meetPlace: b.place }); return { ok: true } }],
   ['GET', '/trips/:c/lost', () => ({ open: false, items: [] })],
+  ['GET', '/trips/:c/summary', (p) => {
+    const t = trip(code(p))
+    return { code: t.code, title: t.title, startDate: t.startDate, endDate: t.endDate, days: 5, km: t.km, vehicle: 'VAN', checkedIn: true, stops: t.stops, people: t.members.map((m) => m.firstName), money: { yaluwo: 16800, shared: { FOOD: 1900, TICKETS: 1000 }, groupShared: 10600 }, photos: [...album.photos, photo(4, 'nine-arch', 3, 'The train came at ten past nine', 'Ishan'), photo(5, 'ella-rock', 4, 'All four of us at the top', 'Asha')] }
+  }],
+  ['GET', '/trips/:c/seats', (p) => seatsView(code(p))],
+  ['PUT', '/trips/:c/seats', (p, b) => { seats = { ...seats, 1: b.seat }; return seatsView(code(p)) }],
+  ['DELETE', '/trips/:c/seats', (p) => { delete seats[1]; return seatsView(code(p)) }],
+  ['POST', '/trips/:c/seats/front', (p, b) => { frontAsks = b.ask ? [...frontAsks, 1] : frontAsks.filter((x) => x !== 1); return seatsView(code(p)) }],
+  ['POST', '/trips/:c/seats/give', (p, b) => { [seats[1], seats[b.to]] = [seats[b.to], 1]; seats[b.to] = 1; frontAsks = frontAsks.filter((x) => x !== Number(b.to)); return seatsView(code(p)) }],
   ['GET', '/trips/:c/gather', (p) => gatherView(code(p))],
   ['POST', '/trips/:c/gather', (p, b) => {
     gather = { id: ++next, place: b.place, at: new Date(b.at).toISOString(), here: [1] }
@@ -462,6 +474,8 @@ async function realRoad(body) {
 // undefined: this request may go to the real server
 export async function answer(method, path, body = {}, query = {}) {
   if (path === '/routes/compute') return (await realRoad(body)) ?? estimate(body.stops, Number(body.seats) || 4)
+  if (path === '/rates') return undefined // today's real rates
+  if (path === '/way-stops') return undefined // real places on the real road
   if (path === '/help-near') return undefined // real hospitals, from the real server
   const team = demoTeam() && (await import('./team')).TEAM
   const hit = (team || []).find(([m, re]) => m === method && re.test(path)) ?? TABLE.find(([m, re]) => m === method && re.test(path))

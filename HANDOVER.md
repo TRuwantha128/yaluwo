@@ -167,3 +167,14 @@ Database change `018_gather_food_rooms.js`. Server: `backend/src/routes/grouplif
 - **Sunrise and sunset.** Worked out on the phone (`frontend/src/lib/sun.js`), right to a few minutes. Hills can hide the sun earlier.
 - **Prices in other money.** The choice is in the language menu. Rates come once a day from open.er-api.com, free and without a key. Their rule is that we show a link to them, so keep it. Rates older than 7 days are not shown. Everyone still pays in rupees.
 - **Trip summary.** `/trips/CODE/summary`, only for people who were on the trip, and only after it ends. Each person sees only their own costs.
+
+## Dates, ready check, stops on the way, seats, tickets, replay (1 January 2027)
+
+Database change `019_dates_ready_seats.js`. Server: `backend/src/routes/before.js`, `backend/src/services/wayside.js`. Tests: `backend/test/before.test.js`, `frontend/test/six-more.test.js`.
+
+- **Find a date together.** Only on private trips that are still open. Each person marks free days in the next 12 weeks. The organiser can take one of the best dates, and the group gets a message. The marked days are deleted when the group is locked.
+- **Ready check.** At 4 pm the day before, everyone is asked. At 8 pm the people who did not answer are asked once more, and the organiser hears their names. A problem is shown only to the organiser. The messages need the server to be awake.
+- **Stops on the way.** Toilets, fuel and cafes within 300 metres of the road, from OpenStreetMap. They come with the same monthly list as the hospitals (`services/help.js`). Without a real road line there is no list, because it would be wrong.
+- **Seats.** One seat for each person in the booked vehicle. Someone who gets sick on the road can ask for the front seat, and only the person who sits there can give it.
+- **Entrance tickets.** All prices are in `frontend/src/data/tickets.js`, with the month and the seller. Look at them every few months. Only the foreign prices of the Temple of the Tooth and Peradeniya were read on the office's own page; the others come from travel guides. The park prices are the 2022 fees with 18% tax.
+- **Trip replay.** On the trip summary and on the public story page. It is drawn from our own map shapes and needs no map service.

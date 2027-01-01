@@ -1,3 +1,4 @@
+import { PlaceTicket } from '../components/Tickets'
 import { SunLine } from '../components/DayPlan'
 import { todayLK } from '../lib/sun'
 import { useEffect, useMemo, useState } from 'react'
@@ -198,6 +199,7 @@ export default function PlacePage() {
               <SeasonBar place={place} />
               <p className="mt-4 mb-1 font-semibold">The sun today</p>
               <SunLine date={todayLK()} at={place} className="" />
+              <PlaceTicket place={place} className="mt-5" />
             </div>
 
             <div className="mt-7 flex flex-col gap-3">

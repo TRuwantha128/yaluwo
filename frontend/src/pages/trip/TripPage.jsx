@@ -21,6 +21,13 @@ import { TrainHint } from '../../components/TrainInfo'
 import HolidayNote from '../../components/HolidayNote'
 import RoadPanel from './RoadPanel'
 import LostPanel from './LostPanel'
+import DatesPanel from './DatesPanel'
+import ReadyPanel from './ReadyPanel'
+import SeatsPanel from './SeatsPanel'
+import WayStopsPanel from './WayStopsPanel'
+import { TicketList } from '../../components/Tickets'
+import { ticketFor } from '../../lib/tickets'
+import { buildDays } from '../../lib/dayplan'
 import GatherPanel from './GatherPanel'
 import MealsPanel from './MealsPanel'
 import RoomsPanel from './RoomsPanel'
@@ -145,6 +152,13 @@ function ReportTrip({ trip }) {
   )
 }
 
+// The gates of the day plan, and what one person pays there
+function TicketsPanel({ trip }) {
+  const ids = [...new Set([...trip.stops.map((s) => s.placeRef), ...buildDays({ stops: trip.stops, legs: trip.legs, plan: trip.dayPlan, startTime: trip.startTime }).flatMap((d) => d.items.map((x) => (x.kind === 'visit' ? x.place?.id : null)))])].filter(ticketFor)
+  if (!ids.length || ['COMPLETED', 'CLOSED', 'CANCELLED'].includes(trip.status)) return null
+  return <Section id="tickets" title="Entrance tickets" text="For the places in the day plan. Each person pays at the gate, not on Yaluwo."><TicketList ids={ids} /></Section>
+}
+
 export default function TripPage() {
   const { id } = useParams()
   const [params] = useSearchParams()
@@ -199,6 +213,8 @@ export default function TripPage() {
           <div className="min-w-0 space-y-6">
             {role === 'ORGANISER' && <OrganiserBar trip={trip} reload={reload} />}
             {inside && role !== 'ADMIN' && trip.private && ['OPEN', 'FULL'].includes(trip.status) && <PrivatePanel trip={trip} reload={reload} />}
+            {inside && role !== 'ADMIN' && <ReadyPanel trip={trip} />}
+            {inside && role !== 'ADMIN' && <DatesPanel trip={trip} reload={reload} />}
             {role === 'ORGANISER' && <RequestsPanel trip={trip} reload={reload} />}
             <JoinPanel trip={trip} user={user} reload={reload} />
             {(inside || role === 'PARTNER') && role !== 'ADMIN' && <MeetingPanel key={`${trip.startTime}${trip.meetPlace}`} trip={trip} reload={reload} />}
@@ -208,6 +224,7 @@ export default function TripPage() {
             {inside && role !== 'ADMIN' && <GuidePanel trip={trip} reload={reload} />}
             {role === 'ORGANISER' && <PaymentStatusPanel trip={trip} reload={reload} />}
             {inside && role !== 'ADMIN' && ['COMPLETED', 'CLOSED'].includes(trip.status) && <Link to={`/trips/${trip.code}/summary`} className="flex items-center justify-between gap-4 rounded-3xl bg-brand p-6 text-on-brand hover:bg-brand-strong"><span><b className="block text-xl">Your trip in one page</b><span>The places, the distance, what you spent and the photos.</span></span><ArrowRight className="h-6 w-6 shrink-0" /></Link>}
+            {inside && role !== 'ADMIN' && <SeatsPanel trip={trip} />}
             {inside && role !== 'ADMIN' && <GatherPanel trip={trip} />}
             {(inside || role === 'PARTNER') && role !== 'ADMIN' && <DuringTripPanel trip={trip} reload={reload} />}
             {role === 'ORGANISER' && <CheckInPanel trip={trip} reload={reload} />}
@@ -245,6 +262,8 @@ export default function TripPage() {
               {!['COMPLETED', 'CLOSED', 'CANCELLED'].includes(trip.status) && <HolidayNote from={trip.startDate} to={trip.endDate} stops={trip.stops} className="mt-5" />}
             </Section>
             {trip.stops.length > 1 && <Section title="Day by day"><DayPlanner key={JSON.stringify(trip.dayPlan)} trip={trip} canEdit={role === 'ORGANISER' && !['COMPLETED', 'CLOSED', 'CANCELLED'].includes(trip.status)} /></Section>}
+            <WayStopsPanel trip={trip} />
+            <TicketsPanel trip={trip} />
             {trip.description && <Section title="About this trip"><p className="whitespace-pre-wrap">{trip.description}</p></Section>}
             {inside && <DisputePanel trip={trip} />}
           </div>
