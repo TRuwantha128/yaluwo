@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom'
+import { Heart } from 'lucide-react'
+import { tr } from '../i18n/runtime.js'
 import { Avatar, Cover } from './ui'
 import { dateRange, rs, tripDays } from '../lib/format'
 import { useConfig, vehicleName } from '../config/useConfig'
@@ -25,6 +27,7 @@ export default function TripCard({ trip: t, preview = false }) {
       </div>
       <p className="mt-0.5 truncate text-muted">{names.length > 1 ? `${names[0]} to ${names.at(-1)}${names.length > 2 ? `, via ${names.slice(1, -1).join(', ')}` : ''}` : names[0]}</p>
       <p className="mt-0.5 text-muted">{dateRange(t.startDate, t.stops)}, <span>{tripDays(t.stops) === 1 ? '1 day' : `${tripDays(t.stops)} days`}</span>{t.vehicle ? `, ${vehicleName(config, t.vehicle).toLowerCase()}` : ''}</p>
+      {!preview && t.likes?.length > 0 && <p className="mt-1.5 flex items-start gap-1.5 text-sm font-semibold text-brand"><Heart className="mt-0.5 h-4 w-4 shrink-0" /> <span>{`You like: ${t.likes.slice(0, 3).map(tr).join(', ')}`}</span></p>}
       <div className="mt-3 flex items-center gap-3">
         <span className="flex -space-x-2">{t.members.slice(0, 5).map((m, i) => <Avatar key={(m.memberId ?? m.name) + '-' + i} name={m.name} i={i} size="h-8 w-8 text-xs" />)}</span>
         <span className="text-sm font-semibold">{left > 0 ? `${left} of ${t.seats} seats left` : 'Full'}</span>

@@ -23,6 +23,7 @@ export default function Profile() {
   const config = useConfig()
   const [me, setMe] = useState(null)
   const [quiz, setQuiz] = useState({})
+  const [likes, setLikes] = useState([])
   const [about, setAbout] = useState({ bio: '', languages: [] })
   const [contact, setContact] = useState({ name: '', phone: '', relationship: '', email: '' })
   const [saved, setSaved] = useState('')
@@ -32,6 +33,7 @@ export default function Profile() {
     get('/me').then((m) => {
       setMe(m)
       setQuiz(m.preferences ?? {})
+      setLikes(m.interests ?? [])
       setAbout({ bio: m.profile.bio, languages: m.profile.languages })
       if (m.emergencyContact) setContact(m.emergencyContact)
     })
@@ -42,6 +44,7 @@ export default function Profile() {
     setSaved(what)
     setTimeout(() => setSaved(''), 2500)
   }
+  const tags = config?.lists?.TRIP_TAG?.map((t) => t.label_en) ?? []
   const languages = config?.lists?.LANGUAGE?.map((l) => l.label_en) ?? ['English', 'Sinhala', 'Tamil']
 
   return (
@@ -77,7 +80,16 @@ export default function Profile() {
         </button>
       </section>
 
-      <section className="rounded-3xl bg-surface p-6 ring-1 ring-line">
+      <section id="likes" className="scroll-mt-24 rounded-3xl bg-surface p-6 ring-1 ring-line">
+        <h2 className="text-xl font-bold tracking-tight">What do you like on a trip?</h2>
+        <p className="mt-1 text-sm text-muted">Choose up to 6. Trips then show why they fit you. Other people do not see your choices.</p>
+        <div className="mt-5 flex flex-wrap gap-2">
+          {tags.map((t) => { const on = likes.includes(t); return <button key={t} type="button" aria-pressed={on} disabled={!on && likes.length >= 6} onClick={() => setLikes(on ? likes.filter((x) => x !== t) : [...likes, t])} className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition disabled:cursor-not-allowed ${on ? 'bg-brand text-on-brand' : 'bg-surface-2 hover:ring-1 hover:ring-brand'}`}>{t}</button> })}
+        </div>
+        <button disabled={a.busy} onClick={() => a.run(async () => { await put('/me/interests', { interests: likes }); flash('likes') })} className={`${btn.primary} mt-6`}>{saved === 'likes' && <Check className="h-4 w-4" />} <span>Save my likes</span></button>
+      </section>
+
+      <section id="style" className="scroll-mt-24 rounded-3xl bg-surface p-6 ring-1 ring-line">
         <h2 className="text-xl font-bold tracking-tight">Travel style</h2>
         <p className="mt-1 text-sm text-muted">Six quick questions. Trips show how well you match the organiser.</p>
         <div className="mt-6 space-y-5">

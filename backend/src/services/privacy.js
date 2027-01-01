@@ -20,7 +20,7 @@ export async function exportFor(userId) {
     account: pick([u], ['id', 'email', 'phone', 'full_name', 'gender', 'date_of_birth', 'nationality', 'status', 'created_at', 'id_verified_at', 'email_verified_at', 'phone_verified_at', 'last_login_at'])[0],
     roles: (await mine('user_roles')).map((r) => r.role),
     profile: pick(await mine('profiles'), ['bio', 'languages', 'avg_rating', 'review_count', 'trips_completed', 'badges'])[0] ?? null,
-    travelStyle: pick(await mine('preferences'), ['budget', 'pace', 'food', 'smoking', 'drinking', 'wake_time'])[0] ?? null,
+    travelStyle: pick(await mine('preferences'), ['budget', 'pace', 'food', 'smoking', 'drinking', 'wake_time', 'interests'])[0] ?? null,
     emergencyContacts: pick(await mine('emergency_contacts'), ['name', 'phone', 'relationship', 'email']),
     roadReports: pick(await mine('road_reports'), ['kind', 'place', 'note', 'created_at']),
     university: pick(await mine('campus_members'), ['campus', 'until'])[0] ?? null,

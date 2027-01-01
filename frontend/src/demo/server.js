@@ -76,7 +76,7 @@ const trips = {
   }),
   'DEMO-NORTH': makeTrip({
     code: 'DEMO-NORTH', title: 'Jaffna food and islands', status: 'OPEN', start: 34, seats: 6, organiser: THARUSHI, stops: [stop('colombo', 0), stop('anuradhapura', 1), stop('jaffna-fort', 3)], members: [member(THARUSHI, 'ORGANISER'), member(KAVYA)],
-    extra: { description: 'Crab curry, old temples and a slow ferry. Everyone is welcome.', match: 88, matchWhy: { good: ['food', 'pace'], talk: ['wake_time'] }, viewer: { role: 'VISITOR', memberStatus: null, requestExpiresAt: null, waitPlace: null } },
+    extra: { description: 'Crab curry, old temples and a slow ferry. Everyone is welcome.', tags: ['Food', 'Culture'], likes: ['Food'], match: 88, matchWhy: { good: ['budget', 'pace'], talk: ['wake_time'] }, viewer: { role: 'VISITOR', memberStatus: null, requestExpiresAt: null, waitPlace: null } },
   }),
 }
 
@@ -369,6 +369,12 @@ const ROUTES = [
   ['PUT', '/me/emergency-contact', (_p, b) => { contact = { ...b, email: b.email.replace(/^(.).*(@.*)$/, '$1•••$2'), stopped: false }; return { ok: true } }],
   ['PUT', '/trips/:c/meeting', (p, b) => { Object.assign(trip(code(p)), { startTime: b.time, meetPlace: b.place }); return { ok: true } }],
   ['GET', '/trips/:c/lost', () => ({ open: false, items: [] })],
+  ['PUT', '/me/interests', () => ({ ok: true })],
+  ['GET', '/me/stamps', () => ({ trips: [
+    { code: 'DEMO-HILLS', title: 'South coast weekend', date: '2026-08-14', stops: [stop('colombo', 0), stop('galle', 1), stop('mirissa', 1)] },
+    { code: 'DEMO-HILLS', title: 'Ancient cities', date: '2026-10-02', stops: [stop('sigiriya', 1), stop('polonnaruwa', 1), stop('kandy', 1)] },
+    { code: 'DEMO-HILLS', title: 'Tea country', date: '2026-11-20', stops: [stop('nuwara', 1), stop('ella', 2)] },
+  ] })],
   ['GET', '/me/first-steps', () => ({ email: true, id: 'DONE', trip: true, friend: true })],
   ['GET', '/me/campus', () => ({ mine: null, campuses: [] })],
   ['GET', '/trips/:c/repeat', () => ({ repeat: null })],

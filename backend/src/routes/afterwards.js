@@ -29,6 +29,11 @@ r.get('/files/lost/:kind/:id', limiter(600), (req, res) => kept(res, `lost/${req
   return row && { ...row, mime: 'image/jpeg' }
 }))
 
+r.get('/files/bill/:id', limiter(600), (req, res) => kept(res, `bill/${req.params.id}`, req, async () => {
+  const row = await db('trip_expenses').where({ id: req.params.id }).first('bill as bytes')
+  return row && { ...row, mime: 'image/jpeg' }
+}))
+
 // ---------- Trip again ----------
 r.post('/trips/:code/again', requireAuth, requireActive, limiter(20, 60), async (req, res) => {
   const { startDate } = parse(z.object({ startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Choose a start date') }), req.body)
@@ -145,6 +150,7 @@ export async function forgetOldFiles() {
   const a = await db('voice_notes').where('created_at', '<', before).del()
   const b = await db('lost_items').where('created_at', '<', before).whereNotNull('image').update({ image: null })
   const c = await db('lost_answers').where('created_at', '<', before).whereNotNull('image').update({ image: null })
-  return a + b + c
+  const d = await db('trip_expenses').where('created_at', '<', before).whereNotNull('bill').update({ bill: null })
+  return a + b + c + d
 }
 export default r

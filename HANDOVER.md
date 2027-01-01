@@ -148,3 +148,11 @@ These are real features for real accounts. The whole way (deal, group, booking, 
 - **Student groups**: Profile, "Student group". The universities and their email addresses are in `backend/src/services/campus.js`. Only a fingerprint of the address is kept. It lasts 12 months.
 - **Repeat trips**: on a published trip, "Repeat this trip". New trips open four weeks before they start (`backend/src/services/repeats.js`).
 - Database: migration 016 (runs by itself when the server starts).
+
+## Get the app, likes, bill photos, travel stamps (1 January 2027)
+
+- **Get the app** (`/app`): one button where the browser allows it (Chrome, Edge), steps for an iPhone, and a QR code on a computer.
+- **Likes**: Profile, "What do you like on a trip?". Up to 6 of the trip tags. Trips show the ones they share with you, and likes are one quarter of the match score (`backend/src/services/match.js`). Nobody else sees them.
+- **Photo of the bill**: on a shared expense, for the group only. Made small, loses its hidden data, and goes after 180 days.
+- **Travel stamps** (`/me/stamps`): one for each district. Only finished trips with a check-in count. The start of the trip counts too.
+- Database: migration 017 (runs by itself when the server starts).

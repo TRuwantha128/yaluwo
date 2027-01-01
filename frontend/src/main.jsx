@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import '@fontsource-variable/mona-sans/wdth.css'
 import 'lenis/dist/lenis.css'
 import './index.css'
+import './lib/install.js' // first: the browser offers the app only once, early
 import App from './App.jsx'
 import { ThemeProvider } from './theme/ThemeProvider'
 import MapsProvider from './maps/MapsProvider'

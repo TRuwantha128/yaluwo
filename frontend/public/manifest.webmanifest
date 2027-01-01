@@ -19,10 +19,50 @@
       "type": "image/png"
     },
     {
-      "src": "/brand/mark-512.png",
+      "src": "/brand/mark-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "maskable"
+    }
+  ],
+  "id": "/",
+  "lang": "en",
+  "categories": [
+    "travel"
+  ],
+  "shortcuts": [
+    {
+      "name": "Find trips",
+      "url": "/trips",
+      "icons": [
+        {
+          "src": "/brand/mark-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "My trips",
+      "url": "/me",
+      "icons": [
+        {
+          "src": "/brand/mark-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Help near me",
+      "url": "/help-near",
+      "icons": [
+        {
+          "src": "/brand/mark-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }
