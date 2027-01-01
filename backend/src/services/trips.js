@@ -1,5 +1,8 @@
 import { db } from '../db/knex.js'
 import { tellWaiting } from './waitlist.js'
+import { tellArrivals } from './arrivals.js'
+import { countryZone, isAbroad } from '../lib/countries.js'
+import { clockAt } from './airports.js'
 import { tellAboutTrip } from './alerts.js'
 import { tellFollowers, tellOldGroup } from './follows.js'
 import { bad, conflict, notFound } from '../lib/errors.js'
@@ -17,7 +20,7 @@ export const NEXT = {
   UNDER_REVIEW: ['OPEN', 'DRAFT', 'CANCELLED'],
   OPEN: ['FULL', 'BOOKING', 'CANCELLED'],
   FULL: ['OPEN', 'BOOKING', 'CANCELLED'],
-  BOOKING: ['PAYMENT_DUE', 'CANCELLED'],
+  BOOKING: ['PAYMENT_DUE', 'CONFIRMED', 'CANCELLED'], // straight to confirmed: only trips to another country, with no payment here
   PAYMENT_DUE: ['CONFIRMED', 'BOOKING', 'CANCELLED'],
   CONFIRMED: ['ONGOING', 'PAYMENT_DUE', 'BOOKING', 'CANCELLED'],
   ONGOING: ['COMPLETED'],
@@ -67,6 +70,7 @@ export async function setStatus(trip, to, { actorId = null, text, trx = db, extr
   Object.assign(trip, extra)
   if (wasFull && to === 'OPEN') await tellWaiting(trip, trx)
   if (isNew && to === 'OPEN' && !trip.hidden) {
+    if (!trip.private) await tellArrivals(trip, trx)
     const told = await tellOldGroup(trip, trx)
     // A private trip is for the people who get its link
     if (!trip.private) {
@@ -84,6 +88,9 @@ export async function activeMembers(tripId, trx = db) {
     .select('m.*', 'u.full_name', 'u.email', 'u.phone', 'u.gender', 'u.id_verified_at').orderBy([{ column: 'm.role', order: 'desc' }, { column: 'm.id' }])
 }
 export const activeMemberIds = async (tripId, trx = db) => (await activeMembers(tripId, trx)).map((m) => m.user_id)
+
+// Today on the clock of the trip's country: a trip in Japan starts when it is morning there
+export const tripToday = (trip) => (isAbroad(trip) ? clockAt(now(), countryZone(trip.country)).slice(0, 10) : colomboDate())
 
 export const tripDays = (stops) => stops.reduce((s, x) => s + Number(x.nights || 0), 0) + 1
 export const tripNights = (stops) => stops.reduce((s, x) => s + Number(x.nights || 0), 0)

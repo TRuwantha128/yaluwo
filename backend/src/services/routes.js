@@ -1,3 +1,4 @@
+import { countryName } from '../lib/countries.js'
 import { env } from '../config/env.js'
 import { haversineKm, round2 } from './pricing.js'
 
@@ -104,14 +105,14 @@ export async function computeLegs(stops, { departure = null } = {}) {
 }
 
 // Any place in Sri Lanka by name (OpenStreetMap search), for stops that are not on Yaluwo's own list
-export async function searchOsmPlaces(q) {
-  const url = `${env.photonUrl}/api/?q=${encodeURIComponent(q)}&limit=6&lang=en&bbox=79.4,5.8,82.0,9.95`
+export async function searchOsmPlaces(q, country = 'LK') {
+  const url = `${env.photonUrl}/api/?q=${encodeURIComponent(country === 'LK' ? q : `${q} ${countryName(country)}`)}&lang=en&${country === 'LK' ? 'limit=6&bbox=79.4,5.8,82.0,9.95' : 'limit=15'}`
   const res = await fetch(url, { signal: AbortSignal.timeout(6000), headers: { 'User-Agent': 'Yaluwo/1.0 (group travel planner)' } })
   if (!res.ok) throw new Error(`Place search ${res.status}`)
   const json = await res.json()
   const seen = new Set()
   return (json.features ?? [])
-    .filter((f) => f.properties?.name && f.properties.countrycode === 'LK')
+    .filter((f) => f.properties?.name && f.properties.countrycode === country)
     .map((f) => {
       const p = f.properties
       const sub = [p.city, p.county, p.state].filter((x, i, a) => x && x !== p.name && a.indexOf(x) === i).slice(0, 2).join(', ')

@@ -1,3 +1,4 @@
+import { isAway } from '../../lib/abroad'
 import { useEffect, useMemo, useState } from 'react'
 import { Bus, LocateFixed, MapPin, Square } from 'lucide-react'
 import { get } from '../../api/client'
@@ -21,6 +22,7 @@ function away(km) {
 const ago = (at, now) => Math.max(0, Math.round((now - new Date(at)) / 60000))
 
 // Where the others are, on the days of the trip. Everyone decides for themselves and for how long.
+const NONE = []
 export default function LivePanel({ trip }) {
   const [d, setD] = useState(null)
   const [now, setNow] = useState(Date.now())
@@ -42,7 +44,7 @@ export default function LivePanel({ trip }) {
     setNow(Date.now())
     setD((s) => s && { ...s, people: [...s.people.filter((p) => p.id !== (x.gone ?? x.person.id)), ...(x.person ? [x.person] : [])] })
   })
-  const { route } = useRoadRoute(open ? trip.stops : [])
+  const { route } = useRoadRoute(open && !isAway(trip.stops) ? trip.stops : NONE)
   const line = useMemo(() => (trip.stops.length > 1 ? routeLine(route, trip.stops) : null), [route, trip.stops])
   if (!open || !d?.open) return null
   const people = d.people.filter((p) => now - new Date(p.at) < QUIET_MS).sort((a, b) => Number(b.id === d.me) - Number(a.id === d.me) || a.name.localeCompare(b.name))
@@ -52,7 +54,7 @@ export default function LivePanel({ trip }) {
   return (
     <div id="live" className="scroll-mt-24">
       <Section title="Live map" text={d.driver ? 'Show the group that you are on the way. They see your place, you do not see theirs.' : 'See where your group is. You choose whether to show yourself, and for how long.'}>
-        <LiveMap stops={trip.stops} line={line} people={shown} me={d.me} className="h-[320px] rounded-2xl ring-1 ring-line md:h-[400px]" label="Live map of the group" />
+        <LiveMap world={isAway(trip.stops)} stops={trip.stops} line={isAway(trip.stops) ? null : line} people={shown} me={d.me} className="h-[320px] rounded-2xl ring-1 ring-line md:h-[400px]" label="Live map of the group" />
         {d.speed?.last && now - new Date(d.speed.last.at) < 6 * 36e5 && <Notice tone="danger" className="mt-4"><b>{`${d.speed.last.kmh} km/h was measured at ${clock(d.speed.last.at)}.`}</b> <span>That is above every limit in Sri Lanka. Ask the driver to slow down. If you do not feel safe, ask to stop.</span></Notice>}
         {d.driver ? null : people.length === 0 ? <p className="mt-4 text-muted">Nobody is showing their place right now.</p> : (
           <ul className="mt-4 grid gap-2 sm:grid-cols-2">{people.map((p) => {

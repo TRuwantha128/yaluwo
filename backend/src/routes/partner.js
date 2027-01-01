@@ -313,7 +313,7 @@ r.get('/trips-nearby', async (req, res) => {
   const vehicles = await db('vehicles').where({ owner_id: req.user.id, status: 'APPROVED' })
   if (!vehicles.length) return res.json({ trips: [] })
   const radius = await setting('partners.driver_radius_km')
-  const trips = await db('trips').whereIn('status', ['OPEN', 'FULL', 'BOOKING']).where('start_date', '>', colomboDate()).where('hidden', false).orderBy('start_date').limit(200)
+  const trips = await db('trips').where({ country: 'LK' }).whereIn('status', ['OPEN', 'FULL', 'BOOKING']).where('start_date', '>', colomboDate()).where('hidden', false).orderBy('start_date').limit(200)
   const card = await activeRateCard('VEHICLE')
   const rates = await vehicleRates(card.id)
   const { min, max } = { min: await setting('rates.band_min_pct'), max: await setting('rates.band_max_pct') }
@@ -343,7 +343,7 @@ r.post('/offers', requireActive, async (req, res) => {
   const body = parse(z.object({ tripCode: z.string(), vehicleId: z.coerce.number().int(), price: z.coerce.number().positive(), note: z.string().max(500).default('') }), req.body)
   const v = await myVehicle(req, body.vehicleId)
   if (v.status !== 'APPROVED') throw conflict('This vehicle is not approved yet.')
-  const trip = await db('trips').where({ code: body.tripCode.toUpperCase() }).first()
+  const trip = await db('trips').where({ code: body.tripCode.toUpperCase(), country: 'LK' }).first()
   if (!trip || !['OPEN', 'FULL', 'BOOKING'].includes(trip.status)) throw conflict('This trip is not taking offers.')
   const stops = await db('trip_stops').where({ trip_id: trip.id }).orderBy('position')
   const card = await activeRateCard('VEHICLE')

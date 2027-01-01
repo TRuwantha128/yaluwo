@@ -82,7 +82,7 @@ r.post('/road-reports/:id/vote', requireAuth, requireActive, requireVerified, li
 let impact = null
 r.get('/impact', async (_req, res) => {
   if (!impact || Date.now() - impact.at > 10 * 60000) {
-    const trips = await db('trips as t').whereIn('t.status', ['COMPLETED', 'CLOSED']).whereNotNull('t.total_km').select('t.total_km', 't.vehicle_pref', db('trip_members as m').whereRaw("m.trip_id = t.id and m.status = 'APPROVED' and m.checked_in_at is not null").count().as('people')).limit(5000)
+    const trips = await db('trips as t').whereIn('t.status', ['COMPLETED', 'CLOSED']).where('t.country', 'LK').whereNotNull('t.total_km').select('t.total_km', 't.vehicle_pref', db('trip_members as m').whereRaw("m.trip_id = t.id and m.status = 'APPROVED' and m.checked_in_at is not null").count().as('people')).limit(5000)
     const verified = await db('users').whereNotNull('id_verified_at').where({ status: 'ACTIVE' }).count({ n: '*' }).first()
     impact = { at: Date.now(), body: { trips: trips.map((t) => ({ km: Number(t.total_km), people: Number(t.people), vehicle: t.vehicle_pref })).filter((t) => t.people > 0), verified: Number(verified.n) } }
   }

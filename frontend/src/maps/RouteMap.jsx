@@ -3,9 +3,11 @@ import { AdvancedMarker, Map, useMap } from '@vis.gl/react-google-maps'
 import { MAPS_KEY, SRI_LANKA_CENTER } from './config'
 import { useTheme } from '../theme/ThemeProvider'
 import LiveMap from './Map'
+import { isAway } from '../lib/abroad'
 import { useRoadRoute } from './useRoadRoute'
 import { routeLine } from '../lib/polyline'
 
+const NONE = []
 // Dotted line through every stop, and zoom so the whole route fits
 function RouteLine({ stops, color }) {
   const map = useMap()
@@ -34,9 +36,13 @@ function RouteLine({ stops, color }) {
   return null
 }
 
+// Another country: straight lines between the places. Nobody of ours drives there, and some of them are flights or trains.
+const straight = (stops) => stops.map((s) => [s.lng, s.lat])
 function RoadMap({ stops, className }) {
-  const { route } = useRoadRoute(stops)
-  return <LiveMap stops={stops} line={stops.length > 1 ? routeLine(route, stops) : null} className={className} />
+  const away = isAway(stops)
+  const { route } = useRoadRoute(away ? NONE : stops)
+  if (away) return <LiveMap key="world" world stops={stops} line={stops.length > 1 ? straight(stops) : null} className={className} />
+  return <LiveMap key="home" stops={stops} line={stops.length > 1 ? routeLine(route, stops) : null} className={className} />
 }
 
 export default function RouteMap({ stops, className = '' }) {

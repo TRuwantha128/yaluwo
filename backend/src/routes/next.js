@@ -30,7 +30,7 @@ r.get('/me/first-steps', requireAuth, async (req, res) => {
 // The places of every finished trip on which the person checked in. The website works out the districts.
 r.get('/me/stamps', requireAuth, async (req, res) => {
   const trips = await db('trip_members as m').join('trips as t', 't.id', 'm.trip_id')
-    .where('m.user_id', req.user.id).where('m.status', 'APPROVED').whereNotNull('m.checked_in_at').whereIn('t.status', ['COMPLETED', 'CLOSED'])
+    .where('m.user_id', req.user.id).where('m.status', 'APPROVED').where('t.country', 'LK').whereNotNull('m.checked_in_at').whereIn('t.status', ['COMPLETED', 'CLOSED'])
     .orderBy('t.start_date').select('t.id', 't.code', 't.title', 't.start_date')
   const stops = await db('trip_stops').whereIn('trip_id', trips.map((t) => t.id)).orderBy('position')
   res.json({ trips: trips.map((t) => ({ code: t.code, title: t.title, date: t.start_date, stops: stops.filter((s) => String(s.trip_id) === String(t.id)).map((s) => ({ name: s.name, lat: Number(s.lat), lng: Number(s.lng), placeRef: s.place_ref })) })) })
@@ -103,6 +103,7 @@ r.post('/trips/:code/repeat', requireAuth, requireActive, requireVerified, limit
   const b = parse(z.object({ every: z.enum(['WEEK', 'TWO_WEEKS', 'MONTH']), times: z.coerce.number().int().min(1).max(12) }), req.body)
   const trip = await own(req)
   if (['DRAFT', 'UNDER_REVIEW', 'CANCELLED'].includes(trip.status)) throw conflict('Publish this trip first. Then it can repeat.')
+  if (trip.country !== 'LK') throw conflict('Only trips in Sri Lanka can repeat by themselves.')
   if (trip.deal_id) throw conflict('A trip in an empty van happens only once.')
   const stops = await db('trip_stops').where({ trip_id: trip.id })
   if (tripDays(stops) > STEP_DAYS[b.every]) throw conflict('This trip is longer than the time between two starts. Choose a longer time.')

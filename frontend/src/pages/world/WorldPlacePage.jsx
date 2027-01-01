@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Expand, MapPinned, Share2 } from 'lucide-react'
+import { Expand, MapPinned, Plane, Share2 } from 'lucide-react'
 import NotFound from '../NotFound'
 import { Breadcrumbs } from '../../components/places'
 import { Credit, Flag, OnlyHere, PhotoView, PinMap, SameHere, SaveButton, WorldCard, WorldPhoto, placesLike } from '../../components/World'
-import { Notice } from '../../components/form'
+import { Notice, PageLoader } from '../../components/form'
 import { btn } from '../../components/ui'
 import { THEMES } from '../../data/worldThemes'
 import { describeWeather, useLiveWeather } from '../../hooks/useLiveWeather'
 import { gallery, useWiki } from '../../lib/wiki'
+import { useMore } from '../../lib/regions'
 import { COUNTRY, countryUrl, nameOf, pinAt, worldPlaceUrl } from '../../lib/world'
 
 function WeatherNow({ at }) {
@@ -22,7 +23,10 @@ function WeatherNow({ at }) {
 export default function WorldPlacePage() {
   const { cc, place: id } = useParams()
   const c = COUNTRY[cc.toUpperCase()]
-  const place = c?.places.find((p) => p.id === id)
+  const known = c?.places.find((p) => p.id === id)
+  // A place of the long list: its page needs that list first
+  const more = useMore(c && !known && /^Q\d+$/.test(id) ? c.cc : null)
+  const place = known ?? more.list?.find((p) => p.id === id)
   const others = useMemo(() => (c ? c.places.filter((p) => p.id !== id).slice(0, 4) : []), [c, id])
   const list = useMemo(() => (place ? [place, ...others] : []), [place, others])
   const { data, error, retry } = useWiki(list)
@@ -39,6 +43,7 @@ export default function WorldPlacePage() {
     return () => { on = false }
   }, [info, place])
   const spot = useMemo(() => (info?.lat != null ? [{ id: 'here', lat: info.lat, lng: info.lng }] : []), [info])
+  if (!place && c && !known && /^Q\d+$/.test(id) && !more.over) return <PageLoader />
   if (!place) return <NotFound />
   const name = info?.name ?? place.name
   const waiting = !data && !error
@@ -65,17 +70,18 @@ export default function WorldPlacePage() {
             {name !== place.name && <p translate="no" lang="en" className="mt-1 text-muted">{place.name}</p>}
             <div className="mt-4 flex flex-wrap gap-2"><span className="rounded-full bg-surface px-3 py-1.5 text-sm font-semibold ring-1 ring-inset ring-line">{THEMES[place.theme].label}</span>{spot.length > 0 && <WeatherNow at={spot} />}</div>
             {error && <Notice tone="warning" className="mt-5">The photos and the text could not be loaded. <button type="button" onClick={retry} className="font-semibold underline">Try again</button></Notice>}
-            {info?.text && <p translate="no" lang={info.own ? undefined : 'en'} className="mt-5 text-lg leading-relaxed">{info.text}</p>}
+            {(info?.text || place.about) && <p translate="no" lang={info?.own ? undefined : 'en'} className="mt-5 text-lg leading-relaxed">{info?.text || place.about}</p>}
             {info?.url && <p className="mt-3 text-sm text-muted"><a href={info.url} target="_blank" rel="noreferrer" className="underline underline-offset-4">Read more on Wikipedia</a> <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer" translate="no" className="ml-2 underline underline-offset-4">CC BY-SA 4.0</a></p>}
             <div className="mt-7 flex flex-wrap gap-3">
-              <SaveButton place={place} full />
+              <Link to={`/trips/new?country=${c.cc}&place=${place.id}`} className={btn.primary}><Plane className="h-4 w-4" /> <span>Make a group trip here</span></Link>
+              {!place.more && <SaveButton place={place} full />}
               <button type="button" onClick={share} className={btn.ghost}><Share2 className="h-4 w-4" /> <span>{copied ? 'Link copied' : 'Share'}</span></button>
               {spot.length > 0 && <a href={`https://www.google.com/maps/search/?api=1&query=${info.lat},${info.lng}`} target="_blank" rel="noreferrer" className={btn.ghost}><MapPinned className="h-4 w-4" /> Google Maps</a>}
             </div>
             <PinMap cc={c.cc} label={`${name} on the map`} pins={spot.map((s) => ({ at: (m) => pinAt(m, s.lat, s.lng) }))} className="mt-7 aspect-[16/10]" />
           </div>
         </div>
-        <section className="mt-16">
+        <section id="same" className="mt-16 scroll-mt-24">
           <h2 className="text-3xl font-bold tracking-tight">You can feel this in Sri Lanka too</h2>
           <p className="mt-2 text-lg text-muted">{THEMES[place.theme].line}</p>
           <div className="mt-7 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-4">{placesLike(place.theme).map((p) => <SameHere key={p.id} place={p} theme={place.theme} line={p.about.split('. ')[0]} />)}</div>

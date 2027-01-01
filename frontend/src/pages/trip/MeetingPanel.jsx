@@ -23,15 +23,15 @@ export default function MeetingPanel({ trip, reload }) {
   if (!open && !trip.meetPlace && !pickups.length) return null
   const act = (fn) => a.run(async () => { await fn(); setEdit(false); setPick(false); reload() })
   return (
-    <Section id="meeting" title="Meeting point" text={organiser && !trip.meetPlace ? 'Say where and when you start. Only the group and your driver see the place.' : undefined} action={organiser && open && trip.meetPlace && !edit && <button onClick={() => setEdit(true)} className="text-sm font-semibold text-brand hover:underline">Change</button>}>
+    <Section id="meeting" title="Meeting point" text={organiser && !trip.meetPlace ? ((trip.country ?? 'LK') === 'LK' ? 'Say where and when you start. Only the group and your driver see the place.' : 'Say where and when the group meets in the other country. Only the group sees it.') : undefined} action={organiser && open && trip.meetPlace && !edit && <button onClick={() => setEdit(true)} className="text-sm font-semibold text-brand hover:underline">Change</button>}>
       {trip.meetPlace && !edit && (
-        <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-lg font-bold"><span className="inline-flex items-center gap-2"><Clock className="h-5 w-5 text-brand" /> {trip.startTime}</span><span className="inline-flex items-center gap-2"><MapPin className="h-5 w-5 shrink-0 text-brand" /> <span translate="no">{trip.meetPlace}</span></span></p>
+        <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-lg font-bold"><span className="inline-flex items-center gap-2"><Clock className="h-5 w-5 text-brand" /> {trip.startTime}</span><span className="inline-flex items-center gap-2"><MapPin className="h-5 w-5 shrink-0 text-brand" /> {trip.meetPlace === 'Airport, arrivals hall' ? <span>Airport, arrivals hall</span> : <span translate="no">{trip.meetPlace}</span>}</span></p>
       )}
       {!trip.meetPlace && !organiser && <p className="text-muted">{trip.startTime ? `The start is at ${trip.startTime}. The organiser still has to say where.` : 'The organiser has not chosen the place and time yet.'}</p>}
       {organiser && open && (edit || !trip.meetPlace) && (
         <form onSubmit={(e) => { e.preventDefault(); act(() => put(`/trips/${trip.code}/meeting`, f)) }} className="grid items-end gap-3 sm:grid-cols-[9rem_1fr_auto]">
           <Field label="Time" error={a.fields.time}><input type="time" value={f.time} disabled={Boolean(trip.deal)} onChange={(e) => setF({ ...f, time: e.target.value })} className={input} /></Field>
-          <Field label="Place" error={a.fields.place}><input value={f.place} maxLength={120} onChange={(e) => setF({ ...f, place: e.target.value })} placeholder={`${trip.stops[0].name}, railway station, main gate`} className={input} /></Field>
+          <Field label="Place" error={a.fields.place}><input value={f.place} maxLength={120} onChange={(e) => setF({ ...f, place: e.target.value })} placeholder={(trip.country ?? 'LK') === 'LK' ? `${trip.stops[0].name}, railway station, main gate` : 'Airport, arrivals hall'} className={input} /></Field>
           <button disabled={a.busy || !f.time || f.place.trim().length < 3} className={btn.primary}>Save</button>
         </form>
       )}
@@ -49,7 +49,7 @@ export default function MeetingPanel({ trip, reload }) {
           ))}</ol>
         </>
       )}
-      {inGroup && open && !mine && trip.stops.length > 1 && (pick ? (
+      {inGroup && open && !mine && (trip.country ?? 'LK') === 'LK' && trip.stops.length > 1 && (pick ? (
         <div className="mt-5 rounded-2xl bg-surface-2 p-4">
           <p className="font-semibold">{`Where on the road from ${trip.stops[0].name} to ${trip.stops[1].name}?`}</p>
           <div className="mt-3"><PlaceSearch onSelect={(p) => act(() => post(`/trips/${trip.code}/pickup`, { name: p.name, lat: Number(p.lat), lng: Number(p.lng) }))} placeholder="Kadawatha, Kegalle…" /></div>

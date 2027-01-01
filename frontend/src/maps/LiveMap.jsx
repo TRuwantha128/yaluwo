@@ -20,7 +20,7 @@ const HIDE_WITHIN = 46 // photos closer than this on the screen: the less known 
 
 const emptyLine = { type: 'Feature', geometry: { type: 'LineString', coordinates: [] }, properties: {} }
 
-export default function LiveMap({ stops = [], line = null, places = [], people = [], me = null, picked = [], onPlaceClick, padding = 60, pitch = 0, intro = false, cooperative = true, zoom = 11, className = '', label = 'Map of the places' }) {
+export default function LiveMap({ stops = [], line = null, places = [], people = [], me = null, picked = [], onPlaceClick, padding = 60, pitch = 0, intro = false, cooperative = true, zoom = 11, world = false, className = '', label = 'Map of the places' }) {
   const box = useRef(null)
   const map = useRef(null)
   const stopMarkers = useRef([])
@@ -44,12 +44,10 @@ export default function LiveMap({ stops = [], line = null, places = [], people =
       m = new maplibregl.Map({
         container: box.current,
         style: STYLE,
-        bounds: SRI_LANKA,
-        fitBoundsOptions: { padding: 30 },
+        ...(world ? { center: stops[0] ? [stops[0].lng, stops[0].lat] : [20, 20], zoom: stops[0] ? 5 : 1.2 } : { bounds: SRI_LANKA, fitBoundsOptions: { padding: 30 } }),
         pitch: intro ? 0 : pitch,
         maxPitch: 60,
-        minZoom: 5.5,
-        maxBounds: [[76.5, 3.5], [85, 12]],
+        ...(world ? {} : { minZoom: 5.5, maxBounds: [[76.5, 3.5], [85, 12]] }),
         cooperativeGestures: cooperative,
         attributionControl: { compact: true },
         locale: {

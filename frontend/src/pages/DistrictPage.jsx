@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react'
 import DistrictMap from '../components/DistrictMap'
 import { Breadcrumbs, PlaceCard, Photo } from '../components/places'
 import PlacesMap from '../maps/PlacesMap'
+import MoreInDistrict from '../components/MoreInDistrict'
 import GooglePlaces from '../maps/GooglePlaces'
 import NotFound from './NotFound'
 import { DISTRICTS, DISTRICT_BY_ID, KIND_LABELS, coverOf, districtUrl, placeUrl, placesIn } from '../lib/places'
@@ -110,9 +111,11 @@ export default function DistrictPage() {
           </div>
         </section>
 
+        <MoreInDistrict key={district.id} district={district} />
+
         <section className="mt-16">
-          <h2 className="text-2xl font-bold tracking-tight md:text-3xl">More places in {district.name}</h2>
-          <p className="mb-5 mt-1 text-sm text-muted">Live from Google Maps.</p>
+          <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Search Google Maps in {district.name}</h2>
+          <p className="mb-5 mt-1 text-sm text-muted">Hotels, food and everything else.</p>
           <GooglePlaces area={area} bounds={district.bounds} />
         </section>
 

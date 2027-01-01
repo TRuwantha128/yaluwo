@@ -84,6 +84,7 @@ export const env = {
   photonUrl: (process.env.PHOTON_URL ?? 'https://photon.komoot.io').replace(/\/$/, ''),
   // Hospitals, police stations and pharmacies (services/help.js). Each address is tried in turn, once a month.
   overpassUrls: (process.env.OVERPASS_URLS ?? (process.env.NODE_ENV === 'test' ? '' : 'https://overpass-api.de/api/interpreter,https://overpass.private.coffee/api/interpreter,https://maps.mail.ru/osm/tools/overpass/api/interpreter')).split(',').map((x) => x.trim()).filter(Boolean),
+  wikidataUrl: process.env.WIKIDATA_URL ?? (process.env.NODE_ENV === 'test' ? '' : 'https://www.wikidata.org/w/api.php'), // services/worldplaces.js
   fxUrl: process.env.FX_URL ?? (process.env.NODE_ENV === 'test' ? '' : 'https://open.er-api.com/v6/latest/LKR'), // services/fx.js
   helpEnough: Number(process.env.HELP_ENOUGH ?? 300), // fewer places means half an answer: the old list stays
   // Optional language model for the helper. Without a key the helper still answers from
