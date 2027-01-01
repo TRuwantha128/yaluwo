@@ -28,7 +28,7 @@ export default function MoreInDistrict({ district }) {
       {!over && seen && <p className="text-muted" role="status">More places are on their way…</p>}
       {here.length > 0 && (
         <>
-          <h2 className="text-2xl font-bold tracking-tight md:text-3xl"><span>{`${here.length} more places in ${district.name}`}</span></h2>
+          <h2 className="text-2xl font-bold tracking-tight md:text-3xl"><span>{here.length === 1 ? `1 more place in ${district.name}` : `${here.length} more places in ${district.name}`}</span></h2>
           <p className="mt-1 text-muted">Less known places, from Wikipedia. Check that they are open before you go.</p>
           {themes.length > 1 && <div role="group" aria-label="Kind of place" tabIndex={0} className="scrollbar-none mt-4 flex gap-2 overflow-x-auto py-1"><Chip on={!theme} onClick={() => { setTheme(null); setMost(STEP) }}>All</Chip>{themes.map((t) => <Chip key={t} on={t === theme} onClick={() => { setTheme(t); setMost(STEP) }}>{THEMES[t].label}</Chip>)}</div>}
           <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{page.map((p) => {
