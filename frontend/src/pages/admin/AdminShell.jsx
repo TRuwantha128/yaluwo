@@ -1,3 +1,4 @@
+import { demoOn } from '../../demo/flag'
 import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { BadgeCheck, Banknote, ChartColumn, FileClock, Flag, Gavel, Inbox, LifeBuoy, LogOut, Mail, Map, Settings, UserCog, Users } from 'lucide-react'
@@ -53,7 +54,7 @@ export default function AdminShell({ children }) {
               </NavLink>
             )
           })}
-          {config?.environment === 'local' && user.isOwner && (
+          {config?.environment === 'local' && user.isOwner && !demoOn() && (
             <NavLink to="/admin/outbox" className={({ isActive }) => `flex shrink-0 items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold ${isActive ? 'bg-brand-soft text-brand' : 'text-muted hover:bg-surface-2'}`}><Mail className="h-4 w-4" /> Dev outbox and clock</NavLink>
           )}
         </nav>

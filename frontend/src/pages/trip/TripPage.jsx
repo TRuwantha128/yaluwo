@@ -18,6 +18,8 @@ import { PollsPanel, TakeAlongPanel } from './GroupPanels'
 import { ExpensesPanel, GreenLine, GuidePanel, MatchBox, PackingPanel } from './TogetherPanels'
 import ShareCard from './ShareCard'
 import { TrainHint } from '../../components/TrainInfo'
+import HolidayNote from '../../components/HolidayNote'
+import RoadPanel from './RoadPanel'
 import CheckInPanel from './CheckInPanel'
 import SafetyPanel from './SafetyPanel'
 import LivePanel from './LivePanel'
@@ -191,7 +193,9 @@ export default function TripPage() {
             {(inside || role === 'PARTNER') && role !== 'ADMIN' && <DuringTripPanel trip={trip} reload={reload} />}
             {role === 'ORGANISER' && <CheckInPanel trip={trip} reload={reload} />}
             {inside && role !== 'ADMIN' && <SafetyPanel trip={trip} user={user} />}
+            {role === 'PARTNER' && <LivePanel trip={trip} />}
             {inside && role !== 'ADMIN' && <LivePanel trip={trip} />}
+            {(inside || role === 'PARTNER') && role !== 'ADMIN' && <RoadPanel trip={trip} user={user} />}
             {inside && <StoryPanel trip={trip} />}
             {inside && role !== 'ADMIN' && <RainPanel trip={trip} reload={reload} />}
             {inside && role !== 'ADMIN' && <PollsPanel trip={trip} />}
@@ -214,6 +218,7 @@ export default function TripPage() {
                 ))}
               </ol>
               <TrainHint trip={trip} />
+              {!['COMPLETED', 'CLOSED', 'CANCELLED'].includes(trip.status) && <HolidayNote from={trip.startDate} to={trip.endDate} stops={trip.stops} className="mt-5" />}
             </Section>
             {trip.stops.length > 1 && <Section title="Day by day"><DayPlanner key={JSON.stringify(trip.dayPlan)} trip={trip} canEdit={role === 'ORGANISER' && !['COMPLETED', 'CLOSED', 'CANCELLED'].includes(trip.status)} /></Section>}
             {trip.description && <Section title="About this trip"><p className="whitespace-pre-wrap">{trip.description}</p></Section>}

@@ -134,7 +134,7 @@ export function AdminVerification() {
           )}
           {Object.entries(v.files).filter(([k]) => !['selfie', 'left', 'right'].includes(k) || !v.files.front).map(([k, url]) => (
             <figure key={k} className="overflow-hidden rounded-3xl bg-surface ring-1 ring-line">
-              <figcaption className="flex items-center justify-between px-4 py-2 text-sm font-semibold capitalize">{k.replace(/([A-Z])/g, ' $1')}<a href={url} target="_blank" rel="noreferrer" className="text-brand"><ExternalLink className="h-4 w-4" /></a></figcaption>
+              <figcaption className="flex items-center justify-between px-4 py-2 text-sm font-semibold capitalize">{k.replace(/([A-Z])/g, ' $1')}<a href={url} target="_blank" rel="noreferrer" aria-label="Open the full picture" className="text-brand"><ExternalLink className="h-4 w-4" /></a></figcaption>
               {/\.(mp4|webm|mov)/.test(url) ? <video src={url} controls className="w-full" /> : /\.pdf/.test(url) ? <iframe src={url} title={k} className="h-96 w-full" /> : <img src={url} alt={k} className="max-h-[480px] w-full object-contain bg-surface-2" />}
             </figure>
           ))}

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Flag, ImagePlus, Loader2, Lock, MapPin, Send } from 'lucide-react'
 import { get, post, upload } from '../api/client'
 import { useAuth, useLive } from '../auth/AuthProvider'
+import Translate from './Translate'
 import { Notice } from './form'
 
 const time = (d) => new Date(d).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
@@ -95,6 +96,7 @@ export default function Chat({ threadId, className = '', compact = false }) {
                       </a>
                     )}
                     {m.content && <p className="whitespace-pre-wrap break-words text-sm">{m.content}</p>}
+                    {!mine && m.content && !m.hiddenContact && <Translate text={m.content} />}
                     <p className={`mt-0.5 flex items-center justify-end gap-2 text-[10px] ${mine ? 'text-on-brand/90' : 'text-muted'}`}>
                       {m.ownHasContact && <span>contact hidden from others</span>}
                       {time(m.createdAt)}

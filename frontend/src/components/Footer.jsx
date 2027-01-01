@@ -12,6 +12,9 @@ const COLUMNS = {
     ['Find a guide', '/guides'],
     ['The hill train', '/train'],
     ['Food and temples', '/taste'],
+    ['Poya days and festivals', '/calendar'],
+    ['Roads today', '/roads'],
+    ['What sharing saves', '/impact'],
     ['Phrases with sound', '/phrases'],
   ],
   Yaluwo: [

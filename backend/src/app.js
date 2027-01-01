@@ -16,6 +16,7 @@ import serviceRoutes from './routes/services.js'
 import supportRoutes from './routes/support.js'
 import groupRoutes from './routes/group.js'
 import liveRoutes from './routes/live.js'
+import roadRoutes from './routes/road.js'
 import safetyRoutes from './routes/safety.js'
 import storyRoutes from './routes/story.js'
 import friendRoutes from './routes/friends.js'
@@ -52,6 +53,7 @@ export function createApp() {
   api.use('/', groupRoutes)
   api.use('/', liveRoutes)
   api.use('/', safetyRoutes)
+  api.use('/', roadRoutes)
   api.use('/', togetherRoutes)
   api.use('/', publicGuides)
   api.use('/', trustRoutes)

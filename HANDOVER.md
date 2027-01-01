@@ -86,6 +86,16 @@ Switches in *Admin, Settings*: `accounts.auto_approve_match` (0 = staff decide e
 - **Food and temples** (`/taste`): `frontend/src/data/taste.js`.
 - The hourly wake-up is off: the host refuses it. Reminders and deadlines run only while the server is awake.
 
+## Staff demo, Poya calendar, road reports, driver on the map, chat translation, impact (January 2027)
+
+- **Staff demo:** `/demo/team`. The admin area with invented people, drawn sample cards and made-up money. Nothing reaches the server (`frontend/src/demo/team.js`). `admin.json` holds the default settings, rates and legal pages.
+- **Poya and festivals:** `/calendar`, and a note on a trip whose dates touch a holiday. The dates are in `frontend/src/data/holidays.js`. **Every year somebody must type in the new list from the gazette.** The Kandy and Nallur dates are estimates until the temples announce them, and the page says so.
+- **Road reports:** `/roads` and a part on every trip page. Only people with a checked ID write. A report ends after 24 hours unless others confirm it, and after 4 days at the latest. Two people, the writer or the Yaluwo team can close it. Groups travelling today or tomorrow within 10 km get a notification. These are reports from travellers, not official warnings.
+- **Driver on the way:** the booked driver can show the van on the live map. He never sees where the travellers are. Nothing is saved.
+- **Chat translation:** on the device where the browser can do it. Otherwise the button opens Google Translate with that one message. Nothing is sent before somebody presses it.
+- **Impact:** `/impact` counts finished trips and people who checked in. It is an estimate, and it stays empty until the first trips are finished.
+- New table files: `013_road_reports.js`. The server runs it when it starts.
+
 ## Check-in by QR code, safety check, women-only trips (January 2027)
 
 - **Check-in**: each member's trip pass shows a personal QR code (also without signal). On the start day the organiser scans it on the trip page, or ticks people off by hand, and sees who is missing. The codes are signed, so nobody can make one up.

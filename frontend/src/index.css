@@ -258,6 +258,8 @@ h3 { letter-spacing: -0.012em; }
   border-right: 2px solid #fff;
   border-bottom: 2px solid #fff;
 }
+.ylw-person.is-warn { background: #b3261e; }
+.ylw-person.is-driver { background: #8a4b00; }
 .ylw-person.is-me { background: var(--brand); color: var(--on-brand); z-index: 9; }
 .ylw-stop { writing-mode: horizontal-tb; }
 .maplibregl-ctrl-group { border-radius: 12px !important; overflow: hidden; }
