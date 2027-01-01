@@ -69,7 +69,9 @@ export default function DisplayMenu({ className = '', up = false }) {
             <div className="mt-3 divide-y divide-line">
               <Switch label="Stronger contrast" on={display.contrast} onChange={(contrast) => change({ contrast })} />
               <Switch label="Less movement" on={display.calm} onChange={(calm) => change({ calm })} />
+              <Switch label="Use less data" on={display.lite} onChange={(lite) => change({ lite })} />
             </div>
+            <p className="mt-2 text-sm text-muted">Less data: smaller photos, and a map opens only when you tap it.</p>
             {changed && <button onClick={reset} className="mt-3 text-sm font-semibold text-brand underline underline-offset-4">Back to the usual look</button>}
           </motion.div>
         )}

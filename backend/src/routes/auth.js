@@ -35,7 +35,7 @@ const PARTNER_ROLES = ['DRIVER', 'FLEET', 'SUPPLIER', 'GUIDE', 'ACTIVITY']
 export const phoneCodeNeeded = () => env.canSms || env.demoCodes || !env.isProd
 
 // ---------- Codes (6 digits, 5 minutes, at most 3 an hour) ----------
-async function sendCode({ channel, target, purpose }) {
+export async function sendCode({ channel, target, purpose }) {
   const { minutes, perHour } = await settings({ minutes: 'accounts.otp_minutes', perHour: 'accounts.otp_per_hour' })
   const can = channel === 'EMAIL' ? env.canEmail : env.canSms
   // Nothing can deliver this code and it may not be shown on the page: say so instead of pretending
@@ -51,7 +51,7 @@ async function sendCode({ channel, target, purpose }) {
   return { minutes, delivered, local: !delivered && !env.isProd, demoCode: env.demoCodes ? code : undefined }
 }
 
-async function checkCode({ target, purpose, code }) {
+export async function checkCode({ target, purpose, code }) {
   const row = await db('otp_codes').where({ target, purpose }).whereNull('used_at').orderBy('id', 'desc').first()
   if (!row || new Date(row.expires_at) < now()) throw bad('This code has expired. Ask for a new one.')
   if (row.tries >= 5) throw tooMany('Too many wrong codes. Ask for a new one.')

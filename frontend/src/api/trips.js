@@ -22,6 +22,7 @@ export async function listTrips(filters = {}) {
 }
 
 export async function getTrip(code) {
-  const { trip } = await get(`/trips/${code}`, { key: keyOf(code) })
+  const { trip, campus } = await get(`/trips/${code}`, { key: keyOf(code) })
+  if (!trip && campus) return { campusOnly: campus } // a trip of another university
   return shapeTrip(trip)
 }

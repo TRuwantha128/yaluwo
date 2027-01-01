@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BadgeCheck, Car, Check, Loader2, MapPin, MessageCircle, Phone, ShieldAlert, Siren, Star, Users, X, Moon, QrCode } from 'lucide-react'
+import { Hospital, BadgeCheck, Car, Check, Loader2, MapPin, MessageCircle, Phone, ShieldAlert, Siren, Star, Users, X, Moon, QrCode } from 'lucide-react'
 import { del, get, post, upload } from '../../api/client'
 import { useConfig, settingOf } from '../../config/useConfig'
 import { Countdown, Field, Notice, StatusBadge, input, useAction } from '../../components/form'
@@ -270,6 +270,7 @@ export function DuringTripPanel({ trip, reload }) {
           ? <span className="inline-flex items-center gap-2 rounded-full bg-[color-mix(in_oklab,var(--success)_14%,var(--surface))] px-5 py-3 font-semibold text-success"><Check className="h-5 w-5" /> Arrived safely tonight</span>
           : <button onClick={() => a.run(async () => { await post(`/trips/${trip.code}/arrived`); reload() })} className={btn.ghost}><Moon className="h-5 w-5" /> Arrived safely</button>)}
         <button onClick={sendSos} className="inline-flex items-center gap-2 rounded-full bg-danger px-6 py-3 font-bold text-white dark:text-black"><Siren className="h-5 w-5" /> SOS</button>
+        <Link to="/help-near" className={btn.ghost}><Hospital className="h-5 w-5" /> <span>Help near me</span></Link>
       </div>
       {sos && (
         <Notice tone="danger" className="mt-4">

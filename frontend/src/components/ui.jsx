@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { initials } from '../lib/format'
+import { isLite } from '../lib/lite'
 
 // Soft tones, dark initials
 const AVATAR_TONES = ['bg-[#cfe9f1] text-[#07465a]', 'bg-[#ffe1b0] text-[#6b3a00]', 'bg-[#d3ecd9] text-[#0d5232]', 'bg-[#f6d5d2] text-[#7a2320]', 'bg-[#dcdff5] text-[#2c3479]']
@@ -107,7 +108,7 @@ export function Cover({ src, kind = 'hills', alt = '', className = '', children 
 export function OptionalVideo({ src, poster, className = '' }) {
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)
-  if (failed) return null
+  if (failed || isLite()) return null
   return (
     <video
       src={src}

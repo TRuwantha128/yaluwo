@@ -1,10 +1,16 @@
+import { isLite } from '../lib/lite.js'
+
 // Districts and places for the Destinations pages, made from your photos.
 // Photos are in public/media/destinations/<place id>/<n>.webp (and <n>-sm.webp for cards).
 // To add a place: add a line here and put its photos in that folder. photos can be [] (an illustration is shown).
 // lat/lng are approximate. Check them on Google Maps before going live.
 // kind: hills | beach | culture | city | wildlife.  also: other districts the place reaches into.
 
-const photo = (place, n, w, h, c) => ({ src: `/media/destinations/${place}/${n}.webp`, sm: `/media/destinations/${place}/${n}-sm.webp`, w, h, c })
+// <n>-xs.webp is for people who use less data (lib/lite.js). Make them with: node ../backend/scripts/small-photos.js
+const photo = (place, n, w, h, c) => {
+  const at = `/media/destinations/${place}/${n}`
+  return { get src() { return isLite() ? `${at}-xs.webp` : `${at}.webp` }, get sm() { return isLite() ? `${at}-xs.webp` : `${at}-sm.webp` }, w, h, c }
+}
 
 export const DISTRICTS = [
   {"id": "ampara", "name": "Ampara", "province": "Eastern", "blurb": "Surf at Arugam Bay, wild lagoons in Kumana and the big Gal Oya reservoir.", "center": [7.2304, 81.5609], "bounds": [6.51, 80.988, 7.739, 81.89]},

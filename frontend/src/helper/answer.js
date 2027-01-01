@@ -91,7 +91,10 @@ export async function answer(text, { user = null, last = null, config = null, hi
   const place = u.places[0]
 
   if (has(/\b(accident|emergency|ambulance|police|sos|robbed|injured|hurt|attack\w*|unsafe|danger|drowning|help me now)\b/))
-    return { text: 'If someone is in danger, call now. On a trip, the SOS button on your trip page also sends your location to the Yaluwo team.', tel: [['Police', '119'], ['Suwa Seriya ambulance', '1990']], links: [['My trips', '/me'], ['Write to the team', '/help']] }
+    return { text: 'If someone is in danger, call now. On a trip, the SOS button on your trip page also sends your location to the Yaluwo team.', tel: [['Police', '119'], ['Suwa Seriya ambulance', '1990']], links: [['Help near me', '/help-near'], ['My trips', '/me'], ['Write to the team', '/help']] }
+
+  if (has(/\b(hospital\w*|doctor\w*|clinic|pharmac\w*|medicine|sick|fever|police station)\b/))
+    return { text: 'This page shows the nearest hospital, police station and pharmacy, with phone numbers and the way there.', tel: [['Suwa Seriya ambulance', '1990']], links: [['Help near me', '/help-near']] }
 
   if (has(/\b(human|real person|talk to someone|contact|agent|complain\w*|support team|customer service)\b/))
     return { text: 'You can write to the Yaluwo team. Each message gets a ticket number and a person answers it.', links: [['Write to the team', '/help']] }

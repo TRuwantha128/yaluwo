@@ -1,8 +1,9 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Copy, Lock, MessageCircle, Repeat } from 'lucide-react'
-import { post } from '../../api/client'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { CalendarSync, Check, Copy, Lock, MessageCircle, Repeat } from 'lucide-react'
+import { del, get, post } from '../../api/client'
 import { Field, Notice, input, useAction } from '../../components/form'
+import { formatDate } from '../../i18n/dates.js'
 import { btn } from '../../components/ui'
 import { settingOf, useConfig } from '../../config/useConfig'
 import { tr } from '../../i18n/runtime.js'
@@ -42,6 +43,48 @@ export function AgainPanel({ trip }) {
         <Field label="New start date" error={a.fields.startDate} className="min-w-48 flex-1 sm:max-w-64"><input type="date" min={min} value={date} onChange={(e) => setDate(e.target.value)} className={input} /></Field>
         <button disabled={a.busy || !date} className={btn.primary}><Repeat className="h-4 w-4" /> <span>Trip again</span></button>
       </form>
+      {a.error && <Notice tone="danger" className="mt-3">{a.error}</Notice>}
+    </Section>
+  )
+}
+
+const EVERY = [['WEEK', 'Every week'], ['TWO_WEEKS', 'Every two weeks'], ['MONTH', 'Every month']]
+// For organisers who go again and again: Yaluwo opens the next trips by itself
+export function RepeatPanel({ trip }) {
+  const a = useAction()
+  const [r, setR] = useState(undefined)
+  const [f, setF] = useState({ every: 'WEEK', times: 4 })
+  useEffect(() => { get(`/trips/${trip.code}/repeat`).then((x) => setR(x.repeat)).catch(() => setR(null)) }, [trip.code])
+  if (r === undefined) return null
+  const day = (d) => formatDate(new Date(`${d}T00:00:00`), { weekday: 'short', day: 'numeric', month: 'long' })
+  return (
+    <Section id="repeat" title="Repeat this trip" text="For a trip that you do again and again. Each new trip opens by itself four weeks before it starts, with the same route, seats and plan.">
+      {r && (r.active || r.stopped) && (
+        <>
+          {r.active && <p className="font-bold">{EVERY.find(([k]) => k === r.every)?.[1]}</p>}
+          <ul className="mt-3 divide-y divide-line">
+            {r.dates.map((d) => (
+              <li key={d.date} className="flex items-center justify-between gap-3 py-2.5">
+                <span>{day(d.date)}</span>
+                {d.code ? <Link to={`/trips/${d.code}`} className="inline-flex items-center gap-1.5 font-semibold text-brand hover:underline"><Check className="h-4 w-4" /> <span>Open the trip</span></Link> : <span className="text-sm text-muted">Opens later</span>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {r?.stopped && <Notice tone="warning" className="mt-3">{`It does not repeat any more. The reason: ${r.stopped}.`}</Notice>}
+      {r?.active ? (
+        <>
+          <button disabled={a.busy} onClick={() => a.run(async () => setR((await del(`/repeats/${r.id}`)).repeat))} className={`${btn.ghost} mt-4`}>Stop repeating</button>
+          <p className="mt-3 text-sm text-muted">Trips that are open stay open. Cancel them on their own page.</p>
+        </>
+      ) : (
+        <form onSubmit={(e) => { e.preventDefault(); a.run(async () => setR((await post(`/trips/${trip.code}/repeat`, { every: f.every, times: Number(f.times) })).repeat)) }} className="mt-4 flex flex-wrap items-end gap-3">
+          <Field label="How often"><select value={f.every} onChange={(e) => setF({ ...f, every: e.target.value })} className={input}>{EVERY.map(([k, label]) => <option key={k} value={k}>{label}</option>)}</select></Field>
+          <Field label="How many more trips" error={a.fields.times}><input type="number" min={1} max={12} value={f.times} onChange={(e) => setF({ ...f, times: e.target.value })} className={input} /></Field>
+          <button disabled={a.busy || !(f.times >= 1 && f.times <= 12)} className={btn.primary}><CalendarSync className="h-4 w-4" /> <span>Repeat</span></button>
+        </form>
+      )}
       {a.error && <Notice tone="danger" className="mt-3">{a.error}</Notice>}
     </Section>
   )

@@ -15,6 +15,7 @@ export default function TripCard({ trip: t, preview = false }) {
       <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-surface-2">
         <Cover src={t.cover} kind={t.stops[1]?.kind ?? t.stops[0]?.kind} alt={t.title} />
         {t.match != null && !preview && <span className="absolute right-3 top-3 rounded-full bg-white px-3 py-1 text-sm font-bold text-night">{t.match}% match</span>}
+        {t.campus && !t.deal && <span className="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-full bg-white px-3 py-1 text-sm font-semibold text-night">{t.campus.name}</span>}
         {t.deal && <span className="absolute bottom-3 left-3 rounded-full bg-accent px-3 py-1 text-sm font-bold text-on-accent">{`Empty van, ${t.deal.saves}% less`}</span>}
         {t.womenOnly && <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-sm font-semibold text-night">Women only</span>}
       </div>

@@ -369,6 +369,9 @@ const ROUTES = [
   ['PUT', '/me/emergency-contact', (_p, b) => { contact = { ...b, email: b.email.replace(/^(.).*(@.*)$/, '$1•••$2'), stopped: false }; return { ok: true } }],
   ['PUT', '/trips/:c/meeting', (p, b) => { Object.assign(trip(code(p)), { startTime: b.time, meetPlace: b.place }); return { ok: true } }],
   ['GET', '/trips/:c/lost', () => ({ open: false, items: [] })],
+  ['GET', '/me/first-steps', () => ({ email: true, id: 'DONE', trip: true, friend: true })],
+  ['GET', '/me/campus', () => ({ mine: null, campuses: [] })],
+  ['GET', '/trips/:c/repeat', () => ({ repeat: null })],
   ['GET', '/me/follows', () => ({ following: [], followers: [] })],
   ['GET', '/people/:id/follow', () => ({ on: false, may: false })],
   ['GET', '/van-deals', () => ({ deals: [] })],
@@ -429,6 +432,7 @@ async function realRoad(body) {
 // undefined: this request may go to the real server
 export async function answer(method, path, body = {}, query = {}) {
   if (path === '/routes/compute') return (await realRoad(body)) ?? estimate(body.stops, Number(body.seats) || 4)
+  if (path === '/help-near') return undefined // real hospitals, from the real server
   const team = demoTeam() && (await import('./team')).TEAM
   const hit = (team || []).find(([m, re]) => m === method && re.test(path)) ?? TABLE.find(([m, re]) => m === method && re.test(path))
   if (!hit) {
