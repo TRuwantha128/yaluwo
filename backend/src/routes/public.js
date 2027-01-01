@@ -79,9 +79,11 @@ r.get('/trips/:code/share.jpg', limiter(120), async (req, res) => {
   res.set({ 'Cache-Control': 'public, max-age=3600', 'Content-Type': 'image/jpeg', 'Cross-Origin-Resource-Policy': 'cross-origin' }).send(await sharp(source).resize(1200, 630, { fit: 'cover' }).jpeg({ quality: 82 }).toBuffer())
 })
 
+// Which version is running, and the last table file it applied (the code is public on GitHub)
 r.get('/health', async (_req, res) => {
-  await db.raw('select 1')
-  res.json({ ok: true })
+  const { rows } = await db.raw('select max(name) as name from knex_migrations')
+  res.set('Cache-Control', 'no-store').json({ ok: true, version: (process.env.RENDER_GIT_COMMIT ?? '').slice(0, 7) || null, tables: rows[0].name })
+})
 })
 
 export default r
