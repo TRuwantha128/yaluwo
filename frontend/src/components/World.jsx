@@ -63,7 +63,7 @@ export function WorldCard({ place, info, waiting, showCountry = false, eager = f
         {showCountry ? <p className="mt-1 flex items-center gap-2 text-muted"><Flag cc={c.cc} className="w-5" /> <span translate="no">{nameOf(c)}</span></p> : <p className="text-muted">{THEMES[place.theme].label}</p>}
         {!showCountry && info?.text && <p translate="no" lang={info.own ? undefined : 'en'} className="mt-1 line-clamp-3 text-muted max-sm:hidden">{info.text}</p>}
       </Link>
-      {info?.photo && <Credit photo={info.photo} className="mt-2 truncate text-muted" />}
+      {info?.photo && <Credit photo={info.photo} className="mt-2 break-words text-muted" />}
       <SaveButton place={place} className="absolute right-2 top-2 sm:right-3 sm:top-3" />
     </article>
   )
