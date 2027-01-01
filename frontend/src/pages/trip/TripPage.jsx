@@ -18,6 +18,7 @@ import { PollsPanel, TakeAlongPanel } from './GroupPanels'
 import { ExpensesPanel, GreenLine, GuidePanel, MatchBox, PackingPanel } from './TogetherPanels'
 import ShareCard from './ShareCard'
 import { TrainHint } from '../../components/TrainInfo'
+import LivePanel from './LivePanel'
 import RainPanel from './RainPanel'
 import StoryPanel from './StoryPanel'
 import ServicesPanel from './ServicesPanel'
@@ -184,6 +185,7 @@ export default function TripPage() {
             {inside && role !== 'ADMIN' && <GuidePanel trip={trip} reload={reload} />}
             {role === 'ORGANISER' && <PaymentStatusPanel trip={trip} reload={reload} />}
             {(inside || role === 'PARTNER') && role !== 'ADMIN' && <DuringTripPanel trip={trip} reload={reload} />}
+            {inside && role !== 'ADMIN' && <LivePanel trip={trip} />}
             {inside && <StoryPanel trip={trip} />}
             {inside && role !== 'ADMIN' && <RainPanel trip={trip} reload={reload} />}
             {inside && role !== 'ADMIN' && <PollsPanel trip={trip} />}

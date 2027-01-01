@@ -12,6 +12,8 @@ import BottomTabs from './components/BottomTabs'
 import PicksTray from './components/PicksTray'
 import QuickSearch from './components/QuickSearch'
 import HelperPanel from './helper/HelperPanel'
+import DemoBar, { DemoStart } from './demo/Demo'
+import { SharingPill } from './pages/trip/LivePanel'
 import { setLenis } from './lib/smoothScroll'
 import { RequireAuth } from './auth/guards'
 import Signup from './pages/auth/Signup'
@@ -121,10 +123,13 @@ export default function App() {
       <ScrollManager />
       <ConsentGate />
       <Navbar />
+      <SharingPill />
+      <DemoBar />
       <main id="main" tabIndex={-1} className="outline-none">
         <Suspense fallback={<div className="min-h-screen" />}>
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/demo" element={<DemoStart />} />
             <Route path="/trips" element={<TripsPage />} />
             <Route path="/trips/new" element={auth(<CreateTrip />)} />
             <Route path="/trips/:code/edit" element={auth(<CreateTrip />)} />

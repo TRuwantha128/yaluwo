@@ -95,7 +95,7 @@ export default function Chat({ threadId, className = '', compact = false }) {
                       </a>
                     )}
                     {m.content && <p className="whitespace-pre-wrap break-words text-sm">{m.content}</p>}
-                    <p className={`mt-0.5 flex items-center justify-end gap-2 text-[10px] ${mine ? 'text-on-brand/70' : 'text-muted'}`}>
+                    <p className={`mt-0.5 flex items-center justify-end gap-2 text-[10px] ${mine ? 'text-on-brand/90' : 'text-muted'}`}>
                       {m.ownHasContact && <span>contact hidden from others</span>}
                       {time(m.createdAt)}
                       {!mine && (

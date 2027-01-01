@@ -184,7 +184,7 @@ export function BookingPanel({ trip, reload }) {
                             <p className="font-bold">{v.name} <span className="font-normal text-muted">{v.year}</span></p>
                             <p className="text-xs text-muted"><Car className="inline h-3.5 w-3.5" /> {v.type} · {v.seats} seats{v.ac ? ' · A/C' : ''} · from {v.base}</p>
                           </div>
-                          <p className="text-right text-lg font-bold">{rs(v.price)}<span className="block text-xs font-normal text-muted">{rs(v.price / trip.members.length)} each</span></p>
+                          <p className="text-right text-lg font-bold">{rs(v.price)}<span className="block text-xs font-normal text-muted">{rs(Math.ceil(v.price / trip.members.length))} each</span></p>
                         </div>
                         <div className="mt-3 flex items-center justify-between gap-2">
                           <Link to={`/drivers/${v.driver.id}`} className="text-sm"><PersonChip p={{ firstName: v.driver.firstName, rating: v.driver.rating, reviews: v.driver.reviews, photo: v.driver.photo, verified: true }} /></Link>

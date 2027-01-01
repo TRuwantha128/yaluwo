@@ -51,6 +51,16 @@ For a competition or an exam. Practise it twice. Open the site one minute early:
 Read `backend/src/services/pricing.js`, `backend/src/routes/auth.js` and `frontend/src/helper/planner.js` before you present. They are short, and they are the parts people ask about.
 If your exam or competition has rules about help from AI tools, follow them and say what help you had.
 
+## If the judges try it themselves
+
+Put `tharinduruwantha.dev/demo` on your last slide (as a QR code too). It needs no account and works while the server is asleep. A good two minutes:
+
+1. Press **See your friends on the live map**, then **For 1 hour**. The people move.
+2. Press **Accept a new person, book a driver and pay**: accept Tharushi, lock the group, request a driver (he says yes after 3 seconds), ask everyone to pay, pay by test card. The trip becomes Confirmed.
+3. Press **Plan a trip by talking**, tap the microphone and say "3 days in Ella with 4 friends, 80,000 rupees". Needs Chrome, internet and a quiet room; have the sentence ready to type.
+
+Say clearly that the people and the money in the demo are made up.
+
 ## New things to show
 
 1. `/train`: the line as it runs today, with the trains of the chosen day.

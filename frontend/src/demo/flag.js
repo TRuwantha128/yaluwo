@@ -1,0 +1,44 @@
+// Demo mode: a judge or a new visitor can try the whole website with sample people, without an account.
+// Everything happens in this browser tab: nothing is sent to the Yaluwo server or saved there.
+const KEY = 'yaluwo.demo'
+export const demoOn = () => {
+  try {
+    return sessionStorage.getItem(KEY) === '1'
+  } catch {
+    return false
+  }
+}
+export const DEMO_USER = {
+  id: 1, email: 'asha@example.lk', phone: null, phoneVerified: true, fullName: 'Asha Fernando', firstName: 'Asha', gender: 'FEMALE', genderVerified: true, dateOfBirth: '1999-04-12',
+  nationality: 'LK', status: 'ACTIVE', verified: true, twoStep: false, roles: ['TRAVELLER'], permissions: [], isAdmin: false, isOwner: false,
+}
+export const LIVE_TRIP = 'DEMO-HILLS'
+export const OPEN_TRIP = 'DEMO-SOUTH'
+
+// The page is loaded again on the way in and out, so no real account data stays in memory
+export function startDemo() {
+  try {
+    sessionStorage.setItem(KEY, '1')
+  } catch {
+    return false
+  }
+  window.location.replace(`/trips/${LIVE_TRIP}`)
+  return true
+}
+export function stopDemo(to = '/') {
+  try {
+    for (const k of Object.keys(localStorage)) if (/^yaluwo\.packed\.DEMO-/.test(k)) localStorage.removeItem(k)
+    sessionStorage.removeItem(KEY)
+  } catch {
+    /* nothing to clear */
+  }
+  window.location.assign(to)
+}
+
+// Live events (chat answers, people moving on the map) take the place of the socket
+const listeners = new Set()
+export const onDemoEvent = (fn) => {
+  listeners.add(fn)
+  return () => listeners.delete(fn)
+}
+export const emitDemo = (type, data) => listeners.forEach((l) => l(type, data))
