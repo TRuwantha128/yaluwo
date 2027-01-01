@@ -33,3 +33,22 @@ self.addEventListener('fetch', (e) => {
     return r
   })))
 })
+
+// Notifications on the phone, sent by the Yaluwo server (backend/src/services/push.js)
+self.addEventListener('push', (e) => {
+  let n = {}
+  try { n = e.data.json() } catch { /* an empty message */ }
+  e.waitUntil(self.registration.showNotification(n.title || 'Yaluwo', { body: n.body || '', tag: n.tag, data: { link: n.link }, icon: '/brand/mark-192.png', badge: '/brand/mark-192.png' }))
+})
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close()
+  // Only pages of this website
+  const to = new URL(e.notification.data?.link || '/', self.location.origin)
+  const url = to.origin === self.location.origin ? to.href : self.location.origin
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(async (open) => {
+    const tab = open.find((c) => 'focus' in c)
+    if (!tab) return self.clients.openWindow(url)
+    await tab.focus()
+    return tab.navigate(url).catch(() => self.clients.openWindow(url))
+  }))
+})

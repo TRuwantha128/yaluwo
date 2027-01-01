@@ -57,3 +57,6 @@ If your exam or competition has rules about help from AI tools, follow them and 
 2. `/phrases`: press the sound, then the big letters.
 3. A trip that starts within 15 days: the rain plan shows the forecast, "Ask the group" starts a vote, "Put in the plan" changes the day.
 4. A finished trip: add photos, make the story page, open the link in a private window.
+5. A full trip: join the waiting list, let a member leave, and watch the message arrive.
+6. Profile, Invite a friend: open the link in a private window.
+7. Partner dashboard: the last 6 months.

@@ -85,3 +85,10 @@ Switches in *Admin, Settings*: `accounts.auto_approve_match` (0 = staff decide e
 - **Phrases** (`/phrases`): `frontend/src/data/phrases.js`. The sounds are a computer voice made by `frontend/scripts/sounds.py`. Ask a Sinhala and a Tamil speaker to check them.
 - **Food and temples** (`/taste`): `frontend/src/data/taste.js`.
 - The hourly wake-up is off: the host refuses it. Reminders and deadlines run only while the server is awake.
+
+## Waiting list, invites, phone notifications, partner numbers (January 2027)
+
+- Migration 011 adds five tables. Server code: `backend/src/routes/friends.js`, `services/waitlist.js`, `services/push.js`; partner numbers: `GET /partner/stats`.
+- **Phone notifications** are free (web push). The server makes its own key pair on first use and keeps it in `push_keys`, encrypted with `DATA_KEY`. If `DATA_KEY` changes, empty `push_keys` and `push_devices`; people then turn notifications on again. On an iPhone the person must first add Yaluwo to the Home Screen. The texts on the phone are in English.
+- **Waiting list**: when a seat is free everyone on the list gets the message at the same time, and the organiser chooses.
+- **Invites** give no prize. They only show the organiser whose friend is asking.

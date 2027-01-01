@@ -96,6 +96,7 @@ r.post('/register', limiter(10), async (req, res) => {
       partnerRole: z.enum(PARTNER_ROLES).nullable().optional(),
       // Admin and staff can never be chosen here (workflow section 4)
       accept: z.object({ terms: z.number().int(), privacy: z.number().int(), community: z.number().int() }),
+      invite: z.string().max(16).nullable().optional(),
     }),
     req.body,
   )
@@ -135,6 +136,8 @@ r.post('/register', limiter(10), async (req, res) => {
     await trx('profiles').insert({ user_id: id })
     await trx('password_history').insert({ user_id: id, password_hash: hash })
     for (const page of ['terms', 'privacy', 'community']) await trx('consents').insert({ user_id: id, page, version: body.accept[page], ip: req.ip, accepted_at: now() })
+    const friend = body.invite && (await trx('invite_codes').where({ code: body.invite }).first())
+    if (friend) await trx('invites_used').insert({ user_id: id, invited_by: friend.user_id })
     return id
   })
 

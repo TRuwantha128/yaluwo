@@ -73,6 +73,7 @@ function OrganiserBar({ trip, reload }) {
         )}
         {!['ONGOING', 'COMPLETED', 'CLOSED', 'CANCELLED'].includes(trip.status) && <button onClick={() => setCancel(!cancel)} className={`${btn.ghost} text-danger`}>Cancel trip</button>}
       </div>
+      {trip.waiting > 0 && <p className="mt-3 text-sm">{trip.waiting === 1 ? '1 person is on the waiting list.' : `${trip.waiting} people are on the waiting list.`} They get a message when a seat is free.</p>}
       {cancel && (
         <div className="mt-4 space-y-3 rounded-2xl bg-surface-2 p-4">
           <p className="text-sm">Everyone who paid gets 100% back. {trip.status === 'PAYMENT_DUE' || trip.status === 'CONFIRMED' ? 'Your listing deposit (if any) is kept and this counts as a strike.' : ''}</p>

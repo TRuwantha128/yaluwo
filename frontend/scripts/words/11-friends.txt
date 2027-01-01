@@ -1,0 +1,49 @@
+# Waiting list, invites, phone notifications, partner numbers
+You are on the waiting list|ඔබ පොරොත්තු ලැයිස්තුවේ සිටී|நீங்கள் காத்திருப்புப் பட்டியலில் உள்ளீர்கள்
+This trip is full|මේ ගමන පිරී ඇත|இந்தப் பயணம் நிரம்பிவிட்டது
+You get a message and an email when a seat is free. Then ask the organiser quickly: everyone on the list gets the same message.|ආසනයක් හිස් වූ විට ඔබට පණිවිඩයක් සහ ඊමේල් එකක් ලැබේ. එවිට ඉක්මනින් සංවිධායකගෙන් අසන්න: ලැයිස්තුවේ සියල්ලන්ටම එම පණිවිඩය ලැබේ.|இருக்கை காலியானால் உங்களுக்குச் செய்தியும் மின்னஞ்சலும் வரும். உடனே ஏற்பாட்டாளரிடம் கேளுங்கள்: பட்டியலில் உள்ள அனைவருக்கும் அதே செய்தி வரும்.
+People sometimes change their plans. Join the waiting list and hear it at once when a seat is free.|සමහරු සැලසුම් වෙනස් කරති. පොරොත්තු ලැයිස්තුවට එක් වන්න, ආසනයක් හිස් වූ විගස දැනගන්න.|சிலர் திட்டத்தை மாற்றுவார்கள். காத்திருப்புப் பட்டியலில் சேருங்கள், இருக்கை காலியானதும் உடனே அறியுங்கள்.
+You are first in line|ඔබ පළමුවැන්නා|நீங்கள் முதலில் உள்ளீர்கள்
+Number {0} in line|ඔබේ අංකය {0}|வரிசையில் எண் {0}
+Log in to join the waiting list|පොරොත්තු ලැයිස්තුවට එක් වීමට පිවිසෙන්න|காத்திருப்புப் பட்டியலில் சேர உள்நுழையுங்கள்
+Leave the waiting list|පොරොත්තු ලැයිස්තුවෙන් ඉවත් වන්න|காத்திருப்புப் பட்டியலிலிருந்து விலகு
+Join the waiting list|පොරොත්තු ලැයිස්තුවට එක් වන්න|காத்திருப்புப் பட்டியலில் சேர்
+Invited by {0}, who is in this trip|මේ ගමනේ සිටින {0} ආරාධනා කළ කෙනෙක්|இந்தப் பயணத்தில் உள்ள {0} அழைத்தவர்
+Waited longest for a seat|ආසනයකට වැඩිම කලක් බලා සිටි කෙනා|இருக்கைக்காக அதிக நேரம் காத்திருந்தவர்
+Number {0} on the waiting list|පොරොත්තු ලැයිස්තුවේ අංක {0}|காத்திருப்புப் பட்டியலில் எண் {0}
+{0} They get a message when a seat is free.|{0} ආසනයක් හිස් වූ විට ඔවුන්ට පණිවිඩයක් ලැබේ.|{0} இருக்கை காலியானால் அவர்களுக்குச் செய்தி வரும்.
+1 person is on the waiting list.|පොරොත්තු ලැයිස්තුවේ 1 දෙනෙක් සිටී.|காத்திருப்புப் பட்டியலில் 1 நபர் உள்ளார்.
+{0} people are on the waiting list.|පොරොත්තු ලැයිස්තුවේ {0} දෙනෙක් සිටිති.|காத்திருப்புப் பட்டியலில் {0} பேர் உள்ளனர்.
+There is a free seat. Ask to join now.|ආසනයක් හිස්ව ඇත. දැන්ම එක් වීමට ඉල්ලන්න.|ஒரு இருக்கை காலியாக உள்ளது. இப்போதே சேரக் கேளுங்கள்.
+This trip is not taking new people.|මේ ගමනට අලුත් අය ගන්නේ නැත.|இந்தப் பயணம் புதியவர்களை ஏற்கவில்லை.
+You are already in this trip.|ඔබ දැනටමත් මේ ගමනේ සිටී.|நீங்கள் ஏற்கனவே இந்தப் பயணத்தில் உள்ளீர்கள்.
+Ask the organiser now. Others on the waiting list got this too.|දැන්ම සංවිධායකගෙන් අසන්න. ලැයිස්තුවේ අනෙක් අයටත් මෙය ලැබුණා.|இப்போதே ஏற்பாட்டாளரிடம் கேளுங்கள். பட்டியலில் உள்ள மற்றவர்களுக்கும் இது வந்தது.
+Invite a friend|යහළුවෙකුට ආරාධනා කරන්න|நண்பரை அழையுங்கள்
+When your friend asks to join your trip, the organiser sees that you know each other.|ඔබේ යහළුවා ඔබේ ගමනට එක් වීමට ඉල්ලූ විට, ඔබ දෙදෙනා දන්නා බව සංවිධායකට පෙනේ.|உங்கள் நண்பர் உங்கள் பயணத்தில் சேரக் கேட்கும்போது, நீங்கள் அறிமுகமானவர்கள் என்பதை ஏற்பாட்டாளர் பார்ப்பார்.
+Travel Sri Lanka with me on Yaluwo:|මා සමඟ Yaluwo හි ශ්‍රී ලංකාව වටා යමු:|Yaluwoவில் என்னுடன் இலங்கையைச் சுற்றுங்கள்:
+1 friend joined with your link|ඔබේ සබැඳියෙන් යහළුවන් 1ක් එක් විය|உங்கள் இணைப்பில் 1 நண்பர் சேர்ந்தார்
+{0} friends joined with your link|ඔබේ සබැඳියෙන් යහළුවන් {0}ක් එක් විය|உங்கள் இணைப்பில் {0} நண்பர்கள் சேர்ந்தனர்
+{0} invited you to Yaluwo|{0} ඔබට Yaluwo වෙත ආරාධනා කළා|{0} உங்களை Yaluwoவுக்கு அழைத்தார்
+For notifications on an iPhone: press Share, then Add to Home Screen, and open Yaluwo from there.|iPhone හි දැනුම්දීම් සඳහා: Share ඔබා, Add to Home Screen තෝරා, එතැනින් Yaluwo විවෘත කරන්න.|iPhoneஇல் அறிவிப்புகளுக்கு: Share அழுத்தி, Add to Home Screen தேர்ந்தெடுத்து, அங்கிருந்து Yaluwoவைத் திறக்கவும்.
+Notifications are on for this device|මේ උපාංගයට දැනුම්දීම් සක්‍රියයි|இந்தச் சாதனத்தில் அறிவிப்புகள் இயங்குகின்றன
+Turn off|අක්‍රිය කරන්න|நிறுத்து
+Hear it at once when a seat is free, the driver answers or someone needs help, also when Yaluwo is closed.|ආසනයක් හිස් වූ විට, රියදුරු පිළිතුරු දුන් විට හෝ කෙනෙකුට උදව් අවශ්‍ය විට වහාම දැනගන්න, Yaluwo වසා තිබුණත්.|இருக்கை காலியானால், ஓட்டுநர் பதிலளித்தால் அல்லது யாருக்கேனும் உதவி தேவைப்பட்டால் உடனே அறியுங்கள், Yaluwo மூடியிருந்தாலும்.
+Turn on for this device|මේ උපාංගයට සක්‍රිය කරන්න|இந்தச் சாதனத்தில் இயக்கு
+Notifications are blocked for this website. Allow them in the settings of your browser.|මේ වෙබ් අඩවියට දැනුම්දීම් අවහිර කර ඇත. බ්‍රවුසරයේ සැකසුම් තුළ ඉඩ දෙන්න.|இந்த இணையதளத்திற்கு அறிவிப்புகள் தடுக்கப்பட்டுள்ளன. உலாவி அமைப்புகளில் அனுமதியுங்கள்.
+This browser can not get notifications from Yaluwo.|මේ බ්‍රවුසරයට Yaluwo දැනුම්දීම් ලැබිය නොහැක.|இந்த உலாவியில் Yaluwo அறிவிப்புகளைப் பெற முடியாது.
+Your last 6 months|ඔබේ පසුගිය මාස 6|உங்கள் கடந்த 6 மாதங்கள்
+Your numbers start with your first request.|ඔබේ සංඛ්‍යා පළමු ඉල්ලීමෙන් ආරම්භ වේ.|உங்கள் எண்கள் முதல் கோரிக்கையுடன் தொடங்கும்.
+What you keep, by the month the trip starts|ගමන ආරම්භ වන මාසය අනුව ඔබට ලැබෙන මුදල|பயணம் தொடங்கும் மாதப்படி உங்களுக்குக் கிடைப்பது
+No trips in these months yet.|මේ මාසවල තවම ගමන් නැත.|இந்த மாதங்களில் இன்னும் பயணங்கள் இல்லை.
+1 trip|ගමන් 1|1 பயணம்
+{0} trips|ගමන් {0}|{0} பயணங்கள்
+Your rating|ඔබේ ශ්‍රේණිගත කිරීම|உங்கள் மதிப்பீடு
+from 1 review|සමාලෝචන 1කින්|1 மதிப்புரையிலிருந்து
+from {0} reviews|සමාලෝචන {0}කින්|{0} மதிப்புரைகளிலிருந்து
+Requests you accepted|ඔබ පිළිගත් ඉල්ලීම්|நீங்கள் ஏற்ற கோரிக்கைகள்
+Mark the days you can not work in your calendar, and you get fewer requests to decline.|වැඩ කළ නොහැකි දින දින දර්ශනයේ සලකුණු කරන්න, එවිට ප්‍රතික්ෂේප කිරීමට සිදු වන ඉල්ලීම් අඩු වේ.|வேலை செய்ய முடியாத நாட்களை நாட்காட்டியில் குறியுங்கள், மறுக்க வேண்டிய கோரிக்கைகள் குறையும்.
+of {0} requests|ඉල්ලීම් {0}කින්|{0} கோரிக்கைகளில்
+Offers groups chose|කණ්ඩායම් තෝරාගත් ඔබේ මිල ගණන්|குழுக்கள் தேர்ந்தெடுத்த உங்கள் சலுகைகள்
+{0} of {1}|{1}න් {0}|{1} இல் {0}
+Held|රඳවා ඇත|நிறுத்தி வைக்கப்பட்டது
+Ready|සූදානම්|தயார்
