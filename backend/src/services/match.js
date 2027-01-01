@@ -44,3 +44,12 @@ export function groupMatch(me, organiser, others = []) {
   const topics = NAMED.map((key) => [key, all.filter((r) => key in r.parts).map((r) => r.parts[key])]).filter(([, v]) => v.length).map(([key, v]) => [key, mean(v)])
   return { score, good: topics.filter(([, v]) => v >= 0.8).map(([k]) => k), talk: topics.filter(([, v]) => v < 0.5).map(([k]) => k) }
 }
+
+// What the trip is about against what I like. A trip lists its own subjects, so nobody's answers are shown.
+// Habits cause the arguments, so they stay three quarters of the score.
+export function withLikes(match, interests = [], tags = []) {
+  const likes = tags.filter((t) => interests.includes(t))
+  if (!match || !interests.length || !tags.length) return { match, likes }
+  const fit = likes.length / Math.min(interests.length, tags.length)
+  return { match: { ...match, score: Math.round(match.score * 0.75 + fit * 25) }, likes }
+}

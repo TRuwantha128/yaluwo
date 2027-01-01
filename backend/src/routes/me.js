@@ -57,7 +57,8 @@ r.get('/', async (req, res) => {
       tripsCompleted: profile?.trips_completed ?? 0,
       badges: profile?.badges ? (typeof profile.badges === 'string' ? JSON.parse(profile.badges) : profile.badges) : [],
     },
-    preferences: prefs ? Object.fromEntries(Object.keys(QUIZ).map((k) => [k, prefs[k]])) : null,
+    interests: (typeof prefs?.interests === 'string' ? JSON.parse(prefs.interests) : prefs?.interests) ?? [],
+    preferences: prefs && Object.keys(QUIZ).some((k) => prefs[k]) ? Object.fromEntries(Object.keys(QUIZ).map((k) => [k, prefs[k]])) : null,
     emergencyContact: contact ? { name: contact.name, phone: contact.phone, relationship: contact.relationship, email: contact.email } : null,
     verifications: verifications.map(shapeVerification),
     mustAccept,
@@ -103,6 +104,15 @@ r.put('/preferences', async (req, res) => {
   const shape = Object.fromEntries(Object.entries(QUIZ).map(([k, v]) => [k, z.enum(v)]))
   const body = parse(z.object(shape), req.body)
   await db('preferences').insert({ user_id: req.user.id, ...body }).onConflict('user_id').merge({ ...body, updated_at: now() })
+  res.json({ ok: true })
+})
+
+// What they like to do on a trip: the same words that trips use
+r.put('/interests', async (req, res) => {
+  const { interests } = parse(z.object({ interests: z.array(z.string().max(60)).max(6, 'Choose up to 6') }), req.body)
+  const known = await db('lookup_values').where({ list: 'TRIP_TAG', active: true }).pluck('label_en')
+  const mine = JSON.stringify([...new Set(interests)].filter((x) => known.includes(x)))
+  await db('preferences').insert({ user_id: req.user.id, interests: mine }).onConflict('user_id').merge({ interests: mine, updated_at: now() })
   res.json({ ok: true })
 })
 

@@ -22,6 +22,7 @@ const COLUMNS = {
   Yaluwo: [
     ['How it works', '/#how'],
     ['Safety', '/#safety'],
+    ['Get the app', '/app'],
     ['Help centre', '/help'],
     ['Drive with Yaluwo', '/signup?role=DRIVER'],
     ['List your hotel or restaurant', '/signup?role=SUPPLIER'],

@@ -1,0 +1,42 @@
+My travel stamps|මගේ සංචාර මුද්‍රා|என் பயண முத்திரைகள்
+You like: {0}|ඔබ කැමති: {0}|உங்களுக்குப் பிடித்தவை: {0}
+Get the app|ඇප් එක ගන්න|செயலியைப் பெறு
+Open this page in Safari and press the Share button|මේ පිටුව Safari හි විවෘත කර Share බොත්තම ඔබන්න|இந்தப் பக்கத்தை Safari இல் திறந்து Share பொத்தானை அழுத்தவும்
+Choose "Add to Home Screen"|"Add to Home Screen" තෝරන්න|"Add to Home Screen" என்பதைத் தேர்ந்தெடுக்கவும்
+Press Add. Yaluwo is now with your other apps|Add ඔබන්න. දැන් Yaluwo ඔබේ අනෙක් ඇප් සමඟ ඇත|Add அழுத்தவும். இப்போது Yaluwo உங்கள் மற்ற செயலிகளுடன் இருக்கும்
+Open this page in Chrome and press the three dots|මේ පිටුව Chrome හි විවෘත කර තිත් තුන ඔබන්න|இந்தப் பக்கத்தை Chrome இல் திறந்து மூன்று புள்ளிகளை அழுத்தவும்
+Choose "Add to Home screen" or "Install app"|"Add to Home screen" හෝ "Install app" තෝරන්න|"Add to Home screen" அல்லது "Install app" என்பதைத் தேர்ந்தெடுக்கவும்
+Press Install. Yaluwo is now with your other apps|Install ඔබන්න. දැන් Yaluwo ඔබේ අනෙක් ඇප් සමඟ ඇත|Install அழுத்தவும். இப்போது Yaluwo உங்கள் மற்ற செயலிகளுடன் இருக்கும்
+Yaluwo on your phone|ඔබේ දුරකථනයේ Yaluwo|உங்கள் போனில் Yaluwo
+Put Yaluwo on your home screen. It opens like an app, it is free, and it takes almost no space.|Yaluwo ඔබේ මුල් තිරයට දමන්න. එය ඇප් එකක් මෙන් විවෘත වේ, නොමිලේ, ඉඩ ගන්නේද ඉතා ස්වල්පයයි.|Yaluwo ஐ உங்கள் முகப்புத் திரையில் வையுங்கள். செயலி போலத் திறக்கும், இலவசம், இடமும் மிகக் குறைவு.
+Opens full screen, with its own icon|තමන්ගේම අයිකනයක් සමඟ සම්පූර්ණ තිරයේ විවෘත වේ|தனி ஐகானுடன் முழுத் திரையில் திறக்கும்
+Messages arrive also when Yaluwo is closed|Yaluwo වසා ඇති විටත් පණිවිඩ ලැබේ|Yaluwo மூடியிருந்தாலும் செய்திகள் வரும்
+Your saved trip pass opens without signal|සුරැකූ ගමන් පත්‍රය සංඥා නැතිව විවෘත වේ|சேமித்த பயணச் சீட்டு சிக்னல் இல்லாமலும் திறக்கும்
+Install Yaluwo|Yaluwo ස්ථාපනය කරන්න|Yaluwo ஐ நிறுவு
+Yaluwo is already on this device.|Yaluwo දැනටමත් මේ උපාංගයේ ඇත.|Yaluwo ஏற்கனவே இந்தச் சாதனத்தில் உள்ளது.
+Code to open Yaluwo on a phone|දුරකථනයක Yaluwo විවෘත කිරීමේ කේතය|போனில் Yaluwo ஐத் திறக்கும் குறியீடு
+Scan with your phone|ඔබේ දුරකථනයෙන් ස්කෑන් කරන්න|உங்கள் போனால் ஸ்கேன் செய்யுங்கள்
+What do you like on a trip?|ගමනකදී ඔබ කැමති මොනවාටද?|பயணத்தில் உங்களுக்கு என்ன பிடிக்கும்?
+Choose up to 6. Trips then show why they fit you. Other people do not see your choices.|6ක් දක්වා තෝරන්න. එවිට ගමනක් ඔබට ගැළපෙන හේතුව පෙනේ. අන් අයට ඔබේ තේරීම් නොපෙනේ.|6 வரை தேர்ந்தெடுங்கள். பயணம் ஏன் உங்களுக்குப் பொருந்துகிறது எனத் தெரியும். மற்றவர்களுக்கு உங்கள் தேர்வுகள் தெரியாது.
+Save my likes|මගේ කැමැත්ත සුරකින්න|என் விருப்பங்களைச் சேமி
+Choose up to 6|6ක් දක්වා තෝරන්න|6 வரை தேர்ந்தெடுங்கள்
+I have {0} of 25 district stamps in Sri Lanka. Travel with me on Yaluwo!|මට ශ්‍රී ලංකාවේ දිස්ත්‍රික්ක මුද්‍රා 25න් {0}ක් ඇත. Yaluwo හි මා සමඟ ගමන් කරන්න!|இலங்கையின் 25 மாவட்ட முத்திரைகளில் {0} என்னிடம் உள்ளன. Yaluwo இல் என்னுடன் பயணியுங்கள்!
+One stamp for each district. Check in on a trip, and when the trip ends you get the stamps of its stops.|සෑම දිස්ත්‍රික්කයකටම එක් මුද්‍රාවක්. ගමනකදී පැමිණීම සටහන් කරන්න. ගමන අවසන් වූ විට එහි නැවතුම්වල මුද්‍රා ඔබට ලැබේ.|ஒவ்வொரு மாவட்டத்துக்கும் ஒரு முத்திரை. பயணத்தில் வருகையைப் பதிவு செய்யுங்கள். பயணம் முடிந்ததும் அதன் நிறுத்தங்களின் முத்திரைகள் கிடைக்கும்.
+{0} of 25 districts|දිස්ත්‍රික්ක 25න් {0}|25 மாவட்டங்களில் {0}
+Districts visited|ගිය දිස්ත්‍රික්ක|சென்ற மாவட்டங்கள்
+Find the next trip|ඊළඟ ගමන සොයන්න|அடுத்த பயணத்தைத் தேடு
+Find your first trip|ඔබේ පළමු ගමන සොයන්න|உங்கள் முதல் பயணத்தைத் தேடு
+Map with the districts you visited|ඔබ ගිය දිස්ත්‍රික්ක සිතියම|நீங்கள் சென்ற மாவட்டங்களின் வரைபடம்
+Not yet|තවම නැත|இன்னும் இல்லை
+Bill photo added|බිලේ ඡායාරූපය එක් කළා|பில் படம் சேர்க்கப்பட்டது
+Photo of the bill (optional)|බිලේ ඡායාරූපය (අත්‍යවශ්‍ය නැත)|பில்லின் படம் (விருப்பம்)
+See the bill: {0}|බිල බලන්න: {0}|பில்லைப் பார்: {0}
+See the bill|බිල බලන්න|பில்லைப் பார்
+Add a photo of the bill|බිලේ ඡායාරූපයක් එක් කරන්න|பில்லின் படத்தைச் சேர்
+Add a photo of the bill: {0}|බිලේ ඡායාරූපයක් එක් කරන්න: {0}|பில்லின் படத்தைச் சேர்: {0}
+Tell us what you like|ඔබ කැමති දේ කියන්න|உங்களுக்குப் பிடித்ததைச் சொல்லுங்கள்
+This trip fits what you like|මේ ගමන ඔබේ කැමැත්තට ගැළපේ|இந்தப் பயணம் உங்கள் விருப்பத்துக்குப் பொருந்தும்
+Good match: {0}%|හොඳ ගැළපීමක්: {0}%|நல்ல பொருத்தம்: {0}%
+to see how well the group fits you too.|කණ්ඩායමත් ඔබට ගැළපෙන තරම බලන්න.|குழுவும் உங்களுக்கு எவ்வளவு பொருந்தும் எனப் பார்க்க.
+Only the person who added or paid it can add the bill.|බිල එක් කළ හැක්කේ එය සටහන් කළ හෝ ගෙවූ අයට පමණයි.|பதிவு செய்தவர் அல்லது பணம் கொடுத்தவர் மட்டுமே பில்லைச் சேர்க்கலாம்.
+Choose a photo.|ඡායාරූපයක් තෝරන්න.|ஒரு படத்தைத் தேர்ந்தெடுக்கவும்.

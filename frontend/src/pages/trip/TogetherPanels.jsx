@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, Compass, Leaf, Plus, Trash2, X } from 'lucide-react'
-import { del, get, post } from '../../api/client'
+import { Camera, Check, Compass, Heart, Leaf, Plus, Receipt, Trash2, X } from 'lucide-react'
+import { del, get, post, upload } from '../../api/client'
 import { useLive } from '../../auth/AuthProvider'
 import { Countdown, Field, Notice, input, useAction } from '../../components/form'
 import { btn } from '../../components/ui'
@@ -18,11 +18,12 @@ const money = (n) => `Rs ${Number(n).toLocaleString('en-LK', { minimumFractionDi
 function NewExpense({ trip, book, onSaved, close }) {
   const a = useAction()
   const here = book.people.filter((p) => p.here)
+  const [photo, setPhoto] = useState(null)
   const [f, setF] = useState({ title: '', amount: '', category: 'FOOD', paidBy: book.me, sharedWith: here.map((p) => p.id) })
   const flip = (id) => setF({ ...f, sharedWith: f.sharedWith.includes(id) ? f.sharedWith.filter((x) => x !== id) : [...f.sharedWith, id] })
   const each = f.sharedWith.length && Number(f.amount) > 0 ? Number(f.amount) / f.sharedWith.length : 0
   return (
-    <form onSubmit={(e) => { e.preventDefault(); a.run(async () => { onSaved(await post(`/trips/${trip.code}/expenses`, { ...f, amount: Number(f.amount) })); close() }) }} className="space-y-4 rounded-2xl bg-surface-2 p-4">
+    <form onSubmit={(e) => { e.preventDefault(); a.run(async () => { onSaved(await post(`/trips/${trip.code}/expenses`, { ...f, amount: Number(f.amount) }), photo); close() }) }} className="space-y-4 rounded-2xl bg-surface-2 p-4">
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="What was it for?" error={a.fields.title}><input autoFocus value={f.title} maxLength={80} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Lunch in Kandy" className={input} /></Field>
         <Field label="Amount (Rs)" error={a.fields.amount}><input type="number" inputMode="decimal" min={1} step="0.01" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} className={input} /></Field>
@@ -34,6 +35,7 @@ function NewExpense({ trip, book, onSaved, close }) {
         <div className="mt-2 flex flex-wrap gap-2">{here.map((p) => <button key={p.id} type="button" aria-pressed={f.sharedWith.includes(p.id)} onClick={() => flip(p.id)} className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold ring-1 ring-inset ${f.sharedWith.includes(p.id) ? 'bg-ink text-bg ring-ink' : 'bg-surface ring-line'}`}>{f.sharedWith.includes(p.id) && <Check className="h-3.5 w-3.5" />}<span>{p.id === book.me ? tr('Me') : p.name}</span></button>)}</div>
         {each > 0 && <p className="mt-2 text-sm text-muted">{money(Math.round(each * 100) / 100)} each</p>}
       </fieldset>
+      <label className={`${btn.ghost} cursor-pointer focus-within:ring-2 focus-within:ring-brand`}><Camera className="h-4 w-4" /> <span>{photo ? 'Bill photo added' : 'Photo of the bill (optional)'}</span><input type="file" accept="image/*" className="sr-only" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} /></label>
       {a.error && <Notice tone="danger">{a.error}</Notice>}
       <div className="flex gap-2"><button disabled={a.busy || f.title.trim().length < 2 || !(Number(f.amount) >= 1) || !f.sharedWith.length} className={btn.primary}>Add expense</button><button type="button" onClick={close} className={btn.ghost}>Cancel</button></div>
     </form>
@@ -50,13 +52,16 @@ export function ExpensesPanel({ trip }) {
   useEffect(() => { load() }, [trip.code, trip.status])
   useLive((type, n) => type === 'notification' && n.type === 'PAYBACK' && load())
   if (!book || (!book.open && !book.expenses.length)) return null
+  const addBill = (id, photo) => a.run(async () => setBook(await upload(`/expenses/${id}/bill`, { photo })))
+  // The expense is safe first; the newest one is on top of the list
+  const saved = (b, photo) => { setBook(b); if (photo) addBill(b.expenses[0].id, photo) }
   const name = (id) => (id === book.me ? tr('you') : book.people.find((p) => p.id === id)?.name)
   const mine = book.people.find((p) => p.id === book.me)?.balance ?? 0
   const shown = all ? book.expenses : book.expenses.slice(0, 5)
   return (
     <div id="expenses" className="scroll-mt-24">
       <Section title="Shared expenses" text="Food, tickets and other things you pay on the way. What is booked on Yaluwo is not part of this." action={book.open && !adding && <button onClick={() => setAdding(true)} className="inline-flex items-center gap-1.5 font-semibold text-brand hover:underline"><Plus className="h-4 w-4" /> <span>Add</span></button>}>
-        {adding && <div className="mb-6"><NewExpense trip={trip} book={book} onSaved={setBook} close={() => setAdding(false)} /></div>}
+        {adding && <div className="mb-6"><NewExpense trip={trip} book={book} onSaved={saved} close={() => setAdding(false)} /></div>}
         {!book.expenses.length && !adding ? <p className="text-muted">Write down who paid for what. Yaluwo works out who owes whom.</p> : book.expenses.length > 0 && (
           <>
             <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -77,6 +82,8 @@ export function ExpensesPanel({ trip }) {
                   <b className="block truncate">{x.kind === 'PAYBACK' ? tr('Paid back') : x.title}</b>
                   <span className="text-sm text-muted">{x.kind === 'PAYBACK' ? `${name(x.paidBy)} → ${name(x.sharedWith[0])}` : `${name(x.paidBy)} · ${tr(CATEGORIES.find(([k]) => k === x.category)?.[1])} · ${x.sharedWith.map(name).join(', ')}`}</span>
                 </span>
+                {x.bill ? <a href={x.bill} target="_blank" rel="noreferrer" aria-label={`See the bill: ${x.title}`} title="See the bill" className="shrink-0"><img src={x.bill} alt="" className="h-11 w-11 rounded-lg object-cover ring-1 ring-line" /></a>
+                  : x.canRemove && book.open && x.kind === 'EXPENSE' && <label title="Add a photo of the bill" className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full text-muted focus-within:ring-2 focus-within:ring-brand hover:bg-surface-2"><Receipt className="h-4 w-4" /><input type="file" accept="image/*" aria-label={`Add a photo of the bill: ${x.title}`} className="sr-only" onChange={(e) => e.target.files?.[0] && addBill(x.id, e.target.files[0])} /></label>}
                 <span className="font-semibold tabular-nums">{money(x.amount)}</span>
                 {x.canRemove && book.open && <button disabled={a.busy} onClick={() => a.run(async () => setBook(await del(`/expenses/${x.id}`)))} aria-label={`Remove ${x.title}`} className="grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-danger"><Trash2 className="h-4 w-4" /></button>}
               </li>
@@ -178,13 +185,17 @@ export function GuidePanel({ trip, reload }) {
 
 const TOPIC = { budget: 'budget', pace: 'pace of the day', wake_time: 'mornings' }
 export function MatchBox({ trip, user }) {
-  if (trip.match == null) return user && trip.viewer.role === 'VISITOR' ? <p className="mt-4 rounded-2xl bg-surface-2 px-4 py-3 text-sm">See how well this group fits you. <Link to="/me/profile" className="font-semibold text-brand hover:underline">Answer 6 questions</Link></p> : null
+  const likes = trip.likes ?? []
+  const none = trip.match == null
+  if (none && !likes.length) return user && trip.viewer.role === 'VISITOR' ? <p className="mt-4 rounded-2xl bg-surface-2 px-4 py-3 text-sm">See how well this group fits you. <Link to="/me/profile#likes" className="font-semibold text-brand hover:underline">Tell us what you like</Link></p> : null
   const { good = [], talk = [] } = trip.matchWhy ?? {}
   return (
     <div className="mt-4 rounded-2xl bg-brand-soft px-4 py-3">
-      <p className="font-semibold text-brand">{trip.match}% match with the group</p>
+      <p className="font-semibold text-brand">{none ? 'This trip fits what you like' : trip.match >= 75 ? `Good match: ${trip.match}%` : `${trip.match}% match with the group`}</p>
+      {likes.length > 0 && <p className="mt-1 flex items-start gap-1.5 text-sm"><Heart className="mt-0.5 h-4 w-4 shrink-0 text-brand" /> <span>{`You like: ${likes.map(tr).join(', ')}`}</span></p>}
       {good.length > 0 && <p className="mt-1 text-sm">You agree on: {good.map((k) => tr(TOPIC[k])).join(', ')}</p>}
       {talk.length > 0 && <p className="mt-0.5 text-sm text-muted">Good to talk about first: {talk.map((k) => tr(TOPIC[k])).join(', ')}</p>}
+      {none && <p className="mt-1 text-sm"><Link to="/me/profile#style" className="font-semibold text-brand hover:underline">Answer 6 questions</Link> <span>to see how well the group fits you too.</span></p>}
     </div>
   )
 }

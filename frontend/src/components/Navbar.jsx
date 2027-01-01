@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { BadgeCheck, ChevronDown, CreditCard, LifeBuoy, LogOut, Map, Menu, MessageCircle, Plus, Repeat, Search, Shield, User, X } from 'lucide-react'
+import { BadgeCheck, ChevronDown, CreditCard, LifeBuoy, LogOut, Map, Menu, MessageCircle, Plus, Repeat, Search, Shield, User, X, Stamp } from 'lucide-react'
 import { Avatar, Logo, btn } from './ui'
 import { useAuth } from '../auth/AuthProvider'
 import { initials } from '../lib/format'
@@ -91,6 +91,7 @@ function AccountMenu() {
             )}
             <Link to="/me" className={item}><Map className="h-4 w-4" /> My trips</Link>
             <Link to="/me/profile" className={item}><User className="h-4 w-4" /> Profile</Link>
+            <Link to="/me/stamps" className={item}><Stamp className="h-4 w-4" /> My travel stamps</Link>
             <Link to="/me/payments" className={item}><CreditCard className="h-4 w-4" /> Payments</Link>
             <Link to="/settings/security" className={item}><Shield className="h-4 w-4" /> Login, security and data</Link>
             <Link to="/help" className={item}><LifeBuoy className="h-4 w-4" /> Help</Link>

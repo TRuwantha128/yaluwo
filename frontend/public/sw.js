@@ -25,7 +25,7 @@ self.addEventListener('fetch', (e) => {
     return
   }
   const built = url.pathname.startsWith('/assets/') || url.pathname.startsWith('/brand/')
-  const photo = url.pathname.endsWith('-sm.webp')
+  const photo = /-(sm|xs)\.webp$/.test(url.pathname)
   if (!built && !photo) return
   e.respondWith(caches.match(e.request).then((hit) => hit ?? fetch(e.request).then((r) => {
     // A missing file is answered with the page itself on this host: never keep that as a script

@@ -10,7 +10,7 @@ import { addDays, addHours, colomboDate, colomboMidnight, daysBetween, now } fro
 import { setting, settings, activeRateCard, vehicleRates } from '../services/settings.js'
 import { computeLegs, returnKm, searchOsmPlaces } from '../services/routes.js'
 import { chat } from '../services/assistant.js'
-import { groupMatch } from '../services/match.js'
+import { groupMatch, withLikes } from '../services/match.js'
 import { env } from '../config/env.js'
 import { haversineKm, memberShares, round2, suggestedTransportPrice, commissionOf } from '../services/pricing.js'
 import { saveUpload, signedUrl } from '../services/files.js'
@@ -185,7 +185,7 @@ const passCode = (trip, memberId) => `${memberId}.${hmac(env.jwtSecret, `checkin
 async function tripCard(t, { myPrefs = null, viewer = null } = {}) {
   const stops = await db('trip_stops').where({ trip_id: t.id }).orderBy('position')
   const members = await activeMembers(t.id)
-  const match = await matchFor(myPrefs, t.organiser_id, members.map((m) => m.user_id))
+  const { match, likes } = withLikes(await matchFor(myPrefs, t.organiser_id, members.map((m) => m.user_id)), parseJson(myPrefs?.interests, []), parseJson(t.tags, []))
   const deal = await dealOf(t)
   const card = {
     code: t.code,
@@ -216,6 +216,7 @@ async function tripCard(t, { myPrefs = null, viewer = null } = {}) {
     organiser: await personCard(t.organiser_id),
     members: await Promise.all(members.map(async (m) => ({ ...(await personCard(m.user_id)), memberId: m.id, role: m.role, name: m.full_name.split(' ')[0] }))),
     match: match?.score ?? null,
+    likes,
     matchWhy: match && { good: match.good, talk: match.talk },
   }
   return maySeeWomen(t, viewer) ? card : hideWomen(card)

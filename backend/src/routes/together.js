@@ -1,11 +1,13 @@
 import { Router } from 'express'
 import { z } from 'zod'
 import { db } from '../db/knex.js'
-import { limiter, parse } from '../middleware/http.js'
+import { limiter, parse, upload } from '../middleware/http.js'
 import { requireActive, requireAuth } from '../middleware/auth.js'
 import { bad, conflict, forbidden, notFound } from '../lib/errors.js'
 import { maskContacts } from '../lib/mask.js'
 import { now } from '../lib/time.js'
+import { smallPhoto } from '../services/small.js'
+import { signedLink } from '../services/files.js'
 import { balances, settle } from '../services/expenses.js'
 import { fmt } from '../services/money.js'
 import { notify } from '../services/notify.js'
@@ -29,7 +31,8 @@ const clean = (text, field) => {
 }
 
 async function book(trip, members, me) {
-  const rows = (await db('trip_expenses').where({ trip_id: trip.id }).whereNull('removed_at').orderBy('id', 'desc')).map((x) => ({ ...x, paidBy: String(x.paid_by), sharedWith: json(x.shared_with).map(String) }))
+  const rows = (await db('trip_expenses').where({ trip_id: trip.id }).whereNull('removed_at').orderBy('id', 'desc')
+    .select('id', 'kind', 'category', 'title', 'amount', 'paid_by', 'added_by', 'shared_with', 'created_at', db.raw('bill is not null as has_bill'))).map((x) => ({ ...x, paidBy: String(x.paid_by), sharedWith: json(x.shared_with).map(String) }))
   // Someone may have left after an expense was written down: their name still belongs in the book
   const ids = [...new Set([...members.map((m) => String(m.user_id)), ...rows.flatMap((x) => [x.paidBy, ...x.sharedWith])])]
   const names = Object.fromEntries((await db('users').whereIn('id', ids).select('id', 'full_name')).map((u) => [String(u.id), u.full_name.split(' ')[0]]))
@@ -41,7 +44,7 @@ async function book(trip, members, me) {
     people: ids.map((id) => ({ id, name: names[id], here: members.some((m) => String(m.user_id) === id), balance: (b[id] ?? 0) / 100 })),
     total: spent.reduce((s, x) => s + Number(x.amount), 0),
     settle: settle(b),
-    expenses: rows.map((x) => ({ id: x.id, kind: x.kind, category: x.category, title: x.title, amount: Number(x.amount), paidBy: x.paidBy, sharedWith: x.sharedWith, at: x.created_at, canRemove: [String(x.added_by), x.paidBy].includes(String(me)) })),
+    expenses: rows.map((x) => ({ id: x.id, kind: x.kind, category: x.category, title: x.title, amount: Number(x.amount), paidBy: x.paidBy, sharedWith: x.sharedWith, at: x.created_at, bill: x.has_bill ? signedLink(`bill/${x.id}`, 3600) : null, canRemove: [String(x.added_by), x.paidBy].includes(String(me)) })),
   }
 }
 
@@ -81,12 +84,27 @@ r.post('/trips/:code/paybacks', requireAuth, requireActive, limiter(60, 60), asy
   res.status(201).json(await book(trip, members, req.user.id))
 })
 
-r.delete('/expenses/:id', requireAuth, async (req, res) => {
-  const x = await db('trip_expenses as e').join('trips as t', 't.id', 'e.trip_id').where('e.id', idIn(req)).whereNull('e.removed_at').select('e.*', 't.code').first()
+async function mine(req, why) {
+  const x = await db('trip_expenses as e').join('trips as t', 't.id', 'e.trip_id').where('e.id', idIn(req)).whereNull('e.removed_at').select('e.id', 'e.kind', 'e.added_by', 'e.paid_by', 't.code').first()
   if (!x) throw notFound('This expense')
   const { trip, members } = await insider(x.code, req.user)
-  if (![String(x.added_by), String(x.paid_by)].includes(String(req.user.id))) throw forbidden('Only the person who added or paid it can remove it.')
-  await db('trip_expenses').where({ id: x.id }).update({ removed_at: now() })
+  if (![String(x.added_by), String(x.paid_by)].includes(String(req.user.id))) throw forbidden(why)
+  return { x, trip, members }
+}
+
+// A photo of the bill, so that everyone can check the amount
+r.post('/expenses/:id/bill', requireAuth, requireActive, limiter(60, 60), upload.single('photo'), async (req, res) => {
+  const { x, trip, members } = await mine(req, 'Only the person who added or paid it can add the bill.')
+  if (x.kind !== 'EXPENSE' || !SPENDING.includes(trip.status)) throw conflict('This trip is over.')
+  const bill = await smallPhoto(req.file, 1400)
+  if (!bill) throw bad('Choose a photo.')
+  await db('trip_expenses').where({ id: x.id }).update({ bill })
+  res.status(201).json(await book(trip, members, req.user.id))
+})
+
+r.delete('/expenses/:id', requireAuth, async (req, res) => {
+  const { x, trip, members } = await mine(req, 'Only the person who added or paid it can remove it.')
+  await db('trip_expenses').where({ id: x.id }).update({ removed_at: now(), bill: null })
   res.json(await book(trip, members, req.user.id))
 })
 

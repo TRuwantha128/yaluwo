@@ -26,6 +26,16 @@ r.get('/me/first-steps', requireAuth, async (req, res) => {
   res.json({ email: Boolean(req.user.email_verified_at), id: req.user.id_verified_at ? 'DONE' : waiting ? 'WAITING' : 'TODO', trip: Boolean(trip), friend: Boolean(friend) })
 })
 
+// ---------- Travel stamps ----------
+// The places of every finished trip on which the person checked in. The website works out the districts.
+r.get('/me/stamps', requireAuth, async (req, res) => {
+  const trips = await db('trip_members as m').join('trips as t', 't.id', 'm.trip_id')
+    .where('m.user_id', req.user.id).where('m.status', 'APPROVED').whereNotNull('m.checked_in_at').whereIn('t.status', ['COMPLETED', 'CLOSED'])
+    .orderBy('t.start_date').select('t.id', 't.code', 't.title', 't.start_date')
+  const stops = await db('trip_stops').whereIn('trip_id', trips.map((t) => t.id)).orderBy('position')
+  res.json({ trips: trips.map((t) => ({ code: t.code, title: t.title, date: t.start_date, stops: stops.filter((s) => String(s.trip_id) === String(t.id)).map((s) => ({ name: s.name, lat: Number(s.lat), lng: Number(s.lng), placeRef: s.place_ref })) })) })
+})
+
 // ---------- Help near me ----------
 // POST, so that a person's place is never part of an address that a server writes down
 r.post('/help-near', limiter(60), async (req, res) => {
