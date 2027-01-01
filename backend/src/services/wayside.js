@@ -1,6 +1,6 @@
 import { db } from '../db/knex.js'
 import { computeLegs } from './routes.js'
-import { WAY_KINDS } from './help.js'
+import { WAY_KINDS, loadHelp } from './help.js'
 
 // Toilets, fuel and tea close to the road of a trip, in the order you reach them
 const KM = 111.2
@@ -67,7 +67,12 @@ export function spread(places) {
 
 export async function wayStops(stops) {
   const good = await db('help_loads').where({ ok: true }).where('version', '>=', 2).orderBy('id', 'desc').first('created_at')
-  if (stops.length < 2 || !good) return { ready: Boolean(good), road: false, legs: [], from: null }
+  if (!good) {
+    // The free server sleeps a lot: somebody who asks is the best moment to load the list
+    await loadHelp()
+    const last = await db('help_loads').where({ ok: false }).orderBy('id', 'desc').first('note')
+    return { ready: false, road: false, legs: [], from: null, note: last?.note ?? null }
+  }
   const route = await computeLegs(stops)
   const lines = route.polyline ? [route.polyline] : route.legs.map((l) => l.polyline)
   // Without the real road we would send people to the wrong places
