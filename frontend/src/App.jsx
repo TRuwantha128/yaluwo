@@ -58,6 +58,8 @@ const PhrasesPage = lazy(() => import('./pages/PhrasesPage'))
 const CalendarPage = lazy(() => import('./pages/CalendarPage'))
 const RoadsPage = lazy(() => import('./pages/RoadsPage'))
 const ImpactPage = lazy(() => import('./pages/ImpactPage'))
+const VansPage = lazy(() => import('./pages/VansPage'))
+const EmptyVans = lazy(() => import('./pages/partner/EmptyVans'))
 const TastePage = lazy(() => import('./pages/TastePage'))
 const BudgetPage = lazy(() => import('./pages/BudgetPage'))
 const team = () => import('./pages/admin/AdminTeam')
@@ -137,6 +139,7 @@ export default function App() {
             <Route path="/demo" element={<DemoStart />} />
             <Route path="/demo/team" element={<DemoStart team />} />
             <Route path="/trips" element={<TripsPage />} />
+            <Route path="/vans" element={<VansPage />} />
             <Route path="/trips/new" element={auth(<CreateTrip />)} />
             <Route path="/trips/:code/edit" element={auth(<CreateTrip />)} />
             <Route path="/trips/:code/pass" element={<PassPage />} />
@@ -160,6 +163,7 @@ export default function App() {
             <Route path="/partner" element={auth(<PartnerDashboard />, PARTNER)} />
             <Route path="/partner/requests" element={auth(<PartnerRequests />, PARTNER)} />
             <Route path="/partner/offers" element={auth(<PartnerOffers />, DRIVERS)} />
+            <Route path="/partner/empty" element={auth(<EmptyVans />, DRIVERS)} />
             <Route path="/partner/vehicles" element={auth(<PartnerVehicles />, DRIVERS)} />
             <Route path="/partner/calendar" element={auth(<PartnerCalendar />, DRIVERS)} />
             <Route path="/partner/earnings" element={auth(<PartnerEarnings />, PARTNER)} />

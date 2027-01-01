@@ -69,7 +69,7 @@ export default function DayPlanner({ trip, canEdit }) {
   const [plan, setPlan] = useState({ ...DEFAULT_PLAN, ...trip.dayPlan })
   const [saved, setSaved] = useState(true)
   const a = useAction()
-  const days = useMemo(() => buildDays({ stops: trip.stops, legs: trip.legs, plan }), [trip, plan])
+  const days = useMemo(() => buildDays({ stops: trip.stops, legs: trip.legs, plan, startTime: trip.startTime }), [trip, plan])
   const change = (next) => {
     setPlan((p) => ({ ...p, ...next }))
     setSaved(false)

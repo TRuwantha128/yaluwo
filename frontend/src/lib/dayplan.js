@@ -23,7 +23,7 @@ function sights(stop, used, indoors) {
     .sort((a, b) => (a.km + (a.p.photos.length ? 0 : 6)) - (b.km + (b.p.photos.length ? 0 : 6)))
 }
 
-export function buildDays({ stops, legs = [], plan }) {
+export function buildDays({ stops, legs = [], plan, startTime = null }) {
   const { start, meals, skip, notes, dry } = { ...DEFAULT_PLAN, ...plan, meals: { ...DEFAULT_PLAN.meals, ...plan?.meals } }
   // The place for a rainy day is kept for that day
   const indoor = Object.fromEntries(Object.entries(dry).map(([n, name]) => [n, INDOOR.find((p) => p.name === name)]))
@@ -52,10 +52,11 @@ export function buildDays({ stops, legs = [], plan }) {
   for (let d = 0; d < total; d++) {
     const day = { n: d + 1, items: [], note: notes[d + 1] ?? '', dry: dry[d + 1] ?? '' }
     const here = stops[at]
-    const wake = mins(start)
-    if (meals.breakfast) day.items.push({ time: wake - 45, kind: 'meal', title: 'Breakfast', text: here.name })
+    // The first day starts when the group meets
+    const wake = mins(d === 0 && startTime ? startTime : start)
+    if (meals.breakfast && wake <= 10 * 60 + 30) day.items.push({ time: wake - 45, kind: 'meal', title: 'Breakfast', text: here.name })
     let t = wake
-    let lunch = !meals.lunch
+    let lunch = !meals.lunch || wake >= 13 * 60
 
     const drives = nightsHere <= 0 && at < stops.length - 1
     if (drives) {

@@ -75,3 +75,19 @@ export function tx(key, values) {
   const parts = (text === undefined ? key : a + text + b).split(/\{(\d+)\}/).map((p, i) => (i % 2 ? tr(values[p]) : p)).filter((p) => p !== '')
   return createElement(Fragment, null, ...parts)
 }
+
+// Sentences from the server already hold names and numbers ("Asha joined the trip."). Find the sentence they came from.
+let shapes = null
+export function trServer(value) {
+  if (!words || typeof value !== 'string' || !value.trim()) return value
+  const key = value.trim()
+  if (find(key)) return tr(value)
+  shapes ??= Object.keys(words).filter((k) => /\{0\}/.test(k) && k.replace(/\{\d+\}/g, '').replace(/[^\p{L}]/gu, '').length >= 6)
+    .sort((a, b) => b.replace(/\{\d+\}/g, '').length - a.replace(/\{\d+\}/g, '').length)
+    .map((k) => [k, [...k.matchAll(/\{(\d+)\}/g)].map((m) => m[1]), new RegExp(`^${k.trim().split(/\{\d+\}/).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.+?)')}$`, 's')])
+  for (const [k, order, re] of shapes) {
+    const m = re.exec(key)
+    if (m) return tt(k, order.reduce((v, n, i) => { v[n] = m[i + 1]; return v }, []))
+  }
+  return value
+}

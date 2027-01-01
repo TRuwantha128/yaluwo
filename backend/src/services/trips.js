@@ -1,5 +1,6 @@
 import { db } from '../db/knex.js'
 import { tellWaiting } from './waitlist.js'
+import { tellAboutTrip } from './alerts.js'
 import { bad, conflict, notFound } from '../lib/errors.js'
 import { addDays, colomboDate, colomboMidnight, daysBetween, monthCode, now } from '../lib/time.js'
 import { setting, settings } from './settings.js'
@@ -53,6 +54,7 @@ export async function history(tripId, actorId, event, text, details = null, trx 
 
 export async function setStatus(trip, to, { actorId = null, text, trx = db, extra = {} }) {
   const wasFull = trip.status === 'FULL'
+  const isNew = ['DRAFT', 'UNDER_REVIEW'].includes(trip.status)
   if (!NEXT[trip.status]?.includes(to)) throw conflict(`A trip that is ${trip.status.toLowerCase().replace('_', ' ')} can't become ${to.toLowerCase().replace('_', ' ')}.`)
   await trx('trips').where({ id: trip.id }).update({ status: to, updated_at: now(), ...extra })
   await history(trip.id, actorId, `STATUS_${to}`, text ?? `Trip is now ${to.toLowerCase().replace('_', ' ')}`, null, trx)
@@ -63,6 +65,7 @@ export async function setStatus(trip, to, { actorId = null, text, trx = db, extr
   trip.status = to
   Object.assign(trip, extra)
   if (wasFull && to === 'OPEN') await tellWaiting(trip, trx)
+  if (isNew && to === 'OPEN' && !trip.hidden) await tellAboutTrip(trip, trx)
   return trip
 }
 

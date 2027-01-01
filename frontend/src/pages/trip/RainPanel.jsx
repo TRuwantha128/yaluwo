@@ -85,7 +85,7 @@ export default function RainPanel({ trip, reload }) {
     getForecast(trip.stops).then((f) => on && setForecast(f)).catch(() => on && setFailed(true))
     return () => { on = false }
   }, [trip.code, trip.startDate, show, waiting])
-  const wet = useMemo(() => (forecast ? rainDays({ stops: trip.stops, startDate: trip.startDate, days: buildDays({ stops: trip.stops, legs: trip.legs, plan: trip.dayPlan }), forecast }).filter((d) => d.date >= now) : []), [forecast, trip, now])
+  const wet = useMemo(() => (forecast ? rainDays({ stops: trip.stops, startDate: trip.startDate, days: buildDays({ stops: trip.stops, legs: trip.legs, plan: trip.dayPlan, startTime: trip.startTime }), forecast }).filter((d) => d.date >= now) : []), [forecast, trip, now])
   if (!show) return null
   const partly = forecast && trip.endDate > dayAfter(now, FORECAST_DAYS - 1)
   return (

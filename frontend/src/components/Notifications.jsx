@@ -1,3 +1,4 @@
+import { trServer } from '../i18n/runtime.js'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
@@ -36,7 +37,7 @@ export default function Notifications() {
 
   return (
     <div ref={box} className="relative">
-      <button onClick={() => setOpen(!open)} className="relative grid h-10 w-10 place-items-center rounded-full text-ink hover:bg-surface-2" aria-label={`Notifications${unread.notifications ? `, ${unread.notifications} unread` : ''}`}>
+      <button onClick={() => setOpen(!open)} className="relative grid h-10 w-10 place-items-center rounded-full text-ink hover:bg-surface-2" aria-label={`Notifications${unread.notifications ? `, ${unread.notifications > 9 ? '9+' : unread.notifications} unread` : ''}`}>
         <Bell className="h-5 w-5" />
         {unread.notifications > 0 && <span aria-hidden className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-on-accent">{unread.notifications > 9 ? '9+' : unread.notifications}</span>}
       </button>
@@ -54,8 +55,8 @@ export default function Notifications() {
                   <Link to={n.link ?? '#'} onClick={() => setOpen(false)} className={`flex gap-3 px-5 py-3 hover:bg-surface-2 ${n.read ? '' : 'bg-brand-soft/60'}`}>
                     <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${n.read ? 'bg-transparent' : 'bg-accent'}`} />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold">{n.title}</span>
-                      {n.body && <span className="block text-sm text-muted">{n.body}</span>}
+                      <span className="block text-sm font-semibold">{trServer(n.title)}</span>
+                      {n.body && <span className="block text-sm text-muted">{trServer(n.body)}</span>}
                     </span>
                     <span className="shrink-0 text-xs text-muted">{ago(n.createdAt)}</span>
                   </Link>

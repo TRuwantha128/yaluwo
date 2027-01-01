@@ -6,6 +6,7 @@ import { addDays, addHours, addWorkingDays, colomboDate, colomboMidnight, daysBe
 import { setting, settings } from './settings.js'
 import { notify, adminIds, pingAdmins } from './notify.js'
 import { systemMessage, tripThread } from './chat.js'
+import { jobGone, pullDeal, reopenDeal } from './deals.js'
 import { commissionOf, round2, splitEven } from './pricing.js'
 import { activeMembers, history, memberBalance, notifyMembers, recalculateShares, setStatus, tripDays } from './trips.js'
 
@@ -174,7 +175,9 @@ export async function confirmTrip(trip, trx = db) {
     if (b.vehicle_id) {
       for (let d = 0; d < days; d++) {
         const date = addDays(trip.start_date, d)
-        await trx('availability').insert({ owner_type: 'VEHICLE', owner_id: b.vehicle_id, date, status: 'BOOKED', booking_id: b.id }).onConflict(['owner_type', 'owner_id', 'date']).merge({ status: 'BOOKED', booking_id: b.id })
+        const row = trx('availability').insert({ owner_type: 'VEHICLE', owner_id: b.vehicle_id, date, status: 'BOOKED', booking_id: b.id }).onConflict(['owner_type', 'owner_id', 'date'])
+        // An empty van deal starts on the day another job ends: that job keeps the day
+        await (trip.deal_id ? row.ignore() : row.merge({ status: 'BOOKED', booking_id: b.id }))
       }
     }
     await notify(b.partner_id, { type: 'BOOKING_CONFIRMED', title: `Booking confirmed: ${trip.title}`, body: `Starts ${trip.start_date}. The group has paid; your payout is held until the trip ends.`, link: '/partner', email: true }, trx)
@@ -268,6 +271,8 @@ export async function cancelBookingsAndPayouts(trip, reason, trx = db) {
     await trx('bookings').where({ id: b.id }).update({ status: 'CANCELLED', cancelled_at: now(), cancel_reason: reason })
     await notify(b.partner_id, { type: 'BOOKING_CANCELLED', title: `Booking cancelled: ${trip.title}`, body: reason, link: '/partner', email: true }, trx)
   }
+  await jobGone(bookings.map((b) => b.id), trx)
+  await reopenDeal(trip, trx)
   await trx('payouts').where({ trip_id: trip.id }).whereIn('status', ['HELD', 'WAITING_SETTLEMENT', 'READY', 'FROZEN']).update({ status: 'CANCELLED' })
   await trx('availability').whereIn('booking_id', bookings.map((b) => b.id)).del()
   await trx('driver_offers').where({ trip_id: trip.id, status: 'OPEN' }).update({ status: 'EXPIRED' })
@@ -294,12 +299,20 @@ export async function cancelTrip(trip, { by, reason, actorId = null }, trx = db)
   return { refunded }
 }
 
+// The driver who sold this empty van cancels: the deal is over
+export async function dropDealOf(booking, trip, trx = db) {
+  const deal = trip.deal_id && booking.vehicle_id && await trx('van_deals').where({ id: trip.deal_id, trip_id: trip.id, vehicle_id: booking.vehicle_id, status: 'TAKEN' }).first()
+  if (deal) await pullDeal(deal, trx, { quiet: true })
+}
+
 // A partner cancels after the trip is booked: the group gets 100% of that booking back
 export async function partnerCancelsBooking(booking, reason, trx = db) {
   const trip = await trx('trips').where({ id: booking.trip_id }).forUpdate().first()
   await trx('bookings').where({ id: booking.id }).update({ status: 'CANCELLED_BY_PARTNER', cancelled_at: now(), cancel_reason: reason })
   await trx('payouts').where({ booking_id: booking.id }).whereNotIn('status', ['PAID', 'SENT']).update({ status: 'CANCELLED' })
   await trx('availability').where({ booking_id: booking.id }).del()
+  await jobGone([booking.id], trx)
+  await dropDealOf(booking, trip, trx)
   await trx('strikes').insert({ partner_id: booking.partner_id, booking_id: booking.id, reason: `Cancelled a booking: ${reason}` })
   const wasPaid = ['PAYMENT_DUE', 'CONFIRMED'].includes(trip.status)
   if (wasPaid) {

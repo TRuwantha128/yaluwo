@@ -15,14 +15,15 @@ export default function TripCard({ trip: t, preview = false }) {
       <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-surface-2">
         <Cover src={t.cover} kind={t.stops[1]?.kind ?? t.stops[0]?.kind} alt={t.title} />
         {t.match != null && !preview && <span className="absolute right-3 top-3 rounded-full bg-white px-3 py-1 text-sm font-bold text-night">{t.match}% match</span>}
+        {t.deal && <span className="absolute bottom-3 left-3 rounded-full bg-accent px-3 py-1 text-sm font-bold text-on-accent">{`Empty van, ${t.deal.saves}% less`}</span>}
         {t.womenOnly && <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-sm font-semibold text-night">Women only</span>}
       </div>
       <div className="mt-3.5 flex items-start justify-between gap-4">
         <h3 className="line-clamp-2 text-lg font-bold leading-snug group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">{t.title}</h3>
-        <p className="shrink-0 text-right leading-snug">{t.price ? <><b className="text-lg">{rs(Math.round(t.price))}</b><span className="block text-sm text-muted">each, about</span></> : <span className="text-sm text-muted">Price after offers</span>}</p>
+        <p className="shrink-0 text-right leading-snug">{t.price ? <><b className="text-lg">{rs(Math.round(t.price))}</b><span className="block text-sm text-muted">{left > 0 ? 'each, if full' : 'each, about'}</span></> : <span className="text-sm text-muted">Price after offers</span>}</p>
       </div>
       <p className="mt-0.5 truncate text-muted">{names.length > 1 ? `${names[0]} to ${names.at(-1)}${names.length > 2 ? `, via ${names.slice(1, -1).join(', ')}` : ''}` : names[0]}</p>
-      <p className="mt-0.5 text-muted">{dateRange(t.startDate, t.stops)}, {tripDays(t.stops)} days{t.vehicle ? `, ${vehicleName(config, t.vehicle).toLowerCase()}` : ''}</p>
+      <p className="mt-0.5 text-muted">{dateRange(t.startDate, t.stops)}, <span>{tripDays(t.stops) === 1 ? '1 day' : `${tripDays(t.stops)} days`}</span>{t.vehicle ? `, ${vehicleName(config, t.vehicle).toLowerCase()}` : ''}</p>
       <div className="mt-3 flex items-center gap-3">
         <span className="flex -space-x-2">{t.members.slice(0, 5).map((m, i) => <Avatar key={(m.memberId ?? m.name) + '-' + i} name={m.name} i={i} size="h-8 w-8 text-xs" />)}</span>
         <span className="text-sm font-semibold">{left > 0 ? `${left} of ${t.seats} seats left` : 'Full'}</span>

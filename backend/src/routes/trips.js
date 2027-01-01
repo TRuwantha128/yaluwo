@@ -16,6 +16,8 @@ import { haversineKm, memberShares, round2, suggestedTransportPrice, commissionO
 import { saveUpload, signedUrl } from '../services/files.js'
 import { waitPlace } from '../services/waitlist.js'
 import { notify, adminIds, pingAdmins } from '../services/notify.js'
+import { dealOf, dropOpenDeals, promised } from '../services/deals.js'
+import { TRIP_ACCESS, pickupsOf } from './pickups.js'
 import { addParticipant, createThread, removeParticipant, systemMessage, tripThread } from '../services/chat.js'
 import {
   ACTIVE_STATUSES, activeMembers, checkStartDate, history, memberBalance, newCode, newTripCode, notifyMembers, paymentDeadline,
@@ -46,6 +48,7 @@ const tripSchema = z.object({
   childrenWelcome: z.boolean().default(false),
   tags: z.array(z.string().max(30)).max(8).default([]),
   vehiclePref: z.string().max(40).nullable().optional(),
+  access: z.array(z.enum(TRIP_ACCESS)).max(TRIP_ACCESS.length).default([]),
   stops: z.array(stopSchema).min(1, 'Add at least one stop').max(20),
 })
 
@@ -176,6 +179,7 @@ async function tripCard(t, { myPrefs = null, viewer = null } = {}) {
   const stops = await db('trip_stops').where({ trip_id: t.id }).orderBy('position')
   const members = await activeMembers(t.id)
   const match = await matchFor(myPrefs, t.organiser_id, members.map((m) => m.user_id))
+  const deal = await dealOf(t)
   const card = {
     code: t.code,
     id: t.code,
@@ -191,6 +195,9 @@ async function tripCard(t, { myPrefs = null, viewer = null } = {}) {
     tags: parseJson(t.tags, []),
     vehicle: t.vehicle_pref,
     price: t.price_estimate,
+    access: parseJson(t.access, []),
+    startTime: t.start_time,
+    deal: deal ? { price: deal.price, normal: deal.normal_price, saves: Math.round((1 - deal.price / deal.normal_price) * 100) } : null,
     createdAt: t.created_at,
     cover: signedUrl(t.cover_key, 3600),
     stops: stops.map((s) => ({ name: s.name, lat: Number(s.lat), lng: Number(s.lng), nights: s.nights, placeId: s.google_place_id, placeRef: s.place_ref })),
@@ -239,6 +246,12 @@ r.get('/trips/:code', optionalAuth, async (req, res) => {
     needsRebook: Boolean(trip.needs_rebook),
     dayPlan: parseJson(trip.day_plan, null),
     viewer: { role: v.role, memberStatus: v.member?.status ?? null, requestExpiresAt: v.member?.status === 'REQUESTED' ? v.member.expires_at : null, waitPlace: req.user && v.role === 'VISITOR' ? await waitPlace(trip.id, req.user.id) : null },
+  }
+  // The exact meeting point is for the group and the driver they booked
+  const booked = v.role === 'PARTNER' && ['ACCEPTED', 'COMPLETED'].includes(v.booking?.status)
+  if (inside || booked) {
+    out.meetPlace = trip.meet_place
+    out.pickups = await pickupsOf(trip, req.user.id, { driver: booked })
   }
   if (v.role === 'PARTNER' && v.booking) out.checkedIn = Boolean(v.booking.partner_checked_in_at)
   if (inside) {
@@ -306,7 +319,7 @@ async function validateTrip(body, user, { submitting }) {
   if (submitting) await checkStartDate(body.startDate)
 }
 
-async function saveRoute(trx, tripId, stops, startDate) {
+export async function saveRoute(trx, tripId, stops, startDate) {
   await trx('trip_stops').where({ trip_id: tripId }).del()
   await trx('trip_legs').where({ trip_id: tripId }).del()
   await trx('trip_stops').insert(stops.map((s, i) => ({ trip_id: tripId, position: i, name: s.name, lat: s.lat, lng: s.lng, nights: s.nights, google_place_id: s.placeId ?? null, place_ref: s.placeRef ?? null })))
@@ -330,7 +343,7 @@ r.post('/trips', requireAuth, requireActive, async (req, res) => {
     const [id] = await trx('trips').insert({
       code: tripCode, organiser_id: req.user.id, title: body.title, description: body.description, start_date: body.startDate ?? null,
       end_date: body.startDate ? addDays(body.startDate, days - 1) : null, seats: body.seats, gender_rule: body.genderRule, flexible: body.flexible,
-      children_welcome: body.childrenWelcome, tags: JSON.stringify(body.tags), vehicle_pref: body.vehiclePref ?? null, status: 'DRAFT',
+      children_welcome: body.childrenWelcome, tags: JSON.stringify(body.tags), vehicle_pref: body.vehiclePref ?? null, status: 'DRAFT', access: JSON.stringify(body.access),
     })
     const route = await saveRoute(trx, id, body.stops, body.startDate)
     const estimate = await estimatePerPerson(body.stops, route.totalKm, body.seats, body.flexible, body.vehiclePref)
@@ -361,7 +374,7 @@ r.put('/trips/:code', requireAuth, requireActive, async (req, res) => {
       await trx('trips').where({ id: trip.id }).update({
         title: body.title, description: body.description, start_date: body.startDate ?? null, end_date: body.startDate ? addDays(body.startDate, days - 1) : null,
         seats: body.seats, gender_rule: body.genderRule, flexible: body.flexible, children_welcome: body.childrenWelcome, tags: JSON.stringify(body.tags),
-        vehicle_pref: body.vehiclePref ?? null, total_km: route.totalKm, total_minutes: route.totalMinutes, route_source: route.source, price_estimate: estimate, updated_at: now(),
+        vehicle_pref: body.vehiclePref ?? null, access: JSON.stringify(body.access), total_km: route.totalKm, total_minutes: route.totalMinutes, route_source: route.source, price_estimate: estimate, updated_at: now(),
       })
     })
   } else if (['OPEN', 'FULL'].includes(trip.status)) {
@@ -492,7 +505,9 @@ r.post('/trips/:code/members/:memberId/approve', requireAuth, requireActive, asy
     await trx('trip_waitlist').where({ trip_id: trip.id, user_id: member.user_id }).del()
     const thread = await tripThread(trip.id, trx)
     await addParticipant(thread.id, member.user_id, trx)
-    await systemMessage(thread.id, `${user.full_name.split(' ')[0]} joined the trip.`, trx)
+    // The more people, the less each one pays: say it where the group talks
+    const each = trip.price_estimate && !reopened ? (Number(trip.price_estimate) * trip.seats) / (count + 1) : null
+    await systemMessage(thread.id, each ? `${user.full_name.split(' ')[0]} joined the trip. With ${count + 1} people each pays about Rs ${Math.round(each).toLocaleString('en-LK')}.` : `${user.full_name.split(' ')[0]} joined the trip.`, trx)
     await history(trip.id, req.user.id, 'MEMBER_JOINED', `${user.full_name.split(' ')[0]} joined`, null, trx)
     await notify(member.user_id, { type: 'JOIN_ACCEPTED', title: `You're in: ${trip.title}`, body: 'Say hello in the group chat.', link: `/trips/${trip.code}`, email: true }, trx)
     if (reopened) {
@@ -586,30 +601,36 @@ export async function vehiclesForTrip(trip, trx = db) {
   const candidates = await trx('vehicles as v').join('users as u', 'u.id', 'v.owner_id').where('v.status', 'APPROVED').where('v.seats', '>=', group).where('u.status', 'ACTIVE').whereNotNull('u.id_verified_at')
     .select('v.*', 'u.full_name')
   const out = []
+  const deal = await dealOf(trip, trx)
+  const needs = parseJson(trip.access, [])
   for (const v of candidates) {
-    if (v.base_lat && haversineKm({ lat: Number(stops[0].lat), lng: Number(stops[0].lng) }, { lat: Number(v.base_lat), lng: Number(v.base_lng) }) > radius) continue
-    const busy = await trx('availability').where({ owner_type: 'VEHICLE', owner_id: v.id }).whereIn('date', dates).first()
-    if (busy) continue
+    // The van of the empty van deal: it is far from home on that day, and comes straight from another job
+    const mine = deal?.vehicle_id === v.id
+    if (!mine && v.base_lat && haversineKm({ lat: Number(stops[0].lat), lng: Number(stops[0].lng) }, { lat: Number(v.base_lat), lng: Number(v.base_lng) }) > radius) continue
+    const busy = await trx('availability').where({ owner_type: 'VEHICLE', owner_id: v.id }).whereIn('date', dates).modify((q) => mine && deal.source_booking_id && q.whereRaw('booking_id is distinct from ?', [deal.source_booking_id])).first()
+    if (busy || await promised(v.id, trip, trx)) continue
     const clash = await trx('bookings as b').join('trips as t', 't.id', 'b.trip_id').where('b.vehicle_id', v.id).where('b.status', 'ACCEPTED').whereNot('t.id', trip.id)
-      .where('t.start_date', '<=', trip.end_date).where('t.end_date', '>=', trip.start_date).first()
+      .modify((q) => mine && deal.source_booking_id && q.whereNot('b.id', deal.source_booking_id)).where('t.start_date', '<=', trip.end_date).where('t.end_date', '>=', trip.start_date).first()
     if (clash) continue
     const licence = await trx('verifications').where({ user_id: v.owner_id, type: 'LICENCE', status: 'APPROVED' }).where('expires_on', '>', colomboDate()).first()
     if (!licence) continue
     if ((v.insurance_expires && v.insurance_expires < trip.end_date) || (v.licence_expires && v.licence_expires < trip.end_date)) continue
     const rate = rates.find((x) => x.vehicle_type_id === v.type_id)
     if (!rate) continue
-    const back = await returnKm(stops.at(-1), { lat: v.base_lat, lng: v.base_lng })
-    const price = suggestedTransportPrice({ km: Number(trip.total_km), days, nights, flexible: Boolean(trip.flexible), returnKm: back, rates: rate })
+    const back = mine ? 0 : await returnKm(stops.at(-1), { lat: v.base_lat, lng: v.base_lng })
+    const price = mine ? { total: Number(deal.price), lines: [{ label: 'Normal price', amount: deal.normal_price }, { label: 'Empty van deal', amount: deal.price, bold: true }] } : suggestedTransportPrice({ km: Number(trip.total_km), days, nights, flexible: Boolean(trip.flexible), returnKm: back, rates: rate })
     const photo = await trx('vehicle_photos').where({ vehicle_id: v.id }).orderBy('id').first()
     const profile = await trx('profiles').where({ user_id: v.owner_id }).first()
     out.push({
       vehicleId: v.id, name: `${v.make} ${v.model}`, year: v.year, seats: v.seats, ac: Boolean(v.ac), type: rate.name_en, typeCode: rate.code,
       driver: { id: v.owner_id, firstName: v.full_name.split(' ')[0], rating: profile?.avg_rating ?? null, reviews: profile?.review_count ?? 0, photo: signedUrl(profile?.photo_key, 3600) },
       rating: v.avg_rating, reviews: v.review_count, photo: signedUrl(photo?.file_key, 3600), base: v.base_name,
-      price: price.total, breakdown: price.lines, rateCardId: card.id, returnKm: back,
+      price: price.total, breakdown: price.lines, rateCardId: card.id, returnKm: back, access: parseJson(v.access, []), deal: mine,
     })
   }
-  return { vehicles: out.sort((a, b) => a.price - b.price), group, cardId: card.id }
+  // A trip with a wheelchair space shows the vehicles that have one first
+  const wheel = (x) => (needs.includes('WHEELCHAIR') && !x.access.includes('WHEELCHAIR') ? 1 : 0)
+  return { vehicles: out.sort((a, b) => wheel(a) - wheel(b) || a.price - b.price), group, cardId: card.id }
 }
 
 r.get('/trips/:code/partners', requireAuth, async (req, res) => {
@@ -681,6 +702,7 @@ r.post('/offers/:id/accept', requireAuth, requireActive, async (req, res) => {
     await trx('driver_offers').where({ id: offer.id }).update({ status: 'ACCEPTED' })
     // A driver's offer counts as their acceptance
     const b = await createBooking(trx, { trip, vehicle, amount: Number(offer.price), breakdown: parseJson(offer.price_breakdown_json, { lines: [] }), rateCardId: offer.rate_card_id, status: 'ACCEPTED', offerId: offer.id })
+    if (!(await dealOf(trip, trx))) await dropOpenDeals(offer.vehicle_id, trip, b.id, trx)
     await notify(offer.driver_id, { type: 'OFFER_ACCEPTED', title: `Your offer for ${trip.title} was accepted`, body: 'The group pays next. You will see it as confirmed once everyone has paid.', link: '/partner', email: true }, trx)
     await history(trip.id, req.user.id, 'OFFER_ACCEPTED', `Driver offer accepted: ${fmt(offer.price)}`, null, trx)
     return b
