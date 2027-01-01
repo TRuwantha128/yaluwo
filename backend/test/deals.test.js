@@ -199,6 +199,8 @@ test('access: a trip says what it offers, a driver says what fits, and alerts fi
   ok(await call('put', `/partner/vehicles/${van}/access`, sunil.token).send({ access: ['WHEELCHAIR', 'HELP'] }))
   const cheap = await addVan(other, 'PH-4522')
   await db('vehicles').where({ id: van }).update({ base_lat: 7.0, base_lng: 79.9 }) // costs a little more
+  // The two who raced for the van may have changed places, and then this one already has five alerts
+  await db('trip_alerts').where({ user_id: ravi.user.id }).del()
   ok(await call('post', '/me/alerts', ravi.token).send({ access: 'WHEELCHAIR' }), 201)
   const before = (await told(ravi, 'ALERT')).length
   const c = ok(await call('post', '/trips', asha.token).send({ title: 'Slow Kandy', startDate: addDays(start, 20), seats: 3, access: ['WHEELCHAIR', 'SLOW'], stops: [{ ...COLOMBO, nights: 0 }, { name: 'Kandy', lat: 7.29, lng: 80.63, nights: 1 }] }), 201).code
