@@ -6,7 +6,7 @@ import { THEMES } from '../src/data/worldThemes'
 import { PLACE_BY_ID } from '../src/lib/places'
 import { COUNTRIES, COUNTRY, SIDES, byKey, hoursFrom, kmFromColombo, pinAt, searchWorld } from '../src/lib/world'
 import { fromLink, likeInSriLanka } from '../src/lib/myWorld'
-import { forTravellers, readPhoto } from '../src/lib/wiki'
+import { easy, forTravellers, readPhoto } from '../src/lib/wiki'
 import { tabOf } from '../src/pages/trip/TripTabs'
 
 test('every country has a flag, names, a clock and places with a known feeling', () => {
@@ -57,6 +57,10 @@ test('the gallery leaves out old pictures, maps and papers', () => {
   const ok = { file: 'Tower at night.jpg', w: 960, year: 2015, licence: 'CC BY 4.0' }
   expect(forTravellers(ok)).toBe(true)
   for (const x of [{ year: 1887 }, { file: 'Map of the tower.jpg' }, { file: 'Tower.svg' }, { w: 300 }, { year: null, licence: 'Public domain' }]) expect(forTravellers({ ...ok, ...x })).toBe(false)
+})
+test('the text is easy to read', () => {
+  expect(easy('The Eiffel Tower ( EYE-fəl; French: Tour Eiffel [tuʁ ɛfɛl] ) is a tower (built in 1889).')).toBe('The Eiffel Tower is a tower (built in 1889).')
+  expect(easy('Petra (Arabic: ٱلْبَتْرَاء, romanized: Al-Batrāʾ), known as Raqmu, is old.')).toBe('Petra, known as Raqmu, is old.')
 })
 test('links in messages open the right tab of the trip', () => {
   for (const [part, tab] of Object.entries({ pay: 'money', booking: 'plan', gather: 'today', requests: 'today', polls: 'group', story: 'photos', expenses: 'money', seats: 'group', guide: 'plan' })) expect(tabOf(part)).toBe(tab)
