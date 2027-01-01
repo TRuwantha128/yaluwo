@@ -6,7 +6,7 @@ import { THEMES } from '../src/data/worldThemes'
 import { PLACE_BY_ID } from '../src/lib/places'
 import { COUNTRIES, COUNTRY, SIDES, byKey, hoursFrom, kmFromColombo, pinAt, searchWorld } from '../src/lib/world'
 import { fromLink, likeInSriLanka } from '../src/lib/myWorld'
-import { readPhoto } from '../src/lib/wiki'
+import { forTravellers, readPhoto } from '../src/lib/wiki'
 import { tabOf } from '../src/pages/trip/TripTabs'
 
 test('every country has a flag, names, a clock and places with a known feeling', () => {
@@ -51,7 +51,12 @@ test('a photo needs a free licence, and the name never brings code with it', () 
   globalThis.DOMParser ??= class { parseFromString(h) { return { body: { textContent: h.replace(/<[^>]+>/g, '') } } } }
   const page = { title: 'File:A.jpg', imagerepository: 'shared', imageinfo: [{ thumburl: 'https://upload.wikimedia.org/960px-A.jpg', thumbwidth: 960, thumbheight: 640, descriptionurl: 'https://commons.wikimedia.org/wiki/File:A.jpg', extmetadata: { Artist: { value: '<a href="javascript:alert(1)">Anna</a>' }, LicenseShortName: { value: 'CC BY 4.0' }, LicenseUrl: { value: 'javascript:alert(1)' } } }] }
   expect(readPhoto(page)).toMatchObject({ file: 'A.jpg', by: 'Anna', licence: 'CC BY 4.0', licenceUrl: null })
-  expect(readPhoto({ ...page, imagerepository: 'local' })).toBe(null)
+  expect(readPhoto({ ...page, imagerepository: 'local', imageinfo: [{ ...page.imageinfo[0], descriptionurl: 'https://en.wikipedia.org/wiki/File:A.jpg' }] })).toBe(null)
+})
+test('the gallery leaves out old pictures, maps and papers', () => {
+  const ok = { file: 'Tower at night.jpg', w: 960, year: 2015, licence: 'CC BY 4.0' }
+  expect(forTravellers(ok)).toBe(true)
+  for (const x of [{ year: 1887 }, { file: 'Map of the tower.jpg' }, { file: 'Tower.svg' }, { w: 300 }, { year: null, licence: 'Public domain' }]) expect(forTravellers({ ...ok, ...x })).toBe(false)
 })
 test('links in messages open the right tab of the trip', () => {
   for (const [part, tab] of Object.entries({ pay: 'money', booking: 'plan', gather: 'today', requests: 'today', polls: 'group', story: 'photos', expenses: 'money', seats: 'group', guide: 'plan' })) expect(tabOf(part)).toBe(tab)
