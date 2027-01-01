@@ -7,6 +7,7 @@ import { call, createOwner, db, ok as okHelper, register, resetDb, verifyNic } f
 import { addDays, colomboDate, setClock } from '../src/lib/time.js'
 import { airport, clockAt, findAirports, momentAt } from '../src/services/airports.js'
 import { wayMatches } from '../src/services/arrivals.js'
+import { isHere } from '../src/services/worldplaces.js'
 import { countryZone } from '../src/lib/countries.js'
 import { env } from '../src/config/env.js'
 import { runJobs } from '../src/jobs/scheduler.js'
@@ -204,6 +205,10 @@ test('more places of a country: asked once, kept, and a mistake does not break t
   const { places } = ok(await call('get', '/world/places/IT'))
   assert.deepEqual(places, [['Q2', 'Great Falls', 'falls', 46.5, 7.5, 0, 'a place'], ['Q1', 'Zytglogge', 'falls', 46.9, 7.5, 0, 'a place']])
   const n = asked
+  const c = (id, rank = 'normal', end) => ({ rank, mainsnak: { datavalue: { value: { id } } }, qualifiers: end ? { P582: [{}] } : undefined })
+  assert.equal(isHere([c('Q843', 'preferred'), c('Q668')], 'Q668'), false, 'Lahore is not in India')
+  assert.equal(isHere([c('Q129286', 'normal', true), c('Q668')], 'Q668'), true)
+  assert.equal(isHere(['Q668', 'Q854', 'Q902', 'Q836'].map((x) => c(x)), 'Q854'), false, 'a sea of many countries')
   ok(await call('get', '/world/places/it'))
   assert.equal(asked, n)
   assert.equal((await call('get', '/world/places/ZZ')).status, 404)

@@ -43,7 +43,7 @@ export function useMore(cc) {
       if (places) kept.set(cc, unpack(cc, places))
       if (!on) return
       if (places) set({ cc, list: kept.get(cc), over: true })
-      else if (++tries < 4) t = setTimeout(ask, 5000)
+      else if (++tries < 8) t = setTimeout(ask, 6000)
       else set({ cc, list: null, over: true })
     }).catch(() => on && set({ cc, list: null, over: true }))
     ask()
