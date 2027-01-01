@@ -36,7 +36,7 @@ function Weather({ at }) {
   const d = describeWeather(w.code)
   return <span className="inline-flex items-center gap-1.5"><d.Icon className="h-4 w-4 text-brand" /> <span translate="no">{w.temp}°C</span> <span>{d.label}</span></span>
 }
-const Fact = ({ label, children, note }) => <div className="border-t border-line py-4"><dt className="text-sm text-muted">{label}</dt><dd className="mt-0.5 font-semibold">{children}{note && <span className="block text-sm font-normal text-muted">{note}</span>}</dd></div>
+const Fact = ({ label, children, note }) => <div className="border-t border-line py-4 has-[dd:empty]:hidden"><dt className="text-sm text-muted">{label}</dt><dd className="mt-0.5 font-semibold">{children}{note && <span className="block text-sm font-normal text-muted">{note}</span>}</dd></div>
 
 // Money there in rupees, always in an amount that is easy to think about
 function moneyLine([code], rates) {
