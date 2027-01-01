@@ -34,8 +34,8 @@ const GONE = /\b(proposed|under construction|demolished|destroyed|planned)\b/i
 const pause = (ms) => new Promise((done) => setTimeout(done, ms))
 async function ask(params, tries = 4) {
   const res = await fetch(`${env.wikidataUrl}?${new URLSearchParams({ format: 'json', formatversion: '2', action: 'query', ...params })}`, { headers: { 'User-Agent': `Yaluwo/1.0 (${env.appUrl})` }, signal: AbortSignal.timeout(25000) })
-  if (res.status === 429 && tries > 0) {
-    await pause(Math.min(60, Number(res.headers.get('retry-after')) || 10) * 1000)
+  if ((res.status === 429 || res.status >= 502) && tries > 0) {
+    await pause(env.isTest ? 0 : Math.min(60, Number(res.headers.get('retry-after')) || 10) * 1000)
     return ask(params, tries - 1)
   }
   if (!res.ok) throw new Error(`Wikidata ${res.status}`)
@@ -88,10 +88,12 @@ async function load(cc) {
     .map(({ q, name, about, theme, lat, lng, title }) => [q, name, theme, Math.round(lat * 1e4) / 1e4, Math.round(lng * 1e4) / 1e4, title === name ? 0 : title, about])
 }
 
-const FORMAT = new Date('2027-01-01T19:00:00Z') // lists from before this were made with older rules
+const FORMAT = new Date('2027-01-01T17:08:00Z') // lists from before this were made with older rules
 const WAIT = 12000 // a visitor waits this long; then the page asks again a little later
 const busy = new Map()
 const failed = new Map() // after an error the next try waits a few minutes
+const why = new Map()
+export const whyNot = (cc) => why.get(cc)
 let line = Promise.resolve() // one country after the other
 const isOld = (row) => !row || new Date(row.loaded_at) < new Date(Math.max(env.isTest ? 0 : FORMAT, now().getTime() - KEEP_DAYS * 864e5))
 function start(cc) {
@@ -100,7 +102,7 @@ function start(cc) {
       if (!places.length) throw new Error('nothing found')
       await db('world_places').insert({ country: cc, places: JSON.stringify(places), loaded_at: now() }).onConflict('country').merge()
       return places
-    }).catch((e) => { console.warn(`Places of ${cc} could not be loaded:`, e.message); failed.set(cc, Date.now() + 5 * 60000); return null }).finally(() => busy.delete(cc))
+    }).catch((e) => { console.warn(`Places of ${cc} could not be loaded:`, e.message); failed.set(cc, Date.now() + 5 * 60000); why.set(cc, String(e.message).slice(0, 160)); return null }).finally(() => busy.delete(cc))
     busy.set(cc, job)
     line = job
   }
