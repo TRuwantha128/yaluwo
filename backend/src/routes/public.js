@@ -84,6 +84,5 @@ r.get('/health', async (_req, res) => {
   const { rows } = await db.raw('select max(name) as name from knex_migrations')
   res.set('Cache-Control', 'no-store').json({ ok: true, version: (process.env.RENDER_GIT_COMMIT ?? '').slice(0, 7) || null, tables: rows[0].name })
 })
-})
 
 export default r
