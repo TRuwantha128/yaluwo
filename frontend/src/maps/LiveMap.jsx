@@ -11,6 +11,7 @@ import { useTheme } from '../theme/ThemeProvider'
 //
 // stops:  [{ name, lat, lng }]            numbered in order
 // line:   [[lng, lat], ...]               the road to draw (see lib/polyline.js)
+// people: [{ id, name, lat, lng }]       who is sharing their place now; `me` is my own id
 // places: [{ id, name, lat, lng, photo }] photo pins; picked ones get a coloured ring
 const STYLE = import.meta.env.VITE_MAP_STYLE ?? 'https://tiles.openfreemap.org/styles/liberty'
 const SRI_LANKA = [[79.45, 5.85], [82.0, 9.9]]
@@ -19,11 +20,12 @@ const HIDE_WITHIN = 46 // photos closer than this on the screen: the less known 
 
 const emptyLine = { type: 'Feature', geometry: { type: 'LineString', coordinates: [] }, properties: {} }
 
-export default function LiveMap({ stops = [], line = null, places = [], picked = [], onPlaceClick, padding = 60, pitch = 0, intro = false, cooperative = true, zoom = 11, className = '', label = 'Map of the places' }) {
+export default function LiveMap({ stops = [], line = null, places = [], people = [], me = null, picked = [], onPlaceClick, padding = 60, pitch = 0, intro = false, cooperative = true, zoom = 11, className = '', label = 'Map of the places' }) {
   const box = useRef(null)
   const map = useRef(null)
   const stopMarkers = useRef([])
   const placeMarkers = useRef(new Map())
+  const peopleMarkers = useRef(new Map())
   const click = useRef(onPlaceClick)
   click.current = onPlaceClick
   const { theme } = useTheme()
@@ -62,6 +64,7 @@ export default function LiveMap({ stops = [], line = null, places = [], picked =
       return
     }
     map.current = m
+    m.getCanvas().setAttribute('aria-label', tr(label)) // two maps on one page need two names
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right')
     m.on('movestart', (e) => { if (e.originalEvent) { moved.current = true; setAway(true) } })
     // Photos never sit on top of each other: the best known one stays, the rest wait as dots
@@ -148,6 +151,34 @@ export default function LiveMap({ stops = [], line = null, places = [], picked =
     m.tidy()
   }, [places, picked, ready])
 
+  // ----- the people of the group, who move -----
+  useEffect(() => {
+    const m = map.current
+    if (!m || !ready) return
+    const first = peopleMarkers.current.size === 0 && people.length > 0
+    const here = new Set(people.map((p) => p.id))
+    for (const [id, marker] of peopleMarkers.current) {
+      if (!here.has(id)) {
+        marker.remove()
+        peopleMarkers.current.delete(id)
+      }
+    }
+    for (const p of people) {
+      const marker = peopleMarkers.current.get(p.id)
+      if (marker) marker.setLngLat([p.lng, p.lat])
+      else {
+        const el = document.createElement('div')
+        el.className = `ylw-person${p.id === me ? ' is-me' : ''}`
+        el.textContent = p.id === me ? tr('You') : tr(p.name)
+        const made = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([p.lng, p.lat]).addTo(m)
+        el.setAttribute('aria-label', p.id === me ? tr('You') : tr(p.name))
+        el.setAttribute('role', 'img')
+        peopleMarkers.current.set(p.id, made)
+      }
+    }
+    if (first) setTimeout(() => !moved.current && fit.current(0), 0)
+  }, [people, me, ready])
+
   // ----- stops, the road line, and the camera -----
   useEffect(() => {
     const m = map.current
@@ -169,6 +200,9 @@ export default function LiveMap({ stops = [], line = null, places = [], picked =
     const pad = typeof padding === 'number' ? padding : { top: 60, bottom: 60, left: 60, right: 60, ...padding }
     fit.current = (ms) => {
       const time = (n) => (still ? 0 : ms ?? n)
+      // People on the map matter more than the whole route
+      const who = [...peopleMarkers.current.values()].map((x) => x.getLngLat())
+      if (who.length) return m.fitBounds(who.reduce((acc, c) => acc.extend(c), new maplibregl.LngLatBounds(who[0], who[0])), { padding: pad, pitch, maxZoom: 13, duration: time(900) })
     if (coords.length > 1) {
       const b = coords.reduce((acc, c) => acc.extend(c), new maplibregl.LngLatBounds(coords[0], coords[0]))
       m.fitBounds(b, { padding: pad, pitch, maxZoom: 12.5, duration: time(1400) })
@@ -194,7 +228,7 @@ export default function LiveMap({ stops = [], line = null, places = [], picked =
   return (
     <div className={`relative overflow-hidden bg-[#dbe9ee] ${className}`}>
       {/* inline style: the map library sets position: relative on its container */}
-      <div ref={box} role="region" aria-label={label} style={{ position: "absolute", inset: 0 }} />
+      <div ref={box} style={{ position: "absolute", inset: 0 }} />
       {intro && away && <button type="button" onClick={() => { moved.current = false; setAway(false); fit.current() }} className="absolute left-3 top-3 z-10 inline-flex items-center gap-2 rounded-2xl bg-surface px-3.5 py-2.5 text-sm font-semibold text-ink shadow-md hover:bg-surface-2"><LocateFixed className="h-4 w-4" /> {stops.length ? 'Back to my route' : 'Whole island'}</button>}
       {failed && <p className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-muted">The map can't be drawn on this device (it needs WebGL). The route and prices still work.</p>}
     </div>

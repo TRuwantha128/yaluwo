@@ -1,3 +1,5 @@
+import { DEMO_USER, demoOn } from '../demo/flag'
+
 // One place that talks to the Yaluwo API (backend/).
 // The short-lived access token lives only in memory; the refresh token is an
 // httpOnly cookie the browser sends to /api/v1/auth, so scripts can't read it.
@@ -112,7 +114,7 @@ export function refresh() {
 }
 
 // Restore the session as soon as the app loads (before any page asks for data)
-const boot = refresh()
+const boot = demoOn() ? Promise.resolve({ user: DEMO_USER }) : refresh()
 export const restoreSession = () => boot
 
 // Sensitive actions: the step-up dialog sets this for 5 minutes
@@ -131,6 +133,16 @@ export const onStepUpNeeded = (fn) => {
 }
 
 export async function api(path, { method = 'GET', body, form, query, retry = true } = {}) {
+  // Demo mode answers from this browser tab. Only public pages (help, guides) may still ask the server.
+  if (demoOn()) {
+    const { answer } = await import('../demo/server')
+    try {
+      const reply = await answer(method, path, form ?? body)
+      if (reply !== undefined) return reply
+    } catch (e) {
+      throw new ApiError(400, { error: { code: 'DEMO', message: e.message } })
+    }
+  }
   // On page load the session is restored from the cookie first, so the first
   // requests go out as the logged-in person (not as a visitor)
   if (refreshing && !path.startsWith('/auth/')) await refreshing

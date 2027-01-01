@@ -3,6 +3,8 @@ import { io } from 'socket.io-client'
 import { API_ORIGIN, auth, get, onStepUpNeeded, post, refresh, restoreSession } from '../api/client'
 import { clearPasses } from '../lib/pass'
 import { pushOff } from '../lib/push'
+import { stopSharing } from '../lib/live'
+import { demoOn, onDemoEvent, stopDemo } from '../demo/flag'
 import StepUpDialog from './StepUpDialog'
 
 const AuthContext = createContext(null)
@@ -45,6 +47,13 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (!user) return
     loadCounts()
+    if (demoOn()) {
+      return onDemoEvent((type, data) => {
+        if (type === 'notification') setUnread((u) => ({ ...u, notifications: u.notifications + 1 }))
+        if (type === 'message') setUnread((u) => ({ ...u, messages: u.messages + 1 }))
+        listeners.current.forEach((l) => l(type, data))
+      })
+    }
     const opts = { path: '/api/v1/live', auth: (cb) => cb({ token: auth.token }), transports: ['websocket', 'polling'], withCredentials: true }
     const s = API_ORIGIN ? io(API_ORIGIN, opts) : io(opts)
     s.on('notification', (n) => {
@@ -56,6 +65,7 @@ export function AuthProvider({ children }) {
       listeners.current.forEach((l) => l('message', m))
     })
     s.on('trip', (t) => listeners.current.forEach((l) => l('trip', t)))
+    s.on('live', (x) => listeners.current.forEach((l) => l('live', x)))
     s.on('inbox', (x) => listeners.current.forEach((l) => l('inbox', x)))
     s.on('connect_error', async () => {
       await refresh()
@@ -78,6 +88,8 @@ export function AuthProvider({ children }) {
   }, [])
 
   const logout = useCallback(async () => {
+    if (demoOn()) return stopDemo()
+    await stopSharing()
     await pushOff()
     await post('/auth/logout').catch(() => null)
     clearPasses()

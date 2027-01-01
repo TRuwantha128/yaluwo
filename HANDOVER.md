@@ -86,6 +86,12 @@ Switches in *Admin, Settings*: `accounts.auto_approve_match` (0 = staff decide e
 - **Food and temples** (`/taste`): `frontend/src/data/taste.js`.
 - The hourly wake-up is off: the host refuses it. Reminders and deadlines run only while the server is awake.
 
+## Demo mode, live map, planning by talking (January 2027)
+
+- **Demo**: `/demo` (also a button on the home page). Sample people and a whole trip, no account. The answers come from `frontend/src/demo/server.js` in the visitor's own tab, so the demo works even while the free server is asleep. Nothing is saved; only the road line and public pages (help, guides) may ask the server. To change the story, edit that file.
+- **Live map**: on the days of the trip, in the trip page. A member presses "For 1, 4 or 8 hours". Only members of that trip see it (not staff, not the driver). `backend/src/routes/live.js` keeps places in memory only, never in the database, so a server restart empties the map until the phones send again (within a minute). With more than one server process this would need a shared memory such as Redis. A website can only share while it is open on the screen; a phone app would be needed for the background.
+- **Say your trip**: on "Create a trip". It uses the browser's own speech recognition (Chrome, Edge, Safari), and the sentence is read by rules in `frontend/src/helper/talk.js`, not by a paid AI. Typing always works. The browser maker may process the voice on its servers.
+
 ## Waiting list, invites, phone notifications, partner numbers (January 2027)
 
 - Migration 011 adds five tables. Server code: `backend/src/routes/friends.js`, `services/waitlist.js`, `services/push.js`; partner numbers: `GET /partner/stats`.

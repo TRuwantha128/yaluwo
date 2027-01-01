@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { AlertTriangle, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Car, Check, Clock, ImagePlus, Loader2, Moon, Route, Sparkles, Trash2, X } from 'lucide-react'
+import TalkPlan from '../components/TalkPlan'
 import PlaceSearch from '../maps/PlaceSearch'
 import RouteMap from '../maps/RouteMap'
 import { btn } from '../components/ui'
@@ -195,6 +196,17 @@ export default function CreateTrip() {
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e?.target ? (e.target.type === 'checkbox' ? e.target.checked : e.target.value) : e }))
   const toggleTag = (t) => setForm((f) => ({ ...f, tags: f.tags.includes(t) ? f.tags.filter((x) => x !== t) : [...f.tags, t] }))
 
+  // What was said fills the form; everything can still be changed by hand
+  const usePlan = (p) => {
+    setStops(p.stops.map(({ see: _see, ...s }) => s))
+    setForm((f) => ({
+      ...f, seats: p.people ? Math.min(maxGroup, Math.max(minGroup, p.people)) : f.seats, startDate: p.startDate ?? f.startDate, childrenWelcome: p.children || f.childrenWelcome,
+      genderRule: p.womenOnly && user.gender === 'FEMALE' ? 'WOMEN' : f.genderRule, tags: [...new Set([...f.tags, ...tags.filter((t) => p.interests.includes(t))])],
+    }))
+    setErrors({})
+    setTimeout(() => document.getElementById('route')?.scrollIntoView({ block: 'start' }), 60)
+  }
+
   const validate = () => {
     const e = {}
     if (step === 0 && stops.length === 0) e.stops = 'Add at least one place to the route.'
@@ -275,8 +287,9 @@ export default function CreateTrip() {
       )}
 
       <div className="mt-8">
+        {step === 0 && !code && <TalkPlan earliest={earliest} maxGroup={maxGroup} onUse={usePlan} />}
         {step === 0 && (
-          <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr]">
+          <div id="route" className="scroll-mt-28 grid gap-8 lg:grid-cols-[1fr_1.1fr]">
             <div>
               <h2 className="text-xl font-bold">Where are you going?</h2>
               <p className="mb-5 mt-1 text-sm text-muted">Add the places in the order you'll visit them. Drive times come from the real road route.</p>
