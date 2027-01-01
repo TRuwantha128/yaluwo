@@ -35,10 +35,15 @@ async function photosOf(files) {
   return out
 }
 // A place whose first picture is a map: take a photo from further down the article
-async function firstPhoto(title) {
+async function firstPhoto(title, item) {
+  const wide = (list) => list.find((x) => x.w / x.h > 1.15 && x.w >= 800) ?? list[0]
   const { query } = await api('en.wikipedia.org', { action: 'query', generator: 'images', gimlimit: '40', redirects: '1', titles: title, ...INFO })
-  return (query?.pages ?? []).filter((p) => isPhoto(p.title) && !/map|logo|flag|locat|montage/i.test(p.title)).map(readPhoto).find((x) => x && x.w / x.h > 1.15 && x.w >= 800) ?? null
+  const own = (query?.pages ?? []).map(readPhoto).filter((x) => x && forTravellers(x))
+  return wide(own) ?? (item ? wide(await commons(`haswbstatement:P180=${item} filetype:bitmap filew:>1000`)) : null) ?? null
 }
+
+// "The Eiffel Tower ( EYE-fəl; French: [tuʁ ɛfɛl] ) is" -> "The Eiffel Tower is": how to say it is not easy reading
+export const easy = (t) => t.replace(/\s*\((?:[^()]|\([^()]*\))*?(?:[[;ˈəɪʊɔɛʁɑː]|pronounced|romani[sz]ed|lit\.)(?:[^()]|\([^()]*\))*\)/g, '').replace(/\s+([,.])/g, '$1').trim()
 
 // [{ title, file }] -> { title: { photo, text, name, lat, lng, url } }
 export async function readPlaces(list) {
@@ -58,15 +63,15 @@ export async function readPlaces(list) {
       const p = pages[to(x.title)]
       if (!p || p.missing) continue
       const there = lang === 'en' ? null : p.langlinks?.[0]?.title
-      out[x.title] = { file: x.file ?? (isPhoto(p.pageimage) ? bare(p.pageimage) : null), text: (own[there] ?? p.extract ?? '').trim(), own: Boolean(own[there]), name: there?.replace(/ \(.*?\)$/, '') ?? null, item: p.pageprops?.wikibase_item ?? null, lat: p.coordinates?.[0]?.lat ?? null, lng: p.coordinates?.[0]?.lon ?? null, url: safe(own[there] ? `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(there)}` : p.fullurl) }
+      out[x.title] = { file: x.file ?? (isPhoto(p.pageimage) ? bare(p.pageimage) : null), text: easy(own[there] ?? p.extract ?? ''), own: Boolean(own[there]), name: there?.replace(/ \(.*?\)$/, '') ?? null, item: p.pageprops?.wikibase_item ?? null, lat: p.coordinates?.[0]?.lat ?? null, lng: p.coordinates?.[0]?.lon ?? null, url: safe(own[there] ? `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(there)}` : p.fullurl) }
     }
   }
   const photos = await photosOf([...new Set(Object.values(out).map((x) => x.file).filter(Boolean))])
-  await Promise.all(Object.entries(out).map(async ([title, x]) => { x.photo = photos[x.file] ?? (await firstPhoto(title).catch(() => null)) }))
+  await Promise.all(Object.entries(out).map(async ([title, x]) => { x.photo = photos[x.file] ?? (await firstPhoto(title, x.item).catch(() => null)) }))
   return out
 }
 // Not what a traveller wants to see: maps, papers, old pictures, people on a stage, army planes
-const NOT = /map|logo|flag|locat|coat.of|montage|portrait|diagram|plan of|signature|stamp|postcard|satellite|landsat|sentinel|festival|premiere|championship|president|minister|poster|painting|navy|\bCVW|\bVAW|B-17|skipper|genealogi/i
+const NOT = /map|logo|flag|locat|coat.of|montage|portrait|diagram|plan of|signature|stamp|postcard|satellite|landsat|sentinel|festival|premiere|championship|president|minister|poster|painting|navy|\bCVW|\bVAW|B-17|skipper|genealogi|hokusai|drawing|preparing to|priest|telecom|meteorolog|supermarket|Guimet|Свјетлопис|Анжела/i
 export const forTravellers = (x) => isPhoto(x.file) && !NOT.test(x.file) && x.w >= 500 && (x.year ? x.year >= 1990 : !/public domain|^pd/i.test(x.licence))
 async function commons(search, most = 12) {
   const { query } = await api('commons.wikimedia.org', { action: 'query', generator: 'search', gsrnamespace: '6', gsrlimit: String(most), gsrsearch: search, ...INFO })
