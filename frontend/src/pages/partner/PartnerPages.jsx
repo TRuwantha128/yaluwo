@@ -10,6 +10,7 @@ import { useConfig } from '../../config/useConfig'
 import { Countdown, FilePick, Field, Notice, PageLoader, StatusBadge, input, useAction } from '../../components/form'
 import { btn } from '../../components/ui'
 import { rs } from '../../lib/format'
+import { VAN_ACCESS } from '../../lib/access'
 import { isGuide } from '../../lib/guides'
 import { PLACES } from '../../lib/places'
 import PartnerShell from './PartnerShell'
@@ -247,7 +248,7 @@ function VehicleCard({ v, reload, minPhotos }) {
       </div>
       {['DRAFT', 'REJECTED', 'PENDING', 'APPROVED'].includes(v.status) && (
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <select value={angle} onChange={(e) => setAngle(e.target.value)} className={`${input} w-44`}>{ANGLES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+          <select aria-label="Side of the vehicle" value={angle} onChange={(e) => setAngle(e.target.value)} className={`${input} w-44`}>{ANGLES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
           <label className={`${btn.ghost} cursor-pointer`}><Plus className="h-4 w-4" /> Add photo<input type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files?.[0] && a.run(async () => { await upload(`/partner/vehicles/${v.id}/photos`, { photos: [e.target.files[0]], angles: [angle] }); reload() })} /></label>
           {missing.length > 0 && <span className="text-xs text-muted">Still needed: {missing.map(([, l]) => l).join(', ')}</span>}
         </div>
@@ -267,6 +268,10 @@ function VehicleCard({ v, reload, minPhotos }) {
           </button>
         </div>
       )}
+      <fieldset className="mt-5 border-t border-line pt-4"><legend className="sr-only">Help for people who need it</legend>
+        <p className="text-sm font-bold">Help for people who need it</p>
+        <div className="mt-2 flex flex-wrap gap-2">{VAN_ACCESS.map(([k, label]) => { const on = v.access?.includes(k); return <button key={k} type="button" aria-pressed={Boolean(on)} disabled={a.busy} onClick={() => a.run(async () => { await put(`/partner/vehicles/${v.id}/access`, { access: on ? v.access.filter((x) => x !== k) : [...(v.access ?? []), k] }); reload() })} className={`rounded-full px-3.5 py-2 text-sm font-semibold ${on ? 'bg-brand text-on-brand' : 'bg-surface ring-1 ring-inset ring-line'}`}>{label}</button> })}</div>
+      </fieldset>
       {v.status === 'PENDING' && <Notice className="mt-4">Yaluwo is checking this vehicle (within 24 hours).</Notice>}
     </li>
   )

@@ -29,7 +29,7 @@ export default function PassPage() {
     }).catch((e) => setState(e.status === 404 ? 'none' : 'offline'))
   }, [code, ready, user])
   useEffect(() => { QRCode.toDataURL(`${window.location.origin}/trips/${code}${pass?.passCode ? `?in=${pass.passCode}` : ''}`, { margin: 1, width: 480 }).then(setQr) }, [code, pass?.passCode])
-  const days = useMemo(() => (pass ? buildDays({ stops: pass.stops, legs: pass.legs, plan: pass.dayPlan }) : []), [pass])
+  const days = useMemo(() => (pass ? buildDays({ stops: pass.stops, legs: pass.legs, plan: pass.dayPlan, startTime: pass.startTime }) : []), [pass])
   if (state === 'none' && !pass) return <NotFound />
   if (!pass) return state === 'offline' ? <div className="mx-auto max-w-xl px-5 pb-20 pt-32"><h1 className="text-3xl">This pass is not on this phone yet</h1><p className="mt-3 text-muted">Open it once while you have signal. After that it works offline.</p></div> : <PageLoader />
   return (
@@ -40,6 +40,7 @@ export default function PassPage() {
           <h1 className="text-[clamp(1.6rem,5vw,2.4rem)]">{pass.title}</h1>
           <p className="mt-3 font-semibold">{dateRange(pass.startDate, pass.stops)}</p>
           <p>{pass.who}</p>
+          {pass.meetPlace && <p className="mt-3 text-lg font-bold">{pass.pickup ? <>{pass.pickup.at}, <span translate="no">{pass.pickup.name}</span></> : <>{pass.startTime}, <span translate="no">{pass.meetPlace}</span></>}</p>}
           <p className="mt-3 font-mono">{pass.code}</p>
         </div>
         {qr && !pass.passCode && <img src={qr} alt="Code that opens this trip" className="h-28 w-28 shrink-0 rounded-2xl bg-white sm:h-36 sm:w-36" />}

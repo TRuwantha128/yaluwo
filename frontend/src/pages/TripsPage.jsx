@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router-dom'
 import { Link } from 'react-router-dom'
-import { CalendarDays, Plus, Search, ShieldCheck, X } from 'lucide-react'
+import { Accessibility, ArrowRight, CalendarDays, CarFront, Plus, Search, ShieldCheck, X } from 'lucide-react'
 import { useAuth } from '../auth/AuthProvider'
 import { btn } from '../components/ui'
 import TripCard from '../components/TripCard'
@@ -9,6 +9,8 @@ import PageHero from '../components/PageHero'
 import { useTrips } from '../hooks/useTrips'
 import { useConfig } from '../config/useConfig'
 import { NEXT_MONTHS } from '../lib/format'
+import TripAlerts from '../components/TripAlerts'
+import { TRIP_ACCESS } from '../lib/access'
 
 const SORTS = {
   match: (a, b) => (b.match ?? -1) - (a.match ?? -1),
@@ -42,6 +44,7 @@ export default function TripsPage() {
   const month = params.get('month') ?? ''
   const tag = params.get('tag') ?? ''
   const women = params.get('women') === '1'
+  const access = params.get('access') ?? ''
   const sort = params.get('sort') ?? 'soonest'
 
   const set = (key, value) => {
@@ -56,9 +59,10 @@ export default function TripsPage() {
     .filter((t) => !month || t.startDate?.startsWith(month))
     .filter((t) => !tag || t.tags.includes(tag))
     .filter((t) => !women || t.womenOnly)
+    .filter((t) => !access || t.access?.includes(access))
     .sort(SORTS[sort])
 
-  const filtered = place || month || tag || women
+  const filtered = place || month || tag || women || access
 
   return (
     <div className="pb-20">
@@ -94,10 +98,16 @@ export default function TripsPage() {
       </PageHero>
 
       <div className="wrap">
-      <div className="scrollbar-none mt-6 flex gap-2 overflow-x-auto pb-1">
+      <Link to="/vans" className="mt-6 flex items-center gap-3 rounded-3xl bg-accent-soft px-5 py-4 hover:underline"><CarFront className="h-6 w-6 shrink-0 text-accent" /><span className="flex-1"><b>Empty vans going home</b> <span className="text-muted">The whole van for less, when a driver goes back alone.</span></span><ArrowRight className="h-5 w-5 shrink-0" /></Link>
+      <div className="scrollbar-none mt-4 flex gap-2 overflow-x-auto pb-1">
         <button onClick={() => set('women', women ? '' : '1')} className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition ${women ? 'bg-ink text-bg' : 'bg-surface ring-1 ring-inset ring-line hover:bg-surface-2'}`}>
           <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4" /> <span>Women only</span></span>
         </button>
+        {TRIP_ACCESS.map(([k, label]) => (
+          <button key={k} aria-pressed={access === k} onClick={() => set('access', access === k ? '' : k)} className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition ${access === k ? 'bg-ink text-bg' : 'bg-surface ring-1 ring-inset ring-line hover:bg-surface-2'}`}>
+            <span className="inline-flex items-center gap-1.5"><Accessibility className="h-4 w-4" /> <span>{label}</span></span>
+          </button>
+        ))}
         {TAGS.map((t) => (
           <button key={t} onClick={() => set('tag', tag === t ? '' : t)} className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition ${tag === t ? 'bg-ink text-bg' : 'bg-surface ring-1 ring-inset ring-line hover:bg-surface-2'}`}>
             {t}
@@ -115,6 +125,8 @@ export default function TripsPage() {
           )}
         </WomenNote>
       )}
+
+      <TripAlerts place={place} month={month} tag={tag} women={women} access={access} />
 
       <h2 className="sr-only">Trips</h2>
       <p className="mt-8 text-sm font-semibold text-muted">

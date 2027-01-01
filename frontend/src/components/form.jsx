@@ -1,3 +1,4 @@
+import { trServer } from '../i18n/runtime.js'
 import { useEffect, useState } from 'react'
 import { AlertCircle, CheckCircle2, Loader2, Upload, X } from 'lucide-react'
 
@@ -55,7 +56,7 @@ export function useAction() {
     try {
       return await fn()
     } catch (e) {
-      setError(e.message)
+      setError(trServer(e.message))
       setFields(e.fields ?? {})
       return undefined
     } finally {

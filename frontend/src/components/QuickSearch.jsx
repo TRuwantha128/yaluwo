@@ -10,6 +10,7 @@ export const openSearch = () => window.dispatchEvent(new Event('yaluwo:search'))
 
 const PAGES = [
   ['Find trips', '/trips', 'join group open'], ['Create a trip', '/trips/new', 'plan new start organise'], ['Plan a route on the map', '/#plan', 'draw road'], ['All destinations', '/places', 'places map districts'],
+  ['Empty vans going home', '/vans', 'empty van deal cheap return driver discount'], ['My trip alerts', '/trips#alerts', 'alert notify new trips message'],
   ['Poya days and festivals', '/calendar', 'poya holiday calendar festival perahera vesak long weekend'], ['Roads today', '/roads', 'road flood landslide closed traffic rain'], ['What sharing saves', '/impact', 'impact co2 green environment'],
   ['Stays and food', '/stays', 'hotel room restaurant eat'], ['Find a guide', '/guides', 'guide licensed sltda tour'], ['Plan for a budget', '/budget', 'budget money cheap price'], ['The hill train', '/train', 'train railway ella kandy nanu oya timetable nine arch'], ['Food and temples', '/taste', 'food eat dish spicy temple dress clothes manners'], ['Phrases with sound', '/phrases', 'sinhala tamil language speak words translate'], ['Activities', '/experiences', 'tour safari surf'], ['Help', '/help', 'support refund problem contact'],
 ]

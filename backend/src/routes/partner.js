@@ -12,7 +12,8 @@ import { adminIds, notify, pingAdmins } from '../services/notify.js'
 import { haversineKm, priceBand, round2, suggestedTransportPrice } from '../services/pricing.js'
 import { returnKm } from '../services/routes.js'
 import { activeMembers, history, tripDays, tripNights } from '../services/trips.js'
-import { fmt, partnerCancelsBooking } from '../services/money.js'
+import { dropDealOf, fmt, partnerCancelsBooking } from '../services/money.js'
+import { dropOpenDeals, jobGone, promised } from '../services/deals.js'
 import { sendEmail } from '../services/messages.js'
 
 const r = Router()
@@ -39,6 +40,7 @@ async function shapeVehicle(v) {
     base: { name: v.base_name, lat: v.base_lat, lng: v.base_lng }, districts: v.districts ? (typeof v.districts === 'string' ? JSON.parse(v.districts) : v.districts) : [],
     insuranceExpires: v.insurance_expires, licenceExpires: v.licence_expires, emissionExpires: v.emission_expires,
     status: v.status, rejectReason: v.reject_reason, rating: v.avg_rating, reviews: v.review_count,
+    access: typeof v.access === 'string' ? JSON.parse(v.access) : v.access ?? [],
     photos: photos.map((p) => ({ id: p.id, angle: p.angle, url: signedUrl(p.file_key, 3600), verified: Boolean(p.verified) })),
     documents: docs ? { status: docs.status, reason: docs.reason } : null,
   }
@@ -265,6 +267,8 @@ r.post('/bookings/:id/accept', requireActive, async (req, res) => {
     const clash = b.vehicle_id && await trx('bookings as x').join('trips as t', 't.id', 'x.trip_id').where('x.vehicle_id', b.vehicle_id).where('x.status', 'ACCEPTED').whereNot('x.id', b.id)
       .where('t.start_date', '<=', trip.end_date).where('t.end_date', '>=', trip.start_date).first()
     if (clash) throw conflict('This vehicle is already booked on these dates.')
+    if (b.vehicle_id && await promised(b.vehicle_id, trip, trx)) throw conflict('A group took your empty van on one of these days.')
+    if (b.vehicle_id) await dropOpenDeals(b.vehicle_id, trip, b.id, trx)
     await trx('bookings').where({ id: b.id }).update({ status: 'ACCEPTED', accepted_at: now() })
     await history(trip.id, req.user.id, 'BOOKING_ACCEPTED', `${req.user.full_name.split(' ')[0]} accepted the booking request`, null, trx)
     await notify(trip.organiser_id, { type: 'BOOKING_ACCEPTED', title: `${b.kind === 'TRANSPORT' ? 'Transport' : 'Booking'} accepted for ${trip.title}`, body: 'When every partner has answered, ask the group to pay.', link: `/trips/${trip.code}#booking`, email: true }, trx)
@@ -294,6 +298,8 @@ r.post('/bookings/:id/cancel', async (req, res) => {
     if (['ONGOING', 'COMPLETED', 'CLOSED'].includes(trip.status)) throw conflict('The trip has started. Contact support.')
     if (trip.status === 'BOOKING') {
       await trx('bookings').where({ id: b.id }).update({ status: 'CANCELLED_BY_PARTNER', cancelled_at: now(), cancel_reason: reason })
+      await jobGone([b.id], trx)
+      await dropDealOf(b, trip, trx)
       await notify(trip.organiser_id, { type: 'PARTNER_CANCELLED', title: 'A partner withdrew', body: reason, link: `/trips/${trip.code}#booking`, email: true }, trx)
       return
     }

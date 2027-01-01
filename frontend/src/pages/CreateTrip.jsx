@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { AlertTriangle, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Car, Check, Clock, ImagePlus, Loader2, Moon, Route, Sparkles, Trash2, X } from 'lucide-react'
+import { TRIP_ACCESS } from '../lib/access'
 import { dayAfter } from '../lib/rain'
 import HolidayNote from '../components/HolidayNote'
 import TalkPlan from '../components/TalkPlan'
@@ -161,7 +162,7 @@ export default function CreateTrip() {
     return p ? [{ name: p.name, lat: p.lat, lng: p.lng, placeId: null, placeRef: p.id, kind: p.kind, nights: 0 }] : []
   })
   const [route, setRoute] = useState(null)
-  const [form, setForm] = useState({ title: '', startDate: '', seats: 4, genderRule: 'MIXED', flexible: false, childrenWelcome: false, tags: [], vehiclePref: '', description: '' })
+  const [form, setForm] = useState({ title: '', startDate: '', seats: 4, genderRule: 'MIXED', flexible: false, childrenWelcome: false, tags: [], access: [], vehiclePref: '', description: '' })
   // "Create a women-only trip" on the trips page
   useEffect(() => {
     if (params.get('women') === '1' && user?.gender === 'FEMALE') setForm((f) => ({ ...f, genderRule: 'WOMEN' }))
@@ -183,7 +184,7 @@ export default function CreateTrip() {
     if (!code) return
     get(`/trips/${code}`).then(({ trip }) => {
       setStops(trip.stops.map((s) => ({ ...s, placeId: s.placeId ?? null })))
-      setForm({ title: trip.title, startDate: trip.startDate ?? '', seats: trip.seats, genderRule: trip.genderRule, flexible: trip.flexible, childrenWelcome: trip.childrenWelcome, tags: trip.tags, vehiclePref: trip.vehicle ?? '', description: trip.description ?? '' })
+      setForm({ title: trip.title, startDate: trip.startDate ?? '', seats: trip.seats, genderRule: trip.genderRule, flexible: trip.flexible, childrenWelcome: trip.childrenWelcome, tags: trip.tags, access: trip.access ?? [], vehiclePref: trip.vehicle ?? '', description: trip.description ?? '' })
       setLoaded(true)
     })
   }, [code])
@@ -351,6 +352,11 @@ export default function CreateTrip() {
                 ))}
               </div>
             </div>
+            <fieldset className="sm:col-span-2">
+              <legend className="text-sm font-semibold">Made for everyone</legend>
+              <p className="text-sm text-muted">Choose only what you can really promise. People plan with it.</p>
+              <div className="mt-2 flex flex-wrap gap-2">{TRIP_ACCESS.map(([k, label]) => { const on = form.access.includes(k); return <button key={k} type="button" aria-pressed={on} onClick={() => setForm((f) => ({ ...f, access: on ? f.access.filter((x) => x !== k) : [...f.access, k] }))} className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${on ? 'bg-brand text-on-brand' : 'bg-surface ring-1 ring-line hover:ring-brand'}`}>{label}</button> })}</div>
+            </fieldset>
             <Field label="About this trip" hint="no phone numbers or links" className="sm:col-span-2" error={a.fields.description}>
               <textarea value={form.description} onChange={set('description')} rows={4} maxLength={1000} className={`${input} h-auto py-3`} placeholder="What's the plan? What kind of people are you looking for?" />
             </Field>

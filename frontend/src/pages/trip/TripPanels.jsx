@@ -6,6 +6,7 @@ import { useConfig, settingOf } from '../../config/useConfig'
 import { Countdown, Field, Notice, StatusBadge, input, useAction } from '../../components/form'
 import { Avatar, btn } from '../../components/ui'
 import { rs } from '../../lib/format'
+import { VAN_ACCESS, accessName } from '../../lib/access'
 
 const Section = ({ id, title, text, children, action }) => (
   <section id={id} className="scroll-mt-28 rounded-3xl bg-surface p-6 ring-1 ring-line">
@@ -186,6 +187,7 @@ export function BookingPanel({ trip, reload }) {
                           </div>
                           <p className="text-right text-lg font-bold">{rs(v.price)}<span className="block text-xs font-normal text-muted">{rs(Math.ceil(v.price / trip.members.length))} each</span></p>
                         </div>
+                        {(v.deal || v.access?.length > 0) && <ul className="mt-2 flex flex-wrap gap-1.5 text-xs font-semibold">{v.deal && <li className="rounded-full bg-accent-soft px-2.5 py-1">Empty van deal</li>}{v.access.map((k) => <li key={k} className="rounded-full bg-surface px-2.5 py-1">{accessName(VAN_ACCESS, k)}</li>)}</ul>}
                         <div className="mt-3 flex items-center justify-between gap-2">
                           <Link to={`/drivers/${v.driver.id}`} className="text-sm"><PersonChip p={{ firstName: v.driver.firstName, rating: v.driver.rating, reviews: v.driver.reviews, photo: v.driver.photo, verified: true }} /></Link>
                           <button disabled={asked || a.busy} onClick={() => act(() => post(`/trips/${trip.code}/bookings`, { vehicleId: v.vehicleId }))} className={`${btn.primary} !py-2 text-sm`}>{asked ? 'Requested' : 'Request'}</button>

@@ -1,8 +1,8 @@
-import { tr } from '../../i18n/runtime.js'
+import { tr, trServer } from '../../i18n/runtime.js'
 import { formatDate } from '../../i18n/dates.js'
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { CalendarDays, Car, Check, Clock, Flag, Lock, MapPinned, MessageCircle, Pencil, Route } from 'lucide-react'
+import { Accessibility, CalendarDays, Car, Check, Clock, Flag, Lock, MapPinned, MessageCircle, Pencil, Route } from 'lucide-react'
 import { get, post } from '../../api/client'
 import { useAuth } from '../../auth/AuthProvider'
 import { useTrip } from '../../hooks/useTrips'
@@ -20,6 +20,9 @@ import ShareCard from './ShareCard'
 import { TrainHint } from '../../components/TrainInfo'
 import HolidayNote from '../../components/HolidayNote'
 import RoadPanel from './RoadPanel'
+import MeetingPanel from './MeetingPanel'
+import PriceMeter from '../../components/PriceMeter'
+import { TRIP_ACCESS, accessName } from '../../lib/access'
 import CheckInPanel from './CheckInPanel'
 import SafetyPanel from './SafetyPanel'
 import LivePanel from './LivePanel'
@@ -164,10 +167,11 @@ export default function TripPage() {
             {trip.flexible && <span className="rounded-full bg-surface px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ring-line">Flexible route</span>}
             <span className="rounded-full bg-surface px-2.5 py-1 font-mono text-xs ring-1 ring-inset ring-line">{trip.code}</span>
           </div>
+          {trip.access?.length > 0 && <ul className="mt-3 flex flex-wrap gap-2">{trip.access.map((k) => <li key={k} className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1 text-sm font-semibold ring-1 ring-inset ring-line"><Accessibility className="h-4 w-4 text-brand" /> <span>{accessName(TRIP_ACCESS, k)}</span></li>)}</ul>}
           <h1 className="mt-3 text-4xl font-bold tracking-[-0.03em] md:text-5xl">{trip.title}</h1>
           <p className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-muted">
             <span className="flex items-center gap-1.5"><CalendarDays className="h-4 w-4" /> {dateRange(trip.startDate, trip.stops)}</span>
-            <span className="flex items-center gap-1.5"><Clock className="h-4 w-4" /> {tripDays(trip.stops)} days</span>
+            <span className="flex items-center gap-1.5"><Clock className="h-4 w-4" /> {trip.startTime ? <span>{`Starts at ${trip.startTime}`}</span> : <span>{tripDays(trip.stops) === 1 ? '1 day' : `${tripDays(trip.stops)} days`}</span>}</span>
             {trip.km && <span className="flex items-center gap-1.5"><Route className="h-4 w-4" /> {trip.km} km{trip.routeSource === 'ESTIMATE' ? ' (est.)' : ''}</span>}
             {trip.vehicle && <span className="flex items-center gap-1.5"><Car className="h-4 w-4" /> {vehicleName(config, trip.vehicle)}</span>}
           </p>
@@ -185,6 +189,7 @@ export default function TripPage() {
             {role === 'ORGANISER' && <OrganiserBar trip={trip} reload={reload} />}
             {role === 'ORGANISER' && <RequestsPanel trip={trip} reload={reload} />}
             <JoinPanel trip={trip} user={user} reload={reload} />
+            {(inside || role === 'PARTNER') && role !== 'ADMIN' && <MeetingPanel key={`${trip.startTime}${trip.meetPlace}`} trip={trip} reload={reload} />}
             {inside && trip.myMoney && ['PAYMENT_DUE', 'CONFIRMED', 'ONGOING'].includes(trip.status) && <PayPanel trip={trip} />}
             {inside && ['BOOKING', 'PAYMENT_DUE', 'CONFIRMED', 'ONGOING', 'COMPLETED'].includes(trip.status) && <BookingPanel trip={trip} reload={reload} />}
             {inside && ['BOOKING', 'PAYMENT_DUE', 'CONFIRMED', 'ONGOING', 'COMPLETED'].includes(trip.status) && <ServicesPanel trip={trip} reload={reload} />}
@@ -227,7 +232,9 @@ export default function TripPage() {
 
           <aside className="min-w-0 space-y-6 lg:sticky lg:top-24 lg:self-start">
             <div className="rounded-3xl bg-surface p-6 ring-1 ring-line">
-              {trip.price && <p className="text-sm text-muted">Estimated per person<span className="block text-3xl font-bold tracking-tight text-ink">{rs(Math.round(trip.price))}</span><span className="text-xs">transport share and booking fee; stays and food extra</span></p>}
+              {trip.price && <p className="text-sm text-muted"><span>{trip.status === 'OPEN' ? 'Each person, when every seat is taken' : 'Estimated per person'}</span><span className="block text-3xl font-bold tracking-tight text-ink">{rs(Math.round(trip.price))}</span><span className="text-xs">transport share and booking fee; stays and food extra</span></p>}
+              {trip.deal && <p className="mt-3 rounded-2xl bg-accent-soft px-4 py-3"><b>{`Empty van: ${trip.deal.saves}% less`}</b><span className="block text-sm">{`The whole van costs ${rs(trip.deal.price)}, not ${rs(trip.deal.normal)}. The driver goes home this way.`}</span></p>}
+              <PriceMeter trip={trip} inside={inside && role !== 'ADMIN'} />
               <div className="mt-5 border-t border-line pt-5"><PersonChip p={trip.organiser} sub={`Organiser${trip.organiser.tripsCompleted ? ` · ${trip.organiser.tripsCompleted} trips` : ''}`} /></div>
               {role !== 'ORGANISER' && <MatchBox trip={trip} user={user} />}
               <GreenLine trip={trip} />
@@ -247,7 +254,7 @@ export default function TripPage() {
             )}
             {inside && trip.history?.length > 0 && (
               <Section title="Trip history">
-                <ol className="space-y-2 text-sm">{trip.history.slice(0, 12).map((h, i) => <li key={i} className="flex justify-between gap-3"><span>{h.text}</span><span className="shrink-0 text-xs text-muted">{formatDate(new Date(h.at), { day: 'numeric', month: 'short' })}</span></li>)}</ol>
+                <ol className="space-y-2 text-sm">{trip.history.slice(0, 12).map((h, i) => <li key={i} className="flex justify-between gap-3"><span>{trServer(h.text)}</span><span className="shrink-0 text-xs text-muted">{formatDate(new Date(h.at), { day: 'numeric', month: 'short' })}</span></li>)}</ol>
               </Section>
             )}
           </aside>

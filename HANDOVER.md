@@ -86,6 +86,18 @@ Switches in *Admin, Settings*: `accounts.auto_approve_match` (0 = staff decide e
 - **Food and temples** (`/taste`): `frontend/src/data/taste.js`.
 - The hourly wake-up is off: the host refuses it. Reminders and deadlines run only while the server is awake.
 
+## Empty vans, price meter, trip alerts, meeting point, access (January 2027)
+
+These are real features for real accounts. The whole way (deal, group, booking, payment, confirmed trip, payout) is tested in `backend/test/deals.test.js`.
+
+- **Empty vans:** `/vans` for travellers, `/partner/empty` for drivers. When an accepted job ends 25 km or more from the vehicle's base, the system offers to sell the way home. The price must be 85% of the normal one-way price or less. Taking a deal makes an ordinary trip with the driver's price already waiting, so joining, paying, refunds and payouts are the usual ones. If the group cancels, the deal is for sale again. If the driver withdraws before he is booked, the trip stays open at the normal price.
+- **To decide:** the first group's price still holds the "empty return" part of the rate card, also when the driver sells that road. To change it, lower "Empty return" under Settings and rates.
+- **Price meter:** on every open trip. The transport price is for the whole vehicle, so it shows what each person pays now, with one more, and when full.
+- **Trip alerts:** on `/trips`. At most 5 for each person. A message comes once, when a trip opens or an empty van is added. Email only if the person ticks it.
+- **Meeting point and pickups:** the organiser sets time and place. Only the group and the booked driver see the place. A member can ask to get in on the first road of the trip, at most 12 km extra. The organiser says yes or no, and the driver hears it.
+- **Access:** organisers and drivers say what they offer. Yaluwo does not check it, and no health details of a person are stored.
+- New table file: `014_deals_alerts_pickups.js`. The server runs it when it starts.
+
 ## Staff demo, Poya calendar, road reports, driver on the map, chat translation, impact (January 2027)
 
 - **Staff demo:** `/demo/team`. The admin area with invented people, drawn sample cards and made-up money. Nothing reaches the server (`frontend/src/demo/team.js`). `admin.json` holds the default settings, rates and legal pages.

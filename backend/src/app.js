@@ -17,6 +17,9 @@ import supportRoutes from './routes/support.js'
 import groupRoutes from './routes/group.js'
 import liveRoutes from './routes/live.js'
 import roadRoutes from './routes/road.js'
+import alertRoutes from './routes/alerts.js'
+import { driverDeals, publicDeals } from './routes/deals.js'
+import pickupRoutes, { vanAccess } from './routes/pickups.js'
 import safetyRoutes from './routes/safety.js'
 import storyRoutes from './routes/story.js'
 import friendRoutes from './routes/friends.js'
@@ -47,6 +50,7 @@ export function createApp() {
   api.use('/staff-join', limiter(20), staffJoin)
   api.use('/owner-setup', limiter(10, 60), ownerSetup)
   api.use('/', friendRoutes)
+  api.use('/', alertRoutes) // /me/alerts
   api.use('/me', meRoutes)
   api.use('/', paymentRoutes) // includes the PayHere webhook (no login)
   api.use('/', tripRoutes)
@@ -54,6 +58,8 @@ export function createApp() {
   api.use('/', liveRoutes)
   api.use('/', safetyRoutes)
   api.use('/', roadRoutes)
+  api.use('/', publicDeals)
+  api.use('/', pickupRoutes)
   api.use('/', togetherRoutes)
   api.use('/', publicGuides)
   api.use('/', trustRoutes)
@@ -61,6 +67,8 @@ export function createApp() {
   api.use('/', supportRoutes)
   api.use('/', chatRoutes)
   api.use('/partner/guide', guideDesk)
+  api.use('/partner', driverDeals)
+  api.use('/partner', vanAccess)
   api.use('/partner', listingRoutes)
   api.use('/partner', partnerRoutes)
   api.use('/admin', requireAuth, adminCore)

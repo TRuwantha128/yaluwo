@@ -11,7 +11,7 @@ export const readPass = (code) => all()[code?.toUpperCase()]
 export const savedPasses = () => Object.values(all())
 export function savePass(trip, userName) {
   const pass = {
-    code: trip.code, title: trip.title, status: trip.status, startDate: trip.startDate, stops: trip.stops.map(({ name, lat, lng, nights, placeRef }) => ({ name, lat, lng, nights, placeRef })), legs: trip.legs, dayPlan: trip.dayPlan, who: userName, passCode: trip.passCode,
+    code: trip.code, title: trip.title, status: trip.status, startDate: trip.startDate, stops: trip.stops.map(({ name, lat, lng, nights, placeRef }) => ({ name, lat, lng, nights, placeRef })), legs: trip.legs, dayPlan: trip.dayPlan, startTime: trip.startTime, meetPlace: trip.meetPlace, pickup: trip.pickups?.find((p) => p.mine && p.status === 'YES') ?? null, who: userName, passCode: trip.passCode,
     people: trip.members.map((m) => m.name), savedAt: new Date().toISOString(),
     bookings: (trip.bookings ?? []).filter((b) => b.status === 'ACCEPTED').map((b) => ({ code: b.code, name: b.listing?.name ?? b.vehicle?.name, detail: b.vehicle?.plate ?? b.listing?.place, person: b.partner.firstName, phone: b.partner.phone })),
   }

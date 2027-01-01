@@ -5,6 +5,7 @@ import { Logo } from './ui'
 const COLUMNS = {
   Travel: [
     ['Find trips', '/trips'],
+    ['Empty vans going home', '/vans'],
     ['Create a trip', '/trips/new'],
     ['Destinations', '/places'],
     ['Plan a route', '/#plan'],
