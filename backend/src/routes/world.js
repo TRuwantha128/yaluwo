@@ -31,7 +31,7 @@ r.get('/world/places/:cc', limiter(120), async (req, res) => {
   const cc = String(req.params.cc).toUpperCase()
   if (cc !== 'LK' && !COUNTRIES.has(cc)) throw notFound('This country')
   const places = await placesOf(cc)
-  if (places) res.set('Cache-Control', 'public, max-age=86400')
+  if (places) res.set('Cache-Control', 'public, max-age=3600')
   res.json({ places })
 })
 export default r

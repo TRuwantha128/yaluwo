@@ -21,6 +21,7 @@ import { loadHelp } from '../services/help.js'
 import { repeatJob } from '../services/repeats.js'
 import { deleteOldIdPhotos } from '../services/privacy.js'
 import { safetyJob } from '../services/safety.js'
+import { fillPlaces } from '../services/worldplaces.js'
 import { missingTonight } from '../routes/group.js'
 import { continueWithFewer } from '../routes/trips.js'
 
@@ -289,6 +290,7 @@ export function startScheduler(everyMs = 60 * 1000) {
   if (timer) return
   timer = setInterval(async () => {
     if (running) return
+    fillPlaces().catch((e) => console.warn('World places:', e.message)) // slow: the jobs do not wait for it
     running = true
     try {
       await runJobs()
