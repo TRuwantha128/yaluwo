@@ -54,7 +54,7 @@ Switches in *Admin, Settings*: `accounts.auto_approve_match` (0 = staff decide e
 | 16 During the trip | Check-in, SOS, offline trip pass, family link and Arrived safely (11 pm check tells the organiser) done. **Not built:** live location on the family link, telling the emergency contact, shared wallet. Shared expenses are a notebook: no money moves |
 | 17 Reviews and badges | Done, with badges for 5 and 10 trips and trusted organiser (3 finished trips, rating 4 or more). Public replies not built |
 | Planning (new) | Budget page (`/budget`), shorter order of stops, packing list from the route, who brings what, match with the whole group, CO₂ estimate, share picture and link preview for each trip |
-| Timed jobs | They run inside the server, so they stop when a free server sleeps. `.github/workflows/wake.yml` wakes it every hour. GitHub can start these late and switches them off after 60 days without a change to the code, so a server that never sleeps is the real answer before launch |
+| Timed jobs | They run inside the server, so they stop when a free server sleeps. `.github/workflows/wake.yml` can wake it by hand, but the host refuses automatic wake-ups, so a server that never sleeps is the real answer before launch |
 | 18 Advertising | Not built |
 | 19 Admin | Today inbox, reports, CSV downloads done. Away mode and daily email not built |
 | 20 Navigation | Done, with phone tabs and quick search (Ctrl K) |
