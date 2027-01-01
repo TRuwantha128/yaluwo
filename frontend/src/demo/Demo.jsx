@@ -71,7 +71,7 @@ export default function DemoBar() {
     }, 150)
   }
   return (
-    <aside aria-label="Demo" className={`fixed bottom-[5.25rem] left-4 z-[55] rounded-3xl bg-ink text-bg shadow-[0_16px_48px_-12px_rgba(11,43,54,0.5)] md:bottom-6 md:left-6 print:hidden ${open ? 'w-[min(20rem,calc(100vw-2rem))]' : ''} ${team ? '!bottom-4 lg:!bottom-6 lg:!left-auto lg:!right-6' : ''}`}>
+    <aside aria-label="Demo" className={`fixed bottom-[5.25rem] left-4 z-[55] rounded-3xl bg-ink text-bg shadow-[0_16px_48px_-12px_rgba(11,43,54,0.5)] md:bottom-6 md:left-6 print:hidden ${open ? 'w-[min(20rem,calc(100vw-2rem))]' : ''} ${team && pathname.startsWith('/admin') ? '!bottom-4 lg:!bottom-6 lg:!left-auto lg:!right-6' : ''}`}>
       <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center gap-3 rounded-3xl px-4 py-3 text-left">
         <FlaskConical className="h-5 w-5 shrink-0" />
         <span className="min-w-0 flex-1"><b className="block">{team && open ? 'Demo: the Yaluwo team' : 'Demo'}</b>{open && <span className="block text-sm">Sample people, no real money. Nothing is saved.</span>}</span>
