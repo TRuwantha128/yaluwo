@@ -28,7 +28,7 @@ export default function PassPage() {
       setState('fresh')
     }).catch((e) => setState(e.status === 404 ? 'none' : 'offline'))
   }, [code, ready, user])
-  useEffect(() => { QRCode.toDataURL(`${window.location.origin}/trips/${code}`, { margin: 1, width: 240 }).then(setQr) }, [code])
+  useEffect(() => { QRCode.toDataURL(`${window.location.origin}/trips/${code}${pass?.passCode ? `?in=${pass.passCode}` : ''}`, { margin: 1, width: 480 }).then(setQr) }, [code, pass?.passCode])
   const days = useMemo(() => (pass ? buildDays({ stops: pass.stops, legs: pass.legs, plan: pass.dayPlan }) : []), [pass])
   if (state === 'none' && !pass) return <NotFound />
   if (!pass) return state === 'offline' ? <div className="mx-auto max-w-xl px-5 pb-20 pt-32"><h1 className="text-3xl">This pass is not on this phone yet</h1><p className="mt-3 text-muted">Open it once while you have signal. After that it works offline.</p></div> : <PageLoader />
@@ -42,8 +42,14 @@ export default function PassPage() {
           <p>{pass.who}</p>
           <p className="mt-3 font-mono">{pass.code}</p>
         </div>
-        {qr && <img src={qr} alt="Code that opens this trip for check-in" className="h-28 w-28 shrink-0 rounded-2xl bg-white sm:h-36 sm:w-36" />}
+        {qr && !pass.passCode && <img src={qr} alt="Code that opens this trip" className="h-28 w-28 shrink-0 rounded-2xl bg-white sm:h-36 sm:w-36" />}
       </div>
+      {qr && pass.passCode && (
+        <figure className="print-keep mt-6 rounded-3xl bg-surface p-6 text-center ring-1 ring-line">
+          <img src={qr} alt="My check-in code" className="mx-auto h-60 w-60 rounded-2xl bg-white" />
+          <figcaption className="mt-4"><b className="block text-lg">Show this at the meeting point</b><span className="text-muted">The organiser scans it and you are checked in. It works without signal.</span></figcaption>
+        </figure>
+      )}
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         <a href="tel:119" className="flex items-center gap-3 rounded-2xl bg-danger px-4 py-3.5 font-bold text-white dark:text-black"><Phone className="h-5 w-5" /> Police 119</a>
         <a href="tel:1990" className="flex items-center gap-3 rounded-2xl bg-danger px-4 py-3.5 font-bold text-white dark:text-black"><Phone className="h-5 w-5" /> Ambulance 1990</a>

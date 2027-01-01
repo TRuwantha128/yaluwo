@@ -160,6 +160,11 @@ export default function CreateTrip() {
   })
   const [route, setRoute] = useState(null)
   const [form, setForm] = useState({ title: '', startDate: '', seats: 4, genderRule: 'MIXED', flexible: false, childrenWelcome: false, tags: [], vehiclePref: '', description: '' })
+  // "Create a women-only trip" on the trips page
+  useEffect(() => {
+    if (params.get('women') === '1' && user?.gender === 'FEMALE') setForm((f) => ({ ...f, genderRule: 'WOMEN' }))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const [cover, setCover] = useState(null)
   const [savedCode, setSavedCode] = useState(code ?? null)
   const [needs, setNeeds] = useState(null)
@@ -320,6 +325,7 @@ export default function CreateTrip() {
                 {user.gender === 'MALE' && <option value="MEN">Men only</option>}
               </select>
             </Field>
+            {form.genderRule === 'WOMEN' && <p className="rounded-2xl bg-brand-soft px-4 py-3 text-sm sm:order-last sm:col-span-2">Only women whose ID was checked can join. Other visitors do not see names or photos.</p>}
             <Field label="Vehicle you'd like">
               <select value={form.vehiclePref} onChange={set('vehiclePref')} className={input}>
                 <option value="">Cheapest that fits</option>

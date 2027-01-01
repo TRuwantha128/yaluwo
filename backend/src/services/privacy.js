@@ -21,7 +21,8 @@ export async function exportFor(userId) {
     roles: (await mine('user_roles')).map((r) => r.role),
     profile: pick(await mine('profiles'), ['bio', 'languages', 'avg_rating', 'review_count', 'trips_completed', 'badges'])[0] ?? null,
     travelStyle: pick(await mine('preferences'), ['budget', 'pace', 'food', 'smoking', 'drinking', 'wake_time'])[0] ?? null,
-    emergencyContacts: pick(await mine('emergency_contacts'), ['name', 'phone', 'relationship']),
+    emergencyContacts: pick(await mine('emergency_contacts'), ['name', 'phone', 'relationship', 'email']),
+    safetyChecks: pick(await mine('safety_checks'), ['due_at', 'note', 'contact_name', 'status', 'created_at']),
     idChecks: pick(await mine('verifications'), ['type', 'status', 'face_score', 'created_at', 'reviewed_at', 'expires_on', 'reason']),
     consents: pick(await mine('consents'), ['page', 'version', 'accepted_at', 'ip']),
     trips: await db('trip_members as m').join('trips as t', 't.id', 'm.trip_id').where('m.user_id', userId).select('t.code', 't.title', 't.start_date', 't.end_date', 'm.role', 'm.status', 'm.share_amount', 'm.fee_amount'),
@@ -49,6 +50,7 @@ async function checkNothingOpen(userId) {
   if (booking) throw conflict(`You still have a booking for "${booking.title}".`)
   const owed = await db('payouts').where({ partner_id: userId }).whereNotIn('status', ['PAID', 'CANCELLED']).first()
   if (owed) throw conflict('You still have a payout on the way. Close the account after it is paid.')
+  if (await db('safety_checks').where({ user_id: userId, status: 'ACTIVE' }).first()) throw conflict('Your safety check is still running. Tap "I am safe" on the trip page first.')
   const refund = await db('refunds').where({ user_id: userId, status: 'PENDING' }).first()
   if (refund) throw conflict('You still have a refund on the way. Close the account after it arrives.')
 }
@@ -73,7 +75,7 @@ export async function closeAccount(userId) {
       date_of_birth: null, status: 'BANNED', status_reason: 'CLOSED_BY_USER', id_verified_at: null, last_login_ip: null, updated_at: now(),
     })
     await trx('profiles').where({ user_id: userId }).update({ photo_key: null, bio: null, languages: null })
-    for (const t of ['preferences', 'emergency_contacts', 'backup_codes', 'password_history', 'security_tokens', 'notifications', 'trip_photos', 'trip_waitlist', 'push_devices', 'invite_codes', 'invites_used']) await trx(t).where({ user_id: userId }).del()
+    for (const t of ['preferences', 'emergency_contacts', 'backup_codes', 'password_history', 'security_tokens', 'notifications', 'trip_photos', 'trip_waitlist', 'push_devices', 'safety_checks', 'invite_codes', 'invites_used']) await trx(t).where({ user_id: userId }).del()
     await trx('vehicles').where({ owner_id: userId }).update({ status: 'SUSPENDED' })
     await trx('listings').where({ owner_id: userId }).update({ status: 'PAUSED' })
     await trx('verifications').where({ user_id: userId }).whereIn('status', ['PENDING', 'APPROVED']).update({ status: 'REPLACED' }) // the same person may come back later

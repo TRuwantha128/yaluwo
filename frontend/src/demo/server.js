@@ -54,9 +54,9 @@ const paid = (m, share, fee) => ({ name: m.firstName, due: share + fee, credit: 
 const hillPeople = [ASHA, NIMAL, KAVYA, ISHAN]
 const trips = {
   [LIVE_TRIP]: makeTrip({
-    code: LIVE_TRIP, title: 'Hill country by the blue train', status: 'ONGOING', start: -1, seats: 4, stops: [stop('colombo', 0), stop('kandy', 1), stop('nuwara', 1), stop('ella', 2)], members: hillPeople.map((p, i) => member(p, i ? 'MEMBER' : 'ORGANISER')),
+    code: LIVE_TRIP, title: 'Hill country by the blue train', status: 'ONGOING', start: -1, seats: 4, stops: [stop('colombo', 0), stop('kandy', 1), stop('nuwara', 1), stop('ella', 2)], members: hillPeople.map((p, i) => ({ ...member(p, i ? 'MEMBER' : 'ORGANISER'), checkedIn: i < 2 })),
     extra: {
-      description: 'Tea country, the Nine Arch Bridge and one slow train. We share a van and split the small things on the way.', vehicle: 'VAN', threadId: 501, checkedIn: true,
+      description: 'Tea country, the Nine Arch Bridge and one slow train. We share a van and split the small things on the way.', vehicle: 'VAN', threadId: 501, checkedIn: true, passCode: 'demo.101',
       bookings: [
         { id: 61, code: 'DEMO-B1', kind: 'TRANSPORT', status: 'ACCEPTED', amount: 64000, expiresAt: null, vehicle: van, listing: null, from: day(-1), to: day(3), partner: sunil, breakdown: {}, cancelReason: null, partnerNote: null },
       ],
@@ -80,6 +80,15 @@ const trips = {
     extra: { description: 'Crab curry, old temples and a slow ferry. Everyone is welcome.', match: 88, matchWhy: { good: ['food', 'pace'], talk: ['wake_time'] }, viewer: { role: 'VISITOR', memberStatus: null, requestExpiresAt: null, waitPlace: null } },
   }),
 }
+
+// A women-only trip that the visitor may look at
+trips['DEMO-WOMEN'] = makeTrip({
+  code: 'DEMO-WOMEN', title: 'Surf and yoga in Arugam Bay', status: 'OPEN', start: 48, seats: 6, organiser: KAVYA, stops: [stop('colombo', 0), stop('arugam', 4)], members: [member(KAVYA, 'ORGANISER'), member(THARUSHI)],
+  extra: { description: 'Beginners are welcome. Mornings in the water, slow evenings.', genderRule: 'WOMEN', womenOnly: true, match: 90, matchWhy: { good: ['pace', 'wake_time'], talk: ['budget'] }, viewer: { role: 'VISITOR', memberStatus: null, requestExpiresAt: null, waitPlace: null } },
+})
+let contact = { name: 'Malini Fernando', phone: null, relationship: 'Mother', email: 'm•••@example.lk', stopped: false }
+let check = null
+const LETTER = 'Asha Fernando is on a trip in Sri Lanka and promised to check in by 9:00 pm (Sri Lanka time). That has not happened.\n\nThis often means no signal or an empty battery. Please call Asha first.\n\nTrip: Hill country by the blue train\nVehicle: Toyota KDH, DEMO 1234, driver Sunil\n\nIf you cannot reach Asha and you are worried, call the police in Sri Lanka on 119, or an ambulance on 1990.'
 
 const polls = {
   [LIVE_TRIP]: [{ id: 71, question: 'What do we do on the first morning in Ella?', closesAt: at(20), open: true, votes: 3, myVote: null, options: [{ text: 'Little Adam\'s Peak at sunrise', votes: 2 }, { text: 'Sleep late, then the Nine Arch Bridge', votes: 1 }, { text: 'A cooking class', votes: 0 }] }],
@@ -203,6 +212,13 @@ function rowOf(t) {
   const waiting = t.requests.filter((x) => x.person.verified)[0]
   const step = waiting ? { text: `${waiting.person.firstName} wants to join ${t.title}`, link: `/trips/${t.code}#requests`, dueAt: waiting.expiresAt, urgent: true } : t.status === 'PAYMENT_DUE' && t.myMoney.balance > 0 ? { text: `Pay your share for ${t.title}`, link: `/trips/${t.code}#pay`, dueAt: t.paymentDueAt, urgent: true } : null
   return { code: t.code, title: t.title, status: t.status, startDate: t.startDate, endDate: t.endDate, seats: t.seats, members: t.members.length, role: t.viewer.role, memberStatus: t.viewer.memberStatus, route: t.stops.map((s) => s.name), cover: t.cover, next: step }
+}
+// A scanned code in the demo: the next person who is missing
+function tickOff(t, id) {
+  const m = id ? t.members.find((x) => String(x.memberId) === id) : t.members.find((x) => !x.checkedIn) ?? t.members[0]
+  const already = Boolean(m.checkedIn)
+  m.checkedIn = true
+  return { name: m.firstName, already, here: t.members.filter((x) => x.checkedIn).length, of: t.members.length }
 }
 const threadOf = (t) => ({ id: t.threadId, type: 'TRIP', title: t.title, subtitle: 'Group chat', link: `/trips/${t.code}`, tripCode: t.code, unread: 0, unmasked: ['CONFIRMED', 'ONGOING'].includes(t.status), last: chats[t.threadId]?.at(-1) ?? null })
 const REPLIES = ['Sounds good to me!', 'Yes, let us do that.', 'I am in. What time?', 'Nice. I will tell the others.']
@@ -338,6 +354,13 @@ const ROUTES = [
     return { ok: true }
   }],
   ['POST', '/trips/:c/checkin', (p) => { trip(code(p)).checkedIn = true; return { ok: true } }],
+  ['POST', '/trips/:c/checkin/scan', (p) => tickOff(trip(code(p)))],
+  ['POST', '/trips/:c/members/:m/checkin', (p) => tickOff(trip(code(p)), code(p, 4))],
+  ['GET', '/trips/:c/safety', (p) => ({ open: code(p) === LIVE_TRIP, ready: true, grace: 30, sample: LETTER, contact, check })],
+  ['POST', '/trips/:c/safety', (_p, b) => { check = { dueAt: at(b.minutes / 60), alertAt: at(b.minutes / 60 + 0.5), note: b.note || null, contact: contact.name, alerted: false }; return { ok: true } }],
+  ['POST', '/trips/:c/safety/extend', () => { const more = (t) => new Date(new Date(t).getTime() + 36e5).toISOString(); check = { ...check, dueAt: more(check.dueAt), alertAt: more(check.alertAt) }; return { ok: true } }],
+  ['POST', '/trips/:c/safety/safe', () => { check = null; return { ok: true } }],
+  ['PUT', '/me/emergency-contact', (_p, b) => { contact = { ...b, email: b.email.replace(/^(.).*(@.*)$/, '$1•••$2'), stopped: false }; return { ok: true } }],
   ['POST', '/trips/:c/arrived', (p) => { const t = trip(code(p)); t.arrivedTonight = true; log(t, 'Asha arrived safely'); return { arrived: true, night: day(0) } }],
   ['POST', '/trips/:c/sos', () => sorry('This is the demo: nobody was told. In real danger call Police 119 or ambulance 1990.')],
   ['POST', '/trips/:c/share', (p) => { trip(code(p)).familyLink = true; return { link: `${window.location.origin}/follow/demo` } }],

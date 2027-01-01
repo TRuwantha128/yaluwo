@@ -23,7 +23,7 @@ export default function Profile() {
   const [me, setMe] = useState(null)
   const [quiz, setQuiz] = useState({})
   const [about, setAbout] = useState({ bio: '', languages: [] })
-  const [contact, setContact] = useState({ name: '', phone: '', relationship: '' })
+  const [contact, setContact] = useState({ name: '', phone: '', relationship: '', email: '' })
   const [saved, setSaved] = useState('')
   const a = useAction()
 
@@ -105,6 +105,7 @@ export default function Profile() {
           <Field label="Name"><input value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} className={input} /></Field>
           <Field label="Phone"><input value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} className={input} /></Field>
           <Field label="Relationship"><input value={contact.relationship ?? ''} onChange={(e) => setContact({ ...contact, relationship: e.target.value })} className={input} /></Field>
+          <Field label="Email" hint="for the safety check" error={a.fields.email}><input type="email" value={contact.email ?? ''} onChange={(e) => setContact({ ...contact, email: e.target.value })} className={input} /></Field>
         </div>
         <button disabled={!contact.name || !contact.phone} onClick={() => a.run(async () => { await put('/me/emergency-contact', contact); flash('contact') })} className={`${btn.primary} mt-6`}>
           {saved === 'contact' && <Check className="h-4 w-4" />} Save contact

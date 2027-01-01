@@ -53,6 +53,8 @@ export const env = {
     from: process.env.MAIL_FROM ?? 'Yaluwo <no-reply@yaluwo.lk>',
   },
   // Email over HTTPS (works on hosts that block SMTP ports, like Render's free plan)
+  // Family alerts normally wait at Resend. true only on a server that never sleeps.
+  safetyOnServer: process.env.SAFETY_ON_SERVER === 'true',
   resendKey: process.env.RESEND_API_KEY ?? '',
   brevoKey: process.env.BREVO_API_KEY ?? '',
   smsProvider: (process.env.SMS_PROVIDER ?? 'dev').toLowerCase(), // dev | notifylk | textlk
