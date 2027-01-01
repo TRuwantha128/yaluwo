@@ -29,7 +29,7 @@ export function useTrip(code) {
     load()
   }, [load])
   useLive((type, data) => {
-    if (type === 'trip' && data.code === code) load()
+    if ((type === 'trip' && data.code === code) || (type === 'notification' && data.type === 'CHECKED_IN' && data.link === `/trips/${code}`)) load()
   })
   return { ...state, reload: load }
 }

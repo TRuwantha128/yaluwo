@@ -86,6 +86,13 @@ Switches in *Admin, Settings*: `accounts.auto_approve_match` (0 = staff decide e
 - **Food and temples** (`/taste`): `frontend/src/data/taste.js`.
 - The hourly wake-up is off: the host refuses it. Reminders and deadlines run only while the server is awake.
 
+## Check-in by QR code, safety check, women-only trips (January 2027)
+
+- **Check-in**: each member's trip pass shows a personal QR code (also without signal). On the start day the organiser scans it on the trip page, or ticks people off by hand, and sees who is missing. The codes are signed, so nobody can make one up.
+- **Safety check**: on trip days a member with a checked ID chooses a time. Without "I am safe" their family contact gets one email half an hour later. The email waits at Resend and goes out even while the free server sleeps. Stopping it again needs a Resend key with **Full access** (`RESEND_API_KEY`). With a "Sending access" key the panel says that it is switched off. The contact is told first and can refuse through a link. On a server that never sleeps, `SAFETY_ON_SERVER=true` lets the server send it instead. It is a reminder, not a rescue service, and the pages and the email say so.
+- **Women-only trips**: names and photos in these trips are visible only to the group, staff, a booked partner and women with a checked ID. Only people whose ID shows they are women can be accepted (this rule existed already).
+- Database: migration 012 only adds tables and columns. New library on the website: `jsqr` (run `npm install` in `frontend`).
+
 ## Demo mode, live map, planning by talking (January 2027)
 
 - **Demo**: `/demo` (also a button on the home page). Sample people and a whole trip, no account. The answers come from `frontend/src/demo/server.js` in the visitor's own tab, so the demo works even while the free server is asleep. Nothing is saved; only the road line and public pages (help, guides) may ask the server. To change the story, edit that file.

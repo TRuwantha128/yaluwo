@@ -18,7 +18,10 @@ import { PollsPanel, TakeAlongPanel } from './GroupPanels'
 import { ExpensesPanel, GreenLine, GuidePanel, MatchBox, PackingPanel } from './TogetherPanels'
 import ShareCard from './ShareCard'
 import { TrainHint } from '../../components/TrainInfo'
+import CheckInPanel from './CheckInPanel'
+import SafetyPanel from './SafetyPanel'
 import LivePanel from './LivePanel'
+import { WomenNote } from '../TripsPage'
 import RainPanel from './RainPanel'
 import StoryPanel from './StoryPanel'
 import ServicesPanel from './ServicesPanel'
@@ -169,6 +172,7 @@ export default function TripPage() {
           <div className="mt-5"><StatusTrack status={trip.status} /></div>
         </div>
 
+        {trip.womenOnly && !inside && <WomenNote hidden={trip.namesHidden} className="mt-6" />}
         {params.get('published') && <Notice tone="success" className="mt-6">Your trip is live on the Trip Board. Share it with friends!</Notice>}
         {params.get('review') && <Notice className="mt-6">Thanks! Yaluwo checks your first trip within 24 hours. You'll get an email.</Notice>}
         {trip.status === 'CANCELLED' && <Notice tone="danger" className="mt-6">This trip was cancelled{trip.cancelReason ? `: ${trip.cancelReason}` : '.'} Anything paid is refunded.</Notice>}
@@ -185,6 +189,8 @@ export default function TripPage() {
             {inside && role !== 'ADMIN' && <GuidePanel trip={trip} reload={reload} />}
             {role === 'ORGANISER' && <PaymentStatusPanel trip={trip} reload={reload} />}
             {(inside || role === 'PARTNER') && role !== 'ADMIN' && <DuringTripPanel trip={trip} reload={reload} />}
+            {role === 'ORGANISER' && <CheckInPanel trip={trip} reload={reload} />}
+            {inside && role !== 'ADMIN' && <SafetyPanel trip={trip} user={user} />}
             {inside && role !== 'ADMIN' && <LivePanel trip={trip} />}
             {inside && <StoryPanel trip={trip} />}
             {inside && role !== 'ADMIN' && <RainPanel trip={trip} reload={reload} />}

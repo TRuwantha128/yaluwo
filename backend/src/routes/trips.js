@@ -4,6 +4,7 @@ import { db } from '../db/knex.js'
 import { parse, upload, limiter } from '../middleware/http.js'
 import { optionalAuth, requireActive, requireAuth, requireVerified } from '../middleware/auth.js'
 import { bad, conflict, forbidden, notFound } from '../lib/errors.js'
+import { hmac, safeEqual } from '../lib/crypto.js'
 import { maskContacts } from '../lib/mask.js'
 import { addDays, addHours, colomboDate, colomboMidnight, daysBetween, now } from '../lib/time.js'
 import { setting, settings, activeRateCard, vehicleRates } from '../services/settings.js'
@@ -161,11 +162,21 @@ async function personCard(userId) {
   }
 }
 
-async function tripCard(t, { myPrefs = null } = {}) {
+// Women-only trips: names and photos are for the group and for women whose ID was checked
+const maySeeWomen = (t, viewer) => t.gender_rule !== 'WOMEN' || Boolean(viewer && (viewer.isAdmin || (viewer.gender === 'FEMALE' && viewer.gender_verified)))
+const unnamed = (p) => ({ ...p, id: null, firstName: 'Verified woman', photo: null, badges: [], ...('name' in p && { name: 'Verified woman' }) })
+function hideWomen(card) {
+  return { ...card, organiser: unnamed(card.organiser), members: card.members.map(unnamed), cover: null, namesHidden: true }
+}
+
+// The code in a member's trip pass. Made from the trip and the member, so the pass also works without signal.
+const passCode = (trip, memberId) => `${memberId}.${hmac(env.jwtSecret, `checkin:${trip.id}:${memberId}`).slice(0, 20)}`
+
+async function tripCard(t, { myPrefs = null, viewer = null } = {}) {
   const stops = await db('trip_stops').where({ trip_id: t.id }).orderBy('position')
   const members = await activeMembers(t.id)
   const match = await matchFor(myPrefs, t.organiser_id, members.map((m) => m.user_id))
-  return {
+  const card = {
     code: t.code,
     id: t.code,
     title: t.title,
@@ -191,6 +202,7 @@ async function tripCard(t, { myPrefs = null } = {}) {
     match: match?.score ?? null,
     matchWhy: match && { good: match.good, talk: match.talk },
   }
+  return maySeeWomen(t, viewer) ? card : hideWomen(card)
 }
 const parseJson = (v, fallback) => (v == null ? fallback : typeof v === 'string' ? JSON.parse(v) : v)
 
@@ -214,7 +226,7 @@ r.get('/trips/:code', optionalAuth, async (req, res) => {
   if (trip.hidden && !inside) throw notFound('This trip')
 
   const myPrefs = req.user ? await db('preferences').where({ user_id: req.user.id }).first() : null
-  const card = await tripCard(trip, { myPrefs })
+  const card = await tripCard(trip, { myPrefs, viewer: inside || v.role === 'PARTNER' ? { isAdmin: true } : req.user })
   const legs = await db('trip_legs').where({ trip_id: trip.id }).orderBy('position')
   const out = {
     ...card,
@@ -234,11 +246,16 @@ r.get('/trips/:code', optionalAuth, async (req, res) => {
     out.threadId = thread?.id ?? null
     out.history = (await db('trip_history').where({ trip_id: trip.id }).orderBy('id', 'desc').limit(50)).map((h) => ({ event: h.event, text: h.text, at: h.created_at }))
     out.bookings = await bookingsFor(trip)
+    if (['CONFIRMED', 'ONGOING'].includes(trip.status)) {
+      const here = (await activeMembers(trip.id)).filter((m) => m.checked_in_at).map((m) => String(m.id))
+      out.members = out.members.map((m) => ({ ...m, checkedIn: here.includes(String(m.memberId)) }))
+    }
     if (v.member) {
       const bal = await memberBalance(v.member)
       out.myMoney = { share: v.member.share_amount, fee: v.member.fee_amount, ...bal }
       out.myPayments = (await db('payments').where({ member_id: v.member.id }).whereNot('status', 'CANCELLED').orderBy('id', 'desc')).map((p) => ({ id: p.id, orderId: p.order_id, amount: p.amount, channel: p.channel, status: p.status, reference: p.reference }))
       out.checkedIn = Boolean(v.member.checked_in_at)
+      if (['CONFIRMED', 'ONGOING'].includes(trip.status)) out.passCode = passCode(trip, v.member.id)
       out.arrivedTonight = Boolean(await db('safe_arrivals').where({ trip_id: trip.id, user_id: req.user.id, night: colomboDate() }).first())
       out.familyLink = Boolean(await db('trip_shares').where({ trip_id: trip.id, user_id: req.user.id }).whereNull('revoked_at').first())
     }
@@ -871,6 +888,37 @@ r.post('/trips/:code/checkin', requireAuth, async (req, res) => {
     return { checkedIn: true }
   })
   res.json(out)
+})
+
+// The organiser scans the pass of each person, or ticks them off when a phone is empty
+async function checkInFor(req, trx, memberId, how) {
+  const trip = await organiserOnly(req, { lock: true, trx })
+  if (!['CONFIRMED', 'ONGOING'].includes(trip.status) || colomboDate() < trip.start_date) throw conflict('Check-in opens on the start day.')
+  const m = await trx('trip_members as m').join('users as u', 'u.id', 'm.user_id').where({ 'm.id': memberId, 'm.trip_id': trip.id, 'm.status': 'APPROVED' }).first('m.id', 'm.user_id', 'm.checked_in_at', 'u.full_name')
+  if (!m) throw notFound('This person')
+  const name = m.full_name.split(' ')[0]
+  if (!m.checked_in_at) {
+    await trx('trip_members').where({ id: m.id }).update({ checked_in_at: now() })
+    await history(trip.id, req.user.id, 'CHECKIN', `${name} checked in (${how})`, null, trx)
+    if (String(m.user_id) !== String(req.user.id)) await notify(m.user_id, { type: 'CHECKED_IN', title: `You are checked in for ${trip.title}`, link: `/trips/${trip.code}` }, trx)
+    const { releaseFuelAdvances } = await import('../services/payouts.js')
+    await releaseFuelAdvances(trip, trx)
+  }
+  const all = await activeMembers(trip.id, trx)
+  return { name, already: Boolean(m.checked_in_at), here: all.filter((x) => x.checked_in_at).length, of: all.length }
+}
+r.post('/trips/:code/checkin/scan', requireAuth, requireActive, limiter(120), async (req, res) => {
+  const { code } = parse(z.object({ code: z.string().trim().max(60) }), req.body)
+  res.json(await db.transaction(async (trx) => {
+    const trip = await organiserOnly(req, { trx })
+    const id = /^\d{1,18}(?=\.)/.exec(code)?.[0]
+    if (!id || !safeEqual(code, passCode(trip, id))) throw bad('This is not a pass for this trip.')
+    return checkInFor(req, trx, id, 'pass scanned')
+  }))
+})
+r.post('/trips/:code/members/:memberId/checkin', requireAuth, requireActive, async (req, res) => {
+  const { memberId } = parse(z.object({ memberId: z.coerce.number().int().positive() }), { memberId: req.params.memberId })
+  res.json(await db.transaction((trx) => checkInFor(req, trx, memberId, 'ticked by the organiser')))
 })
 
 r.post('/trips/:code/sos', requireAuth, async (req, res) => {

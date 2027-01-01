@@ -58,7 +58,7 @@ r.get('/', async (req, res) => {
       badges: profile?.badges ? (typeof profile.badges === 'string' ? JSON.parse(profile.badges) : profile.badges) : [],
     },
     preferences: prefs ? Object.fromEntries(Object.keys(QUIZ).map((k) => [k, prefs[k]])) : null,
-    emergencyContact: contact ? { name: contact.name, phone: contact.phone, relationship: contact.relationship } : null,
+    emergencyContact: contact ? { name: contact.name, phone: contact.phone, relationship: contact.relationship, email: contact.email } : null,
     verifications: verifications.map(shapeVerification),
     mustAccept,
   })
@@ -107,9 +107,14 @@ r.put('/preferences', async (req, res) => {
 })
 
 r.put('/emergency-contact', async (req, res) => {
-  const body = parse(z.object({ name: z.string().trim().min(2).max(120), phone: z.string().trim().min(9).max(20), relationship: z.string().max(40).optional() }), req.body)
-  await db('emergency_contacts').where({ user_id: req.user.id }).del()
-  await db('emergency_contacts').insert({ user_id: req.user.id, ...body })
+  const body = parse(z.object({ name: z.string().trim().min(2).max(120), phone: z.string().trim().min(9).max(20), relationship: z.string().max(40).nullish(), email: z.union([z.literal(''), z.string().trim().toLowerCase().email('Enter a full email address').max(190)]).nullish() }), req.body)
+  const email = body.email || null
+  if (email && email === req.user.email) throw bad('Choose another person, not yourself.', { fields: { email: 'This is your own email' } })
+  const old = await db('emergency_contacts').where({ user_id: req.user.id }).first()
+  await db.transaction(async (trx) => {
+    await trx('emergency_contacts').where({ user_id: req.user.id }).del()
+    await trx('emergency_contacts').insert({ user_id: req.user.id, ...body, email, email_told_at: email && old?.email === email ? old.email_told_at : null })
+  })
   res.json({ ok: true })
 })
 

@@ -1,5 +1,8 @@
 import { useSearchParams } from 'react-router-dom'
-import { CalendarDays, Search, X } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { CalendarDays, Plus, Search, ShieldCheck, X } from 'lucide-react'
+import { useAuth } from '../auth/AuthProvider'
+import { btn } from '../components/ui'
 import TripCard from '../components/TripCard'
 import EmptyTrips from '../components/EmptyTrips'
 import PageHero from '../components/PageHero'
@@ -14,7 +17,23 @@ const SORTS = {
   cheapest: (a, b) => (a.price ?? Infinity) - (b.price ?? Infinity),
 }
 
+// What "women only" means on Yaluwo, in the list and on each trip
+export function WomenNote({ hidden = false, className = '', children }) {
+  return (
+    <div className={`flex gap-4 rounded-3xl bg-brand-soft p-5 ${className}`}>
+      <ShieldCheck className="h-6 w-6 shrink-0 text-brand" />
+      <div>
+        <p className="font-bold">Only women, and every ID is checked</p>
+        <p className="mt-1 text-muted">The organiser and everyone who joins showed an ID and a selfie. The organiser still chooses who comes. The driver can be a man.</p>
+        {hidden && <p className="mt-1 text-muted">Names and photos show after you log in as a woman with a checked ID.</p>}
+        {children}
+      </div>
+    </div>
+  )
+}
+
 export default function TripsPage() {
+  const { user } = useAuth()
   const { trips, loading } = useTrips()
   const config = useConfig()
   const TAGS = config?.lists?.TRIP_TAG?.map((t) => t.label_en) ?? []
@@ -77,7 +96,7 @@ export default function TripsPage() {
       <div className="wrap">
       <div className="scrollbar-none mt-6 flex gap-2 overflow-x-auto pb-1">
         <button onClick={() => set('women', women ? '' : '1')} className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition ${women ? 'bg-ink text-bg' : 'bg-surface ring-1 ring-inset ring-line hover:bg-surface-2'}`}>
-          Women only
+          <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4" /> <span>Women only</span></span>
         </button>
         {TAGS.map((t) => (
           <button key={t} onClick={() => set('tag', tag === t ? '' : t)} className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition ${tag === t ? 'bg-ink text-bg' : 'bg-surface ring-1 ring-inset ring-line hover:bg-surface-2'}`}>
@@ -85,6 +104,17 @@ export default function TripsPage() {
           </button>
         ))}
       </div>
+
+      {women && (
+        <WomenNote className="mt-5" hidden={results.some((t) => t.namesHidden)}>
+          {(!user || user.gender === 'FEMALE') && (
+            <p className="mt-4 flex flex-wrap gap-2">
+              <Link to={user ? '/trips/new?women=1' : '/signup'} className={btn.primary}><Plus className="h-4 w-4" /> <span>Create a women-only trip</span></Link>
+              {user && !user.verified && <Link to="/verify" className={btn.ghost}>Verify your ID</Link>}
+            </p>
+          )}
+        </WomenNote>
+      )}
 
       <h2 className="sr-only">Trips</h2>
       <p className="mt-8 text-sm font-semibold text-muted">

@@ -18,6 +18,8 @@ export function DemoStart() {
 
 const THINGS = [
   ['live', 'See your friends on the live map', `/trips/${LIVE_TRIP}`, 'live'],
+  ['checkin', 'Check people in at the meeting point', `/trips/${LIVE_TRIP}`, 'checkin'],
+  ['safe', 'Set a safety check for your family', `/trips/${LIVE_TRIP}`, 'safe'],
   ['polls', 'Vote on the plan for tomorrow', `/trips/${LIVE_TRIP}`, 'polls'],
   ['expenses', 'Split the cost of a lunch', `/trips/${LIVE_TRIP}`, 'expenses'],
   ['join', 'Accept a new person, book a driver and pay', `/trips/${OPEN_TRIP}`, 'requests'],

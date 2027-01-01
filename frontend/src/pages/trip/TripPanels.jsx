@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BadgeCheck, Car, Check, Loader2, MapPin, MessageCircle, Phone, ShieldAlert, Siren, Star, Users, X, Moon } from 'lucide-react'
+import { BadgeCheck, Car, Check, Loader2, MapPin, MessageCircle, Phone, ShieldAlert, Siren, Star, Users, X, Moon, QrCode } from 'lucide-react'
 import { del, get, post, upload } from '../../api/client'
 import { useConfig, settingOf } from '../../config/useConfig'
 import { Countdown, Field, Notice, StatusBadge, input, useAction } from '../../components/form'
@@ -78,7 +78,7 @@ export function MembersPanel({ trip, reload }) {
       <ul className="grid gap-3 sm:grid-cols-2">
         {trip.members.map((m) => (
           <li key={m.id} className="flex items-center justify-between gap-2 rounded-2xl bg-surface-2 p-3">
-            <PersonChip p={m} sub={m.role === 'ORGANISER' ? 'Organiser' : undefined} />
+            <PersonChip p={m} sub={m.checkedIn ? 'Checked in' : m.role === 'ORGANISER' ? 'Organiser' : undefined} />
             {canRemove && m.role !== 'ORGANISER' && <button onClick={() => setRemoving(m)} className="text-xs font-semibold text-muted hover:text-danger">Remove</button>}
           </li>
         ))}
@@ -262,6 +262,7 @@ export function DuringTripPanel({ trip, reload }) {
         ) : (
           <button onClick={() => a.run(async () => { await post(`/trips/${trip.code}/checkin`); reload() })} className={btn.primary}><MapPin className="h-5 w-5" /> Check in</button>
         )}
+        {!trip.checkedIn && trip.viewer.role === 'MEMBER' && <Link to={`/trips/${trip.code}/pass`} className={btn.ghost}><QrCode className="h-5 w-5" /> <span>Show my code</span></Link>}
         {trip.status === 'ONGOING' && trip.arrivedTonight != null && (trip.arrivedTonight
           ? <span className="inline-flex items-center gap-2 rounded-full bg-[color-mix(in_oklab,var(--success)_14%,var(--surface))] px-5 py-3 font-semibold text-success"><Check className="h-5 w-5" /> Arrived safely tonight</span>
           : <button onClick={() => a.run(async () => { await post(`/trips/${trip.code}/arrived`); reload() })} className={btn.ghost}><Moon className="h-5 w-5" /> Arrived safely</button>)}

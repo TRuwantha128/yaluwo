@@ -61,6 +61,13 @@ Put `tharinduruwantha.dev/demo` on your last slide (as a QR code too). It needs 
 
 Say clearly that the people and the money in the demo are made up.
 
+## One strong story: travelling safely with new people
+
+1. Every person shows an ID and a selfie before they can join.
+2. **Check-in**: open the demo, press "Check people in at the meeting point", then "Scan a pass". Show a pass on a second phone (My trips, trip pass). In the demo any QR code checks in the next person.
+3. **Safety check**: press "Set a safety check for your family" and open "What the email says".
+4. **Women only**: on "Find a trip" press "Women only". Strangers see no names and no photos.
+
 ## New things to show
 
 1. `/train`: the line as it runs today, with the trains of the chosen day.

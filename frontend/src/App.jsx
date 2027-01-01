@@ -62,6 +62,7 @@ const StaffJoin = named(team, 'StaffJoin')
 const OwnerSetup = named(team, 'OwnerSetup')
 const PassPage = lazy(() => import('./pages/trip/PassPage'))
 const FollowPage = lazy(() => import('./pages/FollowPage'))
+const NoSafetyEmails = lazy(() => import('./pages/NoSafetyEmails'))
 const AdminArea = lazy(() => import('./pages/admin/AdminArea'))
 const AdminLogin = named(() => import('./pages/admin/AdminShell'), 'AdminLogin')
 // Development only: try the camera without an account (this route is not in a production build)
@@ -136,6 +137,7 @@ export default function App() {
             <Route path="/trips/:code/pass" element={<PassPage />} />
             <Route path="/trips/:id" element={<TripPage />} />
             <Route path="/follow/:token" element={<FollowPage />} />
+            <Route path="/no-safety-emails/:token" element={<NoSafetyEmails />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/login" element={<Login />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
