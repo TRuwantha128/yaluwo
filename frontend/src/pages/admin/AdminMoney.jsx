@@ -15,7 +15,7 @@ function Table({ head, rows, empty = 'Nothing here' }) {
   return (
     <div className="overflow-x-auto rounded-3xl bg-surface ring-1 ring-line">
       <table className="w-full text-sm">
-        <thead className="bg-surface-2 text-left text-xs text-muted"><tr>{head.map((h) => <th key={h} className="whitespace-nowrap px-4 py-3">{h}</th>)}</tr></thead>
+        <thead className="bg-surface-2 text-left text-xs text-muted"><tr>{head.map((h) => <th key={h} className="whitespace-nowrap px-4 py-3">{h === 'Choose' ? <span className="sr-only">Choose</span> : h}</th>)}</tr></thead>
         <tbody>{rows.length === 0 ? <tr><td colSpan={head.length} className="px-4 py-8 text-center text-muted">{empty}</td></tr> : rows}</tbody>
       </table>
     </div>
@@ -50,7 +50,7 @@ function Slips() {
         <p className="font-bold">Upload today's bank statement (CSV)</p>
         <p className="text-sm text-muted">A slip counts only when its money is in the statement. Lines are matched by the reference (YLW-…-M3) and amount. The same line can't be imported twice.</p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <input type="file" accept=".csv,text/csv" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="text-sm" />
+          <input type="file" aria-label="Bank statement (CSV)" accept=".csv,text/csv" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="text-sm" />
           <button disabled={!file || a.busy} onClick={() => a.run(async () => { setResult(await upload('/admin/bank-statements', { statement: file })); load() })} className={btn.primary}><Upload className="h-4 w-4" /> Import</button>
         </div>
         {result && <Notice tone="success" className="mt-3">{result.added} new lines, {result.duplicates} already imported, {result.matched} slips matched.</Notice>}
@@ -146,7 +146,7 @@ function Ready() {
         <button disabled={!chosen.length || a.busy} onClick={() => a.run(async () => { setBatch(await post('/admin/payouts/release', { ids: chosen })); load() })} className={btn.accent}>Release selected ({rs(total)})</button>
         <span className="text-sm text-muted">Batches over the step-up limit ask for your password and code.</span>
       </div>
-      <Table head={['', 'Partner', 'Trip', 'Type', 'Gross', 'Commission', 'Net', 'Account']} rows={rows.map((p) => (
+      <Table head={['Choose', 'Partner', 'Trip', 'Type', 'Gross', 'Commission', 'Net', 'Account']} rows={rows.map((p) => (
         <tr key={p.id}>
           <Td><input type="checkbox" checked={chosen.includes(p.id)} onChange={(e) => setChosen(e.target.checked ? [...chosen, p.id] : chosen.filter((x) => x !== p.id))} aria-label={`Select payout ${p.id}`} className="h-4 w-4 accent-[var(--brand-ui)]" /></Td>
           <Td className="font-semibold">{p.partner}</Td><Td className="font-mono text-xs">{p.trip}</Td><Td>{p.kind === 'FUEL_ADVANCE' ? 'Fuel advance' : 'Booking'}</Td>

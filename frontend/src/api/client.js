@@ -137,7 +137,7 @@ export async function api(path, { method = 'GET', body, form, query, retry = tru
   if (demoOn()) {
     const { answer } = await import('../demo/server')
     try {
-      const reply = await answer(method, path, form ?? body)
+      const reply = await answer(method, path, form ?? body, query)
       if (reply !== undefined) return reply
     } catch (e) {
       throw new ApiError(400, { error: { code: 'DEMO', message: e.message } })

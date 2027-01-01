@@ -1,5 +1,5 @@
 import { PLACE_BY_ID, distanceKm } from '../lib/places'
-import { DEMO_USER, LIVE_TRIP, OPEN_TRIP, emitDemo } from './flag'
+import { DEMO_USER, DemoRefusal, LIVE_TRIP, OPEN_TRIP, demoTeam, emitDemo } from './flag'
 import config from './config.json'
 
 // Answers for demo mode, in the same shapes as the Yaluwo API. The people, phone numbers and money are
@@ -10,7 +10,6 @@ const day = (n) => new Date(Date.now() + 330 * 60000 + n * 864e5).toISOString().
 const at = (hours) => new Date(Date.now() + hours * 36e5).toISOString()
 const copy = (x) => structuredClone(x)
 const later = (ms, fn) => setTimeout(fn, ms)
-export class DemoRefusal extends Error {}
 const sorry = (text = 'This part is not in the demo. Create a free account to use it.') => { throw new DemoRefusal(text) }
 
 const person = (id, firstName, rating, tripsCompleted, badges = [], verified = true) => ({ id, firstName, photo: null, verified, rating, reviews: rating ? tripsCompleted : 0, tripsCompleted, badges })
@@ -88,6 +87,12 @@ trips['DEMO-WOMEN'] = makeTrip({
 })
 let contact = { name: 'Malini Fernando', phone: null, relationship: 'Mother', email: 'm•••@example.lk', stopped: false }
 let check = null
+let roads = [
+  { id: 1, kind: 'LANDSLIDE', lat: 6.9061, lng: 80.9128, place: 'B810 near Welimada', note: 'One lane is open. Go slowly.', at: at(-3), until: at(21), still: 2, mine: false, voted: null },
+  { id: 2, kind: 'FLOOD', lat: 6.0535, lng: 80.2210, place: 'Galle, Wakwella Road', note: null, at: at(-9), until: at(15), still: 1, mine: false, voted: null },
+]
+// Finished sample trips for the impact page
+const FINISHED = [[285, 8, 'VAN'], [310, 6, 'VAN'], [190, 4, 'CAR'], [420, 14, 'MINIBUS'], [260, 7, 'VAN'], [150, 5, 'VAN'], [385, 9, 'VAN'], [230, 6, 'VAN'], [505, 16, 'MINIBUS'], [275, 8, 'VAN'], [340, 7, 'VAN'], [210, 4, 'CAR']].map(([km, people, vehicle]) => ({ km, people, vehicle }))
 const LETTER = 'Asha Fernando is on a trip in Sri Lanka and promised to check in by 9:00 pm (Sri Lanka time). That has not happened.\n\nThis often means no signal or an empty battery. Please call Asha first.\n\nTrip: Hill country by the blue train\nVehicle: Toyota KDH, DEMO 1234, driver Sunil\n\nIf you cannot reach Asha and you are worried, call the police in Sri Lanka on 119, or an ambulance on 1990.'
 
 const polls = {
@@ -106,7 +111,7 @@ const photo = (id, place, d, caption, by) => ({ id, url: PLACE_BY_ID[place].phot
 let album = { open: true, canShare: false, days: 5, left: 0, story: null, photos: [photo(1, 'kandy', 1, 'The lake at six in the morning', 'Asha'), photo(2, 'temple-of-the-tooth', 1, 'Before the evening drums', 'Nimal'), photo(3, 'nuwara', 2, 'Cold enough for two jumpers', 'Kavya')] }
 const say = (id, threadId, p, content, h) => ({ id, threadId, senderId: p?.id ?? null, senderName: p?.firstName ?? null, kind: p ? 'TEXT' : 'SYSTEM', content, hiddenContact: false, ownHasContact: null, photos: [], lat: null, lng: null, createdAt: at(h) })
 const chats = {
-  501: [say(1, 501, null, 'The trip has started. Have a good one!', -32), say(2, 501, NIMAL, 'I am at Fort station, near the big clock.', -31), say(3, 501, KAVYA, 'Two minutes away. Bringing malu paan for everyone', -30.9), say(4, 501, ASHA, 'The van is here. White, hazard lights on.', -30.8), say(5, 501, ISHAN, 'I went ahead on the train. See you all in Ella! Look for me on the live map.', -2)],
+  501: [say(1, 501, null, 'The trip has started. Have a good one!', -32), say(2, 501, NIMAL, 'I am at Fort station, near the big clock.', -31), say(3, 501, KAVYA, 'Two minutes away. Bringing malu paan for everyone', -30.9), say(4, 501, ASHA, 'The van is here. White, hazard lights on.', -30.8), say(8, 501, KAVYA, 'நான் எல்லோருக்கும் தேநீர் வாங்குகிறேன்', -3), say(5, 501, ISHAN, 'I went ahead on the train. See you all in Ella! Look for me on the live map.', -2)],
   502: [say(6, 502, null, 'Nimal joined the trip.', -40), say(7, 502, NIMAL, 'Can we leave before the Friday traffic?', -39)],
 }
 let notes = [
@@ -170,9 +175,10 @@ const began = Date.now()
 let sharing = false
 function livePeople() {
   const f = (0.3 + (Date.now() - began) / 300000) % 1 // five minutes for the whole road
-  const list = [[NIMAL, onRoad(f)], [KAVYA, onRoad(f - 0.2)], [ISHAN, { lat: 6.8756, lng: 81.0462 }]]
+  const van = { id: 21, firstName: 'Sunil', driver: true }
+  const list = [[NIMAL, onRoad(f)], [KAVYA, onRoad(f - 0.2)], [ISHAN, { lat: 6.8756, lng: 81.0462 }], [van, onRoad(f + 0.14)]]
   if (sharing) list.unshift([ASHA, onRoad(f - 0.1)])
-  return list.map(([p, where]) => ({ id: String(p.id), name: p.firstName, ...where, accuracy: 12, at: at(0) }))
+  return list.map(([p, where]) => ({ id: String(p.id), name: p.firstName, ...where, accuracy: 12, at: at(0), ...(p.driver && { driver: true }) }))
 }
 let moving = null
 const move = () => { moving ??= setInterval(() => livePeople().forEach((p) => emitDemo('live', { code: LIVE_TRIP, person: p })), 2500) }
@@ -361,12 +367,16 @@ const ROUTES = [
   ['POST', '/trips/:c/safety/extend', () => { const more = (t) => new Date(new Date(t).getTime() + 36e5).toISOString(); check = { ...check, dueAt: more(check.dueAt), alertAt: more(check.alertAt) }; return { ok: true } }],
   ['POST', '/trips/:c/safety/safe', () => { check = null; return { ok: true } }],
   ['PUT', '/me/emergency-contact', (_p, b) => { contact = { ...b, email: b.email.replace(/^(.).*(@.*)$/, '$1•••$2'), stopped: false }; return { ok: true } }],
+  ['GET', '/road-reports', () => ({ reports: roads })],
+  ['POST', '/road-reports', (_p, b) => { roads = [{ id: ++next, ...b, note: b.note ?? null, at: at(0), until: at(24), still: 0, mine: true, voted: null }, ...roads]; return { reports: roads } }],
+  ['POST', '/road-reports/:id/vote', (p, b) => { roads = roads.flatMap((x) => (String(x.id) !== code(p) ? [x] : x.mine ? [] : [{ ...x, voted: b.still, still: x.still + (b.still ? 1 : 0) }])); return { reports: roads } }],
+  ['GET', '/impact', () => ({ trips: FINISHED, verified: 131 })],
   ['POST', '/trips/:c/arrived', (p) => { const t = trip(code(p)); t.arrivedTonight = true; log(t, 'Asha arrived safely'); return { arrived: true, night: day(0) } }],
   ['POST', '/trips/:c/sos', () => sorry('This is the demo: nobody was told. In real danger call Police 119 or ambulance 1990.')],
   ['POST', '/trips/:c/share', (p) => { trip(code(p)).familyLink = true; return { link: `${window.location.origin}/follow/demo` } }],
   ['DELETE', '/trips/:c/share', (p) => { trip(code(p)).familyLink = false; return { ok: true } }],
   ['GET', '/follow/:t', () => { const t = trips[LIVE_TRIP]; return { person: 'Asha', checkedInAt: at(-31), title: t.title, status: t.status, startDate: t.startDate, endDate: t.endDate, dayPlan: t.dayPlan, stops: t.stops, legs: t.legs, vehicle: { name: van.name, type: van.type, plate: van.plate, driver: 'Sunil' }, arrived: [{ night: day(-1), at: at(-14) }] } }],
-  ['GET', '/trips/:c/live', (p) => { if (code(p) !== LIVE_TRIP) return { open: false, me: ME, people: [] }; move(); return { open: true, me: ME, people: livePeople() } }],
+  ['GET', '/trips/:c/live', (p) => { if (code(p) !== LIVE_TRIP) return { open: false, me: ME, driver: false, people: [] }; move(); return { open: true, me: ME, driver: false, people: livePeople() } }],
   ['POST', '/trips/:c/live', () => { sharing = true; return { ok: true } }],
   ['DELETE', '/trips/:c/live', () => { sharing = false; emitDemo('live', { code: LIVE_TRIP, gone: ME }); return { ok: true } }],
   ['POST', '/trips', (_p, b) => { const c = `DEMO-${++next}`; saveTrip(c, b, 'DRAFT'); return { code: c } }],
@@ -411,13 +421,14 @@ async function realRoad(body) {
 }
 
 // undefined: this request may go to the real server
-export async function answer(method, path, body = {}) {
+export async function answer(method, path, body = {}, query = {}) {
   if (path === '/routes/compute') return (await realRoad(body)) ?? estimate(body.stops, Number(body.seats) || 4)
-  const hit = TABLE.find(([m, re]) => m === method && re.test(path))
+  const team = demoTeam() && (await import('./team')).TEAM
+  const hit = (team || []).find(([m, re]) => m === method && re.test(path)) ?? TABLE.find(([m, re]) => m === method && re.test(path))
   if (!hit) {
     if (method === 'GET' && PUBLIC.some((re) => re.test(path))) return undefined
     sorry()
   }
   await new Promise((done) => later(method === 'GET' ? 60 : 250, done))
-  return copy(hit[2](path, body))
+  return copy(hit[2](path, body, query ?? {}))
 }

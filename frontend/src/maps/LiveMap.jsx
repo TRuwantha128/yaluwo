@@ -168,7 +168,7 @@ export default function LiveMap({ stops = [], line = null, places = [], people =
       if (marker) marker.setLngLat([p.lng, p.lat])
       else {
         const el = document.createElement('div')
-        el.className = `ylw-person${p.id === me ? ' is-me' : ''}`
+        el.className = `ylw-person${p.id === me ? ' is-me' : p.warn ? ' is-warn' : p.driver ? ' is-driver' : ''}`
         el.textContent = p.id === me ? tr('You') : tr(p.name)
         const made = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([p.lng, p.lat]).addTo(m)
         el.setAttribute('aria-label', p.id === me ? tr('You') : tr(p.name))

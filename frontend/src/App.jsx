@@ -55,6 +55,9 @@ const GuideSheet = named(desk, 'GuideSheet')
 const StoryPage = lazy(() => import('./pages/StoryPage'))
 const TrainPage = lazy(() => import('./pages/TrainPage'))
 const PhrasesPage = lazy(() => import('./pages/PhrasesPage'))
+const CalendarPage = lazy(() => import('./pages/CalendarPage'))
+const RoadsPage = lazy(() => import('./pages/RoadsPage'))
+const ImpactPage = lazy(() => import('./pages/ImpactPage'))
 const TastePage = lazy(() => import('./pages/TastePage'))
 const BudgetPage = lazy(() => import('./pages/BudgetPage'))
 const team = () => import('./pages/admin/AdminTeam')
@@ -106,6 +109,7 @@ export default function App() {
   if (pathname.startsWith('/admin')) {
     return (
       <Suspense fallback={<div className="min-h-screen" />}>
+        <DemoBar />
         <Routes>
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/admin/join/:token" element={<StaffJoin />} />
@@ -131,6 +135,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/demo" element={<DemoStart />} />
+            <Route path="/demo/team" element={<DemoStart team />} />
             <Route path="/trips" element={<TripsPage />} />
             <Route path="/trips/new" element={auth(<CreateTrip />)} />
             <Route path="/trips/:code/edit" element={auth(<CreateTrip />)} />
@@ -168,6 +173,9 @@ export default function App() {
             <Route path="/story/:token" element={<StoryPage />} />
             <Route path="/train" element={<TrainPage />} />
             <Route path="/phrases" element={<PhrasesPage />} />
+            <Route path="/calendar" element={<CalendarPage />} />
+            <Route path="/roads" element={<RoadsPage />} />
+            <Route path="/impact" element={<ImpactPage />} />
             <Route path="/taste" element={<TastePage />} />
             <Route path="/stays" element={<ServicesPage page="stays" />} />
             <Route path="/experiences" element={<ServicesPage page="experiences" />} />

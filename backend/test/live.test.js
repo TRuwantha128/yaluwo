@@ -59,7 +59,7 @@ test('it ends when the person stops, when the time is over, when they leave and 
   assert.equal((await look(nimali)).status, 403)
   await db('trip_members').where({ user_id: nimali.user.id }).update({ status: 'APPROVED' })
   await db('trips').where({ code }).update({ status: 'COMPLETED' })
-  assert.deepEqual(ok(await look(asha)), { open: false, me: String(asha.user.id), people: [] })
+  assert.deepEqual(ok(await look(asha)), { open: false, me: String(asha.user.id), driver: false, people: [] })
   assert.equal((await show(asha)).status, 409)
 })
 

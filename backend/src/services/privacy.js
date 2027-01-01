@@ -22,6 +22,7 @@ export async function exportFor(userId) {
     profile: pick(await mine('profiles'), ['bio', 'languages', 'avg_rating', 'review_count', 'trips_completed', 'badges'])[0] ?? null,
     travelStyle: pick(await mine('preferences'), ['budget', 'pace', 'food', 'smoking', 'drinking', 'wake_time'])[0] ?? null,
     emergencyContacts: pick(await mine('emergency_contacts'), ['name', 'phone', 'relationship', 'email']),
+    roadReports: pick(await mine('road_reports'), ['kind', 'place', 'note', 'created_at']),
     safetyChecks: pick(await mine('safety_checks'), ['due_at', 'note', 'contact_name', 'status', 'created_at']),
     idChecks: pick(await mine('verifications'), ['type', 'status', 'face_score', 'created_at', 'reviewed_at', 'expires_on', 'reason']),
     consents: pick(await mine('consents'), ['page', 'version', 'accepted_at', 'ip']),
@@ -75,7 +76,7 @@ export async function closeAccount(userId) {
       date_of_birth: null, status: 'BANNED', status_reason: 'CLOSED_BY_USER', id_verified_at: null, last_login_ip: null, updated_at: now(),
     })
     await trx('profiles').where({ user_id: userId }).update({ photo_key: null, bio: null, languages: null })
-    for (const t of ['preferences', 'emergency_contacts', 'backup_codes', 'password_history', 'security_tokens', 'notifications', 'trip_photos', 'trip_waitlist', 'push_devices', 'safety_checks', 'invite_codes', 'invites_used']) await trx(t).where({ user_id: userId }).del()
+    for (const t of ['preferences', 'emergency_contacts', 'backup_codes', 'password_history', 'security_tokens', 'notifications', 'trip_photos', 'trip_waitlist', 'push_devices', 'safety_checks', 'road_reports', 'invite_codes', 'invites_used']) await trx(t).where({ user_id: userId }).del()
     await trx('vehicles').where({ owner_id: userId }).update({ status: 'SUSPENDED' })
     await trx('listings').where({ owner_id: userId }).update({ status: 'PAUSED' })
     await trx('verifications').where({ user_id: userId }).whereIn('status', ['PENDING', 'APPROVED']).update({ status: 'REPLACED' }) // the same person may come back later

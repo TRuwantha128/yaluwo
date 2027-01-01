@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { LocateFixed, MapPin, Square } from 'lucide-react'
+import { Bus, LocateFixed, MapPin, Square } from 'lucide-react'
 import { get } from '../../api/client'
 import { useLive } from '../../auth/AuthProvider'
 import { btn } from '../../components/ui'
@@ -47,17 +47,19 @@ export default function LivePanel({ trip }) {
   if (!open || !d?.open) return null
   const people = d.people.filter((p) => now - new Date(p.at) < QUIET_MS).sort((a, b) => Number(b.id === d.me) - Number(a.id === d.me) || a.name.localeCompare(b.name))
   const me = people.find((p) => p.id === d.me)
+  const label = (p) => (p.driver && p.id !== d.me ? `Driver ${p.name}` : p.name)
+  const shown = people.map((p) => ({ ...p, name: label(p) }))
   return (
     <div id="live" className="scroll-mt-24">
-      <Section title="Live map" text="See where your group is. You choose whether to show yourself, and for how long.">
-        <LiveMap stops={trip.stops} line={line} people={people} me={d.me} className="h-[320px] rounded-2xl ring-1 ring-line md:h-[400px]" label="Live map of the group" />
-        {people.length === 0 ? <p className="mt-4 text-muted">Nobody is showing their place right now.</p> : (
+      <Section title="Live map" text={d.driver ? 'Show the group that you are on the way. They see your place, you do not see theirs.' : 'See where your group is. You choose whether to show yourself, and for how long.'}>
+        <LiveMap stops={trip.stops} line={line} people={shown} me={d.me} className="h-[320px] rounded-2xl ring-1 ring-line md:h-[400px]" label="Live map of the group" />
+        {d.driver ? null : people.length === 0 ? <p className="mt-4 text-muted">Nobody is showing their place right now.</p> : (
           <ul className="mt-4 grid gap-2 sm:grid-cols-2">{people.map((p) => {
             const mins = ago(p.at, now)
             return (
               <li key={p.id} className="flex items-center gap-3 rounded-2xl bg-surface-2 px-4 py-3">
-                <MapPin className={`h-5 w-5 shrink-0 ${p.id === d.me ? 'text-accent' : 'text-brand'}`} />
-                <span className="min-w-0 flex-1"><b className="block truncate">{p.id === d.me ? tr('You') : p.name}</b><span className="block text-sm text-muted">{mins < 2 ? 'Now' : `${mins} min ago`}</span></span>
+                {p.driver ? <Bus className="h-5 w-5 shrink-0 text-accent" /> : <MapPin className={`h-5 w-5 shrink-0 ${p.id === d.me ? 'text-accent' : 'text-brand'}`} />}
+                <span className="min-w-0 flex-1"><b className="block truncate">{p.id === d.me ? tr('You') : label(p)}</b><span className="block text-sm text-muted">{mins < 2 ? 'Now' : `${mins} min ago`}</span>{p.driver && trip.startDate === today && <span className="block text-sm font-semibold">{distanceKm(p, trip.stops[0]) < 0.3 ? 'At the pickup place' : `${away(distanceKm(p, trip.stops[0]))} from the pickup place`}</span>}</span>
                 {me && p.id !== d.me && <span className="shrink-0 font-semibold tabular-nums">{away(distanceKm(me, p))}</span>}
               </li>
             )
@@ -71,12 +73,12 @@ export default function LivePanel({ trip }) {
             </div>
           ) : (
             <>
-              <p className="font-bold">Show my place to the group</p>
+              <p className="font-bold">{d.driver ? 'I am on the way' : 'Show my place to the group'}</p>
               <div className="mt-3 flex flex-wrap gap-2">{[[1, 'For 1 hour'], [4, 'For 4 hours'], [8, 'For 8 hours']].map(([h, label]) => <button key={h} onClick={() => startSharing(trip.code, h)} className={btn.ghost}><LocateFixed className="h-4 w-4" /> <span>{label}</span></button>)}</div>
             </>
           )}
           {sharing.error && <Notice tone="danger" className="mt-3">{sharing.error}</Notice>}
-          <p className="mt-3 text-sm text-muted">Only the people on this trip see it. It works while this website is open on your phone, and Yaluwo does not save where you were.</p>
+          <p className="mt-3 text-sm text-muted">{d.driver ? 'Only this group sees it. It works while this website is open on your phone, and Yaluwo does not save where you were.' : 'Only the people on this trip see it, not the driver. It works while this website is open on your phone, and Yaluwo does not save where you were.'}</p>
         </div>
       </Section>
     </div>

@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { AlertTriangle, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Car, Check, Clock, ImagePlus, Loader2, Moon, Route, Sparkles, Trash2, X } from 'lucide-react'
+import { dayAfter } from '../lib/rain'
+import HolidayNote from '../components/HolidayNote'
 import TalkPlan from '../components/TalkPlan'
 import PlaceSearch from '../maps/PlaceSearch'
 import RouteMap from '../maps/RouteMap'
@@ -315,6 +317,7 @@ export default function CreateTrip() {
             <Field label="Start date" error={errors.startDate} hint={form.startDate ? `Ends ${dateRange(form.startDate, stops).split('–').at(-1).trim()}` : `${minDays}+ days from today`}>
               <input type="date" min={earliest} value={form.startDate} onChange={set('startDate')} className={input} />
             </Field>
+            {form.startDate && <HolidayNote from={form.startDate} to={dayAfter(form.startDate, totalNights(stops))} stops={stops} className="sm:order-last sm:col-span-2" />}
             <Field label="Group size" hint="including you" error={errors.seats}>
               <input type="number" min={minGroup} max={maxGroup} value={form.seats} onChange={set('seats')} className={input} />
             </Field>
