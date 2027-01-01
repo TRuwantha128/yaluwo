@@ -115,8 +115,24 @@ If a judge asks where the ticket prices come from: each price shows the month an
 1. Open `/world` and point at countries on the map. Ask a judge: "Which country do you dream about?" and type it in the search.
 2. Open one famous place, show the photos, then scroll to **You can feel this in Sri Lanka too**. This is the idea of the whole part: the world brings people to Sri Lanka.
 3. Press the heart on two or three places, open **My world list**, and press **Plan this trip**. The dream list becomes a real trip in Sri Lanka.
-4. If a judge asks "Can I book a driver in Japan?", the answer is no, and it is on purpose: a Sri Lankan driver has no licence, permit or insurance there. People can vote for their country instead. Drivers, guides and hosts need a Sri Lankan mobile number to sign up.
+4. If a judge asks "Can I book a driver in Japan?", the answer is no, and it is on purpose: a Sri Lankan driver has no licence, permit or insurance there. The group can still plan that trip together and fly there (see the next part), and people can vote for their country. Drivers, guides and hosts need a Sri Lankan mobile number to sign up.
 
 The photos come live from Wikipedia, so this part needs internet.
 
 The trip page is shorter now: **Today, Plan, Group, Money, Photos**. In the practice trip the list "Demo" opens the right tab by itself.
+
+## New: a trip to another country, with flights
+
+Do this once before the talk, so the lists of the country are already loaded.
+
+1. Press **Two-minute tour** on the home page. It walks through the whole idea by itself. This is a good opening if you have little time.
+2. Open `/world/jp`. Choose a region on the map and show the places. Every country works like this.
+3. Press **Make a group trip to Japan**. Choose places, a date, publish. Your account needs a checked ID, and the date must be 14 days away or more.
+4. On the trip open **Plan**, then **Flights**. Choose the airports and press **Google Flights**: real flights and prices open. Come back and add the flight.
+5. Show **Do the times fit?** A plane that lands at 08:00 means out of the airport at 09:30. One button moves the start of the trip. This is a real problem for groups that fly in from different cities.
+6. For visitors who come here: `/first-day`, then `/airport-van`.
+7. To end with a smile: `/world/guess`. Eight photos, four countries, and a link to beat a friend.
+
+**If a judge asks "Can I buy the ticket here?"** No. Each person buys at the airline and marks it. To sell tickets Yaluwo needs a contract with a ticket seller and real payments.
+
+**If a judge asks "Is this real?"** The trip, the group, the flights, the time checks and the airport vans are real and saved. Flight prices are not: they come from the search website, and the group writes the price in by hand.

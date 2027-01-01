@@ -1,11 +1,14 @@
 import { useSearchParams } from 'react-router-dom'
 import { Link } from 'react-router-dom'
-import { Accessibility, ArrowRight, CalendarDays, CarFront, GraduationCap, Plus, Search, ShieldCheck, X } from 'lucide-react'
+import { Accessibility, ArrowRight, CalendarDays, CarFront, GraduationCap, PlaneLanding, Plus, Search, ShieldCheck, X } from 'lucide-react'
 import { useAuth } from '../auth/AuthProvider'
 import { btn } from '../components/ui'
 import TripCard from '../components/TripCard'
 import EmptyTrips from '../components/EmptyTrips'
 import PageHero from '../components/PageHero'
+import { tr } from '../i18n/runtime.js'
+import { Chip } from '../components/Flag'
+import { COUNTRY, nameOf } from '../lib/world'
 import { useTrips } from '../hooks/useTrips'
 import { useConfig } from '../config/useConfig'
 import { NEXT_MONTHS } from '../lib/format'
@@ -47,6 +50,10 @@ export default function TripsPage() {
   const access = params.get('access') ?? ''
   const campus = params.get('campus') === '1'
   const sort = params.get('sort') ?? 'soonest'
+  const country = params.get('country') ?? ''
+  const language = params.get('language') ?? ''
+  const countries = [...new Set(trips.map((t) => t.country ?? 'LK'))]
+  const spoken = [...new Set(trips.flatMap((t) => t.languages ?? []))].sort()
 
   const set = (key, value) => {
     const next = new URLSearchParams(params)
@@ -62,9 +69,11 @@ export default function TripsPage() {
     .filter((t) => !women || t.womenOnly)
     .filter((t) => !access || t.access?.includes(access))
     .filter((t) => !campus || t.campus)
+    .filter((t) => !country || (country === 'AWAY' ? (t.country ?? 'LK') !== 'LK' : (t.country ?? 'LK') === country))
+    .filter((t) => !language || t.languages?.includes(language))
     .sort(SORTS[sort])
 
-  const filtered = place || month || tag || women || access || campus
+  const filtered = country || language || place || month || tag || women || access || campus
 
   return (
     <div className="pb-20">
@@ -100,7 +109,14 @@ export default function TripsPage() {
       </PageHero>
 
       <div className="wrap">
-      <Link to="/vans" className="mt-6 flex items-center gap-3 rounded-3xl bg-accent-soft px-5 py-4 hover:underline"><CarFront className="h-6 w-6 shrink-0 text-accent" /><span className="flex-1"><b>Empty vans going home</b> <span className="text-muted">The whole van for less, when a driver goes back alone.</span></span><ArrowRight className="h-5 w-5 shrink-0" /></Link>
+      <div className="mt-5 flex flex-wrap items-center gap-3">
+        <div role="group" aria-label="Country of the trip" className="flex flex-wrap gap-2">{[['', 'All trips'], ['LK', 'In Sri Lanka'], ['AWAY', 'Other countries']].map(([id, label]) => <Chip key={id} on={country === id} onClick={() => set('country', id)}>{label}</Chip>)}</div>
+        {(countries.length > 2 || (country && !['LK', 'AWAY'].includes(country))) && <select aria-label="Country" value={COUNTRY[country] ? country : ''} onChange={(e) => set('country', e.target.value)} className="h-11 rounded-full bg-surface px-4 text-sm font-semibold ring-1 ring-inset ring-line" translate="no"><option value="">{tr('Choose a country')}</option>{[...new Set([...countries, country])].filter((c) => COUNTRY[c]).map((c) => <option key={c} value={c}>{nameOf(COUNTRY[c])}</option>)}</select>}
+        {spoken.length > 0 && <select aria-label="Language of the group" value={language} onChange={(e) => set('language', e.target.value)} className="h-11 rounded-full bg-surface px-4 text-sm font-semibold ring-1 ring-inset ring-line"><option value="">Any language</option>{spoken.map((l) => <option key={l} value={l}>{l}</option>)}</select>}
+        <Link to={`/trips/new${COUNTRY[country] ? `?country=${country}` : ''}`} className={`${btn.ghost} !py-2.5 md:ml-auto`}><Plus className="h-4 w-4" /> <span>Create a trip</span></Link>
+      </div>
+      <Link to="/airport-van" className="mt-4 flex items-center gap-3 rounded-3xl bg-brand-soft px-5 py-4 hover:underline"><PlaneLanding className="h-6 w-6 shrink-0 text-brand" /><span className="flex-1"><b>Share a van from the airport</b> <span className="text-muted">Find people who land when you do and go the same way.</span></span><ArrowRight className="h-5 w-5 shrink-0" /></Link>
+      <Link to="/vans" className="mt-3 flex items-center gap-3 rounded-3xl bg-accent-soft px-5 py-4 hover:underline"><CarFront className="h-6 w-6 shrink-0 text-accent" /><span className="flex-1"><b>Empty vans going home</b> <span className="text-muted">The whole van for less, when a driver goes back alone.</span></span><ArrowRight className="h-5 w-5 shrink-0" /></Link>
       <div className="scrollbar-none mt-4 flex gap-2 overflow-x-auto pb-1">
         <button onClick={() => set('women', women ? '' : '1')} className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition ${women ? 'bg-ink text-bg' : 'bg-surface ring-1 ring-inset ring-line hover:bg-surface-2'}`}>
           <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4" /> <span>Women only</span></span>

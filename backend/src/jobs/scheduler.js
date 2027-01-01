@@ -254,7 +254,8 @@ export async function safeArrivalCheck() {
   if (hour !== 23 && hour >= 6) return 0
   const night = hour === 23 ? colomboDate() : addDays(colomboDate(), -1)
   // The last day has no night
-  const trips = await db('trips').where({ status: 'ONGOING' }).where('start_date', '<=', night).where('end_date', '>', night)
+  // 11 pm here is the middle of the day in other places: this check is for trips in Sri Lanka
+  const trips = await db('trips').where({ status: 'ONGOING', country: 'LK' }).where('start_date', '<=', night).where('end_date', '>', night)
   let n = 0
   for (const trip of trips) {
     const sent = jsonArr(trip.reminders_sent)

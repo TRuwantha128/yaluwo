@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ChevronDown, Heart, Shuffle } from 'lucide-react'
+import { Gamepad2, ArrowRight, ChevronDown, Heart, Shuffle } from 'lucide-react'
 import PageHero from '../../components/PageHero'
 import { Chip, Flag, OnlyHere, WorldCard, WorldMap, WorldSearch, placesLike } from '../../components/World'
 import VoteBox from './VoteBox'
@@ -64,6 +64,7 @@ export default function WorldPage() {
         <WorldMap side={side} hot={hot} onHot={setHot} marked={marked} className="mt-4 max-md:[&>svg]:-mx-5 max-md:[&>svg]:w-[calc(100%+2.5rem)] [&>svg]:aspect-[19/10] [&>svg]:rounded-3xl md:[&>svg]:aspect-[19/9]" />
         <div className="mt-6 flex flex-wrap items-center gap-4">
           <OnlyHere className="flex-1 basis-80" />
+          <Link to="/world/guess" className={btn.ghost}><Gamepad2 className="h-4 w-4" /> <span>Guess the country</span></Link>
           <Link to="/world/list" className={btn.ghost}><Heart className="h-4 w-4" /> <span>My world list</span> {mine.length > 0 && <span translate="no">{mine.length}</span>}</Link>
         </div>
       </section>

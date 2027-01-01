@@ -4,6 +4,7 @@ import { useRoadRoute } from '../maps/useRoadRoute'
 import { formatDate } from '../i18n/dates.js'
 import { tr } from '../i18n/runtime.js'
 import { DISTRICT_SHAPES, project } from '../lib/districtShapes'
+import { isAway } from '../lib/abroad'
 import { PLACE_BY_ID, photoNear } from '../lib/places'
 import { routeLine } from '../lib/polyline'
 import { dayAfter } from '../lib/rain'
@@ -13,7 +14,11 @@ const SHAPES = Object.entries(DISTRICT_SHAPES)
 const isCalm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.hasAttribute('data-calm')
 
 // The finished trip once more: the road draws itself, and the photos come up at each stop
-export default function Replay({ stops, startDate, photos = [] }) {
+// The film is drawn on our own map of Sri Lanka
+export default function Replay(props) {
+  return isAway(props.stops) ? null : <Film {...props} />
+}
+function Film({ stops, startDate, photos = [] }) {
   const { route } = useRoadRoute(stops)
   const [t, setT] = useState(0)
   const [on, setOn] = useState(false)

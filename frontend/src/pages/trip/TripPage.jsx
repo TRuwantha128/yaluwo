@@ -1,8 +1,8 @@
 import { tr, trServer } from '../../i18n/runtime.js'
 import { formatDate } from '../../i18n/dates.js'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { Accessibility, CalendarDays, Car, Check, Clock, ArrowRight, Flag, GraduationCap, Lock, MapPinned, MessageCircle, Pencil, Route } from 'lucide-react'
+import { Accessibility, CalendarDays, Car, Check, Clock, ArrowRight, Flag as FlagIcon, GraduationCap, Lock, MapPinned, MessageCircle, Pencil, Route } from 'lucide-react'
 import { get, post } from '../../api/client'
 import { useAuth } from '../../auth/AuthProvider'
 import { useTrip } from '../../hooks/useTrips'
@@ -12,6 +12,13 @@ import Chat from '../../components/Chat'
 import { Notice, PageLoader, StatusBadge, input, useAction } from '../../components/form'
 import { Cover, btn } from '../../components/ui'
 import { dateRange, googleMapsRouteUrl, rs, stopDates, tripDays, nightsText } from '../../lib/format'
+import { abroadTrip, flightTimes } from '../../lib/abroad'
+import { useCountryPlaces } from '../../lib/regions'
+import { COUNTRY, hoursFrom, nameOf } from '../../lib/world'
+import { Flag } from '../../components/Flag'
+import { AwayCover } from '../../components/WorldPhoto'
+import FlightsPanel from './FlightsPanel'
+import AbroadPanel from './AbroadPanel'
 import NotFound from '../NotFound'
 import TripTabs, { NextStep, useTripTab } from './TripTabs'
 import DayPlanner from '../../components/DayPlan'
@@ -57,15 +64,16 @@ const TRACK = [
   ['COMPLETED', 'Reviews'],
   ['CLOSED', 'Closed'],
 ]
+const TRACK_AWAY = [['OPEN', 'Open'], ['BOOKING', 'Flights'], ['CONFIRMED', 'Confirmed'], ['ONGOING', 'On the trip'], ['COMPLETED', 'Reviews'], ['CLOSED', 'Closed']]
 const ORDER = ['DRAFT', 'UNDER_REVIEW', 'OPEN', 'FULL', 'BOOKING', 'PAYMENT_DUE', 'CONFIRMED', 'ONGOING', 'COMPLETED', 'CLOSED']
 
 // Every trip has exactly one status; this shows where it is on the path
-function StatusTrack({ status }) {
+function StatusTrack({ status, away }) {
   if (status === 'CANCELLED') return null
   const at = ORDER.indexOf(status === 'FULL' ? 'OPEN' : status)
   return (
     <ol tabIndex={0} className="scrollbar-none flex gap-1 overflow-x-auto" aria-label="Trip progress">
-      {TRACK.map(([s, label]) => {
+      {(away ? TRACK_AWAY : TRACK).map(([s, label]) => {
         const i = ORDER.indexOf(s)
         const done = at > i
         const now = at === i || (s === 'OPEN' && status === 'FULL')
@@ -86,7 +94,7 @@ function OrganiserBar({ trip, reload }) {
   const [reason, setReason] = useState('')
   const min = settingOf(config, 'trips.min_group', 2)
   return (
-    <Section title="Organiser" text={{ DRAFT: 'Your trip is a draft. Finish it and publish.', UNDER_REVIEW: 'Yaluwo is checking your first trip (within 24 hours).', OPEN: 'Accept people who fit. When you are ready, lock the group and book transport.', FULL: 'Every seat is taken. Lock the group to book transport.', BOOKING: 'Book transport, then ask everyone to pay.', PAYMENT_DUE: 'Everyone pays their own share. The trip is confirmed when all have paid.', CONFIRMED: 'Everything is booked and paid.', ONGOING: 'Have a great trip! Everyone checks in at the first pickup.', COMPLETED: 'The trip is over. Rate your driver and trip mates.', CLOSED: 'This trip is closed.', CANCELLED: 'This trip was cancelled. Refunds go back the way people paid.' }[trip.status]}>
+    <Section title="Organiser" text={{ DRAFT: 'Your trip is a draft. Finish it and publish.', UNDER_REVIEW: 'Yaluwo is checking your first trip (within 24 hours).', OPEN: 'Accept people who fit. When you are ready, lock the group and book transport.', FULL: 'Every seat is taken. Lock the group to book transport.', BOOKING: 'Book transport, then ask everyone to pay.', PAYMENT_DUE: 'Everyone pays their own share. The trip is confirmed when all have paid.', CONFIRMED: 'Everything is booked and paid.', ONGOING: 'Have a great trip! Everyone checks in at the first pickup.', COMPLETED: 'The trip is over. Rate your driver and trip mates.', CLOSED: 'This trip is closed.', CANCELLED: 'This trip was cancelled. Refunds go back the way people paid.', ...(abroadTrip(trip) && { OPEN: 'Accept people who fit. When you are ready, lock the group and choose the flights.', FULL: 'Every seat is taken. Lock the group and choose the flights.', BOOKING: 'Everyone gets a flight now. The trip is confirmed when all have a ticket.', CONFIRMED: 'Everyone has a ticket. Check the days and the meeting point.', ONGOING: 'Have a great trip!', COMPLETED: 'The trip is over. Rate your trip mates.', CANCELLED: 'This trip was cancelled.' }) }[trip.status]}>
       <div className="flex flex-wrap gap-2">
         {['DRAFT', 'OPEN', 'FULL'].includes(trip.status) && <Link to={`/trips/${trip.code}/edit`} className={btn.ghost}><Pencil className="h-4 w-4" /> Edit</Link>}
         {trip.status === 'DRAFT' && <Link to={`/trips/${trip.code}/edit`} className={btn.accent}>Finish and publish</Link>}
@@ -100,7 +108,7 @@ function OrganiserBar({ trip, reload }) {
       {trip.waiting > 0 && <p className="mt-3 text-sm">{trip.waiting === 1 ? '1 person is on the waiting list.' : `${trip.waiting} people are on the waiting list.`} They get a message when a seat is free.</p>}
       {cancel && (
         <div className="mt-4 space-y-3 rounded-2xl bg-surface-2 p-4">
-          <p className="text-sm">Everyone who paid gets 100% back. {trip.status === 'PAYMENT_DUE' || trip.status === 'CONFIRMED' ? 'Your listing deposit (if any) is kept and this counts as a strike.' : ''}</p>
+          {abroadTrip(trip) ? <p className="text-sm">Yaluwo took no money for this trip. Everyone asks their own airline and hotel about money back.</p> : <p className="text-sm">Everyone who paid gets 100% back. {trip.status === 'PAYMENT_DUE' || trip.status === 'CONFIRMED' ? 'Your listing deposit (if any) is kept and this counts as a strike.' : ''}</p>}
           <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Tell the group why" className={input} />
           <button disabled={reason.length < 3 || a.busy} onClick={() => a.run(async () => { await post(`/trips/${trip.code}/cancel`, { reason }); reload() })} className={btn.accent}>Cancel the trip</button>
         </div>
@@ -141,7 +149,7 @@ function ReportTrip({ trip }) {
   const [done, setDone] = useState(false)
   const config = useConfig()
   if (done) return <p className="text-xs text-muted">Reported. Thank you.</p>
-  if (!open) return <button onClick={() => setOpen(true)} className="inline-flex items-center gap-1 text-xs font-semibold text-muted hover:text-danger"><Flag className="h-3.5 w-3.5" /> Report</button>
+  if (!open) return <button onClick={() => setOpen(true)} className="inline-flex items-center gap-1 text-xs font-semibold text-muted hover:text-danger"><FlagIcon className="h-3.5 w-3.5" /> Report</button>
   return (
     <span className="flex items-center gap-2">
       <select value={reason} onChange={(e) => setReason(e.target.value)} className="rounded-full bg-surface-2 px-3 py-1.5 text-xs">
@@ -168,6 +176,12 @@ export default function TripPage() {
   const { user } = useAuth()
   const config = useConfig()
   const { trip, loading, error, reload } = useTrip(id)
+  const [times, setTimes] = useState(null)
+  const land = COUNTRY[trip?.country]
+  const { list: pool } = useCountryPlaces(land)
+  const sights = useMemo(() => (land ? pool.filter((p) => p.lat != null && p.theme !== 'town') : undefined), [land, pool])
+  const flights = useMemo(() => flightTimes(trip, times), [trip, times])
+  const shift = land && trip ? hoursFrom(land.tz, new Date(`${trip.startDate}T06:00:00Z`)) : 0
   const [tab, setTab, opened] = useTripTab(id, Boolean(trip))
   if (loading) return <PageLoader />
   if (error === 'NOT_FOUND' || !trip) return <NotFound />
@@ -176,6 +190,7 @@ export default function TripPage() {
 
   const role = trip.viewer.role
   const inside = ['ORGANISER', 'MEMBER', 'ADMIN'].includes(role)
+  const away = abroadTrip(trip)
   const legs = trip.legs ?? []
   const hm = (m) => `${Math.floor(m / 60)} h ${m % 60} min`
 
@@ -193,15 +208,15 @@ export default function TripPage() {
               <span className="font-semibold">{s.name}</span>
               <span className="text-muted">{stopDates(trip.startDate, trip.stops)[i]}{s.nights > 0 && ` · ${tr(nightsText(s.nights))}`}</span>
             </div>
-            {legs[i] && i < trip.stops.length - 1 && <p className="ml-3.5 border-l-2 border-dotted border-line py-2 pl-6 text-xs text-muted">{legs[i].km} km · {hm(legs[i].minutes)}</p>}
+            {legs[i] && i < trip.stops.length - 1 && <p className="ml-3.5 border-l-2 border-dotted border-line py-2 pl-6 text-xs text-muted">{legs[i].km} km{away ? '' : ` · ${hm(legs[i].minutes)}`}</p>}
           </li>
         ))}
       </ol>
-      <TrainHint trip={trip} />
-      {!over && <HolidayNote from={trip.startDate} to={trip.endDate} stops={trip.stops} className="mt-5" />}
+      {!away && <TrainHint trip={trip} />}
+      {!away && !over && <HolidayNote from={trip.startDate} to={trip.endDate} stops={trip.stops} className="mt-5" />}
     </Section>
   )
-  const dayCard = trip.stops.length > 1 && <Section title="Day by day"><DayPlanner key={JSON.stringify(trip.dayPlan)} trip={trip} canEdit={role === 'ORGANISER' && !over} /></Section>
+  const dayCard = trip.stops.length > 1 && <Section title="Day by day"><DayPlanner key={JSON.stringify(trip.dayPlan)} trip={trip} canEdit={role === 'ORGANISER' && !over} pool={sights} flights={flights} shift={shift} /></Section>
   const aboutCard = trip.description && <Section title="About this trip"><p className="whitespace-pre-wrap">{trip.description}</p></Section>
 
   // People on the trip get five tabs. Visitors, drivers and staff see one page.
@@ -222,21 +237,23 @@ export default function TripPage() {
         {mine && <CheckInPanel trip={trip} reload={reload} />}
         <SafetyPanel trip={trip} user={user} />
         <LivePanel trip={trip} />
-        <RoadPanel trip={trip} user={user} />
+        {!away && <RoadPanel trip={trip} user={user} />}
         <LostPanel trip={trip} />
         {['COMPLETED', 'CLOSED'].includes(trip.status) && <AgainPanel trip={trip} />}
-        {mine && !trip.deal && !['DRAFT', 'UNDER_REVIEW', 'CANCELLED'].includes(trip.status) && <RepeatPanel trip={trip} />}
+        {mine && !away && !trip.deal && !['DRAFT', 'UNDER_REVIEW', 'CANCELLED'].includes(trip.status) && <RepeatPanel trip={trip} />}
       </>
     ),
     plan: (
       <>
-        {booked && <BookingPanel trip={trip} reload={reload} />}
-        {booked && <ServicesPanel trip={trip} reload={reload} />}
-        <GuidePanel trip={trip} reload={reload} />
-        <RainPanel trip={trip} reload={reload} />
+        {!away && booked && <BookingPanel trip={trip} reload={reload} />}
+        {!away && booked && <ServicesPanel trip={trip} reload={reload} />}
+        {!away && <GuidePanel trip={trip} reload={reload} />}
+        <FlightsPanel trip={trip} reload={reload} onTimes={setTimes} />
+        {away && !over && <AbroadPanel trip={trip} />}
+        {!away && <RainPanel trip={trip} reload={reload} />}
         {routeCard}
         {dayCard}
-        <WayStopsPanel trip={trip} />
+        {!away && <WayStopsPanel trip={trip} />}
         {aboutCard}
       </>
     ),
@@ -252,10 +269,10 @@ export default function TripPage() {
     ),
     money: (
       <>
-        {trip.myMoney && ['PAYMENT_DUE', 'CONFIRMED', 'ONGOING'].includes(trip.status) && <PayPanel trip={trip} />}
-        {mine && <PaymentStatusPanel trip={trip} reload={reload} />}
+        {!away && trip.myMoney && ['PAYMENT_DUE', 'CONFIRMED', 'ONGOING'].includes(trip.status) && <PayPanel trip={trip} />}
+        {mine && !away && <PaymentStatusPanel trip={trip} reload={reload} />}
         <ExpensesPanel trip={trip} />
-        <TicketsPanel trip={trip} />
+        {!away && <TicketsPanel trip={trip} />}
         <DisputePanel trip={trip} />
       </>
     ),
@@ -265,8 +282,8 @@ export default function TripPage() {
   return (
     <div className="pb-16 pt-20">
       <div className="relative h-[38vh] min-h-64 overflow-hidden">
-        <Cover src={trip.cover} kind={trip.stops[1]?.kind ?? trip.stops[0]?.kind} alt={trip.title} />
-        <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/30 to-transparent" />
+        {away && !trip.cover ? <AwayCover trip={trip} /> : <Cover src={trip.cover} kind={trip.stops[1]?.kind ?? trip.stops[0]?.kind} alt={trip.title} />}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bg via-bg/30 to-transparent" />
       </div>
       <div className="wrap -mt-28">
         <div className="relative">
@@ -276,6 +293,7 @@ export default function TripPage() {
             {trip.campus && <span className="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-bg"><GraduationCap className="h-3.5 w-3.5" /> <span>{trip.campus.name}</span></span>}
             {trip.womenOnly && <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-on-accent">Women only</span>}
             {trip.genderRule === 'MEN' && <span className="rounded-full bg-brand px-2.5 py-1 text-xs font-semibold text-on-brand">Men only</span>}
+            {away && <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ring-line"><Flag cc={trip.country} className="w-5" /> <span translate="no">{land && nameOf(land)}</span></span>}
             {trip.flexible && <span className="rounded-full bg-surface px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ring-line">Flexible route</span>}
             <span className="rounded-full bg-surface px-2.5 py-1 font-mono text-xs ring-1 ring-inset ring-line">{trip.code}</span>
           </div>
@@ -287,7 +305,7 @@ export default function TripPage() {
             {trip.km && <span className="flex items-center gap-1.5"><Route className="h-4 w-4" /> {trip.km} km{trip.routeSource === 'ESTIMATE' ? ' (est.)' : ''}</span>}
             {trip.vehicle && <span className="flex items-center gap-1.5"><Car className="h-4 w-4" /> {vehicleName(config, trip.vehicle)}</span>}
           </p>
-          <div className="mt-5"><StatusTrack status={trip.status} /></div>
+          <div className="mt-5"><StatusTrack status={trip.status} away={away} /></div>
         </div>
 
         {trip.womenOnly && !inside && <WomenNote hidden={trip.namesHidden} className="mt-6" />}
@@ -301,8 +319,8 @@ export default function TripPage() {
             <div className="min-w-0 space-y-6">
               <JoinPanel trip={trip} user={user} reload={reload} />
               {role === 'PARTNER' && <MeetingPanel key={`${trip.startTime}${trip.meetPlace}`} trip={trip} reload={reload} />}
-              {inside && booked && <BookingPanel trip={trip} reload={reload} />}
-              {inside && booked && <ServicesPanel trip={trip} reload={reload} />}
+              {!away && inside && booked && <BookingPanel trip={trip} reload={reload} />}
+              {!away && inside && booked && <ServicesPanel trip={trip} reload={reload} />}
               {role === 'PARTNER' && <DuringTripPanel trip={trip} reload={reload} />}
               {role === 'PARTNER' && <LivePanel trip={trip} />}
               {role === 'PARTNER' && <RoadPanel trip={trip} user={user} />}
@@ -311,8 +329,8 @@ export default function TripPage() {
               {inside && <ReviewPanel trip={trip} />}
               {routeCard}
               {dayCard}
-              <WayStopsPanel trip={trip} />
-              <TicketsPanel trip={trip} />
+              {!away && <WayStopsPanel trip={trip} />}
+              {!away && <TicketsPanel trip={trip} />}
               {aboutCard}
               {inside && <DisputePanel trip={trip} />}
             </div>
@@ -322,10 +340,12 @@ export default function TripPage() {
             <div className="rounded-3xl bg-surface p-6 ring-1 ring-line">
               {trip.price && <p className="text-sm text-muted"><span>{trip.status === 'OPEN' ? 'Each person, when every seat is taken' : 'Estimated per person'}</span><span className="block text-3xl font-bold tracking-tight text-ink">{rs(Math.round(trip.price))}</span><About rs={trip.price} className="block" /><span className="text-xs">transport share and booking fee; stays and food extra</span></p>}
               {trip.deal && <p className="mt-3 rounded-2xl bg-accent-soft px-4 py-3"><b>{`Empty van: ${trip.deal.saves}% less`}</b><span className="block text-sm">{`The whole van costs ${rs(trip.deal.price)}, not ${rs(trip.deal.normal)}. The driver goes home this way.`}</span></p>}
+              {away && <p><b className="flex items-center gap-2.5 text-lg"><Flag cc={trip.country} /> <span translate="no">{land && nameOf(land)}</span></b><span className="mt-1 block text-sm text-muted">Everyone pays their own flight, hotel and tickets. Yaluwo takes no money for this trip.</span></p>}
+              {trip.languages?.length > 0 && <p className="mt-3 text-sm"><span className="text-muted">The group speaks</span> <b>{trip.languages.map(tr).join(', ')}</b></p>}
               <PriceMeter trip={trip} inside={inside && role !== 'ADMIN'} />
               <div className="mt-5 border-t border-line pt-5"><PersonChip p={trip.organiser} sub={`Organiser${trip.organiser.tripsCompleted ? ` · ${trip.organiser.tripsCompleted} trips` : ''}`} /></div>
               {role !== 'ORGANISER' && <MatchBox trip={trip} user={user} />}
-              <GreenLine trip={trip} />
+              {!away && <GreenLine trip={trip} />}
               <div className="mt-4 flex items-center justify-between">
                 <ShareCard trip={trip} />
                 {user && !inside && <ReportTrip trip={trip} />}

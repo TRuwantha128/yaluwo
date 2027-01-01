@@ -4,14 +4,12 @@ import Lenis from 'lenis'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import Home from './pages/Home'
-import TripsPage from './pages/TripsPage'
-import CreateTrip from './pages/CreateTrip'
-import TripPage from './pages/trip/TripPage'
 import NotFound from './pages/NotFound'
 import BottomTabs from './components/BottomTabs'
 import PicksTray from './components/PicksTray'
 import QuickSearch from './components/QuickSearch'
 import HelperPanel from './helper/HelperPanel'
+import Tour from './components/Tour'
 import DemoBar, { DemoStart } from './demo/Demo'
 import { SharingPill } from './pages/trip/LivePanel'
 import { setLenis } from './lib/smoothScroll'
@@ -52,9 +50,15 @@ const GuideTrips = named(desk, 'GuideTrips')
 const GuideCalendar = named(desk, 'GuideCalendar')
 const GuideSheet = named(desk, 'GuideSheet')
 const Signup = lazy(() => import('./pages/auth/Signup'))
+const TripsPage = lazy(() => import('./pages/TripsPage'))
+const CreateTrip = lazy(() => import('./pages/CreateTrip'))
+const TripPage = lazy(() => import('./pages/trip/TripPage'))
 const WorldPage = lazy(() => import('./pages/world/WorldPage'))
 const CountryPage = lazy(() => import('./pages/world/CountryPage'))
 const WorldPlacePage = lazy(() => import('./pages/world/WorldPlacePage'))
+const GuessPage = lazy(() => import('./pages/world/GuessPage'))
+const FirstDayPage = lazy(() => import('./pages/FirstDayPage'))
+const AirportVanPage = lazy(() => import('./pages/AirportVanPage'))
 const MyWorldPage = lazy(() => import('./pages/world/MyWorldPage'))
 const StoryPage = lazy(() => import('./pages/StoryPage'))
 const TrainPage = lazy(() => import('./pages/TrainPage'))
@@ -139,6 +143,7 @@ export default function App() {
       <ConsentGate />
       <Navbar />
       <SharingPill />
+      <Tour />
       <DemoBar />
       <main id="main" tabIndex={-1} className="outline-none">
         <Suspense fallback={<div className="min-h-screen" />}>
@@ -202,6 +207,9 @@ export default function App() {
             <Route path="/legal/:slug" element={<LegalPage />} />
             <Route path="/world" element={<WorldPage />} />
             <Route path="/world/list" element={<MyWorldPage />} />
+            <Route path="/world/guess" element={<GuessPage />} />
+            <Route path="/first-day" element={<FirstDayPage />} />
+            <Route path="/airport-van" element={<AirportVanPage />} />
             <Route path="/world/:cc" element={<CountryPage />} />
             <Route path="/world/:cc/:place" element={<WorldPlacePage />} />
             <Route path="/places" element={<DestinationsPage />} />

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { animate, useReducedMotion } from 'motion/react'
-import { ArrowRight, Check, Heart, Info, Search, X } from 'lucide-react'
+import { ArrowRight, Heart, Info, Search, X } from 'lucide-react'
 import { tr } from '../i18n/runtime.js'
 import { THEMES } from '../data/worldThemes'
 import { COUNTRY, SIDES, countryUrl, nameOf, placeKey, searchWorld, worldPlaceUrl } from '../lib/world'
@@ -9,33 +9,17 @@ import { myWorld, useMyWorld } from '../lib/myWorld'
 import { PlaceCover } from './places'
 import { PLACE_BY_ID, placeUrl } from '../lib/places'
 import { btn } from './ui'
-import { isLite } from '../lib/lite'
+import { Chip, Flag } from './Flag'
+import { Credit, WorldPhoto } from './WorldPhoto'
 
-const FLAGS = import.meta.glob('/node_modules/flag-icons/flags/4x3/*.svg', { query: '?no-inline', import: 'default', eager: true })
-export function Flag({ cc, className = 'w-8' }) {
-  return <img src={FLAGS[`/node_modules/flag-icons/flags/4x3/${cc.toLowerCase()}.svg`]} alt="" width="40" height="30" loading="lazy" className={`aspect-[4/3] shrink-0 rounded-[3px] object-cover ring-1 ring-line ${className}`} />
-}
+export { Chip, Flag, Credit, WorldPhoto }
 
 // Where trips really happen: said on every page of the world part
 export function OnlyHere({ className = '' }) {
   return (
     <p className={`flex gap-3 rounded-3xl bg-brand-soft px-5 py-4 ${className}`}>
       <Info className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
-      <span><b>The world is here to explore. Trips are in Sri Lanka.</b> <span>Shared trips, drivers, guides, rooms and payments on Yaluwo work only in Sri Lanka.</span></span>
-    </p>
-  )
-}
-
-const small = (p) => p.url?.replace(/\/960px-/, '/500px-')
-export function WorldPhoto({ photo, alt = '', large = false, eager = false, className = '' }) {
-  const [state, setState] = useState('')
-  return <img src={large && !isLite() ? photo.url : small(photo)} alt={alt} width={photo.w} height={photo.h} loading={eager ? 'eager' : 'lazy'} decoding="async" referrerPolicy="no-referrer-when-downgrade" onLoad={() => setState('ok')} onError={() => setState('bad')} className={`h-full w-full object-cover transition-opacity duration-500 ${state === 'ok' ? 'opacity-100' : 'opacity-0'} ${className}`} />
-}
-// The licence asks for the name of the person who took the photo
-export function Credit({ photo, className = '' }) {
-  return (
-    <p translate="no" className={`text-xs ${className}`}>
-      <span translate="yes">Photo:</span> <a href={photo.page} target="_blank" rel="noreferrer" className="underline underline-offset-2">{photo.by}</a>, {photo.licenceUrl ? <a href={photo.licenceUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">{photo.licence}</a> : photo.licence}
+      <span><b>You can make a group trip to every country.</b> <span>Our checked drivers, vans, guides, rooms and payments are only in Sri Lanka. In other countries the group plans, flies and pays by itself.</span></span>
     </p>
   )
 }
@@ -61,10 +45,10 @@ export function WorldCard({ place, info, waiting, showCountry = false, eager = f
         </div>
         <h3 className="mt-3 font-bold sm:mt-3.5 sm:text-lg leading-snug group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4"><span translate="no">{info?.name ?? place.name}</span></h3>
         {showCountry ? <p className="mt-1 flex items-center gap-2 text-muted"><Flag cc={c.cc} className="w-5" /> <span translate="no">{nameOf(c)}</span></p> : <p className="text-muted">{THEMES[place.theme].label}</p>}
-        {!showCountry && info?.text && <p translate="no" lang={info.own ? undefined : 'en'} className="mt-1 line-clamp-3 text-muted max-sm:hidden">{info.text}</p>}
+        {!showCountry && (info?.text || place.about) && <p translate="no" lang={info?.own ? undefined : 'en'} className="mt-1 line-clamp-3 text-muted max-sm:hidden">{info?.text || place.about}</p>}
       </Link>
       {info?.photo && <Credit photo={info.photo} className="mt-2 break-words text-muted" />}
-      <SaveButton place={place} className="absolute right-2 top-2 sm:right-3 sm:top-3" />
+      {!place.more && <SaveButton place={place} className="absolute right-2 top-2 sm:right-3 sm:top-3" />}
     </article>
   )
 }
@@ -224,4 +208,4 @@ export function PhotoView({ photos, at, setAt, name }) {
     </dialog>
   )
 }
-export const Chip = ({ on, children, ...rest }) => <button type="button" aria-pressed={on} className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 font-semibold ring-1 ring-inset transition ${on ? 'bg-brand text-on-brand ring-brand' : 'bg-surface ring-line hover:ring-brand'}`} {...rest}>{on && <Check className="h-4 w-4" />}{children}</button>
+

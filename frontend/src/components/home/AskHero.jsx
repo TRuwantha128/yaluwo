@@ -9,6 +9,7 @@ import { understand } from '../../helper/understand'
 import { planRoute } from '../../helper/planner'
 import { helper } from '../../helper/store'
 import { tr } from '../../i18n/runtime.js'
+import { TourButton } from '../Tour'
 import { TryDemo } from '../../demo/Demo'
 import { useVoice } from '../../helper/useVoice'
 
@@ -45,7 +46,7 @@ export default function AskHero() {
         <div className="scrollbar-none mx-[-20px] mt-4 flex gap-2 overflow-x-auto px-[20px] sm:mx-0 sm:flex-wrap sm:px-0">
           {TRY.map((t) => <button key={t} onClick={() => setText(text === tr(t) ? '' : tr(t))} aria-pressed={text === tr(t)} className={`shrink-0 rounded-full px-4 py-2 font-medium ring-1 ring-inset ${text === tr(t) ? 'bg-ink text-bg ring-ink' : 'ring-line hover:bg-surface-2'}`}>{t}</button>)}
         </div>
-        <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2"><TryDemo /> <InstallButton /> <span className="text-muted">See a whole trip with sample people. No account needed.</span></p>
+        <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2"><TryDemo /><TourButton /> <InstallButton /> <span className="text-muted">See a whole trip with sample people. No account needed.</span></p>
       </div>
 
       <ul className="scrollbar-none mt-8 flex snap-x scroll-pl-[var(--edge)] gap-4 overflow-x-auto px-[var(--edge)] pb-2" aria-label={found.length ? `Places for ${text}` : 'Places to start with'}>

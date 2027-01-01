@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Plane } from 'lucide-react'
 import { lang } from '../../i18n/runtime.js'
 import NotFound from '../NotFound'
 import { Breadcrumbs } from '../../components/places'
 import { Credit, Flag, OnlyHere, PinMap, SameHere, WorldCard, WorldPhoto } from '../../components/World'
+import Regions from './Regions'
 import VoteBox from './VoteBox'
 import { Notice } from '../../components/form'
 import { btn } from '../../components/ui'
@@ -89,6 +90,8 @@ export default function CountryPage() {
               <Fact label="Phone code"><span translate="no">{c.dial}</span></Fact>
               {c.sos && <Fact label="Emergency number" note={c.sos.includes('/') ? 'Police / ambulance. Check it when you arrive.' : 'Check it when you arrive.'}><span translate="no">{c.sos}</span></Fact>}
             </dl>
+            <Link to={`/trips/new?country=${c.cc}`} className={`${btn.primary} mb-3 mt-2`}><Plane className="h-4 w-4" /> <span>{`Make a group trip to ${name}`}</span></Link>
+            <p className="mb-3"><Link to={`/trips?country=${c.cc}`} className="font-semibold text-brand underline underline-offset-4">Trips that are open now</Link></p>
             {money && <a href={SOURCE} target="_blank" rel="noreferrer" className="text-xs text-muted underline" translate="no">Rates By Exchange Rate API</a>}
           </div>
         </div>
@@ -98,6 +101,8 @@ export default function CountryPage() {
           {error && <Notice tone="warning" className="mt-5">The photos could not be loaded. <button type="button" onClick={retry} className="font-semibold underline">Try again</button></Notice>}
           <div className="mt-7 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-3">{c.places.map((p) => <WorldCard key={p.id} place={p} info={data?.[p.title]} waiting={!data && !error} />)}</div>
         </section>
+
+        <Regions country={c} name={name} />
 
         <section className="mt-16 grid items-start gap-8 lg:grid-cols-[1fr_1.1fr]">
           <PinMap cc={c.cc} label={`Map of ${name} with its famous places`} pins={pins.map((x) => ({ at: (m) => pinAt(m, x.lat, x.lng) }))} className="aspect-[4/3]" />

@@ -75,7 +75,7 @@ Switches in *Admin, Settings*: `accounts.auto_approve_match` (0 = staff decide e
 
 ## Tests
 
-`cd backend && npm test`: 106 tests. `cd frontend && npm test`: 46 tests. GitHub runs both, and builds the website, on every pull request (`.github/workflows/test.yml`). An automatic accessibility check (axe, WCAG 2.2 AA rules) finds no problems on more than 30 pages. The main pages were checked in six colour sets, light and dark. Automatic checks find only part of what a person with a screen reader would. The full sign-up was also run in a real browser with a simulated camera.
+`cd backend && npm test`: 117 tests. `cd frontend && npm test`: 54 tests. GitHub runs both, and builds the website, on every pull request (`.github/workflows/test.yml`). An automatic accessibility check (axe, WCAG 2.2 AA rules) finds no problems on more than 30 pages. The main pages were checked in six colour sets, light and dark. Automatic checks find only part of what a person with a screen reader would. The full sign-up was also run in a real browser with a simulated camera.
 
 ## Rain plan, trip story, train, phrases, food and temples (January 2027)
 
@@ -183,7 +183,7 @@ Database change `019_dates_ready_seats.js`. Server: `backend/src/routes/before.j
 
 Database change `020_world.js` (one table, `country_votes`). Server: `backend/src/routes/world.js`, `backend/src/lib/countries.js`. Website: `frontend/src/pages/world/`, `frontend/src/components/World.jsx`, `frontend/src/lib/world.js`, `wiki.js`, `myWorld.js`. Tests: `backend/test/world.test.js`, `frontend/test/world.test.js`.
 
-- **The rule.** The world pages are only for looking. Trips, drivers, guides, hosts and payments stay in Sri Lanka. Every world page says so.
+- **The rule.** Drivers, vans, guides, hosts and payments are only in Sri Lanka. Since the next part a group can also plan a trip to another country, but it flies and pays by itself. Every world page says so.
 - **Partners only in Sri Lanka.** Drivers, fleets, hotels, guides and activity hosts need a Sri Lankan mobile number (+94). The server checks it at sign-up and when a traveller becomes a guide. Travellers can join from any country, with their own number and a passport.
 - **Countries.** 196: the members of the United Nations without Sri Lanka, and Vatican City, Palestine, Taiwan and Kosovo. About 1,000 places are written by hand in `frontend/scripts/world/places.txt`. After a change run `node scripts/world-build.mjs` in `frontend` (the first lines of the file say which packages it needs).
 - **Photos and texts** come live from Wikipedia and Wikimedia Commons, without a key. The licences ask for the photographer's name next to each photo, so never remove that line. If Wikipedia does not answer, the page says so and the rest still works.
@@ -192,3 +192,18 @@ Database change `020_world.js` (one table, `country_votes`). Server: `backend/sr
 - **My world list** stays in the browser. The link that a friend gets holds the whole list; nothing is saved on the server.
 - **Votes.** "Bring Yaluwo to my country": one vote for each account, it can move. Only the totals are public. Opening another country for real needs its own drivers, licences, prices, insurance, payment company and law check.
 - **The trip page** has five tabs for the people on the trip: Today, Plan, Group, Money, Photos. Old links such as `/trips/CODE#pay` open the right tab (`frontend/src/pages/trip/TripTabs.jsx`). A new panel with a link needs its name in `PARTS` there. Drivers, staff and visitors still see one page.
+
+## Trips in other countries, flights, airport vans, many more places (1 January 2027)
+
+Database change `021_abroad_flights_places.js`. Server: `backend/src/routes/flights.js`, `airportvan.js`, `backend/src/services/airports.js`, `worldplaces.js`, `arrivals.js`. Website: `frontend/src/pages/trip/FlightsPanel.jsx`, `AbroadPanel.jsx`, `frontend/src/pages/world/Regions.jsx`, `GuessPage.jsx`, `frontend/src/pages/AirportVanPage.jsx`, `FirstDayPage.jsx`, `frontend/src/components/Tour.jsx`. Tests: `backend/test/abroad.test.js`, `frontend/test/abroad.test.js`.
+
+- **Two kinds of trips.** In Sri Lanka nothing changed: vans, checked drivers, one shared payment. In another country there are no Yaluwo vans, drivers, guides or payments. Every stop must be in the country of the trip. It starts at least 14 days from now, and the organiser needs a checked ID.
+- **Steps of a trip abroad.** Open, Flights, Confirmed, On the trip, Reviews, Closed. When the group is locked, each person buys a ticket at the airline and marks it. When everyone has the way there (or needs no flight), the trip is confirmed by itself. It is never cancelled by itself for a missing payment.
+- **Yaluwo sells no flights.** The search opens Google Flights or Skyscanner with the airports, dates and people filled in. The group then writes the flight in. Selling tickets needs a contract with a seller, real payments, and perhaps a travel agency licence. Ask a lawyer before you change this.
+- **Times.** Each flight time is the clock of its own airport. The server knows the time zones of 7,393 airports. It adds 90 minutes after a landing for passport and bags, and three hours before the flight home. The organiser can move the start of the trip behind the last landing with one button. These times are estimates: check with the airline.
+- **Regions.** 20 files in `frontend/public/regions`, made by `frontend/scripts/regions-build.mjs` from Natural Earth (public domain). They are simple shapes for choosing a region, not official borders.
+- **More places.** They come from Wikidata through our server and are kept for 120 days in `world_places`. The first visitor of a country waits some seconds. The Sri Lankan districts use the same list under "more places". Nobody has visited or checked these places for Yaluwo, and the page says so.
+- **Share a van from the airport** (`/airport-van`). People write when they land and where they go. Others see only time and place. People who fit land close in time (`WAIT` in `airportvan.js`) and go the same way. A new van is a normal Yaluwo trip with a driver and a payment.
+- **First day in Sri Lanka** (`/first-day`). The facts were read in January 2027 on eta.gov.lk, immigration.gov.lk, airport.lk and dialog.lk. Read them again every few months.
+- **Languages.** People write in their profile what they speak; trips show the languages of the group and can be filtered by them.
+- **Safety abroad.** SOS shows the emergency number of that country, if we know it well. The team cannot send help there.

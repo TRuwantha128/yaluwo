@@ -17,7 +17,7 @@ export const PLACE_BY_ID = Object.fromEntries(PLACES.map((p) => [p.id, p]))
 // Places in a district, including ones that reach into it from next door (like Sinharaja)
 export const placesIn = (districtId) => PLACES.filter((p) => p.district === districtId || p.also?.includes(districtId))
 
-export const placeUrl = (p) => `/places/${p.district}/${p.id}`
+export const placeUrl = (p) => (p.cc ? `/world/${p.cc.toLowerCase()}/${p.id}` : `/places/${p.district}/${p.id}`)
 export const districtUrl = (id) => `/places/${id}`
 export const coverOf = (p) => p?.photos?.[0]
 

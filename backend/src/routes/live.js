@@ -4,6 +4,7 @@ import { limiter, parse } from '../middleware/http.js'
 import { db } from '../db/knex.js'
 import { requireActive, requireAuth } from '../middleware/auth.js'
 import { conflict, forbidden } from '../lib/errors.js'
+import { isAbroad } from '../lib/countries.js'
 import { colomboDate, now } from '../lib/time.js'
 import { activeMembers, tripByCode } from '../services/trips.js'
 import { emitToUser } from '../services/realtime.js'
@@ -80,7 +81,7 @@ r.post('/trips/:code/live', requireAuth, requireActive, limiter(600, 60), async 
   if (body.until.getTime() <= t) throw conflict('The time you chose is over.')
   const key = String(trip.id)
   if (!trips.has(key)) trips.set(key, new Map())
-  const p = { lat: body.lat, lng: body.lng, accuracy: body.accuracy == null ? null : Math.round(body.accuracy), at: t, until: Math.min(body.until.getTime(), t + MAX_MS), kmh: body.accuracy != null && body.accuracy <= 60 ? Math.round(body.kmh ?? 0) : 0 }
+  const p = { lat: body.lat, lng: body.lng, accuracy: body.accuracy == null ? null : Math.round(body.accuracy), at: t, until: Math.min(body.until.getTime(), t + MAX_MS), kmh: !isAbroad(trip) && body.accuracy != null && body.accuracy <= 60 ? /* our limits; abroad it can be a train */ Math.round(body.kmh ?? 0) : 0 }
   const before = trips.get(key).get(String(req.user.id))
   trips.get(key).set(String(req.user.id), p)
   tell(people, { code: trip.code, person: shape(all.find((m) => String(m.user_id) === String(req.user.id)), p) })

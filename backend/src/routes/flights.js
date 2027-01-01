@@ -53,7 +53,7 @@ export function checkTimes({ trip, flights, flyers, members }) {
   // The first quarter of an hour when everyone is out of the airport
   const quarter = ready && new Date(Math.ceil(ready.getTime() / 9e5) * 9e5)
   const suggest = quarter && quarter > start ? clockAt(quarter, tz) : null
-  return { start: startLocal(trip), readyLocal: quarter && clockAt(quarter, tz), suggest, airportBy: leave && clockAt(leave, tz), notes }
+  return { start: startLocal(trip), landsLocal: ready && clockAt(new Date(ready.getTime() - AFTER_LANDING * 60000), tz), readyLocal: quarter && clockAt(quarter, tz), suggest, airportBy: leave && clockAt(leave, tz), notes }
 }
 
 const shape = (x, people, me) => ({

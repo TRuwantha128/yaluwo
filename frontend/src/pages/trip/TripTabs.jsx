@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { ArrowRight, Camera, Map, Sun, Users, Wallet } from 'lucide-react'
+import { abroadTrip } from '../../lib/abroad'
 import { rs } from '../../lib/format'
 
 const TABS = [['today', 'Today', Sun], ['plan', 'Plan', Map], ['group', 'Group', Users], ['money', 'Money', Wallet], ['photos', 'Photos', Camera]]
@@ -8,7 +9,7 @@ const EMPTY = { today: 'Nothing to do right now.', group: 'Nothing to decide rig
 // Links in messages point at a part of the page, like #pay. This says which tab holds it.
 const PARTS = {
   today: ['ready', 'requests', 'private', 'meeting', 'gather', 'checkin', 'safe', 'live', 'roads', 'lost', 'review', 'again', 'repeat'],
-  plan: ['booking', 'services', 'guide', 'rain', 'way'],
+  plan: ['flights', 'before', 'booking', 'services', 'guide', 'rain', 'way'],
   group: ['dates', 'polls', 'seats', 'rooms', 'meals', 'packing'],
   money: ['pay', 'banks', 'expenses', 'tickets'],
   photos: ['story'],
@@ -47,7 +48,7 @@ export function useTripTab(id, ready) {
 // What this person has to do now, when it is in another tab
 export function NextStep({ trip, mine }) {
   const owes = trip.status === 'PAYMENT_DUE' && Number(trip.myMoney?.balance) > 0
-  const [to, title, text] = owes ? ['pay', `Pay your share: ${rs(trip.myMoney.balance)}`, 'The trip is confirmed when everyone has paid.'] : mine && trip.status === 'BOOKING' ? ['booking', 'Book a driver', 'Choose an offer, then ask everyone to pay.'] : []
+  const [to, title, text] = abroadTrip(trip) ? (trip.status === 'BOOKING' ? ['flights', 'Get your flight', 'Take the same flight as the others, then mark that you have the ticket.'] : ['OPEN', 'FULL'].includes(trip.status) ? ['flights', 'Look for a flight together', 'Compare first. Buy only after the group is locked.'] : []) : owes ? ['pay', `Pay your share: ${rs(trip.myMoney.balance)}`, 'The trip is confirmed when everyone has paid.'] : mine && trip.status === 'BOOKING' ? ['booking', 'Book a driver', 'Choose an offer, then ask everyone to pay.'] : []
   if (!to) return null
   return <a href={`#${to}`} onClick={() => window.dispatchEvent(new CustomEvent('yaluwo:part', { detail: to }))} className="flex items-center justify-between gap-4 rounded-3xl bg-brand p-6 text-on-brand hover:bg-brand-strong"><span><b className="block text-xl">{title}</b><span>{text}</span></span><ArrowRight className="h-6 w-6 shrink-0" /></a>
 }
