@@ -4,7 +4,6 @@ import { now } from '../lib/time.js'
 
 // About how much a price is in other money. Everyone still pays in rupees.
 // Free rates, once a day, from exchangerate-api.com. Their rule: show a link to them where rates are used.
-export const CURRENCIES = ['USD', 'EUR', 'GBP', 'AUD', 'CAD', 'INR', 'CNY', 'JPY', 'CHF', 'SGD', 'AED', 'RUB', 'KRW', 'MYR']
 const DAY = 864e5
 const TOO_OLD = 7 * DAY // after a week without news the prices in other money go away
 
@@ -18,7 +17,7 @@ export async function loadRates({ wait = false } = {}) {
     try {
       const res = await fetch(env.fxUrl, { signal: AbortSignal.timeout(20000) })
       const d = await res.json()
-      const rates = Object.fromEntries(CURRENCIES.filter((c) => Number(d.rates?.[c]) > 0).map((c) => [c, Number(d.rates[c])]))
+      const rates = Object.fromEntries(Object.entries(d.rates ?? {}).filter(([c, n]) => /^[A-Z]{3}$/.test(c) && Number(n) > 0).map(([c, n]) => [c, Number(n)]))
       if (d.base_code !== 'LKR' || !rates.USD) throw new Error(`answer ${res.status}`)
       await db('fx_rates').where({ id }).update({ rates: JSON.stringify(rates), rate_time: new Date(d.time_last_update_unix * 1000) })
       await db('fx_rates').where('id', '<', id).del()

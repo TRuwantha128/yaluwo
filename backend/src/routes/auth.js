@@ -16,6 +16,7 @@ import { sendEmail, sendSms } from '../services/messages.js'
 import { cookieOptions, endSession, isTrustedDevice, issueSession, refreshSession, revokeAll, trustDevice, REFRESH_COOKIE } from '../services/sessions.js'
 import { audit } from '../services/audit.js'
 import { notify, adminIds } from '../services/notify.js'
+import { PARTNER_ONLY_HERE, isLocalPhone } from '../lib/countries.js'
 
 const r = Router()
 
@@ -100,6 +101,8 @@ r.post('/register', limiter(10), async (req, res) => {
     }),
     req.body,
   )
+
+  if (body.partnerRole && !isLocalPhone(body.phone)) throw bad(PARTNER_ONLY_HERE, { fields: { phone: 'A Sri Lankan number is needed' } })
 
   const ep = verifyShort(body.emailProof, 'otp')
   const pp = body.phoneProof ? verifyShort(body.phoneProof, 'otp') : null

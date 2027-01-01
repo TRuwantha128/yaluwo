@@ -8,6 +8,7 @@ const COLUMNS = {
     ['Empty vans going home', '/vans'],
     ['Create a trip', '/trips/new'],
     ['Destinations', '/places'],
+    ['Look around the world', '/world'],
     ['Plan a route', '/#plan'],
     ['Plan for a budget', '/budget'],
     ['Find a guide', '/guides'],

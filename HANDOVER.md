@@ -75,7 +75,7 @@ Switches in *Admin, Settings*: `accounts.auto_approve_match` (0 = staff decide e
 
 ## Tests
 
-`cd backend && npm test`: 43 tests. `cd frontend && npm test`: 8 tests. GitHub runs both, and builds the website, on every pull request (`.github/workflows/test.yml`). An automatic accessibility check (axe, WCAG 2.2 AA rules) finds no problems on more than 30 pages. The main pages were checked in six colour sets, light and dark. Automatic checks find only part of what a person with a screen reader would. The full sign-up was also run in a real browser with a simulated camera.
+`cd backend && npm test`: 106 tests. `cd frontend && npm test`: 46 tests. GitHub runs both, and builds the website, on every pull request (`.github/workflows/test.yml`). An automatic accessibility check (axe, WCAG 2.2 AA rules) finds no problems on more than 30 pages. The main pages were checked in six colour sets, light and dark. Automatic checks find only part of what a person with a screen reader would. The full sign-up was also run in a real browser with a simulated camera.
 
 ## Rain plan, trip story, train, phrases, food and temples (January 2027)
 
@@ -143,7 +143,7 @@ These are real features for real accounts. The whole way (deal, group, booking, 
 ## First steps, help near me, data saver, student groups, repeat trips (1 January 2027)
 
 - **First steps**: a new traveller sees four steps on the home page and under My trips. The card goes away when all are done.
-- **Help near me** (`/help-near`): nearest hospital, police station and pharmacy. The server loads the whole list from OpenStreetMap once a month (`backend/src/services/help.js`) and tries again every 30 minutes if the map service is busy. `OVERPASS_URLS` changes the addresses. The list is made by volunteers, so the page tells people to call first. Nobody's location is stored or sent to others.
+- **Help near me** (`/help-near`): nearest hospital, police station and pharmacy. The server loads the whole list from OpenStreetMap once a month (`backend/src/services/help.js`) and tries again every 5 minutes if the map service is busy. `OVERPASS_URLS` changes the addresses. The list is made by volunteers, so the page tells people to call first. Nobody's location is stored or sent to others.
 - **Data saver**: Colours and reading options, "Use less data". Small photos are made with `node backend/scripts/small-photos.js` after new place photos are added.
 - **Student groups**: Profile, "Student group". The universities and their email addresses are in `backend/src/services/campus.js`. Only a fingerprint of the address is kept. It lasts 12 months.
 - **Repeat trips**: on a published trip, "Repeat this trip". New trips open four weeks before they start (`backend/src/services/repeats.js`).
@@ -178,3 +178,17 @@ Database change `019_dates_ready_seats.js`. Server: `backend/src/routes/before.j
 - **Seats.** One seat for each person in the booked vehicle. Someone who gets sick on the road can ask for the front seat, and only the person who sits there can give it.
 - **Entrance tickets.** All prices are in `frontend/src/data/tickets.js`, with the month and the seller. Look at them every few months. Only the foreign prices of the Temple of the Tooth and Peradeniya were read on the office's own page; the others come from travel guides. The park prices are the 2022 fees with 18% tax.
 - **Trip replay.** On the trip summary and on the public story page. It is drawn from our own map shapes and needs no map service.
+
+## Yaluwo World, people from other countries, trip tabs (1 January 2027)
+
+Database change `020_world.js` (one table, `country_votes`). Server: `backend/src/routes/world.js`, `backend/src/lib/countries.js`. Website: `frontend/src/pages/world/`, `frontend/src/components/World.jsx`, `frontend/src/lib/world.js`, `wiki.js`, `myWorld.js`. Tests: `backend/test/world.test.js`, `frontend/test/world.test.js`.
+
+- **The rule.** The world pages are only for looking. Trips, drivers, guides, hosts and payments stay in Sri Lanka. Every world page says so.
+- **Partners only in Sri Lanka.** Drivers, fleets, hotels, guides and activity hosts need a Sri Lankan mobile number (+94). The server checks it at sign-up and when a traveller becomes a guide. Travellers can join from any country, with their own number and a passport.
+- **Countries.** 196: the members of the United Nations without Sri Lanka, and Vatican City, Palestine, Taiwan and Kosovo. About 1,000 places are written by hand in `frontend/scripts/world/places.txt`. After a change run `node scripts/world-build.mjs` in `frontend` (the first lines of the file say which packages it needs).
+- **Photos and texts** come live from Wikipedia and Wikimedia Commons, without a key. The licences ask for the photographer's name next to each photo, so never remove that line. If Wikipedia does not answer, the page says so and the rest still works.
+- **Emergency numbers** are written by hand for the countries where the number is well known. For the others nothing is shown, because a wrong number is worse than none.
+- **Like this? See Sri Lanka.** Each place has a feeling (mountain, beach, temple...). `frontend/src/data/worldThemes.js` says which Sri Lankan places have the same one.
+- **My world list** stays in the browser. The link that a friend gets holds the whole list; nothing is saved on the server.
+- **Votes.** "Bring Yaluwo to my country": one vote for each account, it can move. Only the totals are public. Opening another country for real needs its own drivers, licences, prices, insurance, payment company and law check.
+- **The trip page** has five tabs for the people on the trip: Today, Plan, Group, Money, Photos. Old links such as `/trips/CODE#pay` open the right tab (`frontend/src/pages/trip/TripTabs.jsx`). A new panel with a link needs its name in `PARTS` there. Drivers, staff and visitors still see one page.

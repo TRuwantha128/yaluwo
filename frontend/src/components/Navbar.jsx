@@ -16,6 +16,7 @@ const PUBLIC_LINKS = [
   ['Plan a route', '/#plan'],
   ['Find trips', '/trips'],
   ['Destinations', '/places'],
+  ['World', '/world'],
   ['Guides', '/guides'],
   ['Stays & food', '/stays'],
   ['Experiences', '/experiences'],
@@ -24,6 +25,7 @@ const PUBLIC_LINKS = [
 const TRAVELLER_LINKS = [
   ['Find trips', '/trips'],
   ['Destinations', '/places'],
+  ['World', '/world'],
   ['Guides', '/guides'],
   ['Stays & food', '/stays'],
   ['Experiences', '/experiences'],

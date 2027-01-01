@@ -134,9 +134,9 @@ OM|Sultan Qaboos Grand Mosque~temple;Nizwa Fort~fort;Jebel Akhdar (Oman)~mountai
 PK|Hunza Valley~mountain;Badshahi Mosque~temple;K2~mountain;Mohenjo-daro~ruins;Lahore Fort~fort;Attabad Lake~lake;Fairy Meadows National Park~mountain;Faisal Mosque~temple
 PW|Rock Islands~island;Jellyfish Lake~lake
 PS|Church of the Nativity~temple;Hisham's Palace~ruins;Mar Saba~temple;Battir~mountain
-PA|Panama Canal~river~Agua Clara Locks 09 2019 0822.jpg;Casco Viejo, Panama~town;San Blas Islands~island;Boquete, Chiriquí~mountain;Bocas del Toro~town
+PA|Panama Canal~river~Agua Clara Locks 09 2019 0822.jpg;Casco Viejo, Panama~town;San Blas Islands~island;Boquete, Chiriquí~mountain;Coiba~island
 PG|Kokoda Track~forest~Kokoda Crossing.jpg;Mount Wilhelm~mountain;Rabaul~town;Kuk Swamp~ruins
-PY|Jesuit Missions of La Santísima Trinidad de Paraná and Jesús de Tavarangue~ruins;Itaipu Dam~river;Ybycuí~town;Asunción~city
+PY|Jesuit Missions of La Santísima Trinidad de Paraná and Jesús de Tavarangue~ruins;Itaipu Dam~river;Asunción~city
 PE|Machu Picchu~ruins;Rainbow Mountain (Peru)~mountain;Cusco~town;Nazca lines~desert;Huacachina~desert;Colca Canyon~mountain;Lake Titicaca~lake;Huascarán National Park~mountain
 PH|Chocolate Hills~mountain;Banaue Rice Terraces~tea;El Nido, Palawan~beach;Boracay~beach~Puka Beach Boracay - panoramio - Tuderna (2).jpg;Mayon~mountain;Intramuros~fort;Puerto Princesa Subterranean River National Park~cave;Siargao~island
 PL|Wawel Castle~fort;Kraków Old Town~town~Pod Krzysztofory Palace, 35 Main Market square, Old Town, Kraków, Poland.jpg;Morskie Oko~lake;Malbork Castle~fort;Wieliczka Salt Mine~cave;Warsaw Old Town~town~Warszawa Rynek Starego Miasta (dron3).jpg;Białowieża Forest~forest

@@ -13,6 +13,7 @@ import { Notice, PageLoader, StatusBadge, input, useAction } from '../../compone
 import { Cover, btn } from '../../components/ui'
 import { dateRange, googleMapsRouteUrl, rs, stopDates, tripDays, nightsText } from '../../lib/format'
 import NotFound from '../NotFound'
+import TripTabs, { NextStep, useTripTab } from './TripTabs'
 import DayPlanner from '../../components/DayPlan'
 import { PollsPanel, TakeAlongPanel } from './GroupPanels'
 import { ExpensesPanel, GreenLine, GuidePanel, MatchBox, PackingPanel } from './TogetherPanels'
@@ -159,12 +160,15 @@ function TicketsPanel({ trip }) {
   return <Section id="tickets" title="Entrance tickets" text="For the places in the day plan. Each person pays at the gate, not on Yaluwo."><TicketList ids={ids} /></Section>
 }
 
+const SummaryLink = ({ trip }) => <Link to={`/trips/${trip.code}/summary`} className="flex items-center justify-between gap-4 rounded-3xl bg-brand p-6 text-on-brand hover:bg-brand-strong"><span><b className="block text-xl">Your trip in one page</b><span>The places, the distance, what you spent and the photos.</span></span><ArrowRight className="h-6 w-6 shrink-0" /></Link>
+
 export default function TripPage() {
   const { id } = useParams()
   const [params] = useSearchParams()
   const { user } = useAuth()
   const config = useConfig()
   const { trip, loading, error, reload } = useTrip(id)
+  const [tab, setTab, opened] = useTripTab(id, Boolean(trip))
   if (loading) return <PageLoader />
   if (error === 'NOT_FOUND' || !trip) return <NotFound />
 
@@ -174,6 +178,89 @@ export default function TripPage() {
   const inside = ['ORGANISER', 'MEMBER', 'ADMIN'].includes(role)
   const legs = trip.legs ?? []
   const hm = (m) => `${Math.floor(m / 60)} h ${m % 60} min`
+
+  const over = ['COMPLETED', 'CLOSED', 'CANCELLED'].includes(trip.status)
+  const booked = ['BOOKING', 'PAYMENT_DUE', 'CONFIRMED', 'ONGOING', 'COMPLETED'].includes(trip.status)
+  const mine = role === 'ORGANISER'
+  const routeCard = (
+    <Section title="Route" action={<a href={googleMapsRouteUrl(trip.stops)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline"><MapPinned className="h-4 w-4" /> Open in Google Maps</a>}>
+      <RouteMap stops={trip.stops} className="h-[300px] rounded-2xl ring-1 ring-line md:h-[360px]" />
+      <ol className="mt-5">
+        {trip.stops.map((s, i) => (
+          <li key={i}>
+            <div className="flex items-center gap-3 text-sm">
+              <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold bg-brand text-on-brand`}>{i + 1}</span>
+              <span className="font-semibold">{s.name}</span>
+              <span className="text-muted">{stopDates(trip.startDate, trip.stops)[i]}{s.nights > 0 && ` · ${tr(nightsText(s.nights))}`}</span>
+            </div>
+            {legs[i] && i < trip.stops.length - 1 && <p className="ml-3.5 border-l-2 border-dotted border-line py-2 pl-6 text-xs text-muted">{legs[i].km} km · {hm(legs[i].minutes)}</p>}
+          </li>
+        ))}
+      </ol>
+      <TrainHint trip={trip} />
+      {!over && <HolidayNote from={trip.startDate} to={trip.endDate} stops={trip.stops} className="mt-5" />}
+    </Section>
+  )
+  const dayCard = trip.stops.length > 1 && <Section title="Day by day"><DayPlanner key={JSON.stringify(trip.dayPlan)} trip={trip} canEdit={role === 'ORGANISER' && !over} /></Section>
+  const aboutCard = trip.description && <Section title="About this trip"><p className="whitespace-pre-wrap">{trip.description}</p></Section>
+
+  // People on the trip get five tabs. Visitors, drivers and staff see one page.
+  const tabs = ['ORGANISER', 'MEMBER'].includes(role) && {
+    today: (
+      <>
+        <NextStep trip={trip} mine={mine} />
+        {mine && <OrganiserBar trip={trip} reload={reload} />}
+        {trip.private && ['OPEN', 'FULL'].includes(trip.status) && <PrivatePanel trip={trip} reload={reload} />}
+        <ReadyPanel trip={trip} />
+        {mine && <RequestsPanel trip={trip} reload={reload} />}
+        <JoinPanel trip={trip} user={user} reload={reload} />
+        <MeetingPanel key={`${trip.startTime}${trip.meetPlace}`} trip={trip} reload={reload} />
+        {['COMPLETED', 'CLOSED'].includes(trip.status) && <SummaryLink trip={trip} />}
+        <ReviewPanel trip={trip} />
+        <GatherPanel trip={trip} />
+        <DuringTripPanel trip={trip} reload={reload} />
+        {mine && <CheckInPanel trip={trip} reload={reload} />}
+        <SafetyPanel trip={trip} user={user} />
+        <LivePanel trip={trip} />
+        <RoadPanel trip={trip} user={user} />
+        <LostPanel trip={trip} />
+        {['COMPLETED', 'CLOSED'].includes(trip.status) && <AgainPanel trip={trip} />}
+        {mine && !trip.deal && !['DRAFT', 'UNDER_REVIEW', 'CANCELLED'].includes(trip.status) && <RepeatPanel trip={trip} />}
+      </>
+    ),
+    plan: (
+      <>
+        {booked && <BookingPanel trip={trip} reload={reload} />}
+        {booked && <ServicesPanel trip={trip} reload={reload} />}
+        <GuidePanel trip={trip} reload={reload} />
+        <RainPanel trip={trip} reload={reload} />
+        {routeCard}
+        {dayCard}
+        <WayStopsPanel trip={trip} />
+        {aboutCard}
+      </>
+    ),
+    group: (
+      <>
+        <DatesPanel trip={trip} reload={reload} />
+        <PollsPanel trip={trip} />
+        <SeatsPanel trip={trip} />
+        <RoomsPanel trip={trip} />
+        <MealsPanel trip={trip} />
+        <PackingPanel trip={trip} />
+      </>
+    ),
+    money: (
+      <>
+        {trip.myMoney && ['PAYMENT_DUE', 'CONFIRMED', 'ONGOING'].includes(trip.status) && <PayPanel trip={trip} />}
+        {mine && <PaymentStatusPanel trip={trip} reload={reload} />}
+        <ExpensesPanel trip={trip} />
+        <TicketsPanel trip={trip} />
+        <DisputePanel trip={trip} />
+      </>
+    ),
+    photos: <StoryPanel trip={trip} />,
+  }
 
   return (
     <div className="pb-16 pt-20">
@@ -210,65 +297,28 @@ export default function TripPage() {
         {trip.rejectedReason && trip.status === 'DRAFT' && <Notice tone="warning" className="mt-6">Yaluwo asked for changes: {trip.rejectedReason}</Notice>}
 
         <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[1.35fr_1fr]">
-          <div className="min-w-0 space-y-6">
-            {role === 'ORGANISER' && <OrganiserBar trip={trip} reload={reload} />}
-            {inside && role !== 'ADMIN' && trip.private && ['OPEN', 'FULL'].includes(trip.status) && <PrivatePanel trip={trip} reload={reload} />}
-            {inside && role !== 'ADMIN' && <ReadyPanel trip={trip} />}
-            {inside && role !== 'ADMIN' && <DatesPanel trip={trip} reload={reload} />}
-            {role === 'ORGANISER' && <RequestsPanel trip={trip} reload={reload} />}
-            <JoinPanel trip={trip} user={user} reload={reload} />
-            {(inside || role === 'PARTNER') && role !== 'ADMIN' && <MeetingPanel key={`${trip.startTime}${trip.meetPlace}`} trip={trip} reload={reload} />}
-            {inside && trip.myMoney && ['PAYMENT_DUE', 'CONFIRMED', 'ONGOING'].includes(trip.status) && <PayPanel trip={trip} />}
-            {inside && ['BOOKING', 'PAYMENT_DUE', 'CONFIRMED', 'ONGOING', 'COMPLETED'].includes(trip.status) && <BookingPanel trip={trip} reload={reload} />}
-            {inside && ['BOOKING', 'PAYMENT_DUE', 'CONFIRMED', 'ONGOING', 'COMPLETED'].includes(trip.status) && <ServicesPanel trip={trip} reload={reload} />}
-            {inside && role !== 'ADMIN' && <GuidePanel trip={trip} reload={reload} />}
-            {role === 'ORGANISER' && <PaymentStatusPanel trip={trip} reload={reload} />}
-            {inside && role !== 'ADMIN' && ['COMPLETED', 'CLOSED'].includes(trip.status) && <Link to={`/trips/${trip.code}/summary`} className="flex items-center justify-between gap-4 rounded-3xl bg-brand p-6 text-on-brand hover:bg-brand-strong"><span><b className="block text-xl">Your trip in one page</b><span>The places, the distance, what you spent and the photos.</span></span><ArrowRight className="h-6 w-6 shrink-0" /></Link>}
-            {inside && role !== 'ADMIN' && <SeatsPanel trip={trip} />}
-            {inside && role !== 'ADMIN' && <GatherPanel trip={trip} />}
-            {(inside || role === 'PARTNER') && role !== 'ADMIN' && <DuringTripPanel trip={trip} reload={reload} />}
-            {role === 'ORGANISER' && <CheckInPanel trip={trip} reload={reload} />}
-            {inside && role !== 'ADMIN' && <SafetyPanel trip={trip} user={user} />}
-            {role === 'PARTNER' && <LivePanel trip={trip} />}
-            {inside && role !== 'ADMIN' && <LivePanel trip={trip} />}
-            {(inside || role === 'PARTNER') && role !== 'ADMIN' && <RoadPanel trip={trip} user={user} />}
-            {inside && role !== 'ADMIN' && ['COMPLETED', 'CLOSED'].includes(trip.status) && <AgainPanel trip={trip} />}
-            {role === 'ORGANISER' && !trip.deal && !['DRAFT', 'UNDER_REVIEW', 'CANCELLED'].includes(trip.status) && <RepeatPanel trip={trip} />}
-            {(inside || role === 'PARTNER') && role !== 'ADMIN' && <LostPanel trip={trip} />}
-            {inside && <StoryPanel trip={trip} />}
-            {inside && role !== 'ADMIN' && <RainPanel trip={trip} reload={reload} />}
-            {inside && role !== 'ADMIN' && <PollsPanel trip={trip} />}
-            {inside && role !== 'ADMIN' && <ExpensesPanel trip={trip} />}
-            {inside && role !== 'ADMIN' && <MealsPanel trip={trip} />}
-            {inside && role !== 'ADMIN' && <RoomsPanel trip={trip} />}
-            {inside && role !== 'ADMIN' && <PackingPanel trip={trip} />}
-            {inside && <ReviewPanel trip={trip} />}
+          {tabs ? <TripTabs parts={tabs} tab={tab} setTab={setTab} opened={opened} /> : (
+            <div className="min-w-0 space-y-6">
+              <JoinPanel trip={trip} user={user} reload={reload} />
+              {role === 'PARTNER' && <MeetingPanel key={`${trip.startTime}${trip.meetPlace}`} trip={trip} reload={reload} />}
+              {inside && booked && <BookingPanel trip={trip} reload={reload} />}
+              {inside && booked && <ServicesPanel trip={trip} reload={reload} />}
+              {role === 'PARTNER' && <DuringTripPanel trip={trip} reload={reload} />}
+              {role === 'PARTNER' && <LivePanel trip={trip} />}
+              {role === 'PARTNER' && <RoadPanel trip={trip} user={user} />}
+              {role === 'PARTNER' && <LostPanel trip={trip} />}
+              {inside && <StoryPanel trip={trip} />}
+              {inside && <ReviewPanel trip={trip} />}
+              {routeCard}
+              {dayCard}
+              <WayStopsPanel trip={trip} />
+              <TicketsPanel trip={trip} />
+              {aboutCard}
+              {inside && <DisputePanel trip={trip} />}
+            </div>
+          )}
 
-            <Section title="Route" action={<a href={googleMapsRouteUrl(trip.stops)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline"><MapPinned className="h-4 w-4" /> Open in Google Maps</a>}>
-              <RouteMap stops={trip.stops} className="h-[300px] rounded-2xl ring-1 ring-line md:h-[360px]" />
-              <ol className="mt-5">
-                {trip.stops.map((s, i) => (
-                  <li key={i}>
-                    <div className="flex items-center gap-3 text-sm">
-                      <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold bg-brand text-on-brand`}>{i + 1}</span>
-                      <span className="font-semibold">{s.name}</span>
-                      <span className="text-muted">{stopDates(trip.startDate, trip.stops)[i]}{s.nights > 0 && ` · ${tr(nightsText(s.nights))}`}</span>
-                    </div>
-                    {legs[i] && i < trip.stops.length - 1 && <p className="ml-3.5 border-l-2 border-dotted border-line py-2 pl-6 text-xs text-muted">{legs[i].km} km · {hm(legs[i].minutes)}</p>}
-                  </li>
-                ))}
-              </ol>
-              <TrainHint trip={trip} />
-              {!['COMPLETED', 'CLOSED', 'CANCELLED'].includes(trip.status) && <HolidayNote from={trip.startDate} to={trip.endDate} stops={trip.stops} className="mt-5" />}
-            </Section>
-            {trip.stops.length > 1 && <Section title="Day by day"><DayPlanner key={JSON.stringify(trip.dayPlan)} trip={trip} canEdit={role === 'ORGANISER' && !['COMPLETED', 'CLOSED', 'CANCELLED'].includes(trip.status)} /></Section>}
-            <WayStopsPanel trip={trip} />
-            <TicketsPanel trip={trip} />
-            {trip.description && <Section title="About this trip"><p className="whitespace-pre-wrap">{trip.description}</p></Section>}
-            {inside && <DisputePanel trip={trip} />}
-          </div>
-
-          <aside className="min-w-0 space-y-6 lg:sticky lg:top-24 lg:self-start">
+          <aside className={`min-w-0 space-y-6 lg:sticky lg:top-24 lg:self-start ${tabs && tab !== 'group' ? 'max-lg:hidden' : ''}`}>
             <div className="rounded-3xl bg-surface p-6 ring-1 ring-line">
               {trip.price && <p className="text-sm text-muted"><span>{trip.status === 'OPEN' ? 'Each person, when every seat is taken' : 'Estimated per person'}</span><span className="block text-3xl font-bold tracking-tight text-ink">{rs(Math.round(trip.price))}</span><About rs={trip.price} className="block" /><span className="text-xs">transport share and booking fee; stays and food extra</span></p>}
               {trip.deal && <p className="mt-3 rounded-2xl bg-accent-soft px-4 py-3"><b>{`Empty van: ${trip.deal.saves}% less`}</b><span className="block text-sm">{`The whole van costs ${rs(trip.deal.price)}, not ${rs(trip.deal.normal)}. The driver goes home this way.`}</span></p>}

@@ -134,13 +134,13 @@ test('the trip in one page: only afterwards, only for the group, with my own mon
 
 test('exchange rates: once a day, old ones stay a week, then go', async () => {
   const get = async () => ok(await call('get', '/rates'))
-  let body = { base_code: 'LKR', time_last_update_unix: 1798761751, rates: { USD: 0.003, EUR: 0.0028, XXX: 5 } }
+  let body = { base_code: 'LKR', time_last_update_unix: 1798761751, rates: { USD: 0.003, EUR: 0.0028, ISK: 0.4, bad: 5 } }
   let asked = 0
   const srv = http.createServer((_q, s) => { asked++; s.end(typeof body === 'string' ? body : JSON.stringify(body)) }).listen(0)
   env.fxUrl = `http://127.0.0.1:${srv.address().port}/`
   assert.equal((await get()).rates, null)
   await loadRates({ wait: true })
-  assert.deepEqual((await get()).rates, { USD: 0.003, EUR: 0.0028 })
+  assert.deepEqual((await get()).rates, { USD: 0.003, EUR: 0.0028, ISK: 0.4 })
   assert.equal(await loadRates({ wait: true }), 'fresh')
   assert.equal(asked, 1)
   body = 'busy'
