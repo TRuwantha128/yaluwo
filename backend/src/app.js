@@ -17,6 +17,7 @@ import supportRoutes from './routes/support.js'
 import groupRoutes from './routes/group.js'
 import liveRoutes from './routes/live.js'
 import roadRoutes from './routes/road.js'
+import lifeRoutes from './routes/grouplife.js'
 import nextRoutes from './routes/next.js'
 import afterRoutes from './routes/afterwards.js'
 import alertRoutes from './routes/alerts.js'
@@ -48,6 +49,7 @@ export function createApp() {
   const api = express.Router()
   api.use('/auth', authRoutes)
   api.use('/', afterRoutes) // also files kept in the database, before the signed files
+  api.use('/', lifeRoutes) // /trips/:code/gather, /meals, /rooms, /summary, /rates
   api.use('/', nextRoutes) // /me/first-steps, /me/campus, /help-near, /trips/:code/repeat
   api.use('/', storyRoutes) // before the signed files, which also live under /files
   api.use('/', publicRoutes)

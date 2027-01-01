@@ -1,16 +1,23 @@
 import { formatDate } from '../i18n/dates.js'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Bed, CalendarPlus, Car, Flag, MapPin, Printer, Shuffle, Utensils } from 'lucide-react'
+import { Bed, CalendarPlus, Car, Flag, MapPin, Printer, Shuffle, Sunrise, Sunset, Utensils } from 'lucide-react'
 import { put } from '../api/client'
 import { DEFAULT_PLAN, buildDays, calendarFile, clock } from '../lib/dayplan'
 import { addDays } from '../lib/format'
 import { placeUrl } from '../lib/places'
+import { sunTimes } from '../lib/sun'
 import { Notice, input, useAction } from './form'
 import { btn } from './ui'
 
 const ICON = { drive: Car, meal: Utensils, visit: MapPin, arrive: MapPin, sleep: Bed, end: Flag }
 const dayLabel = (startDate, n) => (startDate ? formatDate(addDays(startDate, n - 1), { weekday: 'short', day: 'numeric', month: 'short' }) : '')
+
+const dateOf = (startDate, n) => { const x = addDays(startDate, n - 1); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}` }
+export function SunLine({ date, at, place, className = 'mb-4' }) {
+  const { rise, set } = sunTimes(date, at.lat, at.lng)
+  return <p className={`flex flex-wrap items-center gap-x-5 gap-y-1 text-sm ${className}`}><span className="inline-flex items-center gap-1.5"><Sunrise className="h-4 w-4 text-accent" /> <span>{`Sunrise ${clock(rise)}`}</span></span><span className="inline-flex items-center gap-1.5"><Sunset className="h-4 w-4 text-accent" /> <span>{`Sunset ${clock(set)}`}</span></span>{place && <span className="text-muted" translate="no">{place}</span>}</p>
+}
 
 // Each day as a timeline. onSwap shows a button on every sight to get another suggestion.
 export function DayList({ days, startDate, onSwap, all = false }) {
@@ -26,6 +33,7 @@ export function DayList({ days, startDate, onSwap, all = false }) {
       {shown.map((d) => (
         <section key={d.n} className={`print-keep ${all ? 'mt-8 first:mt-0' : 'mt-5'}`} aria-label={`Day ${d.n}`}>
           {all && <h3 className="mb-3 text-xl font-bold">Day {d.n} <span className="font-medium text-muted">{dayLabel(startDate, d.n)}</span></h3>}
+          {startDate && d.at && <SunLine date={dateOf(startDate, d.n)} at={d.at} place={d.place} />}
           {d.late && <p className="mb-3 rounded-2xl bg-accent-soft px-4 py-2.5 text-sm font-medium">This day arrives after 7 pm. Leave earlier or add a night on the way.</p>}
           {d.dry && <p className="mb-3 rounded-2xl bg-brand-soft px-4 py-2.5 font-semibold">Rain plan: {d.dry}</p>}
           {d.note && <p className="mb-3 rounded-2xl bg-brand-soft px-4 py-2.5">{d.note}</p>}

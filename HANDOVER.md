@@ -156,3 +156,14 @@ These are real features for real accounts. The whole way (deal, group, booking, 
 - **Photo of the bill**: on a shared expense, for the group only. Made small, loses its hidden data, and goes after 180 days.
 - **Travel stamps** (`/me/stamps`): one for each district. Only finished trips with a check-in count. The start of the trip counts too.
 - Database: migration 017 (runs by itself when the server starts).
+
+## Back at the van, food, rooms, sun, other money, trip summary (1 January 2027)
+
+Database change `018_gather_food_rooms.js`. Server: `backend/src/routes/grouplife.js`, `backend/src/services/fx.js`. Tests: `backend/test/life.test.js`, `frontend/test/sun.test.js`.
+
+- **Back at the van.** On a confirmed or running trip the organiser sets a place and a time. Each phone counts down. A message goes out 10 minutes before. Members tap "I am here", and the organiser is told who is missing 2 minutes after the time. The messages need the server to be awake; while the trip page is open the phone also makes its own sound.
+- **Who eats what.** Each person answers once. The group sees only the numbers. Names and allergies are only for the organiser. Everything is deleted 30 days after the trip.
+- **Rooms.** A person asks for a place, and everyone in the room must say yes. A no sends no message. This is only an agreement in the group: it does not change a hotel booking.
+- **Sunrise and sunset.** Worked out on the phone (`frontend/src/lib/sun.js`), right to a few minutes. Hills can hide the sun earlier.
+- **Prices in other money.** The choice is in the language menu. Rates come once a day from open.er-api.com, free and without a key. Their rule is that we show a link to them, so keep it. Rates older than 7 days are not shown. Everyone still pays in rupees.
+- **Trip summary.** `/trips/CODE/summary`, only for people who were on the trip, and only after it ends. Each person sees only their own costs.

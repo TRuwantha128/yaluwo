@@ -114,6 +114,7 @@ export function buildDays({ stops, legs = [], plan, startTime = null }) {
     }
     day.items.sort((a, b) => a.time - b.time)
     day.place = place.name
+    day.at = { lat: place.lat, lng: place.lng }
     day.photo = (place.placeRef && PLACE_BY_ID[place.placeRef]?.photos[0]?.src) || photoNear(place)
     day.late = day.items.some((i) => i.kind === 'arrive' && i.time > 19 * 60)
     days.push(day)

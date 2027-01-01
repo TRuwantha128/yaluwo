@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Heart } from 'lucide-react'
 import { tr } from '../i18n/runtime.js'
+import About from './About'
 import { Avatar, Cover } from './ui'
 import { dateRange, rs, tripDays } from '../lib/format'
 import { useConfig, vehicleName } from '../config/useConfig'
@@ -23,7 +24,7 @@ export default function TripCard({ trip: t, preview = false }) {
       </div>
       <div className="mt-3.5 flex items-start justify-between gap-4">
         <h3 className="line-clamp-2 text-lg font-bold leading-snug group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">{t.title}</h3>
-        <p className="shrink-0 text-right leading-snug">{t.price ? <><b className="text-lg">{rs(Math.round(t.price))}</b><span className="block text-sm text-muted">{left > 0 ? 'each, if full' : 'each, about'}</span></> : <span className="text-sm text-muted">Price after offers</span>}</p>
+        <p className="shrink-0 text-right leading-snug">{t.price ? <><b className="text-lg">{rs(Math.round(t.price))}</b><span className="block text-sm text-muted">{left > 0 ? 'each, if full' : 'each, about'}</span><About rs={t.price} /></> : <span className="text-sm text-muted">Price after offers</span>}</p>
       </div>
       <p className="mt-0.5 truncate text-muted">{names.length > 1 ? `${names[0]} to ${names.at(-1)}${names.length > 2 ? `, via ${names.slice(1, -1).join(', ')}` : ''}` : names[0]}</p>
       <p className="mt-0.5 text-muted">{dateRange(t.startDate, t.stops)}, <span>{tripDays(t.stops) === 1 ? '1 day' : `${tripDays(t.stops)} days`}</span>{t.vehicle ? `, ${vehicleName(config, t.vehicle).toLowerCase()}` : ''}</p>

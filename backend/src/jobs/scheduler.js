@@ -10,6 +10,8 @@ import { expireOldSlips } from '../services/slips.js'
 import { publishAllForTrip } from '../services/reviews.js'
 import { resumeChecks } from '../services/identity.js'
 import { forgetOldFiles } from '../routes/afterwards.js'
+import { loadRates } from '../services/fx.js'
+import { forgetMeals, gatherJob } from '../routes/grouplife.js'
 import { loadHelp } from '../services/help.js'
 import { repeatJob } from '../services/repeats.js'
 import { deleteOldIdPhotos } from '../services/privacy.js'
@@ -168,6 +170,7 @@ async function startAndCompleteTrips() {
       }
       await setStatus(trip, 'COMPLETED', { trx, text: 'Welcome back! Rate your companions and driver within 14 days. Ratings stay hidden until both sides have rated.', extra: { completed_at: now() } })
       await notifyMembers(trip.id, { type: 'REVIEW_OPEN', title: `How was ${trip.title}?`, body: 'Rate your companions and driver.', link: `/trips/${trip.code}#review` }, { email: true, trx })
+      await notifyMembers(trip.id, { type: 'SUMMARY', title: `Your trip in one page: ${trip.title}`, body: 'The places, the distance, what you spent and the photos.', link: `/trips/${trip.code}/summary` }, { trx })
       const partners = await trx('bookings').where({ trip_id: trip.id, status: 'COMPLETED' }).distinct('partner_id')
       await notify(partners.map((p) => p.partner_id), { type: 'REVIEW_OPEN', title: `Rate the group from ${trip.title}`, link: `/trips/${trip.code}#review` }, trx)
     })
@@ -250,7 +253,7 @@ export async function safeArrivalCheck() {
   return n
 }
 
-const JOBS = { safetyChecks: () => safetyJob(), safeArrivalCheck, expireJoinRequests, expireBookingRequests, paymentDeadlines, unpaidDecisionTimeouts, startDateRules, startAndCompleteTrips, reviewWindow, promotePayouts: () => promotePayouts(), expireOldSlips: () => expireOldSlips(), activateRateCards, documentExpiry, resumeChecks: () => resumeChecks(), deleteOldIdPhotos: () => deleteOldIdPhotos(), forgetOldFiles, repeatJob, loadHelp: () => loadHelp() }
+const JOBS = { gatherJob, safetyChecks: () => safetyJob(), safeArrivalCheck, expireJoinRequests, expireBookingRequests, paymentDeadlines, unpaidDecisionTimeouts, startDateRules, startAndCompleteTrips, reviewWindow, promotePayouts: () => promotePayouts(), expireOldSlips: () => expireOldSlips(), activateRateCards, documentExpiry, resumeChecks: () => resumeChecks(), deleteOldIdPhotos: () => deleteOldIdPhotos(), forgetOldFiles, repeatJob, loadHelp: () => loadHelp(), loadRates: () => loadRates(), forgetMeals }
 
 export async function runJobs() {
   const results = {}

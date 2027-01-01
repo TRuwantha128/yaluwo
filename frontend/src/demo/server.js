@@ -230,6 +230,16 @@ const threadOf = (t) => ({ id: t.threadId, type: 'TRIP', title: t.title, subtitl
 const REPLIES = ['Sounds good to me!', 'Yes, let us do that.', 'I am in. What time?', 'Nice. I will tell the others.']
 
 // [method, path, answer]. :x matches one part of the path.
+let gather = null
+const GROUP = [[1, 'Asha'], [2, 'Nimal'], [3, 'Kavya'], [4, 'Ishan']]
+const gatherView = (c) => (c !== LIVE_TRIP ? { gather: null, canSet: false } : { canSet: true, gather: gather && { ...gather, mine: gather.here.includes(1), people: GROUP.map(([id, name]) => ({ id: String(id), name, here: gather.here.includes(id) })) } })
+let meal = null
+function mealsView() {
+  const list = [{ name: 'Asha', diets: meal?.diets ?? null, note: meal?.note || null }, { name: 'Nimal', diets: ['ANYTHING'], note: null }, { name: 'Kavya', diets: ['VEGETARIAN'], note: 'No nuts' }, { name: 'Ishan', diets: ['NO_BEEF', 'NOT_SPICY'], note: null }]
+  const count = {}
+  for (const x of list) for (const k of x.diets ?? []) count[k] = (count[k] ?? 0) + 1
+  return { open: true, people: 4, answered: list.filter((x) => x.diets).length, lead: true, mine: meal, counts: Object.entries(count), list }
+}
 const ROUTES = [
   ['GET', '/config', () => config],
   ['GET', '/auth/me', () => ({ user: DEMO_USER })],
@@ -369,6 +379,20 @@ const ROUTES = [
   ['PUT', '/me/emergency-contact', (_p, b) => { contact = { ...b, email: b.email.replace(/^(.).*(@.*)$/, '$1•••$2'), stopped: false }; return { ok: true } }],
   ['PUT', '/trips/:c/meeting', (p, b) => { Object.assign(trip(code(p)), { startTime: b.time, meetPlace: b.place }); return { ok: true } }],
   ['GET', '/trips/:c/lost', () => ({ open: false, items: [] })],
+  ['GET', '/trips/:c/gather', (p) => gatherView(code(p))],
+  ['POST', '/trips/:c/gather', (p, b) => {
+    gather = { id: ++next, place: b.place, at: new Date(b.at).toISOString(), here: [1] }
+    later(4000, () => { if (gather) { gather.here.push(2); emitDemo('gather', { code: code(p) }) } })
+    later(8000, () => { if (gather) { gather.here.push(3); emitDemo('gather', { code: code(p) }); notify('GATHER', 'Not back yet: Ishan', `/trips/${code(p)}#gather`) } })
+    return gatherView(code(p))
+  }],
+  ['POST', '/gathers/:id/here', (_p, b) => { gather.here = b.here ? [...new Set([...gather.here, 1])] : gather.here.filter((x) => x !== 1); return gatherView(LIVE_TRIP) }],
+  ['POST', '/gathers/:id/later', () => { gather.at = new Date(new Date(gather.at).getTime() + 600000).toISOString(); return gatherView(LIVE_TRIP) }],
+  ['DELETE', '/gathers/:id', () => { gather = null; return gatherView(LIVE_TRIP) }],
+  ['GET', '/trips/:c/meals', () => mealsView()],
+  ['PUT', '/trips/:c/meals', (_p, b) => { meal = { diets: b.diets, note: b.note }; return mealsView() }],
+  ['DELETE', '/trips/:c/meals', () => { meal = null; return mealsView() }],
+  ['GET', '/trips/:c/rooms', () => ({ open: true, mine: { room: 1, inside: true }, without: ['Ishan'], rooms: [{ id: 1, beds: 2, people: [{ id: '1', name: 'Asha' }], asking: [{ id: '3', name: 'Kavya', iSaidYes: false, yes: 0, of: 1 }] }, { id: 2, beds: 2, people: [{ id: '2', name: 'Nimal' }], asking: [] }] })],
   ['PUT', '/me/interests', () => ({ ok: true })],
   ['GET', '/me/stamps', () => ({ trips: [
     { code: 'DEMO-HILLS', title: 'South coast weekend', date: '2026-08-14', stops: [stop('colombo', 0), stop('galle', 1), stop('mirissa', 1)] },

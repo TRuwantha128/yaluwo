@@ -1,3 +1,4 @@
+import About from '../components/About'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, CarFront, Clock, Users } from 'lucide-react'
@@ -45,7 +46,7 @@ function Deal({ d }) {
             <h2 className="flex flex-wrap items-center gap-2 text-2xl font-bold tracking-tight"><span translate="no">{d.from.name}</span><ArrowRight aria-label="to" className="h-5 w-5" /><span translate="no">{d.to.name}</span></h2>
             <p className="mt-1 font-semibold text-brand">{nice(d.date)}, {d.time}</p>
           </div>
-          <p className="sm:text-right"><span className="text-2xl font-bold">{rs(Math.round(d.each))}</span><span className="block text-sm text-muted">each, when the van is full</span></p>
+          <p className="sm:text-right"><span className="text-2xl font-bold">{rs(Math.round(d.each))}</span><span className="block text-sm text-muted">each, when the van is full</span><About rs={d.each} /></p>
         </div>
         <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-muted">
           <span className="inline-flex items-center gap-1.5"><Users className="h-4 w-4" /> <span>{`${d.seats} seats`}</span></span>

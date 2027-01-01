@@ -1,3 +1,4 @@
+import About from '../../components/About'
 import { formatDateTime } from '../../i18n/dates.js'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -118,7 +119,7 @@ export function PayPanel({ trip }) {
         <div className="rounded-2xl bg-surface-2 p-3"><dt className="text-muted">Your share</dt><dd className="text-lg font-bold">{rs(m.share)}</dd></div>
         <div className="rounded-2xl bg-surface-2 p-3"><dt className="text-muted">Booking fee</dt><dd className="text-lg font-bold">{rs(m.fee)}</dd></div>
         <div className="rounded-2xl bg-surface-2 p-3"><dt className="text-muted">Paid</dt><dd className="text-lg font-bold">{rs(m.credit)}</dd></div>
-        <div className={`rounded-2xl p-3 ${m.balance > 0 ? 'bg-accent-soft' : 'bg-[color-mix(in_oklab,var(--success)_14%,var(--surface))]'}`}><dt className="text-muted">To pay</dt><dd className="text-lg font-bold">{m.balance > 0 ? rs(m.balance) : 'Done'}</dd></div>
+        <div className={`rounded-2xl p-3 ${m.balance > 0 ? 'bg-accent-soft' : 'bg-[color-mix(in_oklab,var(--success)_14%,var(--surface))]'}`}><dt className="text-muted">To pay</dt><dd className="text-lg font-bold">{m.balance > 0 ? rs(m.balance) : 'Done'}<About rs={m.balance} className="block text-sm font-normal text-muted" /></dd></div>
       </dl>
       {m.balance > 0 && trip.status === 'PAYMENT_DUE' && (
         <div className="mt-6">

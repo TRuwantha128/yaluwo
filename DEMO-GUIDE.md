@@ -38,7 +38,7 @@ For a competition or an exam. Practise it twice. Open the site one minute early:
 - Every price and deadline is a setting with a history, not a number in the code.
 - Deadlines run by themselves: a job each minute closes unanswered requests and unpaid seats.
 
-- Every change runs 126 automatic tests on GitHub before it is published.
+- Every change runs 133 automatic tests on GitHub before it is published.
 
 ## Questions you may get
 
@@ -91,3 +91,11 @@ Say clearly that the people and the money in the demo are made up.
 - **Student group**: Profile, then confirm a university email. You need a real university address for this.
 - **Get the app**: open `/app` on the projector. The judges scan the code and have Yaluwo on their own phones.
 - **Travel stamps**: in the demo, open `/me/stamps` (sample trips, 8 of 25 districts).
+
+## New: on the trip
+
+- **Back at the van**: open the practice trip (`/demo`), tap "In 30 minutes". The countdown starts and the others come back one by one.
+- **Who eats what**: one list for the restaurant. The group sees only numbers, never who has an allergy.
+- **Rooms**: nobody is put in a room. Everyone inside has to say yes.
+- **Prices in your money**: tap EN at the top and choose US dollar.
+- **Sunrise and sunset**: on each place page, and on each day of a trip.

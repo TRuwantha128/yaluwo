@@ -2,7 +2,7 @@ import { tr, trServer } from '../../i18n/runtime.js'
 import { formatDate } from '../../i18n/dates.js'
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { Accessibility, CalendarDays, Car, Check, Clock, Flag, GraduationCap, Lock, MapPinned, MessageCircle, Pencil, Route } from 'lucide-react'
+import { Accessibility, CalendarDays, Car, Check, Clock, ArrowRight, Flag, GraduationCap, Lock, MapPinned, MessageCircle, Pencil, Route } from 'lucide-react'
 import { get, post } from '../../api/client'
 import { useAuth } from '../../auth/AuthProvider'
 import { useTrip } from '../../hooks/useTrips'
@@ -21,6 +21,10 @@ import { TrainHint } from '../../components/TrainInfo'
 import HolidayNote from '../../components/HolidayNote'
 import RoadPanel from './RoadPanel'
 import LostPanel from './LostPanel'
+import GatherPanel from './GatherPanel'
+import MealsPanel from './MealsPanel'
+import RoomsPanel from './RoomsPanel'
+import About from '../../components/About'
 import { CampusGate } from '../../components/Campus'
 import { AgainPanel, PrivatePanel, RepeatPanel } from './LinkPanels'
 import MeetingPanel from './MeetingPanel'
@@ -203,6 +207,8 @@ export default function TripPage() {
             {inside && ['BOOKING', 'PAYMENT_DUE', 'CONFIRMED', 'ONGOING', 'COMPLETED'].includes(trip.status) && <ServicesPanel trip={trip} reload={reload} />}
             {inside && role !== 'ADMIN' && <GuidePanel trip={trip} reload={reload} />}
             {role === 'ORGANISER' && <PaymentStatusPanel trip={trip} reload={reload} />}
+            {inside && role !== 'ADMIN' && ['COMPLETED', 'CLOSED'].includes(trip.status) && <Link to={`/trips/${trip.code}/summary`} className="flex items-center justify-between gap-4 rounded-3xl bg-brand p-6 text-on-brand hover:bg-brand-strong"><span><b className="block text-xl">Your trip in one page</b><span>The places, the distance, what you spent and the photos.</span></span><ArrowRight className="h-6 w-6 shrink-0" /></Link>}
+            {inside && role !== 'ADMIN' && <GatherPanel trip={trip} />}
             {(inside || role === 'PARTNER') && role !== 'ADMIN' && <DuringTripPanel trip={trip} reload={reload} />}
             {role === 'ORGANISER' && <CheckInPanel trip={trip} reload={reload} />}
             {inside && role !== 'ADMIN' && <SafetyPanel trip={trip} user={user} />}
@@ -216,6 +222,8 @@ export default function TripPage() {
             {inside && role !== 'ADMIN' && <RainPanel trip={trip} reload={reload} />}
             {inside && role !== 'ADMIN' && <PollsPanel trip={trip} />}
             {inside && role !== 'ADMIN' && <ExpensesPanel trip={trip} />}
+            {inside && role !== 'ADMIN' && <MealsPanel trip={trip} />}
+            {inside && role !== 'ADMIN' && <RoomsPanel trip={trip} />}
             {inside && role !== 'ADMIN' && <PackingPanel trip={trip} />}
             {inside && <ReviewPanel trip={trip} />}
 
@@ -243,7 +251,7 @@ export default function TripPage() {
 
           <aside className="min-w-0 space-y-6 lg:sticky lg:top-24 lg:self-start">
             <div className="rounded-3xl bg-surface p-6 ring-1 ring-line">
-              {trip.price && <p className="text-sm text-muted"><span>{trip.status === 'OPEN' ? 'Each person, when every seat is taken' : 'Estimated per person'}</span><span className="block text-3xl font-bold tracking-tight text-ink">{rs(Math.round(trip.price))}</span><span className="text-xs">transport share and booking fee; stays and food extra</span></p>}
+              {trip.price && <p className="text-sm text-muted"><span>{trip.status === 'OPEN' ? 'Each person, when every seat is taken' : 'Estimated per person'}</span><span className="block text-3xl font-bold tracking-tight text-ink">{rs(Math.round(trip.price))}</span><About rs={trip.price} className="block" /><span className="text-xs">transport share and booking fee; stays and food extra</span></p>}
               {trip.deal && <p className="mt-3 rounded-2xl bg-accent-soft px-4 py-3"><b>{`Empty van: ${trip.deal.saves}% less`}</b><span className="block text-sm">{`The whole van costs ${rs(trip.deal.price)}, not ${rs(trip.deal.normal)}. The driver goes home this way.`}</span></p>}
               <PriceMeter trip={trip} inside={inside && role !== 'ADMIN'} />
               <div className="mt-5 border-t border-line pt-5"><PersonChip p={trip.organiser} sub={`Organiser${trip.organiser.tripsCompleted ? ` · ${trip.organiser.tripsCompleted} trips` : ''}`} /></div>
