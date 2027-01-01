@@ -10,6 +10,7 @@ import { pushKeys, pushServiceOk } from '../services/push.js'
 import { tripByCode } from '../services/trips.js'
 import { overlapsConfirmed } from './trips.js'
 import { keyFits } from '../services/private.js'
+import { campusName, fitsCampus } from '../services/campus.js'
 import { waitPlace } from '../services/waitlist.js'
 
 // The waiting list, invite links and notifications on the phone
@@ -24,6 +25,7 @@ r.post('/trips/:code/waitlist', requireAuth, requireActive, limiter(30, 60), asy
   if (m?.status === 'APPROVED') throw conflict('You are already in this trip.')
   if (m?.status === 'REMOVED') throw forbidden('You were removed from this trip.')
   if (trip.gender_rule !== 'MIXED' && req.user.gender !== (trip.gender_rule === 'WOMEN' ? 'FEMALE' : 'MALE')) throw forbidden(`This is a ${trip.gender_rule === 'WOMEN' ? 'women' : 'men'}-only trip.`)
+  if (!(await fitsCampus(trip, req.user))) throw forbidden(`This trip is only for ${campusName(trip.campus)}. Confirm your university email first.`)
   if (await overlapsConfirmed(req.user.id, trip)) throw conflict('You are already going on another trip on these dates.')
   // The same answer as for the join request, and it never says who blocked whom
   if (await db('blocks').where({ user_id: trip.organiser_id, blocked_user_id: req.user.id }).orWhere({ user_id: req.user.id, blocked_user_id: trip.organiser_id }).first()) throw forbidden("You can't join this trip.")

@@ -38,7 +38,7 @@ For a competition or an exam. Practise it twice. Open the site one minute early:
 - Every price and deadline is a setting with a history, not a number in the code.
 - Deadlines run by themselves: a job each minute closes unanswered requests and unpaid seats.
 
-- Every change runs 114 automatic tests on GitHub before it is published.
+- Every change runs 121 automatic tests on GitHub before it is published.
 
 ## Questions you may get
 
@@ -83,3 +83,9 @@ Say clearly that the people and the money in the demo are made up.
 5. A full trip: join the waiting list, let a member leave, and watch the message arrive.
 6. Profile, Invite a friend: open the link in a private window.
 7. Partner dashboard: the last 6 months.
+
+## New: easy things to show live
+
+- **Help near me**: open `/help-near`, press "Use my location". Works without an account.
+- **Use less data**: the palette button at the top, then "Use less data". The home page then loads about 0.2 MB of photos and map instead of 1.7 MB (measured on 1 January 2027).
+- **Student group**: Profile, then confirm a university email. You need a real university address for this.

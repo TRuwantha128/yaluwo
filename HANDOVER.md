@@ -139,3 +139,12 @@ These are real features for real accounts. The whole way (deal, group, booking, 
 - **Phone notifications** are free (web push). The server makes its own key pair on first use and keeps it in `push_keys`, encrypted with `DATA_KEY`. If `DATA_KEY` changes, empty `push_keys` and `push_devices`; people then turn notifications on again. On an iPhone the person must first add Yaluwo to the Home Screen. The texts on the phone are in English.
 - **Waiting list**: when a seat is free everyone on the list gets the message at the same time, and the organiser chooses.
 - **Invites** give no prize. They only show the organiser whose friend is asking.
+
+## First steps, help near me, data saver, student groups, repeat trips (1 January 2027)
+
+- **First steps**: a new traveller sees four steps on the home page and under My trips. The card goes away when all are done.
+- **Help near me** (`/help-near`): nearest hospital, police station and pharmacy. The server loads the whole list from OpenStreetMap once a month (`backend/src/services/help.js`) and tries again every 30 minutes if the map service is busy. `OVERPASS_URLS` changes the addresses. The list is made by volunteers, so the page tells people to call first. Nobody's location is stored or sent to others.
+- **Data saver**: Colours and reading options, "Use less data". Small photos are made with `node backend/scripts/small-photos.js` after new place photos are added.
+- **Student groups**: Profile, "Student group". The universities and their email addresses are in `backend/src/services/campus.js`. Only a fingerprint of the address is kept. It lasts 12 months.
+- **Repeat trips**: on a published trip, "Repeat this trip". New trips open four weeks before they start (`backend/src/services/repeats.js`).
+- Database: migration 016 (runs by itself when the server starts).

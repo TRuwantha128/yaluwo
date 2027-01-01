@@ -15,6 +15,7 @@ const COLUMNS = {
     ['Food and temples', '/taste'],
     ['Poya days and festivals', '/calendar'],
     ['Roads today', '/roads'],
+    ['Help near me', '/help-near'],
     ['What sharing saves', '/impact'],
     ['Phrases with sound', '/phrases'],
   ],
@@ -44,7 +45,7 @@ export default function Footer() {
           <Logo />
           <p className="mt-4 max-w-xs text-muted">Group travel across Sri Lanka, with people who have shown who they are.</p>
           <div className="mt-5"><LanguageLinks /></div>
-          <p className="mt-5 max-w-xs text-sm">Emergency on the road: <a href="tel:119" className="font-semibold underline underline-offset-4">Police 119</a>, <a href="tel:1990" className="font-semibold underline underline-offset-4">Suwa Seriya ambulance 1990</a></p>
+          <p className="mt-5 max-w-xs text-sm">Emergency on the road: <a href="tel:119" className="font-semibold underline underline-offset-4">Police 119</a>, <a href="tel:1990" className="font-semibold underline underline-offset-4">Suwa Seriya ambulance 1990</a>, <Link to="/help-near" className="font-semibold underline underline-offset-4">Help near me</Link></p>
         </div>
         {Object.entries(COLUMNS).map(([title, links]) => (
           <nav key={title} aria-label={title}>

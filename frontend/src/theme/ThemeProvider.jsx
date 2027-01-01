@@ -1,8 +1,9 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { MotionConfig } from 'motion/react'
+import { setLite, wantsLite } from '../lib/lite'
 
 // What the visitor chooses about the look: a colour set, light or dark, text size,
-// stronger contrast and less movement. src/index.css turns each choice into the whole site's look.
+// stronger contrast, less movement and less data. src/index.css turns each choice into the whole site's look.
 const KEY = 'yaluwo.display'
 const OLD = 'yaluwo.mode'
 
@@ -16,7 +17,7 @@ export const COLOURS = [
   ['ink', 'Ink and lagoon', '#24343b', '#c3d3d9', '#26b7ea'],
 ]
 export const SIZES = [['normal', 'Normal'], ['large', 'Large'], ['larger', 'Larger']]
-const DEFAULTS = { mode: 'light', colour: 'lagoon', size: 'normal', contrast: false, calm: false }
+const DEFAULTS = { mode: 'light', colour: 'lagoon', size: 'normal', contrast: false, calm: false, lite: wantsLite() }
 const ThemeContext = createContext(null)
 
 function initial() {
@@ -32,6 +33,7 @@ function initial() {
 
 export function ThemeProvider({ children }) {
   const [display, setDisplay] = useState(initial)
+  setLite(display.lite) // before the pages below choose their photos
   useEffect(() => {
     const root = document.documentElement
     root.dataset.mode = display.mode

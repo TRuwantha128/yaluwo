@@ -1,6 +1,7 @@
 import AskHero from '../components/home/AskHero'
 import Planner from '../components/home/Planner'
 import ExploreMap from '../components/ExploreMap'
+import FirstSteps from '../components/FirstSteps'
 import { ForDrivers, HowItWorks, OpenTrips, Promises } from '../components/home/Sections'
 import { useTrips } from '../hooks/useTrips'
 
@@ -10,6 +11,7 @@ export default function Home() {
   return (
     <>
       <AskHero />
+      <div className="wrap"><FirstSteps className="mt-10" /></div>
       <Planner />
       <OpenTrips trips={trips} loading={loading} error={error} />
       <HowItWorks />

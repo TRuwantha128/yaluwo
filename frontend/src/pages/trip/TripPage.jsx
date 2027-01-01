@@ -2,7 +2,7 @@ import { tr, trServer } from '../../i18n/runtime.js'
 import { formatDate } from '../../i18n/dates.js'
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { Accessibility, CalendarDays, Car, Check, Clock, Flag, Lock, MapPinned, MessageCircle, Pencil, Route } from 'lucide-react'
+import { Accessibility, CalendarDays, Car, Check, Clock, Flag, GraduationCap, Lock, MapPinned, MessageCircle, Pencil, Route } from 'lucide-react'
 import { get, post } from '../../api/client'
 import { useAuth } from '../../auth/AuthProvider'
 import { useTrip } from '../../hooks/useTrips'
@@ -21,7 +21,8 @@ import { TrainHint } from '../../components/TrainInfo'
 import HolidayNote from '../../components/HolidayNote'
 import RoadPanel from './RoadPanel'
 import LostPanel from './LostPanel'
-import { AgainPanel, PrivatePanel } from './LinkPanels'
+import { CampusGate } from '../../components/Campus'
+import { AgainPanel, PrivatePanel, RepeatPanel } from './LinkPanels'
 import MeetingPanel from './MeetingPanel'
 import PriceMeter from '../../components/PriceMeter'
 import { TRIP_ACCESS, accessName } from '../../lib/access'
@@ -149,6 +150,8 @@ export default function TripPage() {
   if (loading) return <PageLoader />
   if (error === 'NOT_FOUND' || !trip) return <NotFound />
 
+  if (trip.campusOnly) return <CampusGate campus={trip.campusOnly} code={id} />
+
   const role = trip.viewer.role
   const inside = ['ORGANISER', 'MEMBER', 'ADMIN'].includes(role)
   const legs = trip.legs ?? []
@@ -165,6 +168,7 @@ export default function TripPage() {
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={trip.status} />
             {trip.private && <span className="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-bg"><Lock className="h-3.5 w-3.5" /> <span>Private trip</span></span>}
+            {trip.campus && <span className="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-bg"><GraduationCap className="h-3.5 w-3.5" /> <span>{trip.campus.name}</span></span>}
             {trip.womenOnly && <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-on-accent">Women only</span>}
             {trip.genderRule === 'MEN' && <span className="rounded-full bg-brand px-2.5 py-1 text-xs font-semibold text-on-brand">Men only</span>}
             {trip.flexible && <span className="rounded-full bg-surface px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ring-line">Flexible route</span>}
@@ -206,6 +210,7 @@ export default function TripPage() {
             {inside && role !== 'ADMIN' && <LivePanel trip={trip} />}
             {(inside || role === 'PARTNER') && role !== 'ADMIN' && <RoadPanel trip={trip} user={user} />}
             {inside && role !== 'ADMIN' && ['COMPLETED', 'CLOSED'].includes(trip.status) && <AgainPanel trip={trip} />}
+            {role === 'ORGANISER' && !trip.deal && !['DRAFT', 'UNDER_REVIEW', 'CANCELLED'].includes(trip.status) && <RepeatPanel trip={trip} />}
             {(inside || role === 'PARTNER') && role !== 'ADMIN' && <LostPanel trip={trip} />}
             {inside && <StoryPanel trip={trip} />}
             {inside && role !== 'ADMIN' && <RainPanel trip={trip} reload={reload} />}

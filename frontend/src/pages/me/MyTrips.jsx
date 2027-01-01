@@ -6,6 +6,7 @@ import { get } from '../../api/client'
 import { useAuth, useLive } from '../../auth/AuthProvider'
 import { Countdown, PageLoader, StatusBadge } from '../../components/form'
 import { Cover, btn } from '../../components/ui'
+import FirstSteps from '../../components/FirstSteps'
 import { Follows } from '../../components/Follow'
 import { kindFor } from '../../lib/places'
 
@@ -67,6 +68,7 @@ export default function MyTrips() {
         <Link to="/trips/new" className={btn.primary}><Plus className="h-4 w-4" /> Create a trip</Link>
       </div>
 
+      <FirstSteps className="mt-8" />
       <div className="mt-8 space-y-3">
         {!user.verified && <NextAction action={{ text: 'Verify your ID to join or host trips', link: '/verify', urgent: false }} />}
         {actions.slice(0, 3).map((a, i) => <NextAction key={i} action={a} />)}

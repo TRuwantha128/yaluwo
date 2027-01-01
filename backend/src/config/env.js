@@ -82,6 +82,9 @@ export const env = {
   // The public servers are fine for a small site; run your own for heavy use. Empty turns them off.
   osrmUrl: (process.env.OSRM_URL ?? 'https://router.project-osrm.org').replace(/\/$/, ''),
   photonUrl: (process.env.PHOTON_URL ?? 'https://photon.komoot.io').replace(/\/$/, ''),
+  // Hospitals, police stations and pharmacies (services/help.js). Each address is tried in turn, once a month.
+  overpassUrls: (process.env.OVERPASS_URLS ?? (process.env.NODE_ENV === 'test' ? '' : 'https://overpass-api.de/api/interpreter,https://overpass.private.coffee/api/interpreter,https://maps.mail.ru/osm/tools/overpass/api/interpreter')).split(',').map((x) => x.trim()).filter(Boolean),
+  helpEnough: Number(process.env.HELP_ENOUGH ?? 300), // fewer places means half an answer: the old list stays
   // Optional language model for the helper. Without a key the helper still answers from
   // Yaluwo's own places, trips, prices and help pages.
   aiKey: process.env.ANTHROPIC_API_KEY ?? '',

@@ -11,10 +11,10 @@ export const openSearch = () => window.dispatchEvent(new Event('yaluwo:search'))
 const PAGES = [
   ['Find trips', '/trips', 'join group open'], ['Create a trip', '/trips/new', 'plan new start organise'], ['Plan a route on the map', '/#plan', 'draw road'], ['All destinations', '/places', 'places map districts'],
   ['Empty vans going home', '/vans', 'empty van deal cheap return driver discount'], ['My trip alerts', '/trips#alerts', 'alert notify new trips message'],
-  ['Poya days and festivals', '/calendar', 'poya holiday calendar festival perahera vesak long weekend'], ['Roads today', '/roads', 'road flood landslide closed traffic rain'], ['What sharing saves', '/impact', 'impact co2 green environment'],
+  ['Poya days and festivals', '/calendar', 'poya holiday calendar festival perahera vesak long weekend'], ['Roads today', '/roads', 'road flood landslide closed traffic rain'], ['Help near me', '/help-near', 'hospital police pharmacy doctor emergency sick accident ambulance medicine'], ['What sharing saves', '/impact', 'impact co2 green environment'],
   ['Stays and food', '/stays', 'hotel room restaurant eat'], ['Find a guide', '/guides', 'guide licensed sltda tour'], ['Plan for a budget', '/budget', 'budget money cheap price'], ['The hill train', '/train', 'train railway ella kandy nanu oya timetable nine arch'], ['Food and temples', '/taste', 'food eat dish spicy temple dress clothes manners'], ['Phrases with sound', '/phrases', 'sinhala tamil language speak words translate'], ['Activities', '/experiences', 'tour safari surf'], ['Help', '/help', 'support refund problem contact'],
 ]
-const MINE = [['My trips', '/me', 'bookings'], ['Messages', '/messages', 'chat'], ['Payments and refunds', '/me/payments', 'money receipt slip'], ['My ID check', '/verify', 'nic verify passport licence'], ['Profile and travel quiz', '/me/profile', 'photo bio emergency'], ['Login, security and data', '/settings/security', 'password two-step delete']]
+const MINE = [['My trips', '/me', 'bookings'], ['Messages', '/messages', 'chat'], ['Payments and refunds', '/me/payments', 'money receipt slip'], ['My ID check', '/verify', 'nic verify passport licence'], ['Student group', '/me/profile#campus', 'university campus student batch email'], ['Profile and travel quiz', '/me/profile', 'photo bio emergency'], ['Login, security and data', '/settings/security', 'password two-step delete']]
 
 // Ctrl K (or Cmd K): one box for every page, place and question
 export default function QuickSearch() {

@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router-dom'
 import { Link } from 'react-router-dom'
-import { Accessibility, ArrowRight, CalendarDays, CarFront, Plus, Search, ShieldCheck, X } from 'lucide-react'
+import { Accessibility, ArrowRight, CalendarDays, CarFront, GraduationCap, Plus, Search, ShieldCheck, X } from 'lucide-react'
 import { useAuth } from '../auth/AuthProvider'
 import { btn } from '../components/ui'
 import TripCard from '../components/TripCard'
@@ -45,6 +45,7 @@ export default function TripsPage() {
   const tag = params.get('tag') ?? ''
   const women = params.get('women') === '1'
   const access = params.get('access') ?? ''
+  const campus = params.get('campus') === '1'
   const sort = params.get('sort') ?? 'soonest'
 
   const set = (key, value) => {
@@ -60,9 +61,10 @@ export default function TripsPage() {
     .filter((t) => !tag || t.tags.includes(tag))
     .filter((t) => !women || t.womenOnly)
     .filter((t) => !access || t.access?.includes(access))
+    .filter((t) => !campus || t.campus)
     .sort(SORTS[sort])
 
-  const filtered = place || month || tag || women || access
+  const filtered = place || month || tag || women || access || campus
 
   return (
     <div className="pb-20">
@@ -103,6 +105,7 @@ export default function TripsPage() {
         <button onClick={() => set('women', women ? '' : '1')} className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition ${women ? 'bg-ink text-bg' : 'bg-surface ring-1 ring-inset ring-line hover:bg-surface-2'}`}>
           <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4" /> <span>Women only</span></span>
         </button>
+        {trips.some((t) => t.campus) && <button aria-pressed={campus} onClick={() => set('campus', campus ? '' : '1')} className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition ${campus ? 'bg-ink text-bg' : 'bg-surface ring-1 ring-inset ring-line hover:bg-surface-2'}`}><span className="inline-flex items-center gap-1.5"><GraduationCap className="h-4 w-4" /> <span>My university</span></span></button>}
         {TRIP_ACCESS.map(([k, label]) => (
           <button key={k} aria-pressed={access === k} onClick={() => set('access', access === k ? '' : k)} className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition ${access === k ? 'bg-ink text-bg' : 'bg-surface ring-1 ring-inset ring-line hover:bg-surface-2'}`}>
             <span className="inline-flex items-center gap-1.5"><Accessibility className="h-4 w-4" /> <span>{label}</span></span>

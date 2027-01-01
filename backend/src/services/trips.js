@@ -71,7 +71,7 @@ export async function setStatus(trip, to, { actorId = null, text, trx = db, extr
     // A private trip is for the people who get its link
     if (!trip.private) {
       const me = await trx('users').where({ id: trip.organiser_id }).first('full_name')
-      const heard = await tellFollowers(trip.organiser_id, { gender: { WOMEN: 'FEMALE', MEN: 'MALE' }[trip.gender_rule] ?? null, title: `${me.full_name.split(' ')[0]} has a new trip: ${trip.title}`, body: 'You follow this person.', link: `/trips/${trip.code}`, except: told }, trx)
+      const heard = await tellFollowers(trip.organiser_id, { campus: trip.campus, gender: { WOMEN: 'FEMALE', MEN: 'MALE' }[trip.gender_rule] ?? null, title: `${me.full_name.split(' ')[0]} has a new trip: ${trip.title}`, body: 'You follow this person.', link: `/trips/${trip.code}`, except: told }, trx)
       await tellAboutTrip(trip, trx, [...told, ...heard])
     }
   }

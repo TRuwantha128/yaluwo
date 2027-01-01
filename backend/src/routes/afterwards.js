@@ -10,7 +10,7 @@ import { notify } from '../services/notify.js'
 import { smallPhoto } from '../services/small.js'
 import { mayFollow } from '../services/follows.js'
 import { activeMembers, checkStartDate, tripByCode } from '../services/trips.js'
-import { createDraft } from './trips.js'
+import { copyTrip } from './trips.js'
 
 const r = Router()
 const DONE = ['COMPLETED', 'CLOSED']
@@ -37,13 +37,7 @@ r.post('/trips/:code/again', requireAuth, requireActive, limiter(20, 60), async 
   if (!me) throw forbidden('Only people who were on this trip can do that.')
   if (!DONE.includes(old.status)) throw conflict('You can do this when the trip is over.')
   await checkStartDate(startDate)
-  const stops = (await db('trip_stops').where({ trip_id: old.id }).orderBy('position')).map((s) => ({ name: s.name, lat: Number(s.lat), lng: Number(s.lng), nights: s.nights, placeId: s.google_place_id, placeRef: s.place_ref }))
-  // A women-only trip stays one only if its new organiser is a woman
-  const own = { WOMEN: 'FEMALE', MEN: 'MALE' }[old.gender_rule]
-  const code = await db.transaction((trx) => createDraft(trx, req.user, {
-    title: old.title, description: old.description ?? '', startDate, seats: old.seats, genderRule: own && own !== req.user.gender ? 'MIXED' : old.gender_rule, flexible: Boolean(old.flexible), childrenWelcome: Boolean(old.children_welcome),
-    tags: list(old.tags), vehiclePref: old.vehicle_pref, access: list(old.access), private: Boolean(old.private), stops,
-  }, { again_of: old.id, day_plan: old.day_plan == null ? null : JSON.stringify(list(old.day_plan)), start_time: old.deal_id ? null : old.start_time, meet_place: old.deal_id ? null : old.meet_place }))
+  const code = await db.transaction((trx) => copyTrip(trx, req.user, old, startDate, { again_of: old.id }))
   res.status(201).json({ code })
 })
 

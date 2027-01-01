@@ -5,6 +5,7 @@ import { useAuth } from '../../auth/AuthProvider'
 import { useConfig } from '../../config/useConfig'
 import { Field, Notice, PageLoader, input, useAction } from '../../components/form'
 import { Avatar, btn } from '../../components/ui'
+import CampusCard from '../../components/Campus'
 import InviteCard from '../../components/InviteCard'
 
 // The 6-question travel-style quiz (the match on trips comes from it: backend/src/services/match.js)
@@ -111,6 +112,7 @@ export default function Profile() {
           {saved === 'contact' && <Check className="h-4 w-4" />} Save contact
         </button>
       </section>
+      <CampusCard />
       <InviteCard />
     </div>
   )

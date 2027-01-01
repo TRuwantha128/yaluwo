@@ -19,8 +19,9 @@ const followersOf = (id, trx, gender = null) => trx('follows as f').join('users 
   .whereNotExists(trx('blocks as b').whereRaw('(b.user_id = f.user_id and b.blocked_user_id = f.followed_id) or (b.user_id = f.followed_id and b.blocked_user_id = f.user_id)')).pluck('f.user_id')
 
 // Who heard it, so that an alert does not say the same thing twice
-export async function tellFollowers(userId, { gender = null, title, body, link, except = [] }, trx = db) {
-  const ids = (await followersOf(userId, trx, gender)).filter((id) => !except.includes(id))
+export async function tellFollowers(userId, { gender = null, campus = null, title, body, link, except = [] }, trx = db) {
+  const may = campus ? (await trx('campus_members').where({ campus }).pluck('user_id')).map(String) : null
+  const ids = (await followersOf(userId, trx, gender)).filter((id) => !except.includes(id) && (!may || may.includes(String(id))))
   await notify(ids, { type: 'FOLLOW', title, body, link }, trx)
   return ids
 }
