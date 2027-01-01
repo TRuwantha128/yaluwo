@@ -10,6 +10,10 @@ import { tripPicks } from '../hooks/useTripPicks'
 import { perPerson, routeIdeas } from '../lib/budget'
 import { nightsText, rs } from '../lib/format'
 import { PLACE_BY_ID } from '../lib/places'
+import { WhoPays } from '../components/Tickets'
+import { useRates } from '../lib/currency'
+import { buildDays } from '../lib/dayplan'
+import { ticketsOf, useWho } from '../lib/tickets'
 import { tr } from '../i18n/runtime.js'
 
 const LIKES = [['Hills', 'Hills'], ['Beach', 'Beaches'], ['Culture', 'History and temples'], ['Wildlife', 'Wildlife'], ['Hiking', 'Hiking'], ['Train ride', 'Train ride'], ['Surf', 'Surfing'], ['Relaxed', 'Slow days']]
@@ -33,7 +37,12 @@ export default function BudgetPage() {
   const navigate = useNavigate()
   const a = useAction()
   const [f, setF] = useState({ budget: 40000, days: 4, people: 4, daily: 5000, start: 'colombo', likes: ['Hills'] })
-  const [ideas, setIdeas] = useState(null)
+  const [found, setIdeas] = useState(null)
+  const who = useWho()
+  const rates = useRates()
+  const fits = (x) => x.total <= f.budget
+  // The gates are added here, so the list follows when somebody changes who buys the tickets
+  const ideas = found?.map((i) => { const t = ticketsOf(i.sights, who, rates?.USD); return { ...i, tickets: t, total: i.base + t.total } }).sort((x, y) => fits(y) - fits(x))
   const set = (k) => (v) => { setF({ ...f, [k]: v }); setIdeas(null) }
   const find = (e) => {
     e.preventDefault()
@@ -43,9 +52,11 @@ export default function BudgetPage() {
         const stops = plan.stops.map((s) => ({ name: s.place.name, lat: s.place.lat, lng: s.place.lng, nights: s.nights }))
         const r = await post('/routes/compute', { stops, seats: f.people })
         const best = r.prices?.[0]
-        return best && { plan, km: Math.round(r.totalKm), vehicle: best.name, transport: best.perPersonWithFee, total: perPerson({ transport: best.perPersonWithFee, days: f.days, daily: Number(f.daily) || 0 }) }
+        const legs = r.legs ?? []
+        const sights = [...new Set([...plan.stops.map((s) => s.place.id), ...buildDays({ stops, legs }).flatMap((d) => d.items.map((x) => (x.kind === 'visit' ? x.place?.id : null)))])].filter(Boolean)
+        return best && { plan, sights, km: Math.round(r.totalKm), vehicle: best.name, transport: best.perPersonWithFee, base: perPerson({ transport: best.perPersonWithFee, days: f.days, daily: Number(f.daily) || 0 }) }
       }))
-      setIdeas(rows.filter(Boolean).sort((x, y) => (x.total <= f.budget) === (y.total <= f.budget) ? 0 : x.total <= f.budget ? -1 : 1))
+      setIdeas(rows.filter(Boolean))
     })
   }
   const use = (plan, go) => { tripPicks.set(plan.stops.map((s) => ({ ...s.place, nights: s.nights }))); navigate(go) }
@@ -69,17 +80,19 @@ export default function BudgetPage() {
           <>
             <h2 className="mt-12 text-[clamp(1.75rem,3.2vw,2.6rem)]">{ideas.some((i) => i.total <= f.budget) ? 'These fit your budget' : 'Nothing fits yet'}</h2>
             {!ideas.some((i) => i.total <= f.budget) && <p className="mt-2 text-muted">More friends in one vehicle makes it cheaper for everyone. Or take a day off the plan.</p>}
+            <p className="mt-5 flex flex-wrap items-center gap-3"><span className="font-semibold">Entrance tickets for</span><WhoPays /></p>
             <ul className="mt-6 divide-y divide-line border-y border-line">
               {ideas.map((i) => {
                 const spare = f.budget - i.total
                 const photo = i.plan.stops.slice(1).find((s) => s.place.photos?.[0])?.place.photos[0]
                 return (
-                  <li key={i.plan.stops.map((s) => s.place.id).join()} className={`grid gap-5 py-6 md:grid-cols-[13rem_1fr_auto] ${spare < 0 ? 'opacity-75' : ''}`}>
-                    {photo ? <img src={photo.sm} alt="" loading="lazy" className="h-40 w-full rounded-2xl object-cover md:h-36" /> : <span className="hidden rounded-2xl bg-surface-2 md:block" />}
+                  <li key={i.plan.stops.map((s) => s.place.id).join()} className={`grid gap-5 py-6 md:grid-cols-[13rem_1fr_auto]`}>
+                    {photo ? <img src={photo.sm} alt="" loading="lazy" className={`h-40 w-full rounded-2xl object-cover md:h-36 ${spare < 0 ? 'opacity-60' : ''}`} /> : <span className="hidden rounded-2xl bg-surface-2 md:block" />}
                     <div>
                       <h3 className="text-xl font-bold">{i.plan.stops.slice(1).map((s) => tr(s.place.name)).join(', ')}</h3>
                       <p className="mt-1 text-muted">{i.plan.stops.slice(1).map((s) => `${tr(s.place.name)}: ${tr(nightsText(s.nights))}`).join(' · ')}</p>
-                      <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm"><div><dt className="inline text-muted">{i.vehicle}, {i.km} km: </dt><dd className="inline font-semibold">{rs(Math.round(i.transport))}</dd></div><div><dt className="inline text-muted">Rooms and food: </dt><dd className="inline font-semibold">{rs((Number(f.daily) || 0) * f.days)}</dd></div></dl>
+                      <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm"><div><dt className="inline text-muted">{i.vehicle}, {i.km} km: </dt><dd className="inline font-semibold">{rs(Math.round(i.transport))}</dd></div><div><dt className="inline text-muted">Rooms and food: </dt><dd className="inline font-semibold">{rs((Number(f.daily) || 0) * f.days)}</dd></div>{i.tickets.rows.length > 0 && <div><dt className="inline text-muted">Entrance tickets: </dt><dd className="inline font-semibold">{rs(i.tickets.total)}</dd></div>}</dl>
+                      {i.tickets.rows.length > 0 && <p className="mt-1 text-sm text-muted">{i.tickets.rows.map((t) => tr(PLACE_BY_ID[t.id].name)).join(', ')}</p>}
                       <div className="mt-4 flex flex-wrap gap-2"><button onClick={() => use(i.plan, '/trips/new?from=picks')} className={`${btn.primary} !px-4 !py-2 text-sm`}>Create this trip</button><button onClick={() => use(i.plan, '/#plan')} className={`${btn.ghost} !px-4 !py-2 text-sm`}>See it on the map</button></div>
                     </div>
                     <p className="md:text-right"><b className="text-3xl tracking-tight">{rs(i.total)}</b><span className="block text-sm text-muted">each, about</span><About rs={i.total} /><span className={`mt-1 block text-sm font-semibold ${spare >= 0 ? 'text-success' : 'text-danger'}`}>{spare >= 0 ? `${rs(spare)} left over` : `${rs(-spare)} too much`}</span></p>
@@ -87,7 +100,7 @@ export default function BudgetPage() {
                 )
               })}
             </ul>
-            <p className="mt-4 text-sm text-muted">Vehicle prices come from the Yaluwo rate card and include the booking fee. Entrance tickets are extra. Drivers send the final price.</p>
+            <p className="mt-4 text-sm text-muted">Vehicle prices come from the Yaluwo rate card and include the booking fee. Entrance tickets are for one adult and can change; a place without a known price is not counted. Drivers send the final price.</p>
           </>
         )}
       </div>

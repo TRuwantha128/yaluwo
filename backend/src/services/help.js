@@ -3,11 +3,14 @@ import { env } from '../config/env.js'
 import { now } from '../lib/time.js'
 import { haversineKm } from './pricing.js'
 
-// Hospitals, police stations and pharmacies of the whole island, from OpenStreetMap. The server
+// Hospitals, police stations and pharmacies (and fuel, toilets and cafes for the road) of the whole island, from OpenStreetMap. The server
 // loads the list once a month and keeps it, so a search is quick, still works when the map service
 // is down, and nobody outside Yaluwo learns where a person is.
-const KINDS = { hospital: 'HOSPITAL', police: 'POLICE', pharmacy: 'PHARMACY' }
-const QUERY = `[out:json][timeout:120];area["ISO3166-1"="LK"][admin_level=2]->.a;nwr["amenity"~"^(hospital|police|pharmacy)$"](area.a);out center tags qt;`
+const KINDS = { hospital: 'HOSPITAL', police: 'POLICE', pharmacy: 'PHARMACY', fuel: 'FUEL', toilets: 'TOILET', cafe: 'CAFE' }
+export const WAY_KINDS = ['TOILET', 'FUEL', 'CAFE']
+const HELP_KINDS = ['HOSPITAL', 'POLICE', 'PHARMACY']
+const VERSION = 2 // higher when new kinds are added: then the list is loaded again
+const QUERY = `[out:json][timeout:120];area["ISO3166-1"="LK"][admin_level=2]->.a;nwr["amenity"~"^(hospital|police|pharmacy|fuel|toilets|cafe)$"](area.a);out center tags qt;`
 const FRESH_DAYS = 30
 const TRY_AGAIN_MIN = 30
 
@@ -31,6 +34,8 @@ export function readPlaces(json) {
     const lng = e.lon ?? e.center?.lon
     const kind = KINDS[t.amenity]
     // A hospital without a name can be a small clinic or a mistake: do not send anyone there
+    // A toilet behind a closed door is no help, and a cafe without a name cannot be found
+    if (['private', 'no'].includes(t.access) || (kind === 'CAFE' && !(t.name ?? t['name:en']))) return []
     if (!kind || lat == null || (kind === 'HOSPITAL' && !(t.name ?? t['name:en'])) || t.disused === 'yes' || t.abandoned === 'yes') return []
     return [{ id: `${e.type[0]}${e.id}`, kind, name: cut(t['name:en'] ?? t.name), name_si: cut(t['name:si']), name_ta: cut(t['name:ta']), phone: phoneOf(t), always: t.opening_hours === '24/7' || t.emergency === 'yes', lat, lng }]
   })
@@ -56,7 +61,7 @@ let busy = false
 // Starts in the background: the other jobs of this minute do not wait for a slow map service
 export async function loadHelp({ wait = false } = {}) {
   if (busy || !env.overpassUrls.length) return 'not now'
-  const good = await db('help_loads').where({ ok: true }).orderBy('id', 'desc').first()
+  const good = await db('help_loads').where({ ok: true }).where('version', '>=', VERSION).orderBy('id', 'desc').first()
   if (good && new Date(good.created_at) > new Date(now().getTime() - FRESH_DAYS * 864e5)) return 'fresh'
   const last = await db('help_loads').orderBy('id', 'desc').first()
   if (last && new Date(last.created_at) > new Date(now().getTime() - TRY_AGAIN_MIN * 60000)) return 'later'
@@ -67,7 +72,7 @@ export async function loadHelp({ wait = false } = {}) {
       await db.transaction(async (trx) => {
         await trx('help_places').del()
         await trx.batchInsert('help_places', [...new Map(rows.map((r) => [r.id, r])).values()], 400)
-        await trx('help_loads').insert({ ok: true, places: rows.length, created_at: now() })
+        await trx('help_loads').insert({ ok: true, version: VERSION, places: rows.length, created_at: now() })
       })
     } catch (e) {
       console.warn('Help places could not be loaded:', e.message)
@@ -82,7 +87,7 @@ export async function loadHelp({ wait = false } = {}) {
 
 export async function helpNear({ lat, lng }, limit = 5) {
   const list = {}
-  for (const kind of Object.values(KINDS)) {
+  for (const kind of HELP_KINDS) {
     let rows = []
     // A wider square until there are enough: about 15, 45 and 150 km
     for (const d of [0.14, 0.4, 1.35]) {

@@ -11,6 +11,7 @@ import { publishAllForTrip } from '../services/reviews.js'
 import { resumeChecks } from '../services/identity.js'
 import { forgetOldFiles } from '../routes/afterwards.js'
 import { loadRates } from '../services/fx.js'
+import { forgetFreeDays, readyJob } from '../routes/before.js'
 import { forgetMeals, gatherJob } from '../routes/grouplife.js'
 import { loadHelp } from '../services/help.js'
 import { repeatJob } from '../services/repeats.js'
@@ -253,7 +254,7 @@ export async function safeArrivalCheck() {
   return n
 }
 
-const JOBS = { gatherJob, safetyChecks: () => safetyJob(), safeArrivalCheck, expireJoinRequests, expireBookingRequests, paymentDeadlines, unpaidDecisionTimeouts, startDateRules, startAndCompleteTrips, reviewWindow, promotePayouts: () => promotePayouts(), expireOldSlips: () => expireOldSlips(), activateRateCards, documentExpiry, resumeChecks: () => resumeChecks(), deleteOldIdPhotos: () => deleteOldIdPhotos(), forgetOldFiles, repeatJob, loadHelp: () => loadHelp(), loadRates: () => loadRates(), forgetMeals }
+const JOBS = { gatherJob, readyJob, forgetFreeDays, safetyChecks: () => safetyJob(), safeArrivalCheck, expireJoinRequests, expireBookingRequests, paymentDeadlines, unpaidDecisionTimeouts, startDateRules, startAndCompleteTrips, reviewWindow, promotePayouts: () => promotePayouts(), expireOldSlips: () => expireOldSlips(), activateRateCards, documentExpiry, resumeChecks: () => resumeChecks(), deleteOldIdPhotos: () => deleteOldIdPhotos(), forgetOldFiles, repeatJob, loadHelp: () => loadHelp(), loadRates: () => loadRates(), forgetMeals }
 
 export async function runJobs() {
   const results = {}

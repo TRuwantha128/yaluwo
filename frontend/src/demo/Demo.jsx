@@ -24,6 +24,8 @@ const THINGS = [
   ['expenses', 'Split the cost of a lunch', `/trips/${LIVE_TRIP}`, 'expenses'],
   ['join', 'Accept a new person, book a driver and pay', `/trips/${OPEN_TRIP}`, 'requests'],
   ['talk', 'Plan a trip by talking', '/trips/new', 'talk'],
+  ['seats', 'Give the front seat to Kavya', `/trips/${LIVE_TRIP}`, 'seats'],
+  ['replay', 'Watch the trip again', `/trips/${LIVE_TRIP}/summary`, 'replay'],
   ['roads', 'See a warning on your road', `/trips/${LIVE_TRIP}`, 'roads'],
   ['year', 'Poya days and festivals', '/calendar', null],
   ['impact', 'What sharing saves', '/impact', null],

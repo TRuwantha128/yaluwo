@@ -67,6 +67,7 @@ export function AuthProvider({ children }) {
     s.on('trip', (t) => listeners.current.forEach((l) => l('trip', t)))
     s.on('live', (x) => listeners.current.forEach((l) => l('live', x)))
     s.on('gather', (x) => listeners.current.forEach((l) => l('gather', x)))
+    s.on('seats', (x) => listeners.current.forEach((l) => l('seats', x)))
     s.on('inbox', (x) => listeners.current.forEach((l) => l('inbox', x)))
     s.on('connect_error', async () => {
       await refresh()

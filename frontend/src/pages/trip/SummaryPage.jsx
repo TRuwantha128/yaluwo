@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { Printer, Route, Stamp } from 'lucide-react'
 import { get } from '../../api/client'
 import About from '../../components/About'
+import Replay from '../../components/Replay'
 import { Notice, PageLoader } from '../../components/form'
 import { btn } from '../../components/ui'
 import { dateRange, rs } from '../../lib/format'
@@ -44,6 +45,8 @@ export default function SummaryPage() {
         <button onClick={() => window.print()} className={`${btn.ghost} no-print`}><Printer className="h-4 w-4" /> <span>Print or save as PDF</span></button>
       </div>
       <dl className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{facts.map(([n, label]) => <div key={label} className="flex flex-col-reverse justify-end rounded-3xl bg-surface-2 p-5"><dt className="text-muted">{label}</dt><dd className="text-4xl font-bold tabular-nums tracking-tight">{n}</dd></div>)}</dl>
+      <h2 className="no-print mb-4 mt-12 text-2xl font-bold tracking-tight">Watch the trip again</h2>
+      <div id="replay"><Replay stops={s.stops} startDate={s.startDate} photos={s.photos} /></div>
       <div className="mt-10 grid items-start gap-10 lg:grid-cols-[1fr_1.1fr]">
         <Drawing stops={s.stops} been={been} />
         <div className="space-y-8">
