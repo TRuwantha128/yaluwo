@@ -37,7 +37,11 @@ export function PollsPanel({ trip }) {
   const a = useAction()
   const organiser = trip.viewer.role === 'ORGANISER'
   const load = () => get(`/trips/${trip.code}/polls`).then((r) => setPolls(r.polls)).catch(() => setPolls([]))
-  useEffect(() => { load() }, [trip.code])
+  useEffect(() => {
+    load()
+    window.addEventListener('yaluwo:polls', load) // a poll made in the rain plan
+    return () => window.removeEventListener('yaluwo:polls', load)
+  }, [trip.code])
   useLive((type, n) => type === 'notification' && n.type === 'POLL' && load())
   const over = ['COMPLETED', 'CLOSED', 'CANCELLED'].includes(trip.status)
   if (!polls || (!polls.length && (!organiser || over))) return null

@@ -91,12 +91,13 @@ const planSchema = z.object({
   meals: z.object({ breakfast: z.boolean(), lunch: z.boolean(), dinner: z.boolean() }).default({ breakfast: true, lunch: true, dinner: true }),
   skip: z.array(z.string().max(60)).max(80).default([]),
   notes: z.record(z.string().regex(/^\d{1,2}$/), z.string().trim().max(300)).default({}),
+  dry: z.record(z.string().regex(/^\d{1,2}$/), z.string().trim().min(2).max(80)).default({}), // the indoor place for a rainy day
 })
 r.put('/trips/:code/day-plan', requireAuth, requireActive, async (req, res) => {
   const body = parse(planSchema, req.body)
   const { trip } = await insider(req.params.code, req.user, { organiser: true })
   if (OVER.includes(trip.status)) throw conflict('This trip is over.')
-  plain(Object.values(body.notes).join(' '), 'notes')
+  plain([...Object.values(body.notes), ...Object.values(body.dry)].join(' '), 'notes')
   await db('trips').where({ id: trip.id }).update({ day_plan: JSON.stringify(body) })
   res.json({ dayPlan: body })
 })

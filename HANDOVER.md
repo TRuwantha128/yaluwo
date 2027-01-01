@@ -76,3 +76,12 @@ Switches in *Admin, Settings*: `accounts.auto_approve_match` (0 = staff decide e
 ## Tests
 
 `cd backend && npm test`: 43 tests. `cd frontend && npm test`: 8 tests. GitHub runs both, and builds the website, on every pull request (`.github/workflows/test.yml`). An automatic accessibility check (axe, WCAG 2.2 AA rules) finds no problems on more than 30 pages. The main pages were checked in six colour sets, light and dark. Automatic checks find only part of what a person with a screen reader would. The full sign-up was also run in a real browser with a simulated camera.
+
+## Rain plan, trip story, train, phrases, food and temples (January 2027)
+
+- **Rain plan** (trip page): forecast from Open-Meteo, asked by the visitor's browser, up to 16 days ahead. Free for non-commercial use only: get their paid plan before Yaluwo earns money. Indoor places are in `frontend/src/data/indoor.js`.
+- **Photos and story**: tables `trip_photos` and `trip_stories` (migration 010). Photos live in the database, because the free server loses files. At most 24 photos for a trip and 8 for a person, made small, with hidden place data removed. The organiser opens the page after the trip; anyone in the group can keep a photo out.
+- **Hill train** (`/train`): times and line status are in `frontend/src/data/trains.js` with the date they were checked. After 30 days the page warns visitors by itself. Check the railway's notices, change the file and the date.
+- **Phrases** (`/phrases`): `frontend/src/data/phrases.js`. The sounds are a computer voice made by `frontend/scripts/sounds.py`. Ask a Sinhala and a Tamil speaker to check them.
+- **Food and temples** (`/taste`): `frontend/src/data/taste.js`.
+- The hourly wake-up is off: the host refuses it. Reminders and deadlines run only while the server is awake.

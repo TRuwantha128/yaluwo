@@ -1,11 +1,8 @@
-# The free server sleeps when nobody visits, and its timed jobs (deadlines, reminders, the 11 pm
-# "arrived safely" check) sleep with it. This wakes it every hour, and just after 11 pm in Sri Lanka
-# (17:30 UTC). It only opens the public health page. Not needed on a server that never sleeps.
+# Wakes the free server by hand (Actions > this workflow > Run workflow). It ran every hour at first, but the
+# host refuses automatic wake-ups of a sleeping free server, so the timer is off. The timed jobs (deadlines,
+# reminders, the 11 pm safety check) need a server that never sleeps.
 name: Wake the server for timed jobs
 on:
-  schedule:
-    - cron: '23 * * * *'
-    - cron: '37 17 * * *'
   workflow_dispatch:
 permissions: {}
 jobs:
