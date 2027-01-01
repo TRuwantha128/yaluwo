@@ -22,10 +22,10 @@ const backTo = (q) => { const from = {}; for (const x of [...(q.normalized ?? []
 export function readPhoto(p) {
   const i = p.imageinfo?.[0]
   const m = i?.extmetadata ?? {}
-  if (!i || p.imagerepository !== 'shared' || !m.LicenseShortName) return null
-  return { file: bare(p.title), url: safe(i.thumburl ?? i.url), w: i.thumbwidth ?? i.width, h: i.thumbheight ?? i.height, by: text(m.Artist?.value).slice(0, 80) || 'Wikimedia Commons', licence: text(m.LicenseShortName.value), licenceUrl: safe(m.LicenseUrl?.value), page: safe(i.descriptionurl) }
+  if (!i || !(p.imagerepository === 'shared' || i.descriptionurl?.startsWith('https://commons.wikimedia.org/')) || !m.LicenseShortName) return null
+  return { file: bare(p.title), url: safe(i.thumburl ?? i.url), w: i.thumbwidth ?? i.width, h: i.thumbheight ?? i.height, by: text(m.Artist?.value).slice(0, 80) || 'Wikimedia Commons', licence: text(m.LicenseShortName.value), year: Number(/\b(1[5-9]|20)\d\d\b/.exec(text(m.DateTimeOriginal?.value))?.[0]) || null, licenceUrl: safe(m.LicenseUrl?.value), page: safe(i.descriptionurl) }
 }
-const INFO = { prop: 'imageinfo', iiprop: 'url|size|extmetadata', iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl', iiurlwidth: '960' }
+const INFO = { prop: 'imageinfo', iiprop: 'url|size|extmetadata', iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl|DateTimeOriginal', iiurlwidth: '960' }
 async function photosOf(files) {
   const out = {}
   for (let i = 0; i < files.length; i += 40) {
@@ -45,7 +45,7 @@ export async function readPlaces(list) {
   const out = {}
   for (let i = 0; i < list.length; i += 20) {
     const part = list.slice(i, i + 20)
-    const { query } = await api('en.wikipedia.org', { action: 'query', redirects: '1', titles: part.map((p) => p.title).join('|'), prop: 'pageimages|extracts|coordinates|langlinks|info', inprop: 'url', piprop: 'name', pilimit: '20', exintro: '1', explaintext: '1', exsentences: '3', exlimit: '20', colimit: '20', lllang: lang === 'en' ? 'si' : lang, lllimit: '20' })
+    const { query } = await api('en.wikipedia.org', { action: 'query', redirects: '1', titles: part.map((p) => p.title).join('|'), prop: 'pageimages|extracts|coordinates|langlinks|info|pageprops', ppprop: 'wikibase_item', inprop: 'url', piprop: 'name', pilimit: '20', exintro: '1', explaintext: '1', exsentences: '3', exlimit: '20', colimit: '20', lllang: lang === 'en' ? 'si' : lang, lllimit: '20' })
     const to = backTo(query)
     const pages = Object.fromEntries(query.pages.map((p) => [p.title, p]))
     const own = {}
@@ -58,24 +58,39 @@ export async function readPlaces(list) {
       const p = pages[to(x.title)]
       if (!p || p.missing) continue
       const there = lang === 'en' ? null : p.langlinks?.[0]?.title
-      out[x.title] = { file: x.file ?? (isPhoto(p.pageimage) ? bare(p.pageimage) : null), text: (own[there] ?? p.extract ?? '').trim(), own: Boolean(own[there]), name: there?.replace(/ \(.*?\)$/, '') ?? null, lat: p.coordinates?.[0]?.lat ?? null, lng: p.coordinates?.[0]?.lon ?? null, url: safe(own[there] ? `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(there)}` : p.fullurl) }
+      out[x.title] = { file: x.file ?? (isPhoto(p.pageimage) ? bare(p.pageimage) : null), text: (own[there] ?? p.extract ?? '').trim(), own: Boolean(own[there]), name: there?.replace(/ \(.*?\)$/, '') ?? null, item: p.pageprops?.wikibase_item ?? null, lat: p.coordinates?.[0]?.lat ?? null, lng: p.coordinates?.[0]?.lon ?? null, url: safe(own[there] ? `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(there)}` : p.fullurl) }
     }
   }
   const photos = await photosOf([...new Set(Object.values(out).map((x) => x.file).filter(Boolean))])
   await Promise.all(Object.entries(out).map(async ([title, x]) => { x.photo = photos[x.file] ?? (await firstPhoto(title).catch(() => null)) }))
   return out
 }
-// More photos of one place, in the order of its article
-export async function gallery(title, first, most = 9) {
-  const [all, order] = await Promise.all([
-    api('en.wikipedia.org', { action: 'query', generator: 'images', gimlimit: '50', redirects: '1', titles: title, ...INFO }),
-    fetch(`https://en.wikipedia.org/api/rest_v1/page/media-list/${encodeURIComponent(title.replace(/ /g, '_'))}`, { signal: AbortSignal.timeout(15000) }).then((r) => r.json()).catch(() => null),
+// Not what a traveller wants to see: maps, papers, old pictures, people on a stage, army planes
+const NOT = /map|logo|flag|locat|coat.of|montage|portrait|diagram|plan of|signature|stamp|postcard|satellite|landsat|sentinel|festival|premiere|championship|president|minister|poster|painting|navy|\bCVW|\bVAW|B-17|skipper|genealogi/i
+export const forTravellers = (x) => isPhoto(x.file) && !NOT.test(x.file) && x.w >= 500 && (x.year ? x.year >= 1990 : !/public domain|^pd/i.test(x.licence))
+async function commons(search, most = 12) {
+  const { query } = await api('commons.wikimedia.org', { action: 'query', generator: 'search', gsrnamespace: '6', gsrlimit: String(most), gsrsearch: search, ...INFO })
+  return [...(query?.pages ?? [])].sort((a, b) => a.index - b.index).map(readPhoto).filter((x) => x && forTravellers(x))
+}
+// More photos of one place. First the ones that Commons marks as good pictures (P6731) and that show this place
+// (P180) or carry its name and were taken there; then other photos of it; then the photos of its article.
+export async function gallery({ title, item, lat, lng, photo }, most = 9) {
+  const quiet = (p) => p.catch(() => [])
+  const name = title.replace(/ \(.*?\)$|,.*$/g, '').replace(/"/g, '')
+  const [shows, named] = await Promise.all([
+    item ? quiet(commons(`haswbstatement:P180=${item} haswbstatement:P6731 filetype:bitmap`)) : [],
+    lat != null ? quiet(commons(`intitle:"${name}" nearcoord:40km,${lat},${lng} haswbstatement:P6731 filetype:bitmap`)) : [],
   ])
-  const have = Object.fromEntries((all.query?.pages ?? []).map(readPhoto).filter(Boolean).map((x) => [x.file, x]))
-  const listed = (order?.items ?? []).filter((x) => x.type === 'image' && x.showInGallery !== false).map((x) => ({ file: bare(x.title), caption: text(x.caption?.text).slice(0, 160) }))
-  const rows = (listed.length ? listed : Object.keys(have).map((file) => ({ file, caption: '' }))).filter((x) => have[x.file] && isPhoto(x.file) && have[x.file].w >= 500 && !/map|logo|flag|locat|coat.of|montage|portrait|diagram|plan of/i.test(x.file))
-  const out = [...(first ? [{ ...first, caption: listed.find((x) => x.file === first.file)?.caption ?? '' }] : []), ...rows.filter((x) => x.file !== first?.file).map((x) => ({ ...have[x.file], caption: x.caption }))]
-  return [...new Map(out.map((x) => [x.file, x])).values()].slice(0, most)
+  const out = new Map((photo ? [photo] : []).map((x) => [x.file, x]))
+  const add = (list) => list.forEach((x) => out.has(x.file) || out.set(x.file, x))
+  const both = new Set(named.map((x) => x.file))
+  add(shows.filter((x) => both.has(x.file) || x.file.includes(name))); add(named); add(shows)
+  if (out.size < most && item) add(await quiet(commons(`haswbstatement:P180=${item} filetype:bitmap filew:>1600`, 20)))
+  if (out.size < most) {
+    const { query } = await api('en.wikipedia.org', { action: 'query', generator: 'images', gimlimit: '50', redirects: '1', titles: title, ...INFO }).catch(() => ({}))
+    add((query?.pages ?? []).map(readPhoto).filter((x) => x && forTravellers(x)))
+  }
+  return [...out.values()].slice(0, most)
 }
 
 export function useWiki(list) {

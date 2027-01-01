@@ -34,8 +34,8 @@ export default function WorldPlacePage() {
     let on = true
     setPhotos([]); setAt(null); setCopied(false)
     if (!info) return
-    if (info.photo) setPhotos([{ ...info.photo, caption: '' }])
-    gallery(place.title, info.photo).then((x) => on && x.length && setPhotos(x)).catch(() => null)
+    if (info.photo) setPhotos([info.photo])
+    gallery({ title: place.title, ...info }).then((x) => on && x.length && setPhotos(x)).catch(() => null)
     return () => { on = false }
   }, [info, place])
   const spot = useMemo(() => (info?.lat != null ? [{ id: 'here', lat: info.lat, lng: info.lng }] : []), [info])
@@ -54,7 +54,7 @@ export default function WorldPlacePage() {
         <Breadcrumbs items={[['World', '/world'], [nameOf(c), countryUrl(c.cc)], [name]]} />
         <div className="mt-6 grid gap-8 lg:grid-cols-[1.6fr_1fr] lg:gap-12">
           <div>
-            {main ? <button type="button" onClick={() => setAt(0)} className="relative block aspect-[16/10] w-full overflow-hidden rounded-3xl bg-surface-2"><WorldPhoto key={main.file} photo={main} large eager alt={main.caption || place.name} /><span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1.5 text-sm font-semibold text-white"><Expand className="h-4 w-4" /> <span>{photos.length > 1 ? `See ${photos.length} photos` : 'See the photo large'}</span></span></button>
+            {main ? <button type="button" onClick={() => setAt(0)} className="relative block aspect-[16/10] w-full overflow-hidden rounded-3xl bg-surface-2"><WorldPhoto key={main.file} photo={main} large eager alt={place.name} /><span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1.5 text-sm font-semibold text-white"><Expand className="h-4 w-4" /> <span>{photos.length > 1 ? `See ${photos.length} photos` : 'See the photo large'}</span></span></button>
               : <div className={`grid aspect-[16/10] place-items-center rounded-3xl bg-surface-2 ${waiting ? 'animate-pulse' : ''}`}>{!waiting && <Flag cc={c.cc} className="w-28" />}</div>}
             {main && <Credit photo={main} className="mt-2 text-muted" />}
             {rest.length > 0 && <ul className="mt-4 grid grid-cols-4 gap-2 sm:gap-3">{rest.slice(0, 8).map((p, i) => <li key={p.file}><button type="button" onClick={() => setAt(i + 1)} className="block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-surface-2"><WorldPhoto photo={p} alt="" /><span className="sr-only">{`Open photo ${i + 2}`}</span></button></li>)}</ul>}

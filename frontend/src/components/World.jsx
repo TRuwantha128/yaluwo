@@ -214,9 +214,9 @@ export function PhotoView({ photos, at, setAt, name }) {
       {p && (
         <div className="flex h-full flex-col">
           <div className="flex items-center justify-between p-4 font-semibold"><span><span translate="no">{name}</span> <span translate="no">{at + 1} / {photos.length}</span></span><button type="button" onClick={() => box.current.close()} className="grid h-11 w-11 place-items-center rounded-full bg-white/15 hover:bg-white/25"><X className="h-5 w-5" /><span className="sr-only">Close</span></button></div>
-          <div className="relative min-h-0 flex-1"><img key={p.file} src={p.url} alt={p.caption || name} className="absolute inset-0 m-auto max-h-full max-w-full object-contain" /></div>
+          <div className="relative min-h-0 flex-1"><img key={p.file} src={p.url} alt={`${name}, ${at + 1}`} className="absolute inset-0 m-auto max-h-full max-w-full object-contain" /></div>
           <div className="flex flex-wrap items-end justify-between gap-4 p-4">
-            <div className="max-w-2xl">{p.caption && <p translate="no" lang="en" className="mb-1">{p.caption}</p>}<Credit photo={p} className="!text-sm" /></div>
+            <Credit photo={p} className="!text-sm" />
             {photos.length > 1 && <div className="flex gap-2"><button type="button" onClick={() => go(-1)} className="h-11 rounded-xl bg-white/15 px-4 font-semibold hover:bg-white/25">Back</button><button type="button" onClick={() => go(1)} className="h-11 rounded-xl bg-white/15 px-4 font-semibold hover:bg-white/25">Next</button></div>}
           </div>
         </div>
