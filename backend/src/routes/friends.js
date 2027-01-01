@@ -9,6 +9,7 @@ import { randomToken } from '../lib/crypto.js'
 import { pushKeys, pushServiceOk } from '../services/push.js'
 import { tripByCode } from '../services/trips.js'
 import { overlapsConfirmed } from './trips.js'
+import { keyFits } from '../services/private.js'
 import { waitPlace } from '../services/waitlist.js'
 
 // The waiting list, invite links and notifications on the phone
@@ -17,7 +18,7 @@ const r = Router()
 // ---------- Waiting list ----------
 r.post('/trips/:code/waitlist', requireAuth, requireActive, limiter(30, 60), async (req, res) => {
   const trip = await tripByCode(req.params.code)
-  if (trip.hidden) throw notFound('This trip')
+  if (trip.hidden || !keyFits(trip, req.body?.key)) throw notFound('This trip')
   if (trip.status !== 'FULL') throw conflict(trip.status === 'OPEN' ? 'There is a free seat. Ask to join now.' : 'This trip is not taking new people.')
   const m = await db('trip_members').where({ trip_id: trip.id, user_id: req.user.id }).first()
   if (m?.status === 'APPROVED') throw conflict('You are already in this trip.')

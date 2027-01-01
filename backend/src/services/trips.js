@@ -1,6 +1,7 @@
 import { db } from '../db/knex.js'
 import { tellWaiting } from './waitlist.js'
 import { tellAboutTrip } from './alerts.js'
+import { tellFollowers, tellOldGroup } from './follows.js'
 import { bad, conflict, notFound } from '../lib/errors.js'
 import { addDays, colomboDate, colomboMidnight, daysBetween, monthCode, now } from '../lib/time.js'
 import { setting, settings } from './settings.js'
@@ -65,7 +66,15 @@ export async function setStatus(trip, to, { actorId = null, text, trx = db, extr
   trip.status = to
   Object.assign(trip, extra)
   if (wasFull && to === 'OPEN') await tellWaiting(trip, trx)
-  if (isNew && to === 'OPEN' && !trip.hidden) await tellAboutTrip(trip, trx)
+  if (isNew && to === 'OPEN' && !trip.hidden) {
+    const told = await tellOldGroup(trip, trx)
+    // A private trip is for the people who get its link
+    if (!trip.private) {
+      const me = await trx('users').where({ id: trip.organiser_id }).first('full_name')
+      const heard = await tellFollowers(trip.organiser_id, { gender: { WOMEN: 'FEMALE', MEN: 'MALE' }[trip.gender_rule] ?? null, title: `${me.full_name.split(' ')[0]} has a new trip: ${trip.title}`, body: 'You follow this person.', link: `/trips/${trip.code}`, except: told }, trx)
+      await tellAboutTrip(trip, trx, [...told, ...heard])
+    }
+  }
   return trip
 }
 

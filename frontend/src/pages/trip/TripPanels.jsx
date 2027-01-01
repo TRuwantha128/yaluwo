@@ -6,6 +6,7 @@ import { useConfig, settingOf } from '../../config/useConfig'
 import { Countdown, Field, Notice, StatusBadge, input, useAction } from '../../components/form'
 import { Avatar, btn } from '../../components/ui'
 import { rs } from '../../lib/format'
+import { keyOf } from '../../lib/private'
 import { VAN_ACCESS, accessName } from '../../lib/access'
 
 const Section = ({ id, title, text, children, action }) => (
@@ -365,7 +366,7 @@ function WaitingList({ trip, user, reload }) {
       {place && <p className="mb-4 text-2xl font-bold">{place === 1 ? 'You are first in line' : `Number ${place} in line`}</p>}
       {!user ? <Link to={`/login?next=/trips/${trip.code}`} className={btn.primary}>Log in to join the waiting list</Link>
         : place ? <button disabled={a.busy} onClick={() => a.run(async () => { await del(`/trips/${trip.code}/waitlist`); reload() })} className={btn.ghost}>Leave the waiting list</button>
-          : <button disabled={a.busy} onClick={() => a.run(async () => { await post(`/trips/${trip.code}/waitlist`); reload() })} className={btn.accent}><Users className="h-4 w-4" /> <span>Join the waiting list</span></button>}
+          : <button disabled={a.busy} onClick={() => a.run(async () => { await post(`/trips/${trip.code}/waitlist`, { key: keyOf(trip.code) }); reload() })} className={btn.accent}><Users className="h-4 w-4" /> <span>Join the waiting list</span></button>}
       {a.error && <Notice tone="danger" className="mt-3">{a.error}</Notice>}
     </Section>
   )
@@ -402,7 +403,7 @@ export function JoinPanel({ trip, user, reload }) {
       {!user.verified && <Notice tone="warning" className="mb-3">You can ask now, but the organiser can accept you only once your ID is verified. <Link to="/verify" className="font-semibold underline">Verify now</Link></Notice>}
       <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={3} maxLength={500} placeholder="Hi! I'm..." className={`${input} h-auto py-3`} />
       {a.error && <Notice tone="danger" className="mt-3">{a.error}</Notice>}
-      <button disabled={message.trim().length < 5 || a.busy} onClick={() => a.run(async () => { await post(`/trips/${trip.code}/join-requests`, { message }); reload() })} className={`${btn.accent} mt-3`}><Users className="h-4 w-4" /> Send request</button>
+      <button disabled={message.trim().length < 5 || a.busy} onClick={() => a.run(async () => { await post(`/trips/${trip.code}/join-requests`, { message, key: keyOf(trip.code) }); reload() })} className={`${btn.accent} mt-3`}><Users className="h-4 w-4" /> Send request</button>
     </Section>
   )
 }

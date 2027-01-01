@@ -15,6 +15,7 @@ import { createThread } from '../services/chat.js'
 import { checkStartDate, history, newTripCode, setStatus } from '../services/trips.js'
 import { fmt } from '../services/money.js'
 import { firstDealDay, promised, pullDeal } from '../services/deals.js'
+import { tellFollowers } from '../services/follows.js'
 import { tellAboutDeal } from '../services/alerts.js'
 import { overlapsConfirmed, saveRoute } from './trips.js'
 
@@ -170,7 +171,8 @@ driverDeals.post('/empty', requireActive, requireVerified, limiter(20, 60), asyn
       date: b.date, time: b.time, km, minutes, price: round2(b.price), normal_price: normal, note: b.note || null, source_booking_id: jobs[0]?.id ?? null,
     })
     const row = await trx('van_deals').where({ id }).first()
-    await tellAboutDeal(row, { seats: v.seats, feePct: await setting('fees.booking_fee_pct'), access: list(v.access) }, trx)
+    const heard = await tellFollowers(req.user.id, { title: `${req.user.full_name.split(' ')[0]} sells an empty way home: ${b.from.name} to ${b.to.name}`, body: 'You follow this driver.', link: '/vans' }, trx)
+    await tellAboutDeal(row, { seats: v.seats, feePct: await setting('fees.booking_fee_pct'), access: list(v.access) }, trx, heard)
     return row
   })
   res.status(201).json({ id: deal.id })

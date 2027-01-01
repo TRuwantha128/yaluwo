@@ -64,7 +64,7 @@ r.get(/^\/files\/(.+)$/, async (req, res) => {
 
 // The picture WhatsApp and Facebook show for a trip: its own cover, or the first place on the route
 r.get('/trips/:code/share.jpg', limiter(120), async (req, res) => {
-  const trip = await db('trips').where({ code: String(req.params.code).toUpperCase(), hidden: false }).whereIn('status', ['OPEN', 'FULL', 'BOOKING', 'PAYMENT_DUE', 'CONFIRMED', 'ONGOING', 'COMPLETED', 'CLOSED']).first()
+  const trip = await db('trips').where({ code: String(req.params.code).toUpperCase(), hidden: false, private: false }).whereIn('status', ['OPEN', 'FULL', 'BOOKING', 'PAYMENT_DUE', 'CONFIRMED', 'ONGOING', 'COMPLETED', 'CLOSED']).first()
   if (!trip) throw notFound('This trip')
   let source = trip.cover_key && fs.existsSync(filePath(trip.cover_key)) ? filePath(trip.cover_key) : null
   if (!source) {

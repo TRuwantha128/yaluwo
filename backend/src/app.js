@@ -17,6 +17,7 @@ import supportRoutes from './routes/support.js'
 import groupRoutes from './routes/group.js'
 import liveRoutes from './routes/live.js'
 import roadRoutes from './routes/road.js'
+import afterRoutes from './routes/afterwards.js'
 import alertRoutes from './routes/alerts.js'
 import { driverDeals, publicDeals } from './routes/deals.js'
 import pickupRoutes, { vanAccess } from './routes/pickups.js'
@@ -45,6 +46,7 @@ export function createApp() {
 
   const api = express.Router()
   api.use('/auth', authRoutes)
+  api.use('/', afterRoutes) // also files kept in the database, before the signed files
   api.use('/', storyRoutes) // before the signed files, which also live under /files
   api.use('/', publicRoutes)
   api.use('/staff-join', limiter(20), staffJoin)

@@ -5,6 +5,7 @@ import { BadgeCheck, Car, Clock, Languages, ShieldCheck, Star, Snowflake } from 
 import { get, post } from '../api/client'
 import { useAuth } from '../auth/AuthProvider'
 import { Notice, PageLoader, useAction } from '../components/form'
+import { FollowButton } from '../components/Follow'
 import { Avatar, btn } from '../components/ui'
 
 const Stars = ({ value }) => (value ? <span className="inline-flex items-center gap-1 font-bold"><Star className="h-4 w-4 fill-accent text-accent" /> {Number(value).toFixed(1)}</span> : <span className="text-sm text-muted">New</span>)
@@ -62,6 +63,7 @@ export function DriverProfile() {
         {v.yearsDriving && <span className="inline-flex items-center gap-1.5"><Car className="h-4 w-4" /> {v.yearsDriving} years driving</span>}
         {v.replyMinutes && <span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4" /> Replies in about {v.replyMinutes} min</span>}
       </div>
+      <FollowButton id={v.id} name={v.name.split(' ')[0]} />
       {v.bio && <p className="mt-4 max-w-2xl">{v.bio}</p>}
 
       <h2 className="mt-10 text-xl font-bold">Vehicles</h2>
@@ -103,6 +105,7 @@ export function PersonProfile() {
         <h1 className="text-3xl font-bold tracking-tight">{p.firstName}</h1>
         <div className="mt-2 flex flex-wrap items-center gap-3 text-sm"><Stars value={p.rating} /><span className="text-muted">{p.reviews} reviews · {p.tripsCompleted} trips</span>{p.verified && <span className="inline-flex items-center gap-1 font-semibold text-brand"><BadgeCheck className="h-4 w-4" /> ID checked</span>}</div>
       </Head>
+      <FollowButton id={p.id} name={p.firstName} />
       {p.bio && <p className="mt-6">{p.bio}</p>}
       <h2 className="mt-10 text-xl font-bold">Reviews from trip mates</h2>
       <div className="mt-3"><ReviewList reviews={d.reviews} /></div>

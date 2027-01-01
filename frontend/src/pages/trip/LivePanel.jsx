@@ -53,13 +53,14 @@ export default function LivePanel({ trip }) {
     <div id="live" className="scroll-mt-24">
       <Section title="Live map" text={d.driver ? 'Show the group that you are on the way. They see your place, you do not see theirs.' : 'See where your group is. You choose whether to show yourself, and for how long.'}>
         <LiveMap stops={trip.stops} line={line} people={shown} me={d.me} className="h-[320px] rounded-2xl ring-1 ring-line md:h-[400px]" label="Live map of the group" />
+        {d.speed?.last && now - new Date(d.speed.last.at) < 6 * 36e5 && <Notice tone="danger" className="mt-4"><b>{`${d.speed.last.kmh} km/h was measured at ${clock(d.speed.last.at)}.`}</b> <span>That is above every limit in Sri Lanka. Ask the driver to slow down. If you do not feel safe, ask to stop.</span></Notice>}
         {d.driver ? null : people.length === 0 ? <p className="mt-4 text-muted">Nobody is showing their place right now.</p> : (
           <ul className="mt-4 grid gap-2 sm:grid-cols-2">{people.map((p) => {
             const mins = ago(p.at, now)
             return (
               <li key={p.id} className="flex items-center gap-3 rounded-2xl bg-surface-2 px-4 py-3">
                 {p.driver ? <Bus className="h-5 w-5 shrink-0 text-accent" /> : <MapPin className={`h-5 w-5 shrink-0 ${p.id === d.me ? 'text-accent' : 'text-brand'}`} />}
-                <span className="min-w-0 flex-1"><b className="block truncate">{p.id === d.me ? tr('You') : label(p)}</b><span className="block text-sm text-muted">{mins < 2 ? 'Now' : `${mins} min ago`}</span>{p.driver && trip.startDate === today && <span className="block text-sm font-semibold">{distanceKm(p, trip.stops[0]) < 0.3 ? 'At the pickup place' : `${away(distanceKm(p, trip.stops[0]))} from the pickup place`}</span>}</span>
+                <span className="min-w-0 flex-1"><b className="block truncate">{p.id === d.me ? tr('You') : label(p)}</b><span className="block text-sm text-muted">{mins < 2 ? 'Now' : `${mins} min ago`}</span>{p.kmh && mins < 2 && <span className="block text-sm font-bold text-danger">{`${p.kmh} km/h. Only the expressway allows more than 70.`}</span>}{p.driver && trip.startDate === today && <span className="block text-sm font-semibold">{distanceKm(p, trip.stops[0]) < 0.3 ? 'At the pickup place' : `${away(distanceKm(p, trip.stops[0]))} from the pickup place`}</span>}</span>
                 {me && p.id !== d.me && <span className="shrink-0 font-semibold tabular-nums">{away(distanceKm(me, p))}</span>}
               </li>
             )
@@ -79,6 +80,7 @@ export default function LivePanel({ trip }) {
           )}
           {sharing.error && <Notice tone="danger" className="mt-3">{sharing.error}</Notice>}
           <p className="mt-3 text-sm text-muted">{d.driver ? 'Only this group sees it. It works while this website is open on your phone, and Yaluwo does not save where you were.' : 'Only the people on this trip see it, not the driver. It works while this website is open on your phone, and Yaluwo does not save where you were.'}</p>
+          <p className="mt-2 text-sm text-muted">While someone shows their place, the phone also measures the speed. Above 105 km/h the whole group gets a warning. It is a help, not a guarantee.</p>
         </div>
       </Section>
     </div>

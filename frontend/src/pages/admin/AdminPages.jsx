@@ -1,3 +1,4 @@
+import { VoicePlayer } from '../../components/Voice'
 import { LOCALE } from '../../i18n/runtime.js'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -359,6 +360,7 @@ export function AdminReports() {
           <li key={r.id} className="rounded-3xl bg-surface p-5 ring-1 ring-line">
             <p className="font-bold">{r.type.toLowerCase()} · {r.reason}</p>
             <p className="text-sm text-muted">by {r.reporter} · {when(r.createdAt)}{r.details ? ` · "${r.details}"` : ''}</p>
+            {r.target?.voice && <div className="mt-3"><VoicePlayer voice={{ url: r.target.voice, seconds: 60 }} /></div>}
             {r.target?.message && <div className="mt-3 rounded-2xl bg-surface-2 p-3 text-sm"><p><b>{r.target.sender}:</b> {r.target.message}</p><details className="mt-1"><summary className="cursor-pointer text-xs font-semibold text-muted">Messages around it</summary>{r.target.context.map((m) => <p key={m.id} className="text-xs"><b>{m.full_name ?? 'System'}:</b> {m.content}</p>)}</details></div>}
             {r.target?.code && <p className="mt-2 text-sm"><Link to={`/admin/trips/${r.target.code}`} className="font-semibold text-brand">{r.target.code} · {r.target.title}</Link>{r.target.hidden ? ' (hidden)' : ''}</p>}
             {r.target?.name && <p className="mt-2 text-sm"><Link to={`/admin/users/${r.target.id}`} className="font-semibold text-brand">{r.target.name}</Link> ({r.target.status})</p>}

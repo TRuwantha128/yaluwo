@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Copy, MessageCircle, TrendingDown } from 'lucide-react'
 import { btn } from './ui'
 import { rs } from '../lib/format'
+import { tripUrl } from '../lib/private'
 import { priceSteps } from '../lib/share'
 import { tr } from '../i18n/runtime.js'
 
@@ -10,7 +11,7 @@ export default function PriceMeter({ trip, inside }) {
   const [copied, setCopied] = useState(false)
   const p = priceSteps(trip)
   if (!p) return null
-  const link = `${window.location.origin}/trips/${trip.code}`
+  const link = tripUrl(trip)
   const text = `${tr(`Come with us: ${trip.title}. One more person and each of us pays ${rs(p.next)}.`)} ${link}`
   return (
     <section aria-label="Price for each person" className="mt-5 border-t border-line pt-5">

@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Flag, ImagePlus, Loader2, Lock, MapPin, Send } from 'lucide-react'
 import { get, post, upload } from '../api/client'
 import { useAuth, useLive } from '../auth/AuthProvider'
+import { demoOn } from '../demo/flag'
+import { VoiceButton, VoicePlayer, canRecord } from './Voice'
 import Translate from './Translate'
 import { Notice } from './form'
 
@@ -18,6 +20,7 @@ export default function Chat({ threadId, className = '', compact = false }) {
   const [busy, setBusy] = useState(false)
   const [warning, setWarning] = useState('')
   const [error, setError] = useState('')
+  const [recording, setRecording] = useState(false) // then only the recording is in the row
   const list = useRef(null)
 
   const load = () => get(`/threads/${threadId}/messages`).then((d) => setData(d)).catch((e) => setError(e.message))
@@ -35,13 +38,13 @@ export default function Chat({ threadId, className = '', compact = false }) {
   })
 
   const send = async (extra = {}) => {
-    if (!text.trim() && !extra.photos && extra.lat == null) return
+    if (!text.trim() && !extra.photos && !extra.voice && extra.lat == null) return
     setBusy(true)
     setError('')
     try {
       const r = await upload(`/threads/${threadId}/messages`, { content: text, ...extra })
       setData((d) => (d.messages.some((x) => x.id === r.message.id) ? d : { ...d, messages: [...d.messages, r.message] }))
-      setText('')
+      if (!extra.voice) setText('')
       setWarning(r.contactHidden ? 'Contact details are hidden from the others until the trip is confirmed. Keep payments inside Yaluwo.' : '')
     } catch (e) {
       setError(e.message)
@@ -96,6 +99,7 @@ export default function Chat({ threadId, className = '', compact = false }) {
                         <MapPin className="h-4 w-4" /> Open location in Google Maps
                       </a>
                     )}
+                    {m.voice && <VoicePlayer voice={m.voice} />}
                     {m.content && <p className="whitespace-pre-wrap break-words text-sm">{m.content}</p>}
                     {!mine && m.content && !m.hiddenContact && <Translate text={m.content} />}
                     <p className={`mt-0.5 flex items-center justify-end gap-2 text-[10px] ${mine ? 'text-on-brand/90' : 'text-muted'}`}>
@@ -116,14 +120,15 @@ export default function Chat({ threadId, className = '', compact = false }) {
       </div>
       {(warning || error) && <p className={`px-5 py-2 text-xs ${error ? 'text-danger' : 'text-accent'}`}>{error || warning}</p>}
       <form onSubmit={(e) => { e.preventDefault(); send() }} className="flex items-end gap-2 border-t border-line p-3">
-        <label className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full text-muted hover:bg-surface-2" aria-label="Send a photo">
+        {!recording && <><label className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full text-muted hover:bg-surface-2" aria-label="Send a photo">
           <ImagePlus className="h-5 w-5" />
           <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => e.target.files?.length && send({ photos: [...e.target.files] })} />
         </label>
         <button type="button" onClick={shareLocation} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted hover:bg-surface-2" aria-label="Share my location">
           <MapPin className="h-5 w-5" />
-        </button>
-        <textarea
+        </button></>}
+        {data.thread.unmasked && canRecord() && !demoOn() && !text.trim() && <VoiceButton busy={busy} onRecording={setRecording} onError={setError} onSend={(voice, seconds) => send({ voice, seconds, content: '' })} />}
+        {!recording && <><textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
@@ -133,13 +138,13 @@ export default function Chat({ threadId, className = '', compact = false }) {
             }
           }}
           rows={1}
-          placeholder="Write a message…"
-          className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl bg-surface-2 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-brand"
+          placeholder="Message"
+          className="max-h-32 min-h-11 min-w-0 flex-1 resize-none rounded-2xl bg-surface-2 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-brand"
           aria-label="Message"
         />
         <button disabled={busy || !text.trim()} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand text-on-brand disabled:opacity-40" aria-label="Send">
           {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
-        </button>
+        </button></>}
       </form>
     </div>
   )

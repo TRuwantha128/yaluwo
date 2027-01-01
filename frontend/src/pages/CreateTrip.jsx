@@ -3,7 +3,7 @@ import { shorterOrder } from '../lib/optimise'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { AlertTriangle, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Car, Check, Clock, ImagePlus, Loader2, Moon, Route, Sparkles, Trash2, X } from 'lucide-react'
+import { AlertTriangle, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Car, Check, Clock, ImagePlus, Loader2, Lock, Moon, Route, Sparkles, Trash2, X } from 'lucide-react'
 import { TRIP_ACCESS } from '../lib/access'
 import { dayAfter } from '../lib/rain'
 import HolidayNote from '../components/HolidayNote'
@@ -162,7 +162,7 @@ export default function CreateTrip() {
     return p ? [{ name: p.name, lat: p.lat, lng: p.lng, placeId: null, placeRef: p.id, kind: p.kind, nights: 0 }] : []
   })
   const [route, setRoute] = useState(null)
-  const [form, setForm] = useState({ title: '', startDate: '', seats: 4, genderRule: 'MIXED', flexible: false, childrenWelcome: false, tags: [], access: [], vehiclePref: '', description: '' })
+  const [form, setForm] = useState({ title: '', startDate: '', seats: 4, genderRule: 'MIXED', flexible: false, childrenWelcome: false, tags: [], access: [], private: false, vehiclePref: '', description: '' })
   // "Create a women-only trip" on the trips page
   useEffect(() => {
     if (params.get('women') === '1' && user?.gender === 'FEMALE') setForm((f) => ({ ...f, genderRule: 'WOMEN' }))
@@ -184,7 +184,7 @@ export default function CreateTrip() {
     if (!code) return
     get(`/trips/${code}`).then(({ trip }) => {
       setStops(trip.stops.map((s) => ({ ...s, placeId: s.placeId ?? null })))
-      setForm({ title: trip.title, startDate: trip.startDate ?? '', seats: trip.seats, genderRule: trip.genderRule, flexible: trip.flexible, childrenWelcome: trip.childrenWelcome, tags: trip.tags, access: trip.access ?? [], vehiclePref: trip.vehicle ?? '', description: trip.description ?? '' })
+      setForm({ title: trip.title, startDate: trip.startDate ?? '', seats: trip.seats, genderRule: trip.genderRule, flexible: trip.flexible, childrenWelcome: trip.childrenWelcome, tags: trip.tags, access: trip.access ?? [], private: Boolean(trip.private), vehiclePref: trip.vehicle ?? '', description: trip.description ?? '' })
       setLoaded(true)
     })
   }, [code])
@@ -330,6 +330,10 @@ export default function CreateTrip() {
               </select>
             </Field>
             {form.genderRule === 'WOMEN' && <p className="rounded-2xl bg-brand-soft px-4 py-3 text-sm sm:order-last sm:col-span-2">Only women whose ID was checked can join. Other visitors do not see names or photos.</p>}
+            <label className={`flex items-center justify-between gap-4 rounded-2xl px-4 py-3 ring-1 sm:col-span-2 ${form.private ? 'bg-brand-soft ring-brand/30' : 'bg-surface ring-line'}`}>
+              <span><span className="flex items-center gap-2 font-semibold"><Lock className="h-4 w-4" /> <span>Private trip</span></span><span className="text-sm text-muted">For your batch, office or family. It is not on the Trip Board. You send a link, and only people with the link can see it.</span></span>
+              <input type="checkbox" checked={form.private} onChange={set('private')} className="h-5 w-5 shrink-0 accent-[var(--brand-ui)]" />
+            </label>
             <Field label="Vehicle you'd like">
               <select value={form.vehiclePref} onChange={set('vehiclePref')} className={input}>
                 <option value="">Cheapest that fits</option>
@@ -409,7 +413,7 @@ export default function CreateTrip() {
                 </div>
               )}
               <Notice>
-                {user.verified ? 'Your ID is verified, so the trip goes live on the Trip Board as soon as you publish.' : "Your first trip is checked by Yaluwo: you'll verify your ID and pay a small refundable listing deposit."}
+                {user.verified && form.private ? 'Your ID is verified, so the trip opens as soon as you publish. Then you get the link for your group.' : user.verified ? 'Your ID is verified, so the trip goes live on the Trip Board as soon as you publish.' : "Your first trip is checked by Yaluwo: you'll verify your ID and pay a small refundable listing deposit."}
               </Notice>
             </div>
           </div>

@@ -1,7 +1,7 @@
 import { db } from '../db/knex.js'
 import { maskContacts } from '../lib/mask.js'
 import { afterCommit, emitToUser } from './realtime.js'
-import { signedUrl } from './files.js'
+import { signedLink, signedUrl } from './files.js'
 
 // Chat threads: one group thread per trip, one private thread per join request.
 // Contact details stay hidden until the trip is Confirmed (workflow section 8).
@@ -34,12 +34,13 @@ export async function systemMessage(threadId, text, trx = db) {
   return id
 }
 
-export async function postMessage({ threadId, senderId, kind = 'TEXT', content = '', attachmentKeys = null, lat = null, lng = null }, trx = db) {
+export async function postMessage({ threadId, senderId, kind = 'TEXT', content = '', attachmentKeys = null, lat = null, lng = null, voice = null }, trx = db) {
   const { masked, found } = maskContacts(content)
   const [id] = await trx('messages').insert({
     thread_id: threadId, sender_id: senderId, kind, content, masked_content: found ? masked : null, has_contact: found,
-    attachment_keys: attachmentKeys ? JSON.stringify(attachmentKeys) : null, lat, lng,
+    attachment_keys: attachmentKeys ? JSON.stringify(attachmentKeys) : null, lat, lng, voice_seconds: voice?.seconds ?? null,
   })
+  if (voice) await trx('voice_notes').insert({ message_id: id, mime: voice.mime, audio: voice.audio }, 'message_id')
   await trx('thread_participants').where({ thread_id: threadId, user_id: senderId }).update({ last_read_at: new Date() })
   const row = await trx('messages').where({ id }).first()
   const thread = await trx('chat_threads').where({ id: threadId }).first()
@@ -73,6 +74,7 @@ export function shapeMessage(m, { viewerId, unmasked, senderName = null }) {
     hiddenContact: hidden,
     ownHasContact: own && m.has_contact && !unmasked, // tell the writer their contact details are hidden from others for now
     photos: (m.attachment_keys ? (typeof m.attachment_keys === 'string' ? JSON.parse(m.attachment_keys) : m.attachment_keys) : []).map((k) => signedUrl(k, 3600)),
+    voice: m.kind === 'VOICE' ? { url: signedLink(`voice/${m.id}`, 3600), seconds: m.voice_seconds } : null,
     lat: m.lat,
     lng: m.lng,
     createdAt: m.created_at,

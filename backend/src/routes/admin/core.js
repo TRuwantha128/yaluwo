@@ -9,7 +9,7 @@ import { addDays, addMinutes, colomboDate, now, setClock } from '../../lib/time.
 import { runJobs } from '../../jobs/scheduler.js'
 import { env } from '../../config/env.js'
 import { setting } from '../../services/settings.js'
-import { signedUrl } from '../../services/files.js'
+import { signedLink, signedUrl } from '../../services/files.js'
 import { audit, auditFrom } from '../../services/audit.js'
 import { notify } from '../../services/notify.js'
 import { sendEmail } from '../../services/messages.js'
@@ -255,7 +255,7 @@ r.get('/reports', requirePermission('SUPPORT'), async (req, res) => {
       // The admin reads a chat message only when it has been reported
       const m = await db('messages as m').leftJoin('users as u', 'u.id', 'm.sender_id').where('m.id', x.target_id).select('m.*', 'u.full_name').first()
       const around = m ? await db('messages as m').leftJoin('users as u', 'u.id', 'm.sender_id').where('m.thread_id', m.thread_id).whereBetween('m.id', [m.id - 5, m.id + 5]).select('m.id', 'm.content', 'm.created_at', 'u.full_name') : []
-      target = { message: m?.content, sender: m?.full_name, senderId: m?.sender_id, context: around }
+      target = { message: m?.kind === 'VOICE' ? 'Voice message' : m?.content, voice: m?.kind === 'VOICE' ? signedLink(`voice/${m.id}`, 600) : null, sender: m?.full_name, senderId: m?.sender_id, context: around }
     }
     if (x.target_type === 'TRIP') {
       const t = await db('trips').where({ id: x.target_id }).first()

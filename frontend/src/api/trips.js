@@ -2,6 +2,7 @@
 // { id (= trip code), code, title, status, startDate, endDate, seats, seatsLeft, stops: [{ name, lat, lng, nights, kind }],
 //   members: [{ name, role, ... }], price (per person estimate), vehicle, tags, womenOnly, cover, organiser, match }
 import { get } from './client'
+import { keyOf } from '../lib/private'
 import { kindFor, photoNear, PLACE_BY_ID } from '../lib/places'
 
 export function shapeTrip(t) {
@@ -21,6 +22,6 @@ export async function listTrips(filters = {}) {
 }
 
 export async function getTrip(code) {
-  const { trip } = await get(`/trips/${code}`)
+  const { trip } = await get(`/trips/${code}`, { key: keyOf(code) })
   return shapeTrip(trip)
 }
