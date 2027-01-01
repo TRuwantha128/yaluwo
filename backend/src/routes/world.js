@@ -2,6 +2,8 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { db } from '../db/knex.js'
 import { COUNTRIES } from '../lib/countries.js'
+import { notFound } from '../lib/errors.js'
+import { placesOf } from '../services/worldplaces.js'
 import { now } from '../lib/time.js'
 import { limiter, parse } from '../middleware/http.js'
 import { optionalAuth, requireActive, requireAuth } from '../middleware/auth.js'
@@ -23,5 +25,13 @@ r.put('/world/vote', requireAuth, requireActive, limiter(20, 60), async (req, re
 r.delete('/world/vote', requireAuth, async (req, res) => {
   await db('country_votes').where({ user_id: req.user.id }).del()
   res.json(await votes(req.user))
+})
+// More places of one country, for its regions. null: not loaded yet, try again a little later.
+r.get('/world/places/:cc', limiter(120), async (req, res) => {
+  const cc = String(req.params.cc).toUpperCase()
+  if (cc !== 'LK' && !COUNTRIES.has(cc)) throw notFound('This country')
+  const places = await placesOf(cc)
+  if (places) res.set('Cache-Control', 'public, max-age=86400')
+  res.json({ places })
 })
 export default r

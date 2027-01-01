@@ -1,3 +1,7 @@
+import { isAbroad } from '../lib/countries.js'
+import { maybeReady } from '../routes/flights.js'
+import { forgetArrivals } from '../services/arrivals.js'
+import { tripToday } from '../services/trips.js'
 import { db } from '../db/knex.js'
 import { addDays, addHours, colomboDate, colomboMidnight, daysBetween, now } from '../lib/time.js'
 import { setting, settings, clearSettingsCache } from '../services/settings.js'
@@ -122,14 +126,20 @@ async function startDateRules() {
   let cancelled = 0
   for (const trip of trips) {
     const days = daysBetween(today, trip.start_date)
+    const away = isAbroad(trip)
     const sent = jsonArr(trip.reminders_sent)
     for (const d of reminders) {
       const key = `start-${d}`
       if (days <= d && days > daysBefore && !sent.includes(key) && ['OPEN', 'FULL', 'BOOKING', 'PAYMENT_DUE'].includes(trip.status)) {
-        await notify(trip.organiser_id, { type: 'START_REMINDER', title: `${trip.title} starts in ${days} days`, body: `Booking and payment must be finished ${daysBefore} days before the start, or the trip is cancelled.`, link: `/trips/${trip.code}`, email: true })
+        await notify(trip.organiser_id, { type: 'START_REMINDER', title: `${trip.title} starts in ${days} days`, body: away ? 'Has everyone bought a flight? Look at the list.' : `Booking and payment must be finished ${daysBefore} days before the start, or the trip is cancelled.`, link: `/trips/${trip.code}`, email: true })
         sent.push(key)
         await db('trips').where({ id: trip.id }).update({ reminders_sent: JSON.stringify(sent) })
       }
+    }
+    // People have bought tickets: a locked trip to another country is never cancelled by a clock
+    if (days <= daysBefore && away && trip.status === 'BOOKING') {
+      await maybeReady(trip.code, { force: true })
+      continue
     }
     if (days <= daysBefore) {
       await db.transaction(async (trx) => {
@@ -141,7 +151,7 @@ async function startDateRules() {
           return
         }
         if (['OPEN', 'FULL', 'BOOKING', 'PAYMENT_DUE'].includes(t.status)) {
-          await cancelTrip(t, { by: 'SYSTEM', reason: `Booking and payment were not finished ${daysBefore} days before the start` }, trx)
+          await cancelTrip(t, { by: 'SYSTEM', reason: isAbroad(t) ? 'The group was not locked in time' : `Booking and payment were not finished ${daysBefore} days before the start` }, trx)
           cancelled++
         }
       })
@@ -152,14 +162,17 @@ async function startDateRules() {
 
 // Midnight on the start date: Confirmed → Ongoing. The day after the last day: → Completed.
 async function startAndCompleteTrips() {
+  // A day early, because a trip east of us starts before our midnight; tripToday then decides
   const today = colomboDate()
-  for (const t of await db('trips').where({ status: 'CONFIRMED' }).where('start_date', '<=', today)) {
+  for (const t of await db('trips').where({ status: 'CONFIRMED' }).where('start_date', '<=', addDays(today, 1))) {
+    if (String(t.start_date).slice(0, 10) > tripToday(t)) continue
     await db.transaction(async (trx) => {
       const trip = await trx('trips').where({ id: t.id }).forUpdate().first()
-      if (trip.status === 'CONFIRMED') await setStatus(trip, 'ONGOING', { trx, text: 'The trip has started. Check in at the first pickup. SOS is on the trip page.', extra: { started_at: now() } })
+      if (trip.status === 'CONFIRMED') await setStatus(trip, 'ONGOING', { trx, text: isAbroad(trip) ? 'The trip has started. Check in when you meet the group.' : 'The trip has started. Check in at the first pickup. SOS is on the trip page.', extra: { started_at: now() } })
     })
   }
-  for (const t of await db('trips').where({ status: 'ONGOING' }).where('end_date', '<', today)) {
+  for (const t of await db('trips').where({ status: 'ONGOING' }).where('end_date', '<=', today)) {
+    if (String(t.end_date).slice(0, 10) >= tripToday(t)) continue
     await db.transaction(async (trx) => {
       const trip = await trx('trips').where({ id: t.id }).forUpdate().first()
       if (trip.status !== 'ONGOING') return
@@ -254,7 +267,7 @@ export async function safeArrivalCheck() {
   return n
 }
 
-const JOBS = { gatherJob, readyJob, forgetFreeDays, safetyChecks: () => safetyJob(), safeArrivalCheck, expireJoinRequests, expireBookingRequests, paymentDeadlines, unpaidDecisionTimeouts, startDateRules, startAndCompleteTrips, reviewWindow, promotePayouts: () => promotePayouts(), expireOldSlips: () => expireOldSlips(), activateRateCards, documentExpiry, resumeChecks: () => resumeChecks(), deleteOldIdPhotos: () => deleteOldIdPhotos(), forgetOldFiles, repeatJob, loadHelp: () => loadHelp(), loadRates: () => loadRates(), forgetMeals }
+const JOBS = { gatherJob, readyJob, forgetFreeDays, safetyChecks: () => safetyJob(), safeArrivalCheck, expireJoinRequests, expireBookingRequests, paymentDeadlines, unpaidDecisionTimeouts, startDateRules, startAndCompleteTrips, reviewWindow, promotePayouts: () => promotePayouts(), expireOldSlips: () => expireOldSlips(), activateRateCards, documentExpiry, resumeChecks: () => resumeChecks(), deleteOldIdPhotos: () => deleteOldIdPhotos(), forgetOldFiles, repeatJob, loadHelp: () => loadHelp(), loadRates: () => loadRates(), forgetMeals, forgetArrivals }
 
 export async function runJobs() {
   const results = {}

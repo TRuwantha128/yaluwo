@@ -111,7 +111,7 @@ guideDesk.get('/trips', async (req, res) => {
   const item = await dayItem(listing.id)
   if (!item) return res.json({ trips: [], reason: 'NO_DAY_PRICE' })
   const radius = await setting('partners.activity_radius_km')
-  const trips = await db('trips').whereIn('status', ['OPEN', 'FULL', 'BOOKING']).where('start_date', '>', colomboDate()).where('hidden', false).whereNot('organiser_id', req.user.id).orderBy('start_date').limit(200)
+  const trips = await db('trips').where({ country: 'LK' }).whereIn('status', ['OPEN', 'FULL', 'BOOKING']).where('start_date', '>', colomboDate()).where('hidden', false).whereNot('organiser_id', req.user.id).orderBy('start_date').limit(200)
   const out = []
   for (const t of trips) {
     if (listing.licence_expires && listing.licence_expires < t.end_date) continue
@@ -139,7 +139,7 @@ guideDesk.post('/offers', requireActive, limiter(60, 60), async (req, res) => {
   if (!listing || listing.status !== 'APPROVED') throw conflict('Your guide profile is not approved yet.')
   const item = await dayItem(listing.id)
   if (!item) throw conflict('Add a price for a full day first.')
-  const trip = await db('trips').where({ code: body.tripCode.toUpperCase() }).first()
+  const trip = await db('trips').where({ code: body.tripCode.toUpperCase(), country: 'LK' }).first()
   if (!trip || trip.hidden || !['OPEN', 'FULL', 'BOOKING'].includes(trip.status) || trip.start_date <= colomboDate()) throw conflict('This trip is not taking offers.')
   if (listing.licence_expires && listing.licence_expires < trip.end_date) throw conflict('Your licence ends before this trip does. Send the new one first.')
   if ((await activeMembers(trip.id)).some((m) => String(m.user_id) === String(req.user.id))) throw conflict('You are travelling on this trip yourself.')

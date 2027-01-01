@@ -1,4 +1,5 @@
 import { db } from '../db/knex.js'
+import { countryName, countrySos, isAbroad } from '../lib/countries.js'
 import { env } from '../config/env.js'
 import { addMinutes, now } from '../lib/time.js'
 import { encrypt, lookupHash } from '../lib/crypto.js'
@@ -25,10 +26,10 @@ export async function alertText({ user, trip, dueAt, note, email }) {
   return {
     subject: `Please check on ${user.full_name}`,
     text: [
-      `${user.full_name} is on a trip in Sri Lanka and promised to check in by ${lk(dueAt)} (Sri Lanka time). That has not happened.`,
+      `${user.full_name} is on a trip in ${countryName(trip.country)} and promised to check in by ${lk(dueAt)} (Sri Lanka time). That has not happened.`,
       `This often means no signal or an empty battery. Please call ${name} first: ${user.phone}`,
       [`Trip: ${trip.title}`, `Route: ${stops.join(', ')}`, ride && `Vehicle: ${ride.make} ${ride.model}, ${ride.plate}, driver ${first(ride.full_name)}`, note && `${name} wrote: ${note}`].filter(Boolean).join('\n'),
-      `If you cannot reach ${name} and you are worried, call the police in Sri Lanka on 119, or an ambulance on 1990. Yaluwo is a website and not a rescue service: nobody is on the way because of this email.`,
+      `If you cannot reach ${name} and you are worried, ${isAbroad(trip) ? `contact the police in ${countryName(trip.country)}${countrySos(trip.country) ? ` (emergency number there: ${countrySos(trip.country)})` : ''}, and your own foreign ministry.` : 'call the police in Sri Lanka on 119, or an ambulance on 1990.'} Yaluwo is a website and not a rescue service: nobody is on the way because of this email.`,
       `You get this because ${name} chose you as a contact. To stop these emails: ${stopLink(email)}`,
     ].join('\n\n'),
   }

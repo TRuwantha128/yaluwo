@@ -1,5 +1,14 @@
-// The countries of the world pages (without Sri Lanka). Same list as frontend/src/data/world.json; a test compares them.
-export const COUNTRIES = new Set('AD AE AF AG AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FR GA GB GD GE GH GM GN GQ GR GT GW GY HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KZ LA LB LC LI LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NR NZ OM PA PE PG PH PK PL PS PT PW PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VN VU WS XK YE ZA ZM ZW'.split(' '))
+import fs from 'node:fs'
+
+// The countries of the world pages (without Sri Lanka): code -> [name, time zone of the capital, emergency number].
+// Same list as frontend/src/data/world.json; a test compares them.
+const LIST = JSON.parse(fs.readFileSync(new URL('../data/countries.json', import.meta.url)))
+export const COUNTRIES = new Set(Object.keys(LIST))
+export const HOME = 'LK'
+export const isAbroad = (trip) => Boolean(trip?.country && trip.country !== HOME)
+export const countryName = (cc) => (cc === HOME ? 'Sri Lanka' : LIST[cc]?.[0] ?? cc)
+export const countryZone = (cc) => LIST[cc]?.[1] ?? 'Asia/Colombo'
+export const countrySos = (cc) => (cc === HOME ? '119 / 1990' : LIST[cc]?.[2] ?? null)
 
 // Yaluwo's drivers, guides and hosts work in Sri Lanka only: the trips, prices, permits and checks are Sri Lankan.
 // A Sri Lankan mobile number is the first check; the NIC, driving, revenue and SLTDA licences come after it.

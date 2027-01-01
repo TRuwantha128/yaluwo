@@ -1,4 +1,5 @@
 import { db } from '../db/knex.js'
+import { isAbroad } from '../lib/countries.js'
 import { onlyCampus } from './campus.js'
 import { notify } from './notify.js'
 import { haversineKm, round2 } from './pricing.js'
@@ -8,6 +9,7 @@ const list = (v) => (v == null ? [] : typeof v === 'string' ? JSON.parse(v) : v)
 
 // x: { stops: [{name, lat, lng}], date, price, tags, access, women }
 export function fits(a, x) {
+  if (x.abroad && !a.place) return false // an alert without a place is about Sri Lanka
   if (a.month && !String(x.date ?? '').startsWith(a.month)) return false
   if (a.max_price != null && !(x.price != null && Number(x.price) <= Number(a.max_price))) return false
   if (a.tag && !x.tags.includes(a.tag)) return false
@@ -40,7 +42,7 @@ async function tell(x, { except, gender = null, campus = null, message, heard = 
 export async function tellAboutTrip(trip, trx = db, heard = []) {
   const stops = await trx('trip_stops').where({ trip_id: trip.id }).orderBy('position')
   const price = trip.price_estimate
-  return tell({ stops, date: trip.start_date, price, tags: list(trip.tags), access: list(trip.access), women: trip.gender_rule === 'WOMEN' }, {
+  return tell({ abroad: isAbroad(trip), stops, date: trip.start_date, price, tags: list(trip.tags), access: list(trip.access), women: trip.gender_rule === 'WOMEN' }, {
     heard, except: trip.organiser_id, campus: trip.campus, gender: { WOMEN: 'FEMALE', MEN: 'MALE' }[trip.gender_rule] ?? null,
     message: { type: 'ALERT', title: `New trip for you: ${trip.title}`, body: price ? `About Rs ${Math.round(price).toLocaleString('en-LK')} each. Ask to join before it is full.` : 'Ask to join before it is full.', link: `/trips/${trip.code}` },
   }, trx)
