@@ -4,10 +4,34 @@ import { lang } from '../i18n/runtime.js'
 // Photos and short texts for the world pages. They come straight from Wikipedia, which allows this
 // without a key; each photo is shown with its photographer and its licence, as the licence asks.
 const memory = new Map()
+// Kept in the browser for a week, so a second look needs no internet, and a room full of people on one wifi
+// does not ask Wikipedia too much. When it says "too many", we wait a moment and ask once more.
+const WEEK = 7 * 864e5
+const shelf = () => (globalThis.caches ? caches.open('yaluwo-wiki').catch(() => null) : Promise.resolve(null))
+const ask = (url) => fetch(url, { signal: AbortSignal.timeout(15000) })
+async function kept(url) {
+  const box = await shelf()
+  const old = await box?.match(url).catch(() => null)
+  if (old && Date.now() - Number(old.headers.get('x-kept')) < WEEK) return old.json()
+  try {
+    let r = await ask(url)
+    if (r.status === 429 || r.status >= 500) {
+      await new Promise((done) => setTimeout(done, Math.min(10, Number(r.headers.get('retry-after')) || 3) * 1000))
+      r = await ask(url)
+    }
+    if (!r.ok) throw new Error(`Wikipedia ${r.status}`)
+    const d = await r.json()
+    if (d.query) box?.put(url, new Response(JSON.stringify(d), { headers: { 'x-kept': String(Date.now()) } })).catch(() => null)
+    return d
+  } catch (e) {
+    if (old) return old.json()
+    throw e
+  }
+}
 const api = async (host, params) => {
   const url = `https://${host}/w/api.php?${new URLSearchParams({ format: 'json', formatversion: '2', origin: '*', ...params })}`
   if (memory.has(url)) return memory.get(url)
-  const work = fetch(url, { signal: AbortSignal.timeout(15000) }).then((r) => { if (!r.ok) throw new Error(`Wikipedia ${r.status}`); return r.json() })
+  const work = kept(url)
   memory.set(url, work)
   work.catch(() => memory.delete(url))
   return work

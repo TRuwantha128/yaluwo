@@ -24,6 +24,8 @@ const KINDS = {
   city: [['Q33506', 'Q570116', 'Q174782', 'Q12280', 'Q11303', 'Q39715'], 14],
   town: [['Q515', 'Q1549591', 'Q3957', 'Q1637706'], 16],
 }
+// Only for Sri Lanka: more kinds, and also places that only the English Wikipedia knows
+const MORE = { mountain: ['Q54050'], lake: ['Q12323'], wildlife: ['Q759421'], temple: ['Q1370598', 'Q44613'], city: ['Q4989906', 'Q12518'] }
 const QID = { LK: 'Q854', XK: 'Q1246', TW: 'Q865', PS: 'Q219060', VA: 'Q237' }
 const clean = (s) => String(s ?? '').replace(/\s*\([^)]*[^\x00-\u024F][^)]*\)/g, '').slice(0, 120)
 // Not places for a trip, or not there any more
@@ -56,9 +58,9 @@ async function countryItem(cc) {
   return (QID[cc] = id)
 }
 // pages of Wikidata -> our rows. Dead things (P576) were left out by the search.
-export function readItems(pages, theme, most) {
+export function readItems(pages, theme, most, least = 2) {
   return pages.map((p) => ({ q: p.title, name: clean(p.entityterms?.label?.[0] ?? p.terms?.label?.[0]), about: clean(p.entityterms?.description?.[0] ?? p.terms?.description?.[0]), theme, known: Number(p.pageprops?.['wb-sitelinks'] ?? 0), lat: p.coordinates?.[0]?.lat, lng: p.coordinates?.[0]?.lon }))
-    .filter((x) => /^Q\d+$/.test(x.q) && x.name && !SKIP.test(x.name) && !GONE.test(x.about) && Number.isFinite(x.lat) && Number.isFinite(x.lng) && x.known >= 2)
+    .filter((x) => /^Q\d+$/.test(x.q) && x.name && !SKIP.test(x.name) && !GONE.test(x.about) && Number.isFinite(x.lat) && Number.isFinite(x.lng) && x.known >= least)
     .sort((a, b) => b.known - a.known).slice(0, most)
 }
 // The best statements of Wikidata: the preferred ones if there are any, and none that has ended
@@ -70,12 +72,17 @@ export function isHere(claims, country) {
 }
 async function load(cc) {
   const country = await countryItem(cc)
-  const factor = cc === 'LK' ? 3 : 1 // our own country: as many as there are
+  const factor = cc === 'LK' ? 6 : 1 // our own country: as many as there are
   const found = new Map()
   const groups = Object.entries(KINDS)
   const one = async ([theme, [types, most]]) => {
-    const d = await ask({ generator: 'search', gsrnamespace: '0', gsrlimit: '50', gsrsort: 'incoming_links_desc', gsrsearch: `haswbstatement:P17=${country} haswbstatement:P625 -haswbstatement:P576 haswbstatement:${types.map((t) => `P31=${t}`).join('|')}`, prop: 'coordinates|pageprops|entityterms', ppprop: 'wb-sitelinks', wbetterms: 'label|description', wbetlanguage: 'en', colimit: 'max' })
-    for (const x of readItems(d.query?.pages ?? [], theme, Math.ceil(most * 1.5 * factor))) if (!found.has(x.q)) found.set(x.q, x)
+    const all = cc === 'LK' ? [...types, ...(MORE[theme] ?? [])] : types
+    for (const offset of cc === 'LK' ? [0, 50] : [0]) {
+      const d = await ask({ generator: 'search', gsrnamespace: '0', gsrlimit: '50', gsroffset: String(offset), gsrsort: 'incoming_links_desc', gsrsearch: `haswbstatement:P17=${country} haswbstatement:P625 -haswbstatement:P576 haswbstatement:${all.map((t) => `P31=${t}`).join('|')}`, prop: 'coordinates|pageprops|entityterms', ppprop: 'wb-sitelinks', wbetterms: 'label|description', wbetlanguage: 'en', colimit: 'max' })
+      const pages = d.query?.pages ?? []
+      for (const x of readItems(pages, theme, Math.ceil(most * 1.5 * factor), cc === 'LK' ? 1 : 2)) if (!found.has(x.q)) found.set(x.q, x)
+      if (pages.length < 50) break
+    }
   }
   // A big country can be too much for one search. Then we go on without that kind, and ask again tomorrow.
   let missed = 0
@@ -103,7 +110,8 @@ export const whyNot = (cc) => why.get(cc)
 let line = Promise.resolve() // one country after the other
 // The first lists, made in one hour with older rules, are made again
 const firstLists = (t) => t > Date.parse('2027-01-01T16:00:00Z') && t < Date.parse('2027-01-01T17:08:00Z') && !env.isTest
-const isOld = (row) => { const t = row && new Date(row.loaded_at).getTime(); return !row || t < now().getTime() - KEEP_DAYS * 864e5 || firstLists(t) }
+const firstLk = (row, t) => row.country === 'LK' && t < Date.parse('2027-01-01T17:45:00Z') && t > Date.parse('2027-01-01T16:00:00Z') && !env.isTest
+const isOld = (row) => { const t = row && new Date(row.loaded_at).getTime(); return !row || t < now().getTime() - KEEP_DAYS * 864e5 || firstLists(t) || firstLk(row, t) }
 function start(cc) {
   if (!busy.has(cc)) {
     const job = line.then(() => load(cc)).then(async ({ places, missed }) => {
