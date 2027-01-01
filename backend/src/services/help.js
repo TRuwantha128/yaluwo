@@ -10,9 +10,10 @@ const KINDS = { hospital: 'HOSPITAL', police: 'POLICE', pharmacy: 'PHARMACY', fu
 export const WAY_KINDS = ['TOILET', 'FUEL', 'CAFE']
 const HELP_KINDS = ['HOSPITAL', 'POLICE', 'PHARMACY']
 const VERSION = 2 // higher when new kinds are added: then the list is loaded again
-const QUERY = `[out:json][timeout:120];area["ISO3166-1"="LK"][admin_level=2]->.a;nwr["amenity"~"^(hospital|police|pharmacy|fuel|toilets|cafe)$"](area.a);out center tags qt;`
+// A box around the island is much quicker than its exact border. West of 79.5 is India.
+const QUERY = `[out:json][timeout:90][bbox:5.85,79.5,9.95,82];nwr["amenity"~"^(hospital|police|pharmacy|fuel|toilets|cafe)$"];out center tags qt;`
 const FRESH_DAYS = 30
-const TRY_AGAIN_MIN = 30
+const TRY_AGAIN_MIN = 5
 
 // The first number that can be called, as +94... or a short number
 export function phoneOf(tags) {
