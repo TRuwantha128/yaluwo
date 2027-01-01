@@ -19,13 +19,13 @@ const json = (v) => (typeof v === 'string' ? JSON.parse(v) : v)
 const SPENDING = ['BOOKING', 'PAYMENT_DUE', 'CONFIRMED', 'ONGOING', 'COMPLETED']
 const idIn = (req) => parse(z.object({ id: z.coerce.number().int().positive() }), req.params).id
 
-async function insider(code, user) {
+export async function insider(code, user) {
   const trip = await tripByCode(code)
   const members = await activeMembers(trip.id)
   if (!members.some((m) => String(m.user_id) === String(user.id))) throw forbidden('Only people on this trip can do that.')
   return { trip, members }
 }
-const clean = (text, field) => {
+export const clean = (text, field) => {
   if (maskContacts(text).found) throw bad('Please leave out phone numbers, emails and links.', { fields: { [field]: 'No contact details' } })
   return text
 }

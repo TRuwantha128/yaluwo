@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, Languages } from 'lucide-react'
+import MoneyChoice from '../components/MoneyChoice'
 import { LANGS, lang, setLanguage } from './runtime.js'
 
 // English, Sinhala or Tamil for the whole website. Each language is written in its own letters.
@@ -18,11 +19,11 @@ export default function LanguageMenu({ className = '' }) {
     <div ref={box} className={`relative ${className}`}>
       <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label={`${now[2]}, language: ${now[1]}`} className="flex h-10 items-center gap-1.5 rounded-full px-2.5 text-sm font-bold hover:bg-surface-2"><Languages className="h-5 w-5" /><span lang={lang}>{now[2]}</span></button>
       {open && (
-        <ul className="absolute right-0 top-12 z-[60] w-44 rounded-3xl bg-surface p-2 text-ink shadow-[0_16px_48px_-12px_rgba(11,43,54,0.35)] ring-1 ring-line">
+        <div className="absolute right-0 top-12 z-[60] w-60 rounded-3xl bg-surface p-2 text-ink shadow-[0_16px_48px_-12px_rgba(11,43,54,0.35)] ring-1 ring-line"><ul>
           {LANGS.map(([id, name]) => (
             <li key={id}><button lang={id} aria-current={id === lang ? 'true' : undefined} onClick={() => (id === lang ? setOpen(false) : setLanguage(id))} className={`flex w-full items-center justify-between rounded-2xl px-4 py-3 text-left font-semibold hover:bg-surface-2 ${id === lang ? 'text-brand' : ''}`}><span translate="no">{name}</span>{id === lang && <Check className="h-4 w-4" />}</button></li>
           ))}
-        </ul>
+        </ul><MoneyChoice /></div>
       )}
     </div>
   )

@@ -1,3 +1,4 @@
+import About from '../components/About'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { BadgeCheck, BedDouble, Compass, MapPin, Search, Star, Users, Utensils, Waves } from 'lucide-react'
@@ -25,7 +26,7 @@ export function ListingCard({ l }) {
       <div className="relative aspect-[4/3] overflow-hidden rounded-3xl"><ListingPhoto l={l} className="h-full w-full" /><span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-sm font-semibold text-night"><Icon className="h-3.5 w-3.5" /> {label}</span></div>
       <div className="mt-3.5 flex items-start justify-between gap-3"><h3 className="text-lg font-bold leading-snug group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">{l.name}</h3>{l.rating && <span className="inline-flex items-center gap-1 font-semibold"><Star className="h-4 w-4 fill-accent text-accent" /> {Number(l.rating).toFixed(1)}</span>}</div>
       <p className="text-muted">{l.place}</p>
-      {l.from != null && <p className="mt-1 text-muted">From <b className="text-ink">{rs(l.from)}</b></p>}
+      {l.from != null && <p className="mt-1 text-muted">From <b className="text-ink">{rs(l.from)}</b><About rs={l.from} /></p>}
     </Link>
   )
 }

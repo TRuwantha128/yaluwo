@@ -1,3 +1,4 @@
+import About from '../components/About'
 import { tr } from '../i18n/runtime.js'
 import { shorterOrder } from '../lib/optimise'
 import { useEffect, useState } from 'react'
@@ -417,7 +418,7 @@ export default function CreateTrip() {
               {chosen && (
                 <div className="rounded-3xl bg-brand-soft p-6 ring-1 ring-brand/20">
                   <p className="text-sm font-semibold text-brand">Estimated cost per person</p>
-                  <p className="mt-1 text-4xl font-bold tracking-tight">{rs(chosen.perPersonWithFee)}</p>
+                  <p className="mt-1 text-4xl font-bold tracking-tight">{rs(chosen.perPersonWithFee)}</p><About rs={chosen.perPersonWithFee} />
                   <p className="mt-1 text-sm text-muted">{chosen.name} for {route.totalKm} km, shared by {form.seats}, with the booking fee. Stays and food are extra.</p>
                 </div>
               )}

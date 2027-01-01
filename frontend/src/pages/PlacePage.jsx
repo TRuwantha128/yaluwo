@@ -1,3 +1,5 @@
+import { SunLine } from '../components/DayPlan'
+import { todayLK } from '../lib/sun'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
@@ -194,6 +196,8 @@ export default function PlacePage() {
             <div className="mt-6">
               <p className="mb-2 font-semibold">When to go <span className="font-normal text-muted">{seasonText(place)}</span></p>
               <SeasonBar place={place} />
+              <p className="mt-4 mb-1 font-semibold">The sun today</p>
+              <SunLine date={todayLK()} at={place} className="" />
             </div>
 
             <div className="mt-7 flex flex-col gap-3">

@@ -1,3 +1,4 @@
+import About from '../About'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
@@ -216,7 +217,7 @@ export default function Planner() {
                     {best ? (
                       <div className="mt-4 border-t border-ink/15 pt-4">
                         <p className="text-sm text-muted">Each person pays about</p>
-                        <p className="text-4xl font-semibold tracking-[-0.04em] text-brand" aria-live="polite">{rs(Math.round(best.perPersonWithFee))}</p>
+                        <p className="text-4xl font-semibold tracking-[-0.04em] text-brand" aria-live="polite">{rs(Math.round(best.perPersonWithFee))}</p><About rs={best.perPersonWithFee} />
                         <p className="mt-1 text-sm text-muted">{best.name} for the whole route, {rs(Math.round(best.total))} split {seats} ways, booking fee included.</p>
                       </div>
                     ) : route ? (

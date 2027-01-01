@@ -1,3 +1,4 @@
+import About from '../components/About'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, BadgeCheck, Languages, MapPin, Search, Star } from 'lucide-react'
@@ -25,7 +26,7 @@ export function GuideCard({ g }) {
       <p className="mt-1.5 flex items-center gap-1.5 text-sm"><BadgeCheck className="h-4 w-4 shrink-0 text-brand" /> <span>{GUIDE_TYPE[g.details.guideType]}</span></p>
       <p className="mt-1 flex items-center gap-1.5 text-sm text-muted"><MapPin className="h-4 w-4 shrink-0" /> <span>{g.place}</span></p>
       {g.details.languages?.length > 0 && <p className="mt-1 flex items-start gap-1.5 text-sm text-muted"><Languages className="mt-0.5 h-4 w-4 shrink-0" /> <span>{g.details.languages.map(tr).join(', ')}</span></p>}
-      <p className="mt-2"><b className="text-lg">{rs(g.from)}</b> <span className="text-sm text-muted">a day for the whole group</span></p>
+      <p className="mt-2"><b className="text-lg">{rs(g.from)}</b> <span className="text-sm text-muted">a day for the whole group</span><About rs={g.from} /></p>
     </Link>
   )
 }
