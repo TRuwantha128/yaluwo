@@ -1,4 +1,5 @@
 import { formatDate } from '../../i18n/dates.js'
+import PartnerNumbers from './PartnerNumbers'
 import { LOCALE } from '../../i18n/runtime.js'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -56,6 +57,7 @@ export function PartnerDashboard() {
           </div>
         ))}
       </div>
+      <PartnerNumbers />
       <section className="mt-8 grid gap-6 lg:grid-cols-2">
         <div className="rounded-3xl bg-surface p-6 ring-1 ring-line">
           <h2 className="text-lg font-bold">New requests</h2>

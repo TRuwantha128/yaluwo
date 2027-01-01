@@ -80,6 +80,30 @@ r.get('/dashboard', async (req, res) => {
   })
 })
 
+// ---------- Numbers for the partner: the last 6 months, by the month the trip starts ----------
+r.get('/stats', async (req, res) => {
+  const id = req.user.id
+  const [year, month] = colomboDate().split('-').map(Number)
+  const months = Array.from({ length: 6 }, (_, i) => new Date(Date.UTC(year, month - 6 + i, 1)).toISOString().slice(0, 7))
+  const end = new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 10)
+  const jobs = await db('bookings as b').join('trips as t', 't.id', 'b.trip_id').where('b.partner_id', id).whereIn('b.status', ['ACCEPTED', 'COMPLETED']).whereNot('t.status', 'CANCELLED').where('t.start_date', '>=', `${months[0]}-01`).where('t.start_date', '<', end).select('t.start_date', 'b.partner_net')
+  const since = new Date(`${months[0]}-01T00:00:00+05:30`)
+  const asked = await db('bookings').where({ partner_id: id }).where('created_at', '>=', since).groupBy('status').select('status').count({ n: '*' })
+  const n = (list) => asked.filter((x) => list.includes(x.status)).reduce((s, x) => s + Number(x.n), 0)
+  const yes = n(['ACCEPTED', 'COMPLETED', 'CANCELLED', 'CANCELLED_BY_PARTNER'])
+  const answered = yes + n(['DECLINED', 'EXPIRED'])
+  const table = req.user.roles.includes('GUIDE') ? ['guide_offers', 'guide_id'] : ['driver_offers', 'driver_id']
+  const offers = await db(table[0]).where({ [table[1]]: id }).where('created_at', '>=', since).groupBy('status').select('status').count({ n: '*' })
+  const sent = offers.reduce((s, x) => s + Number(x.n), 0)
+  const profile = await db('profiles').where({ user_id: id }).first('avg_rating', 'review_count')
+  res.json({
+    months: months.map((m) => { const mine = jobs.filter((j) => String(j.start_date).startsWith(m)); return { month: m, trips: mine.length, net: Math.round(mine.reduce((s, j) => s + Number(j.partner_net), 0)) } }),
+    accepted: answered ? Math.round((yes / answered) * 100) : null, answered,
+    offers: sent ? { sent, won: Number(offers.find((x) => x.status === 'ACCEPTED')?.n ?? 0) } : null,
+    rating: profile?.avg_rating == null ? null : Number(profile.avg_rating), reviews: Number(profile?.review_count ?? 0),
+  })
+})
+
 // ---------- Vehicles (section 9) ----------
 const vehicleSchema = z.object({
   typeId: z.coerce.number().int(),

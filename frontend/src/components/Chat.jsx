@@ -72,7 +72,7 @@ export default function Chat({ threadId, className = '', compact = false }) {
           <Lock className="h-3.5 w-3.5" /> Phone numbers and links are hidden until the trip is confirmed.
         </p>
       )}
-      <div ref={list} className="min-h-0 flex-1 space-y-2 overflow-y-auto px-4 py-4" data-lenis-prevent>
+      <div tabIndex={0} role="log" aria-label="Messages" ref={list} className="min-h-0 flex-1 space-y-2 overflow-y-auto px-4 py-4" data-lenis-prevent>
         {data.messages.length === 0 && <p className="py-8 text-center text-sm text-muted">No messages yet. Say hello!</p>}
         {data.messages.map((m) => {
           const mine = String(m.senderId) === String(user.id)

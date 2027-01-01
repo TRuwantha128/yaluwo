@@ -13,6 +13,7 @@ import { groupMatch } from '../services/match.js'
 import { env } from '../config/env.js'
 import { haversineKm, memberShares, round2, suggestedTransportPrice, commissionOf } from '../services/pricing.js'
 import { saveUpload, signedUrl } from '../services/files.js'
+import { waitPlace } from '../services/waitlist.js'
 import { notify, adminIds, pingAdmins } from '../services/notify.js'
 import { addParticipant, createThread, removeParticipant, systemMessage, tripThread } from '../services/chat.js'
 import {
@@ -225,7 +226,7 @@ r.get('/trips/:code', optionalAuth, async (req, res) => {
     cancelReason: trip.cancel_reason,
     needsRebook: Boolean(trip.needs_rebook),
     dayPlan: parseJson(trip.day_plan, null),
-    viewer: { role: v.role, memberStatus: v.member?.status ?? null, requestExpiresAt: v.member?.status === 'REQUESTED' ? v.member.expires_at : null },
+    viewer: { role: v.role, memberStatus: v.member?.status ?? null, requestExpiresAt: v.member?.status === 'REQUESTED' ? v.member.expires_at : null, waitPlace: req.user && v.role === 'VISITOR' ? await waitPlace(trip.id, req.user.id) : null },
   }
   if (v.role === 'PARTNER' && v.booking) out.checkedIn = Boolean(v.booking.partner_checked_in_at)
   if (inside) {
@@ -244,7 +245,10 @@ r.get('/trips/:code', optionalAuth, async (req, res) => {
     if (v.role === 'ORGANISER' || v.role === 'ADMIN') {
       const members = await activeMembers(trip.id)
       const reqs = await db('trip_members as m').join('users as u', 'u.id', 'm.user_id').where({ 'm.trip_id': trip.id, 'm.status': 'REQUESTED' }).select('m.*')
-      out.requests = await Promise.all(reqs.map(async (m) => ({ memberId: m.id, message: m.message, expiresAt: m.expires_at, threadId: m.request_thread_id, person: await personCard(m.user_id), match: (await matchFor(await db('preferences').where({ user_id: m.user_id }).first(), trip.organiser_id, members.map((x) => x.user_id)))?.score ?? null })))
+      out.waiting = Number((await db('trip_waitlist').where({ trip_id: trip.id }).count({ n: '*' }).first()).n)
+      const broughtBy = reqs.length ? await db('invites_used').whereIn('user_id', reqs.map((m) => m.user_id)) : []
+      const friendIn = (id) => members.find((x) => String(x.user_id) === String(broughtBy.find((b) => String(b.user_id) === String(id))?.invited_by))?.full_name.split(' ')[0] ?? null
+      out.requests = await Promise.all(reqs.map(async (m) => ({ memberId: m.id, waitPlace: await waitPlace(trip.id, m.user_id), friendOf: friendIn(m.user_id), message: m.message, expiresAt: m.expires_at, threadId: m.request_thread_id, person: await personCard(m.user_id), match: (await matchFor(await db('preferences').where({ user_id: m.user_id }).first(), trip.organiser_id, members.map((x) => x.user_id)))?.score ?? null })))
       out.paymentStatus = await Promise.all((await activeMembers(trip.id)).map(async (m) => ({ name: m.full_name.split(' ')[0], ...(await memberBalance(m)) })))
       if (trip.status === 'UNDER_REVIEW' || trip.status === 'DRAFT') {
         const dep = await db('payments').where({ trip_id: trip.id, purpose: 'DEPOSIT' }).whereIn('status', ['PAID', 'UNDER_REVIEW']).first()
@@ -403,7 +407,7 @@ async function paymentReply(payment, user, itemName) {
 }
 
 // ---------- Joining (section 8) ----------
-async function overlapsConfirmed(userId, trip, trx = db) {
+export async function overlapsConfirmed(userId, trip, trx = db) {
   return trx('trip_members as m').join('trips as t', 't.id', 'm.trip_id').where('m.user_id', userId).where('m.status', 'APPROVED')
     .whereIn('t.status', ['BOOKING', 'PAYMENT_DUE', 'CONFIRMED', 'ONGOING']).whereNot('t.id', trip.id)
     .where('t.start_date', '<=', trip.end_date).where('t.end_date', '>=', trip.start_date).first()
@@ -468,6 +472,7 @@ r.post('/trips/:code/members/:memberId/approve', requireAuth, requireActive, asy
     const count = (await activeMembers(trip.id, trx)).length
     if (count >= trip.seats) throw conflict('The trip is full.')
     await trx('trip_members').where({ id: member.id }).update({ status: 'APPROVED', decided_at: now() })
+    await trx('trip_waitlist').where({ trip_id: trip.id, user_id: member.user_id }).del()
     const thread = await tripThread(trip.id, trx)
     await addParticipant(thread.id, member.user_id, trx)
     await systemMessage(thread.id, `${user.full_name.split(' ')[0]} joined the trip.`, trx)

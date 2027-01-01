@@ -1,10 +1,11 @@
 import { db } from '../db/knex.js'
 import { env } from '../config/env.js'
 import { sendEmail, sendSms } from './messages.js'
+import { pushTo } from './push.js'
 import { afterCommit, emitToAdmins, emitToUser } from './realtime.js'
 
 // Every event creates an in-app notification; some also go by email or SMS
-// (workflow section 21). Web push and WhatsApp come in phase 2.
+// (workflow section 21). People who turned it on also get it on their phone.
 export async function notify(userIds, { type, title, body = '', link = null, email = false, sms = false, payload = null }, trx = db) {
   const ids = [...new Set([].concat(userIds).filter(Boolean))]
   if (!ids.length) return
@@ -15,6 +16,7 @@ export async function notify(userIds, { type, title, body = '', link = null, ema
     })
     afterCommit(trx, () => emitToUser(userId, 'notification', { id, type, title, body, link, created_at: new Date().toISOString() }))
   }
+  afterCommit(trx, () => pushTo(ids, { type, title, body, link }))
   if (email || sms) {
     const users = await trx('users').whereIn('id', ids).select('id', 'email', 'phone')
     for (const u of users) {

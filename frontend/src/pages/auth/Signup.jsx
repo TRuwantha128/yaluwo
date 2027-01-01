@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, Car, Check, Eye, EyeOff, Hotel, Loader2, MapPinned, Mountain, ScanFace, Users, Waves } from 'lucide-react'
 import AuthShell from './AuthShell'
-import { post } from '../../api/client'
+import { get, post } from '../../api/client'
 import { useAuth } from '../../auth/AuthProvider'
 import { useConfig } from '../../config/useConfig'
 import { Field, Notice, input, useAction } from '../../components/form'
@@ -94,6 +94,18 @@ export default function Signup() {
   const [f, setF] = useState({ email: '', phone: '', emailProof: null, phoneProof: null, fullName: '', gender: '', dateOfBirth: '', nationality: 'LK', password: '', confirm: '', partnerRole: ROLES.some((r) => r.id && r.id === params.get('role')) ? params.get('role') : null, accept: false, face: false })
   const set = (k) => (v) => setF((x) => ({ ...x, [k]: v?.target ? v.target.value : v }))
   const a = useAction()
+  // A friend's link: kept while the person looks around before signing up
+  const [invite] = useState(() => {
+    try {
+      const code = params.get('invite') ?? sessionStorage.getItem('yaluwo.invite')
+      if (code) sessionStorage.setItem('yaluwo.invite', code)
+      return code && code.length <= 16 ? code : null
+    } catch {
+      return params.get('invite')
+    }
+  })
+  const [friend, setFriend] = useState('')
+  useEffect(() => { if (invite) get(`/invites/${invite}`).then((r) => setFriend(r.name)).catch(() => null) }, [invite])
   const min = config?.settings?.['accounts.password_min'] ?? 10
   const minAge = config?.settings?.['accounts.min_age'] ?? 18
   const legal = Object.fromEntries((config?.legal ?? []).map((p) => [p.slug, p.version]))
@@ -110,7 +122,7 @@ export default function Signup() {
     a.run(async () => {
       const session = await post('/auth/register', {
         fullName: f.fullName, email: f.email, phone: f.phone, password: f.password, emailProof: f.emailProof, phoneProof: f.phoneProof,
-        gender: f.gender, dateOfBirth: f.dateOfBirth, nationality: f.nationality, partnerRole: f.partnerRole,
+        gender: f.gender, dateOfBirth: f.dateOfBirth, nationality: f.nationality, partnerRole: f.partnerRole, invite,
         accept: { terms: legal.terms ?? 1, privacy: legal.privacy ?? 1, community: legal.community ?? 1 },
       })
       login(session)
@@ -127,6 +139,7 @@ export default function Signup() {
   const s = strength(f.password, min)
   return (
     <AuthShell title="Create your account" text="Anyone can browse. Joining or hosting a trip needs a verified account.">
+      {friend && <p className="mb-6 rounded-2xl bg-brand-soft px-4 py-3 font-semibold">{friend} invited you to Yaluwo</p>}
       <ol className="mb-8 flex gap-1.5" aria-label="Steps">
         {STEPS.map((label, i) => (
           <li key={label} className="flex-1" aria-current={i === step ? 'step' : undefined}>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BadgeCheck, Car, Check, Loader2, MapPin, MessageCircle, Phone, ShieldAlert, Siren, Star, Users, X, Moon } from 'lucide-react'
-import { get, post, upload } from '../../api/client'
+import { del, get, post, upload } from '../../api/client'
 import { useConfig, settingOf } from '../../config/useConfig'
 import { Countdown, Field, Notice, StatusBadge, input, useAction } from '../../components/form'
 import { Avatar, btn } from '../../components/ui'
@@ -49,6 +49,8 @@ export function RequestsPanel({ trip, reload }) {
                 <Countdown to={r.expiresAt} />
               </div>
             </div>
+            {r.friendOf && <p className="mt-3 text-sm font-semibold text-success">Invited by {r.friendOf}, who is in this trip</p>}
+            {r.waitPlace && <p className="mt-3 text-sm font-semibold">{r.waitPlace === 1 ? 'Waited longest for a seat' : `Number ${r.waitPlace} on the waiting list`}</p>}
             <p className="mt-3 text-sm">"{r.message}"</p>
             {!r.person.verified && <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-accent"><ShieldAlert className="h-3.5 w-3.5" /> Still being verified: you can accept once their ID is approved.</p>}
             <div className="mt-3 flex flex-wrap gap-2">
@@ -351,6 +353,21 @@ export function DisputePanel({ trip }) {
 }
 
 // ---------- Visitors: ask to join ----------
+// A full trip: hear it when someone leaves
+function WaitingList({ trip, user, reload }) {
+  const a = useAction()
+  const place = trip.viewer.waitPlace
+  return (
+    <Section title={place ? 'You are on the waiting list' : 'This trip is full'} text={place ? 'You get a message and an email when a seat is free. Then ask the organiser quickly: everyone on the list gets the same message.' : 'People sometimes change their plans. Join the waiting list and hear it at once when a seat is free.'}>
+      {place && <p className="mb-4 text-2xl font-bold">{place === 1 ? 'You are first in line' : `Number ${place} in line`}</p>}
+      {!user ? <Link to={`/login?next=/trips/${trip.code}`} className={btn.primary}>Log in to join the waiting list</Link>
+        : place ? <button disabled={a.busy} onClick={() => a.run(async () => { await del(`/trips/${trip.code}/waitlist`); reload() })} className={btn.ghost}>Leave the waiting list</button>
+          : <button disabled={a.busy} onClick={() => a.run(async () => { await post(`/trips/${trip.code}/waitlist`); reload() })} className={btn.accent}><Users className="h-4 w-4" /> <span>Join the waiting list</span></button>}
+      {a.error && <Notice tone="danger" className="mt-3">{a.error}</Notice>}
+    </Section>
+  )
+}
+
 export function JoinPanel({ trip, user, reload }) {
   const [message, setMessage] = useState('')
   const a = useAction()
@@ -367,6 +384,7 @@ export function JoinPanel({ trip, user, reload }) {
       </Section>
     )
   }
+  if (trip.status === 'FULL' && !['ORGANISER', 'MEMBER', 'ADMIN', 'PARTNER'].includes(trip.viewer.role)) return <WaitingList trip={trip} user={user} reload={reload} />
   if (trip.status !== 'OPEN') return null
   if (!user) {
     return (

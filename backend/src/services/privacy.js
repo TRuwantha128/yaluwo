@@ -33,6 +33,9 @@ export async function exportFor(userId) {
     reviewsWritten: pick(await mine('reviews', 'reviewer_id'), ['subject_type', 'overall', 'comment', 'created_at']),
     messagesSent: pick(await mine('messages', 'sender_id'), ['thread_id', 'content', 'created_at']),
     tripPhotos: pick(await db('trip_photos').where({ user_id: userId }).select('id', 'day', 'caption', 'in_story', 'created_at'), ['id', 'day', 'caption', 'in_story', 'created_at']),
+    waitingFor: await db('trip_waitlist as w').join('trips as t', 't.id', 'w.trip_id').where('w.user_id', userId).select('t.code', 'w.created_at'),
+    phonesWithNotifications: pick(await mine('push_devices'), ['created_at']),
+    friendsInvited: (await mine('invites_used', 'invited_by')).length,
     supportTickets: pick(await mine('support_tickets'), ['code', 'subject', 'status', 'created_at']),
     devices: pick(await mine('refresh_tokens'), ['device', 'ip', 'created_at', 'revoked_at']),
   }
@@ -56,7 +59,7 @@ export async function closeAccount(userId) {
       date_of_birth: null, status: 'BANNED', status_reason: 'CLOSED_BY_USER', id_verified_at: null, last_login_ip: null, updated_at: now(),
     })
     await trx('profiles').where({ user_id: userId }).update({ photo_key: null, bio: null, languages: null })
-    for (const t of ['preferences', 'emergency_contacts', 'backup_codes', 'password_history', 'security_tokens', 'notifications', 'trip_photos']) await trx(t).where({ user_id: userId }).del()
+    for (const t of ['preferences', 'emergency_contacts', 'backup_codes', 'password_history', 'security_tokens', 'notifications', 'trip_photos', 'trip_waitlist', 'push_devices', 'invite_codes', 'invites_used']) await trx(t).where({ user_id: userId }).del()
     await trx('vehicles').where({ owner_id: userId }).update({ status: 'SUSPENDED' })
     await trx('listings').where({ owner_id: userId }).update({ status: 'PAUSED' })
     await trx('verifications').where({ user_id: userId }).whereIn('status', ['PENDING', 'APPROVED']).update({ status: 'REPLACED' }) // the same person may come back later

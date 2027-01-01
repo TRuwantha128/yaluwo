@@ -74,7 +74,7 @@ const legal = async () => {
   return { terms: v('terms'), privacy: v('privacy'), community: v('community') }
 }
 
-export async function register({ name, email, phone, gender = 'FEMALE', dob = '1995-03-10', partnerRole = null, password = 'Tr@velSL-2026!' }) {
+export async function register({ name, email, phone, gender = 'FEMALE', dob = '1995-03-10', partnerRole = null, invite = null, password = 'Tr@velSL-2026!' }) {
   for (const [channel, target] of [['EMAIL', email], ['SMS', phone]]) {
     const s = await call('post', '/auth/otp/send').send({ channel, target, purpose: 'REGISTER' })
     if (s.status !== 200) throw new Error(`otp send ${s.status} ${JSON.stringify(s.body)}`)
@@ -83,7 +83,7 @@ export async function register({ name, email, phone, gender = 'FEMALE', dob = '1
   const ep = await call('post', '/auth/otp/verify').send({ channel: 'EMAIL', target: email, purpose: 'REGISTER', code: await lastCode(email) })
   const pp = await call('post', '/auth/otp/verify').send({ channel: 'SMS', target: phone, purpose: 'REGISTER', code: await lastCode(normPhone) })
   const res = await call('post', '/auth/register').send({
-    fullName: name, email, phone, password, emailProof: ep.body.proof, phoneProof: pp.body.proof, gender, dateOfBirth: dob, partnerRole, accept: await legal(),
+    fullName: name, email, phone, password, emailProof: ep.body.proof, phoneProof: pp.body.proof, gender, dateOfBirth: dob, partnerRole, invite, accept: await legal(),
   })
   if (res.status !== 201) throw new Error(`register ${res.status} ${JSON.stringify(res.body)}`)
   return { token: res.body.accessToken, user: res.body.user, password, email, phone: normPhone }
