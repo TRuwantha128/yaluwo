@@ -17,6 +17,9 @@ import DayPlanner from '../../components/DayPlan'
 import { PollsPanel, TakeAlongPanel } from './GroupPanels'
 import { ExpensesPanel, GreenLine, GuidePanel, MatchBox, PackingPanel } from './TogetherPanels'
 import ShareCard from './ShareCard'
+import { TrainHint } from '../../components/TrainInfo'
+import RainPanel from './RainPanel'
+import StoryPanel from './StoryPanel'
 import ServicesPanel from './ServicesPanel'
 import { PayPanel } from './TripMoney'
 import { BookingPanel, DisputePanel, DuringTripPanel, JoinPanel, MembersPanel, PaymentStatusPanel, PersonChip, RequestsPanel, ReviewPanel, Section } from './TripPanels'
@@ -37,7 +40,7 @@ function StatusTrack({ status }) {
   if (status === 'CANCELLED') return null
   const at = ORDER.indexOf(status === 'FULL' ? 'OPEN' : status)
   return (
-    <ol className="scrollbar-none flex gap-1 overflow-x-auto" aria-label="Trip progress">
+    <ol tabIndex={0} className="scrollbar-none flex gap-1 overflow-x-auto" aria-label="Trip progress">
       {TRACK.map(([s, label]) => {
         const i = ORDER.indexOf(s)
         const done = at > i
@@ -180,6 +183,8 @@ export default function TripPage() {
             {inside && role !== 'ADMIN' && <GuidePanel trip={trip} reload={reload} />}
             {role === 'ORGANISER' && <PaymentStatusPanel trip={trip} reload={reload} />}
             {(inside || role === 'PARTNER') && role !== 'ADMIN' && <DuringTripPanel trip={trip} reload={reload} />}
+            {inside && <StoryPanel trip={trip} />}
+            {inside && role !== 'ADMIN' && <RainPanel trip={trip} reload={reload} />}
             {inside && role !== 'ADMIN' && <PollsPanel trip={trip} />}
             {inside && role !== 'ADMIN' && <ExpensesPanel trip={trip} />}
             {inside && role !== 'ADMIN' && <PackingPanel trip={trip} />}
@@ -199,6 +204,7 @@ export default function TripPage() {
                   </li>
                 ))}
               </ol>
+              <TrainHint trip={trip} />
             </Section>
             {trip.stops.length > 1 && <Section title="Day by day"><DayPlanner key={JSON.stringify(trip.dayPlan)} trip={trip} canEdit={role === 'ORGANISER' && !['COMPLETED', 'CLOSED', 'CANCELLED'].includes(trip.status)} /></Section>}
             {trip.description && <Section title="About this trip"><p className="whitespace-pre-wrap">{trip.description}</p></Section>}

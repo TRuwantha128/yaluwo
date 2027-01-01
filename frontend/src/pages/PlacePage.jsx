@@ -12,6 +12,9 @@ import { btn } from '../components/ui'
 import SeasonBar from '../components/SeasonBar'
 import { seasonText } from '../helper/season'
 import { helper } from '../helper/store'
+import { AREAS, HOLY, MANNERS } from '../data/taste'
+
+const TRAIN_PLACES = ['ella', 'nine-arch', 'ella-rock', 'nuwara', 'lake-gregory', 'haputale', 'horton', 'ambewela']
 
 function Lightbox({ photos, index, setIndex, name }) {
   const close = () => setIndex(null)
@@ -150,6 +153,7 @@ export default function PlacePage() {
   const place = PLACE_BY_ID[placeId]
   const one = useMemo(() => (place ? [place] : []), [place])
   const { data } = useLiveWeather(one)
+  const food = place && AREAS.find((a) => a.districts.includes(place.district))
   const nearby = useMemo(() => (place ? nearestPlaces(place, 6) : []), [place])
   const bounds = useMemo(() => (place ? [place.lat - 0.15, place.lng - 0.15, place.lat + 0.15, place.lng + 0.15] : null), [place])
 
@@ -209,6 +213,24 @@ export default function PlacePage() {
             </div>
           </div>
         </div>
+
+        <section className="mt-16 grid gap-10 md:grid-cols-2">
+          {food && <div>
+            <h2 className="text-xl font-bold tracking-tight">What to eat here</h2>
+            <ul className="mt-3 space-y-2">{food.dishes.slice(0, 2).map(([name, text]) => <li key={name}><b>{name}</b><span className="block text-muted">{text}</span></li>)}</ul>
+            <Link to={`/taste#${food.id}`} className="mt-3 inline-block font-semibold text-brand underline underline-offset-4">More food from this area</Link>
+          </div>}
+          {HOLY.includes(place.id) && <div>
+            <h2 className="text-xl font-bold tracking-tight">People pray here</h2>
+            <ul className="mt-3 list-disc space-y-1.5 pl-5 text-muted">{MANNERS[0][1].slice(0, 2).map((r) => <li key={r}>{r}</li>)}</ul>
+            <Link to="/taste#manners" className="mt-3 inline-block font-semibold text-brand underline underline-offset-4">How to visit with respect</Link>
+          </div>}
+          {TRAIN_PLACES.includes(place.id) && <div>
+            <h2 className="text-xl font-bold tracking-tight">The hill train</h2>
+            <p className="mt-3 text-muted">The famous ride between Nanu Oya and Ella runs again. See which trains go on your day.</p>
+            <Link to="/train" className="mt-3 inline-block font-semibold text-brand underline underline-offset-4">Trains and tickets</Link>
+          </div>}
+        </section>
 
         <section className="mt-16 grid gap-6 lg:grid-cols-[1.3fr_1fr]">
           <PlacesMap places={one} query={`${place.name}, ${district.name}, Sri Lanka`} zoom={12} className="h-[340px] rounded-3xl ring-1 ring-line md:h-[420px]" />

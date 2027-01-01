@@ -50,6 +50,10 @@ const desk = () => import('./pages/partner/GuideDesk')
 const GuideTrips = named(desk, 'GuideTrips')
 const GuideCalendar = named(desk, 'GuideCalendar')
 const GuideSheet = named(desk, 'GuideSheet')
+const StoryPage = lazy(() => import('./pages/StoryPage'))
+const TrainPage = lazy(() => import('./pages/TrainPage'))
+const PhrasesPage = lazy(() => import('./pages/PhrasesPage'))
+const TastePage = lazy(() => import('./pages/TastePage'))
 const BudgetPage = lazy(() => import('./pages/BudgetPage'))
 const team = () => import('./pages/admin/AdminTeam')
 const StaffJoin = named(team, 'StaffJoin')
@@ -154,6 +158,10 @@ export default function App() {
             <Route path="/guides" element={<GuidesPage />} />
             <Route path="/guides/join" element={<GuideJoinPage />} />
             <Route path="/budget" element={<BudgetPage />} />
+            <Route path="/story/:token" element={<StoryPage />} />
+            <Route path="/train" element={<TrainPage />} />
+            <Route path="/phrases" element={<PhrasesPage />} />
+            <Route path="/taste" element={<TastePage />} />
             <Route path="/stays" element={<ServicesPage page="stays" />} />
             <Route path="/experiences" element={<ServicesPage page="experiences" />} />
             <Route path="/listings/:id" element={<ListingPage />} />

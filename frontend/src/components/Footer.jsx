@@ -10,6 +10,9 @@ const COLUMNS = {
     ['Plan a route', '/#plan'],
     ['Plan for a budget', '/budget'],
     ['Find a guide', '/guides'],
+    ['The hill train', '/train'],
+    ['Food and temples', '/taste'],
+    ['Phrases with sound', '/phrases'],
   ],
   Yaluwo: [
     ['How it works', '/#how'],

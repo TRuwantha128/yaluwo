@@ -15,6 +15,7 @@ import paymentRoutes from './routes/payments.js'
 import serviceRoutes from './routes/services.js'
 import supportRoutes from './routes/support.js'
 import groupRoutes from './routes/group.js'
+import storyRoutes from './routes/story.js'
 import togetherRoutes from './routes/together.js'
 import { guideDesk, publicGuides } from './routes/guides.js'
 import listingRoutes from './routes/listings.js'
@@ -37,6 +38,7 @@ export function createApp() {
 
   const api = express.Router()
   api.use('/auth', authRoutes)
+  api.use('/', storyRoutes) // before the signed files, which also live under /files
   api.use('/', publicRoutes)
   api.use('/staff-join', limiter(20), staffJoin)
   api.use('/owner-setup', limiter(10, 60), ownerSetup)

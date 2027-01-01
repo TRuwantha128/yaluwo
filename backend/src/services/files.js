@@ -45,8 +45,8 @@ export function filePath(key) {
 }
 
 // /api/v1/files/<key>?exp=...&sig=...
-export function signedUrl(key, seconds = 300) {
-  if (!key) return null
+export const signedUrl = (key, seconds) => (key ? signedLink(key, seconds) : null)
+export function signedLink(key, seconds = 300) {
   const exp = Math.floor(Date.now() / 1000) + seconds
   const sig = hmac(env.fileSecret, `${key}:${exp}`)
   // Full address, so links work when the website and the API are on different domains

@@ -27,6 +27,7 @@ export function DayList({ days, startDate, onSwap, all = false }) {
         <section key={d.n} className={`print-keep ${all ? 'mt-8 first:mt-0' : 'mt-5'}`} aria-label={`Day ${d.n}`}>
           {all && <h3 className="mb-3 text-xl font-bold">Day {d.n} <span className="font-medium text-muted">{dayLabel(startDate, d.n)}</span></h3>}
           {d.late && <p className="mb-3 rounded-2xl bg-accent-soft px-4 py-2.5 text-sm font-medium">This day arrives after 7 pm. Leave earlier or add a night on the way.</p>}
+          {d.dry && <p className="mb-3 rounded-2xl bg-brand-soft px-4 py-2.5 font-semibold">Rain plan: {d.dry}</p>}
           {d.note && <p className="mb-3 rounded-2xl bg-brand-soft px-4 py-2.5">{d.note}</p>}
           <ol>
             {d.items.map((x, i) => {
@@ -41,9 +42,9 @@ export function DayList({ days, startDate, onSwap, all = false }) {
                   </span>
                   <div className="@container pb-5 pl-1"><div className="flex gap-3">
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold leading-7">{x.kind === 'visit' ? <Link to={placeUrl(x.place)} className="hover:underline">{x.title}</Link> : x.title}</p>
+                      <p className="font-semibold leading-7">{x.place && x.kind === 'visit' ? <Link to={placeUrl(x.place)} className="hover:underline">{x.title}</Link> : x.title}</p>
                       {x.text && <p className="text-sm text-muted">{x.text}</p>}
-                      {onSwap && x.kind === 'visit' && <button type="button" onClick={() => onSwap(x.place.id)} className="no-print mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline"><Shuffle className="h-3.5 w-3.5" /> Something else<span className="sr-only"> instead of {x.title}</span></button>}
+                      {onSwap && x.kind === 'visit' && x.place && <button type="button" onClick={() => onSwap(x.place.id)} className="no-print mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline"><Shuffle className="h-3.5 w-3.5" /> Something else<span className="sr-only"> instead of {x.title}</span></button>}
                     </div>
                     {photo && <img src={photo.sm} alt="" loading="lazy" className="h-16 w-20 shrink-0 rounded-2xl object-cover @max-[13rem]:hidden" />}
                   </div></div>

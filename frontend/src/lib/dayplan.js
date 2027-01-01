@@ -1,9 +1,10 @@
+import { INDOOR } from '../data/indoor'
 import { PLACES, PLACE_BY_ID, distanceKm, photoNear } from './places'
 
 // The day planner (workflow section 11): from the route, its drive times and the nights, work out
 // where the group is through each day, and suggest things to see where they already are.
-// The organiser's changes are { start, meals, skip, notes }; everything else is worked out here.
-export const DEFAULT_PLAN = { start: '08:30', meals: { breakfast: true, lunch: true, dinner: true }, skip: [], notes: {} }
+// The organiser's changes are { start, meals, skip, notes, dry }; everything else is worked out here.
+export const DEFAULT_PLAN = { start: '08:30', meals: { breakfast: true, lunch: true, dinner: true }, skip: [], notes: {}, dry: {} }
 
 const mins = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3))
 export const clock = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(Math.round(m) % 60).padStart(2, '0')}`
@@ -16,15 +17,17 @@ const nearestTo = (p, max = 40) => {
   return best[0] <= max ? best[1] : null
 }
 // Things to see around a stop, closest first; the stop itself counts if it is a sight
-function sights(stop, used) {
+function sights(stop, used, indoors) {
   return PLACES.map((p) => ({ p, km: distanceKm(stop, p) }))
-    .filter(({ p, km }) => km < 28 && !used.has(p.id))
+    .filter(({ p, km }) => km < 28 && !used.has(p.id) && (!indoors || ['culture', 'city'].includes(p.kind)))
     .sort((a, b) => (a.km + (a.p.photos.length ? 0 : 6)) - (b.km + (b.p.photos.length ? 0 : 6)))
 }
 
 export function buildDays({ stops, legs = [], plan }) {
-  const { start, meals, skip, notes } = { ...DEFAULT_PLAN, ...plan, meals: { ...DEFAULT_PLAN.meals, ...plan?.meals } }
-  const used = new Set(skip)
+  const { start, meals, skip, notes, dry } = { ...DEFAULT_PLAN, ...plan, meals: { ...DEFAULT_PLAN.meals, ...plan?.meals } }
+  // The place for a rainy day is kept for that day
+  const indoor = Object.fromEntries(Object.entries(dry).map(([n, name]) => [n, INDOOR.find((p) => p.name === name)]))
+  const used = new Set([...skip, ...Object.values(indoor).map((p) => p?.placeId).filter(Boolean)])
   const days = []
   let at = 0
   let nightsHere = Number(stops[0]?.nights) || 0
@@ -34,7 +37,7 @@ export function buildDays({ stops, legs = [], plan }) {
     // Fit sights between two times; returns when the group is free again
     let t = from
     while (t < until - 45) {
-      const next = sights(stop, used)[0]
+      const next = sights(stop, used, day.dry)[0]
       if (!next) break
       const go = Math.max(10, round((next.km * 1.35 / 30) * 60))
       const stay = STAY[next.p.kind] ?? 90
@@ -47,7 +50,7 @@ export function buildDays({ stops, legs = [], plan }) {
   }
 
   for (let d = 0; d < total; d++) {
-    const day = { n: d + 1, items: [], note: notes[d + 1] ?? '' }
+    const day = { n: d + 1, items: [], note: notes[d + 1] ?? '', dry: dry[d + 1] ?? '' }
     const here = stops[at]
     const wake = mins(start)
     if (meals.breakfast) day.items.push({ time: wake - 45, kind: 'meal', title: 'Breakfast', text: here.name })
@@ -81,7 +84,18 @@ export function buildDays({ stops, legs = [], plan }) {
     }
     const place = stops[at]
     const last = d === total - 1
+    // A rainy day: the indoor place the group chose comes first, then only sights with a roof or a short walk
+    let inside = indoor[d + 1]
+    const goInside = () => {
+      if (!inside) return
+      const km = distanceKm(place, inside)
+      const go = Math.max(10, round((km * 1.35 / 30) * 60))
+      day.items.push({ time: t + go, kind: 'visit', title: inside.name, place: PLACE_BY_ID[inside.placeId], km })
+      t += go + 90
+      inside = null
+    }
     if (!lunch) {
+      if (t < 11 * 60) goInside()
       if (t < 12 * 60) t = visit(day, place, t, 12 * 60 + 45)
       const eat = Math.max(round(t), 12 * 60 + 30)
       if (eat < 15 * 60) {
@@ -89,6 +103,7 @@ export function buildDays({ stops, legs = [], plan }) {
         t = eat + 60
       }
     }
+    if (t < 16 * 60 + 30) goInside()
     t = visit(day, place, t, last ? 16 * 60 : LATEST)
     if (last) day.items.push({ time: Math.max(round(t), 16 * 60), kind: 'end', title: 'The trip ends', text: place.name })
     else {
@@ -106,7 +121,7 @@ export function buildDays({ stops, legs = [], plan }) {
 }
 // A stop on the way with no night: one sight, then on
 function visitQuick(day, stop, t, used) {
-  const own = sights(stop, used).find(({ km }) => km < 6)
+  const own = sights(stop, used, day.dry).find(({ km }) => km < 6)
   if (!own || t > 16 * 60) return t
   used.add(own.p.id)
   day.items.push({ time: t, kind: 'visit', title: own.p.name, place: own.p, text: own.p.about, km: own.km })

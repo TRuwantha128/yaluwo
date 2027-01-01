@@ -5,6 +5,11 @@
       "has": [{ "type": "header", "key": "user-agent", "value": ".*(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|LinkedInBot|Slackbot|Discordbot|Viber|SkypeUriPreview|Pinterest).*" }],
       "destination": "/api/share?code=:code"
     },
+    {
+      "source": "/story/:story([A-Za-z0-9_-]+)",
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|LinkedInBot|Slackbot|Discordbot|Viber|SkypeUriPreview|Pinterest).*" }],
+      "destination": "/api/share?story=:story"
+    },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }

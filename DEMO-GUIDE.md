@@ -50,3 +50,10 @@ For a competition or an exam. Practise it twice. Open the site one minute early:
 
 Read `backend/src/services/pricing.js`, `backend/src/routes/auth.js` and `frontend/src/helper/planner.js` before you present. They are short, and they are the parts people ask about.
 If your exam or competition has rules about help from AI tools, follow them and say what help you had.
+
+## New things to show
+
+1. `/train`: the line as it runs today, with the trains of the chosen day.
+2. `/phrases`: press the sound, then the big letters.
+3. A trip that starts within 15 days: the rain plan shows the forecast, "Ask the group" starts a vote, "Put in the plan" changes the day.
+4. A finished trip: add photos, make the story page, open the link in a private window.

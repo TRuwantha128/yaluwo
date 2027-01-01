@@ -252,10 +252,11 @@ test('the group: polls, day plan, family link, arrived safely at 11 pm', async (
   assert.equal((await call('post', `/polls/${poll.id}/vote`, joiners[1].token).send({ option: 0 })).status, 409)
 
   // Day plan: the organiser changes it, everyone sees it
-  const plan = { start: '07:30', meals: { breakfast: true, lunch: true, dinner: false }, skip: ['ella-rock'], notes: { 2: 'Tea factory first' } }
+  const plan = { start: '07:30', meals: { breakfast: true, lunch: true, dinner: false }, skip: ['ella-rock'], notes: { 2: 'Tea factory first' }, dry: { 2: 'Ceylon Tea Museum, Hantana' } }
   assert.equal((await call('put', `/trips/${tripCode}/day-plan`, joiners[0].token).send(plan)).status, 403)
   ok(await call('put', `/trips/${tripCode}/day-plan`, organiser.token).send(plan))
   assert.deepEqual(ok(await call('get', `/trips/${tripCode}`, joiners[0].token)).trip.dayPlan, plan)
+  assert.equal((await call('put', `/trips/${tripCode}/day-plan`, organiser.token).send({ ...plan, dry: { 2: 'Call 0771234567' } })).status, 400)
 
   // Family link: no login, own news only, and an old link stops when a new one is made
   const first = ok(await call('post', `/trips/${tripCode}/share`, joiners[0].token), 201).link.split('/').pop()
