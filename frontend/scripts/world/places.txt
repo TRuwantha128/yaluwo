@@ -1,0 +1,197 @@
+# Country | Wikipedia article ~ theme ; ...   Themes are in src/data/worldThemes.js
+AF|Band-e Amir National Park~lake;Buddhas of Bamiyan~ruins;Blue Mosque, Mazar-i-Sharif~temple;Minaret of Jam~ruins
+AL|Berat~town;Gjirokastër~town;Butrint~ruins;Albanian Riviera~beach;Theth~mountain
+DZ|Timgad~ruins;Casbah of Algiers~town;Tassili n'Ajjer~desert;Constantine, Algeria~city;Hoggar Mountains~desert
+AD|Madriu-Perafita-Claror Valley~mountain;Andorra la Vella~city;Vallnord~mountain
+AO|Kalandula Falls~falls;Luanda~city;Tundavala Gap~mountain;Iona National Park~desert
+AG|Nelson's Dockyard~fort;English Harbour~beach;Half Moon Bay (Antigua)~beach
+AR|Perito Moreno Glacier~mountain;Iguazu Falls~falls;Buenos Aires~city;Fitz Roy~mountain;Quebrada de Humahuaca~mountain;Ushuaia~town
+AM|Tatev Monastery~temple;Geghard~temple;Lake Sevan~lake;Yerevan~city;Temple of Garni~ruins
+AU|Sydney Opera House~city;Great Barrier Reef~island;Uluru~desert;Great Ocean Road~beach;Kakadu National Park~wildlife;Whitsunday Islands~island;Blue Mountains (New South Wales)~mountain
+AT|Hallstatt~lake;Schönbrunn Palace~palace;Salzburg~town;Grossglockner High Alpine Road~mountain;Semmering railway~train;Vienna~city
+AZ|Maiden Tower (Baku)~fort;Flame Towers~city;Gobustan State Historical and Cultural Reserve~ruins;Shaki, Azerbaijan~town
+BS|Exuma~island;Nassau, Bahamas~city;Pink Sands Beach~beach;Dean's Blue Hole~beach
+BH|Qal'at al-Bahrain~fort;Al Fateh Grand Mosque~temple;Tree of Life (Bahrain)~desert
+BD|Sundarbans~wildlife;Cox's Bazar Beach~beach;Lalbagh Fort~fort;Srimangal Upazila~tea;Somapura Mahavihara~ruins;Sixty Dome Mosque~temple
+BB|Bathsheba, Barbados~beach;Bridgetown~town;Harrison's Cave~cave
+BY|Mir Castle Complex~fort;Nesvizh Castle~palace;Białowieża Forest~forest;Minsk~city
+BE|Grand-Place~town;Bruges~town;Ghent~town;Atomium~city;Dinant~town
+BZ|Great Blue Hole~island;Caracol~ruins;Xunantunich~ruins;Cockscomb Basin Wildlife Sanctuary~wildlife
+BJ|Ganvie~lake;Royal Palaces of Abomey~palace;Pendjari National Park~wildlife;Ouidah~town
+BT|Paro Taktsang~temple;Punakha Dzong~fort;Thimphu~city;Dochula Pass~mountain;Phobjikha Valley~mountain
+BO|Salar de Uyuni~desert;Lake Titicaca~lake;Tiwanaku~ruins;La Paz~city;Madidi National Park~forest
+BA|Stari Most~town;Sarajevo~city;Kravica (waterfall)~falls;Una National Park~falls
+BW|Okavango Delta~wildlife;Chobe National Park~wildlife;Makgadikgadi Pan~desert;Tsodilo~ruins
+BR|Christ the Redeemer (statue)~city;Sugarloaf Mountain~mountain;Iguaçu National Park~falls;Lençóis Maranhenses National Park~desert;Pantanal~wildlife;Historic Centre of Salvador~town;Fernando de Noronha~island
+BN|Omar Ali Saifuddien Mosque~temple;Kampong Ayer~town;Ulu Temburong National Park~forest
+BG|Rila Monastery~temple;Plovdiv~town;Seven Rila Lakes~lake;Nesebar~beach;Belogradchik Rocks~mountain
+BF|Ruins of Loropéni~ruins;Grand Mosque of Bobo-Dioulasso~temple;Karfiguéla Falls~falls
+BI|Rusizi National Park~wildlife;Lake Tanganyika~lake;Gitega~town
+CV|Pico do Fogo~mountain;Santo Antão, Cape Verde~island;Sal, Cape Verde~beach;Cidade Velha~town
+KH|Angkor Wat~temple;Bayon~temple;Ta Prohm~ruins;Royal Palace, Phnom Penh~palace;Tonlé Sap~lake;Koh Rong~island
+CM|Mount Cameroon~mountain;Waza National Park~wildlife;Kribi~beach;Foumban~town
+CA|Niagara Falls~falls;Banff National Park~mountain;Moraine Lake~lake;Old Quebec~town;CN Tower~city;Jasper National Park~mountain;Peggys Cove, Nova Scotia~beach
+CF|Dzanga-Sangha Special Reserve~wildlife;Boali~falls;Manovo-Gounda St. Floris National Park~wildlife
+TD|Ennedi Plateau~desert;Zakouma National Park~wildlife;Lakes of Ounianga~lake
+CL|Easter Island~island;Torres del Paine National Park~mountain;Atacama Desert~desert;Valparaíso~town;Chiloé Island~island;Marble Caves~cave
+CN|Great Wall of China~fort;Forbidden City~palace;Zhangjiajie National Forest Park~mountain;Terracotta Army~ruins;West Lake~lake;The Bund~city;Huangshan~mountain;Jiuzhaigou~lake;Potala Palace~temple
+CO|Cartagena, Colombia~town;Cocora Valley~mountain;Caño Cristales~river;Tayrona National Natural Park~beach;Las Lajas Shrine~temple;Ciudad Perdida~ruins
+KM|Mount Karthala~mountain;Mohéli Marine Park~island;Moroni, Comoros~town
+CG|Odzala-Kokoua National Park~wildlife;Nouabalé-Ndoki National Park~forest;Brazzaville~city
+CD|Virunga National Park~wildlife;Mount Nyiragongo~mountain;Boyoma Falls~falls;Garamba National Park~wildlife;Lola ya Bonobo~wildlife
+CR|Arenal Volcano~mountain;Manuel Antonio National Park~beach;Monteverde Cloud Forest Reserve~forest;Corcovado National Park~wildlife;Tortuguero National Park~wildlife
+CI|Basilica of Our Lady of Peace~temple;Grand-Bassam~town;Taï National Park~forest;Abidjan~city
+HR|Plitvice Lakes National Park~falls;Dubrovnik~town;Diocletian's Palace~ruins;Hvar~island;Krka National Park~falls;Zlatni Rat~beach
+CU|Old Havana~town;Viñales Valley~mountain;Trinidad, Cuba~town;Varadero~beach
+CY|Petra tou Romiou~beach;Kourion~ruins;Kyrenia Castle~fort;Tombs of the Kings (Paphos)~ruins;Troodos Mountains~mountain
+CZ|Charles Bridge~town;Prague Castle~fort;Český Krumlov~town;Bohemian Switzerland~forest;Karlovy Vary~town
+DK|Nyhavn~town;Kronborg~fort;Tivoli Gardens~garden;Møns Klint~beach;Egeskov Castle~palace
+DJ|Lake Assal (Djibouti)~lake;Lake Abbe~desert;Tadjoura~town
+DM|Boiling Lake~lake;Trafalgar Falls~falls;Morne Trois Pitons National Park~forest
+DO|Ciudad Colonial (Santo Domingo)~town;Saona Island~island;Pico Duarte~mountain;Punta Cana~beach
+EC|Galápagos Islands~wildlife;Cotopaxi~mountain;Quito~city;Cuenca, Ecuador~town;Baños de Agua Santa~falls
+EG|Great Pyramid of Giza~ruins;Karnak~temple;Abu Simbel~temple;Valley of the Kings~ruins;Siwa Oasis~desert;Ras Muhammad National Park~beach;Khan el-Khalili~city
+SV|Santa Ana Volcano~mountain;Joya de Cerén~ruins;Suchitoto~town;Lake Coatepeque~lake
+GQ|Malabo~city;Pico Basile~mountain;Annobón~island
+ER|Asmara~city;Dahlak Archipelago~island;Massawa~town;Qohaito~ruins
+EE|Tallinn Old Town~town;Lahemaa National Park~forest;Saaremaa~island;Jägala Waterfall~falls
+SZ|Hlane Royal National Park~wildlife;Mlilwane Wildlife Sanctuary~wildlife;Sibebe~mountain
+ET|Lalibela~temple;Simien Mountains National Park~mountain;Danakil Depression~desert;Blue Nile Falls~falls;Fasil Ghebbi~fort;Omo National Park~wildlife
+FJ|Mamanuca Islands~island;Yasawa Islands~island;Sigatoka Sand Dunes~beach;Levuka~town
+FI|Suomenlinna~fort;Lake Saimaa~lake;Helsinki Cathedral~city;Koli National Park~forest;Rovaniemi~town;Olavinlinna~fort
+FR|Eiffel Tower~city;Mont-Saint-Michel~temple;Palace of Versailles~palace;Mont Blanc~mountain;Pont du Gard~ruins;Étretat~beach;Annecy~town;Gorges du Verdon~river
+GA|Ivindo National Park~falls;Loango National Park~wildlife;Lopé National Park~forest
+GM|Kunta Kinteh Island~fort;Kachikally Crocodile Pool~wildlife;Senegambian stone circles~ruins;Banjul~town
+GE|Gergeti Trinity Church~temple;Old Tbilisi~town;Ushguli~mountain;Vardzia~cave;Batumi~beach;Uplistsikhe~ruins
+DE|Neuschwanstein Castle~palace;Brandenburg Gate~city;Cologne Cathedral~temple;Rothenburg ob der Tauber~town;Black Forest~forest;Königssee~lake;Bastei~mountain;Harz Narrow Gauge Railways~train
+GH|Cape Coast Castle~fort;Kakum National Park~forest;Elmina Castle~fort;Wli waterfalls~falls;Mole National Park~wildlife
+GR|Acropolis of Athens~ruins;Santorini~island;Meteora~temple;Delphi~ruins;Navagio Beach~beach;Rhodes (city)~town;Samaria Gorge~mountain
+GD|Grand Anse Beach~beach;Grand Etang National Park & Forest Reserve~forest;St. George's, Grenada~town
+GT|Tikal~ruins;Antigua Guatemala~town;Lake Atitlán~lake;Semuc Champey~river
+GN|Fouta Djallon~mountain;Mount Nimba Strict Nature Reserve~forest;Conakry Grand Mosque~temple;Îles de Los~island
+GW|Bissagos Islands~island;Orango National Park~wildlife;Bissau~city
+GY|Kaieteur Falls~falls;Iwokrama Forest~forest;St. George's Cathedral, Georgetown~temple
+HT|Citadelle Laferrière~fort;Sans-Souci Palace~palace;Labadee~beach;Jacmel~town
+HN|Copán~ruins;Roatán~island;Pico Bonito National Park~forest;Comayagua~town
+HU|Hungarian Parliament Building~city;Buda Castle~palace;Lake Balaton~lake;Fisherman's Bastion~fort;Hortobágy National Park~wildlife;Eger~town
+IS|Gullfoss~falls;Jökulsárlón~lake;Blue Lagoon (geothermal spa)~lake;Þingvellir~park;Seljalandsfoss~falls;Kirkjufell~mountain;Reynisfjara~beach
+IN|Taj Mahal~palace;Varanasi~town;Kerala backwaters~river;Hampi~ruins;Golden Temple~temple;Amber Fort~fort;Darjeeling Himalayan Railway~train;Munnar~tea;Ladakh~mountain;Ranthambore National Park~wildlife
+ID|Borobudur~temple;Bali~island;Komodo National Park~wildlife;Mount Bromo~mountain;Prambanan~temple;Raja Ampat Islands~island;Lake Toba~lake;Tegallalang~tea
+IR|Naqsh-e Jahan Square~city;Persepolis~ruins;Nasir-ol-Molk Mosque~temple;Mount Damavand~mountain;Golestan Palace~palace;Lut Desert~desert
+IQ|Ziggurat of Ur~ruins;Citadel of Erbil~fort;Babylon~ruins;Mesopotamian Marshes~wildlife;Malwiya Minaret~temple
+IE|Cliffs of Moher~beach;Ring of Kerry~mountain;Skellig Michael~island;Trinity College Dublin~city;Kylemore Abbey~palace;Glendalough~lake;Blarney Castle~fort
+IL|Western Wall~temple;Masada~fort;Dead Sea~lake;Bahá'í World Centre~garden;Caesarea Maritima~ruins;Ramon Crater~desert
+IT|Colosseum~ruins;Venice~town;Pompeii~ruins;Amalfi Coast~beach;Dolomites~mountain;Lake Como~lake;Florence Cathedral~temple;Cinque Terre~town;Leaning Tower of Pisa~city
+JM|Dunn's River Falls~falls;Blue Mountains (Jamaica)~mountain;Negril~beach;Port Royal~fort
+JP|Mount Fuji~mountain;Fushimi Inari-taisha~temple;Kinkaku-ji~temple;Shibuya Crossing~city;Himeji Castle~fort;Itsukushima~island;Shirakawa-gō and Gokayama~town;Arashiyama~forest;Nara Park~park;Ōigawa Railway~train
+JO|Petra~ruins;Wadi Rum~desert;Jerash~ruins;Dead Sea~lake;Dana Biosphere Reserve~mountain
+KZ|Charyn Canyon~mountain;Big Almaty Lake~lake;Lake Kaindy~lake;Mausoleum of Khoja Ahmed Yasawi~temple;Baiterek (monument)~city
+KE|Maasai Mara~wildlife;Amboseli National Park~wildlife;Mount Kenya~mountain;Diani Beach~beach;Lamu~town;Lake Nakuru~lake;Fort Jesus~fort;Kericho~tea
+KI|Tarawa~island;Kiritimati~island;Phoenix Islands Protected Area~island
+KP|Paektu Mountain~mountain;Mount Kumgang~mountain;Juche Tower~city;Mausoleum of King Tongmyong~ruins
+KR|Gyeongbokgung~palace;Jeju Island~island;Bulguksa~temple;Seoraksan~mountain;Bukchon Hanok Village~town;N Seoul Tower~city;Haeundae Beach~beach;Boseong County~tea
+XK|Prizren~town;Gračanica Monastery~temple;Visoki Dečani~temple;Rugova Canyon~mountain
+KW|Kuwait Towers~city;Failaka Island~island;Grand Mosque (Kuwait)~temple
+KG|Issyk-Kul~lake;Song-Köl~lake;Burana Tower~ruins;Ala Archa National Park~mountain;Tash Rabat~fort
+LA|Luang Prabang~town;Kuang Si Falls~falls;Pha That Luang~temple;Plain of Jars~ruins;Vang Vieng~mountain;Vat Phou~temple
+LV|House of the Blackheads (Riga)~city;Turaida Castle~fort;Rundāle Palace~palace;Jūrmala~beach;Gauja National Park~forest
+LB|Baalbek~ruins;Byblos~town;Jeita Grotto~cave;Cedars of God~forest;Pigeons' Rock~beach
+LS|Maletsunyane Falls~falls;Sani Pass~mountain;Katse Dam~lake;Thaba Bosiu~mountain
+LR|Sapo National Park~forest;Monrovia~city;Lake Piso~lake
+LY|Leptis Magna~ruins;Sabratha~ruins;Ghadames~town;Ubari~desert;Cyrene, Libya~ruins
+LI|Vaduz Castle~fort;Gutenberg Castle~fort;Malbun~mountain
+LT|Trakai Island Castle~fort;Hill of Crosses~temple;Curonian Spit~beach;Vilnius Old Town~town;Gediminas' Tower~fort
+LU|Casemates du Bock~fort;Vianden Castle~fort;Mullerthal~forest;Echternach~town
+MG|Avenue of the Baobabs~forest;Tsingy de Bemaraha National Park~mountain;Nosy Be~island;Isalo National Park~mountain;Andasibe-Mantadia National Park~wildlife
+MW|Lake Malawi~lake;Mulanje Massif~mountain;Liwonde National Park~wildlife;Thyolo~tea;Likoma Island~island
+MY|Petronas Towers~city;Mount Kinabalu~mountain;George Town, Penang~town;Cameron Highlands~tea;Langkawi~island;Batu Caves~temple;Gunung Mulu National Park~cave;Danum Valley Conservation Area~forest
+MV|Malé~city;Baa Atoll~island;Maafushi (Kaafu Atoll)~island;Malé Friday Mosque~temple;Banana Reef~beach
+ML|Great Mosque of Djenné~temple;Timbuktu~town;Bandiagara Escarpment~mountain;Tomb of Askia~ruins
+MT|Valletta~town;Mdina~town;Blue Lagoon (Malta)~beach;Ħal Saflieni Hypogeum~ruins;Ġgantija~ruins;Marsaxlokk~town
+MH|Majuro~island;Bikini Atoll~island;Arno Atoll~island
+MR|Chinguetti~town;Richat Structure~desert;Banc d'Arguin National Park~wildlife;Ouadane~ruins
+MU|Le Morne Brabant~mountain;Chamarel~falls;Black River Gorges National Park~forest;Île aux Cerfs~beach;Ganga Talao~temple;Sir Seewoosagur Ramgoolam Botanical Garden~garden
+MX|Chichen Itza~ruins;Teotihuacan~ruins;Tulum~ruins;Guanajuato City~town;Copper Canyon~train;Cenote~cave;Palacio de Bellas Artes~city;Monarch Butterfly Biosphere Reserve~wildlife;Cabo San Lucas~beach
+FM|Nan Madol~ruins;Chuuk Lagoon~island;Yap~island
+MD|Orheiul Vechi~temple;Soroca Fort~fort;Cricova (winery)~cave;Chișinău~city
+MC|Prince's Palace of Monaco~palace;Monte Carlo Casino~city;Oceanographic Museum~city
+MN|Gorkhi-Terelj National Park~mountain;Gobi Desert~desert;Erdene Zuu Monastery~temple;Lake Khövsgöl~lake;Khustain Nuruu National Park~wildlife
+ME|Bay of Kotor~beach;Kotor~town;Durmitor~mountain;Sveti Stefan~island;Lake Skadar~lake;Ostrog Monastery~temple
+MA|Jemaa el-Fnaa~city;Chefchaouen~town;Aït Benhaddou~fort;Hassan II Mosque~temple;Fes el Bali~town;Erg Chebbi~desert;Ouzoud Falls~falls;Toubkal~mountain
+MZ|Island of Mozambique~fort;Bazaruto Archipelago~island;Gorongosa National Park~wildlife;Quirimbas Islands~island
+MM|Bagan~temple;Shwedagon Pagoda~temple;Inle Lake~lake;U Bein Bridge~lake;Kyaiktiyo Pagoda~temple;Goteik viaduct~train;Ngapali Beach~beach
+NA|Sossusvlei~desert;Etosha National Park~wildlife;Fish River Canyon~mountain;Kolmanskop~ruins;Skeleton Coast~beach
+NR|Buada Lagoon~lake;Anibare Bay~beach;Command Ridge~mountain
+NP|Mount Everest~mountain;Boudhanath~temple;Pashupatinath Temple~temple;Phewa Lake~lake;Bhaktapur Durbar Square~palace;Chitwan National Park~wildlife;Lumbini~temple;Ilam, Nepal~tea
+NL|Amsterdam~city;Kinderdijk~town;Keukenhof~garden;Giethoorn~town;Rijksmuseum~city;Zaanse Schans~town
+NZ|Milford Sound~lake;Hobbiton Movie Set~park;Tongariro National Park~mountain;Aoraki / Mount Cook~mountain;Rotorua~lake;Waitomo Glowworm Caves~cave;Queenstown, New Zealand~town;TranzAlpine~train;Cathedral Cove~beach
+NI|Granada, Nicaragua~town;Ometepe~island;Masaya Volcano~mountain;Corn Islands~beach
+NE|Agadez Mosque~temple;W National Park~wildlife;Ténéré~desert;Koure~wildlife
+NG|Zuma Rock~mountain;Olumo Rock~mountain;Yankari Game Reserve~wildlife;Osun-Osogbo~forest;Obudu Plateau~mountain;Lagos~city
+MK|Lake Ohrid~lake;Church of St. John at Kaneo~temple;Matka Canyon~river;Skopje Fortress~fort
+NO|Geirangerfjord~lake;Preikestolen~mountain;Lofoten~island;Bryggen~town;Trolltunga~mountain;Flåm Line~train;Vigeland installation~park;Borgund Stave Church~temple
+OM|Sultan Qaboos Grand Mosque~temple;Nizwa Fort~fort;Jebel Akhdar (Oman)~mountain;Wahiba Sands~desert;Wadi Shab~river;Bahla Fort~fort
+PK|Hunza Valley~mountain;Badshahi Mosque~temple;K2~mountain;Mohenjo-daro~ruins;Lahore Fort~fort;Attabad Lake~lake;Fairy Meadows National Park~mountain;Faisal Mosque~temple
+PW|Rock Islands~island;Jellyfish Lake~lake;Ngardmau Waterfall~falls
+PS|Church of the Nativity~temple;Hisham's Palace~ruins;Mar Saba~temple;Battir~mountain
+PA|Panama Canal~river;Casco Viejo, Panama~town;San Blas Islands~island;Boquete, Chiriquí~mountain;Bocas del Toro Archipelago~island
+PG|Kokoda Track~forest;Mount Wilhelm~mountain;Rabaul~town;Kuk Swamp~ruins
+PY|Jesuit Missions of La Santísima Trinidad de Paraná and Jesús de Tavarangue~ruins;Itaipu Dam~river;Ybycuí National Park~forest;Asunción~city
+PE|Machu Picchu~ruins;Rainbow Mountain (Peru)~mountain;Cusco~town;Nazca lines~desert;Huacachina~desert;Colca Canyon~mountain;Lake Titicaca~lake;Huascarán National Park~mountain
+PH|Chocolate Hills~mountain;Banaue Rice Terraces~tea;El Nido, Palawan~beach;Boracay~beach;Mayon~mountain;Intramuros~fort;Puerto Princesa Subterranean River National Park~cave;Siargao~island
+PL|Wawel Castle~fort;Kraków Old Town~town;Morskie Oko~lake;Malbork Castle~fort;Wieliczka Salt Mine~cave;Warsaw Old Town~town;Białowieża Forest~forest
+PT|Belém Tower~fort;Pena Palace~palace;Porto~town;Benagil~cave;Sintra~town;Madeira~island;Douro~river;Lagoa das Sete Cidades~lake
+QA|Museum of Islamic Art, Doha~city;Souq Waqif~town;Zubarah~fort;Khor Al Adaid~desert
+RO|Bran Castle~fort;Peleș Castle~palace;Transfăgărășan~mountain;Sighișoara~town;Danube Delta~wildlife;Voroneț Monastery~temple;Palace of the Parliament~city
+RU|Saint Basil's Cathedral~temple;Lake Baikal~lake;Hermitage Museum~palace;Kizhi Pogost~temple;Mount Elbrus~mountain;Peterhof Palace~palace;Valley of Geysers~mountain;Trans-Siberian Railway~train
+RW|Volcanoes National Park~wildlife;Lake Kivu~lake;Nyungwe Forest~forest;Akagera National Park~wildlife;Kigali~city
+KN|Brimstone Hill Fortress National Park~fort;Nevis Peak~mountain;St. Kitts Scenic Railway~train
+LC|Pitons (Saint Lucia)~mountain;Marigot Bay~beach;Pigeon Island (Saint Lucia)~fort;Soufrière, Saint Lucia~town
+VC|Tobago Cays~island;La Soufrière (volcano)~mountain;Bequia~island
+WS|To-Sua Ocean Trench~beach;Savai'i~island;Sopo'aga Falls~falls
+SM|Guaita~fort;Palazzo Pubblico, San Marino~city;Monte Titano~mountain
+ST|Pico Cão Grande~mountain;Príncipe~island;São Tomé~town
+SA|Hegra (Mada'in Salih)~ruins;Diriyah~town;Edge of the World (Saudi Arabia)~desert;Al-Balad, Jeddah~town;Kingdom Centre~city;Al-Ula~desert
+SN|Gorée~island;Lake Retba~lake;Niokolo-Koba National Park~wildlife;Saint-Louis, Senegal~town;Great Mosque of Touba~temple
+RS|Belgrade Fortress~fort;Church of Saint Sava~temple;Petrovaradin Fortress~fort;Đavolja Varoš~mountain;Šargan Eight~train;Studenica Monastery~temple
+SC|Anse Source d'Argent~beach;Vallée de Mai~forest;Aldabra~wildlife;Anse Lazio~beach
+SL|Bunce Island~fort;Tiwai Island Wildlife Sanctuary~wildlife;Freetown~city;Tacugama Chimpanzee Sanctuary~wildlife
+SG|Gardens by the Bay~garden;Marina Bay Sands~city;Singapore Botanic Gardens~garden;Merlion~city;Buddha Tooth Relic Temple and Museum~temple;Sentosa~island
+SK|Spiš Castle~fort;High Tatras~mountain;Bojnice Castle~palace;Bratislava Castle~fort;Slovak Paradise National Park~forest;Čičmany~town
+SI|Lake Bled~lake;Postojna Cave~cave;Ljubljana~city;Triglav~mountain;Predjama Castle~fort;Lake Bohinj~lake;Piran~town
+SB|Marovo Lagoon~island;East Rennell~island;Honiara~city
+SO|Laas Geel~cave;Mogadishu~city;Lido Beach (Mogadishu)~beach;Hargeisa~city
+ZA|Table Mountain~mountain;Kruger National Park~wildlife;Cape of Good Hope~beach;Robben Island~island;Blyde River Canyon Nature Reserve~mountain;Drakensberg~mountain;Garden Route~beach;Boulders Beach~wildlife
+SS|Boma National Park~wildlife;Nimule National Park~wildlife;Sudd~wildlife
+ES|Sagrada Família~temple;Alhambra~palace;Park Güell~garden;Plaza de España, Seville~city;Teide~mountain;Mosque–Cathedral of Córdoba~temple;Ibiza~beach;Toledo, Spain~town;Segovia Aqueduct~ruins
+SD|Meroë~ruins;Jebel Barkal~ruins;Sanganeb Marine National Park~island;Dinder National Park~wildlife;Suakin~town
+SR|Paramaribo~town;Central Suriname Nature Reserve~forest;Brownsberg Nature Park~forest;Fort Zeelandia (Paramaribo)~fort
+SE|Gamla stan~town;Vasa Museum~city;Abisko National Park~mountain;Drottningholm Palace~palace;Visby~town;Icehotel (Jukkasjärvi)~town;Stockholm archipelago~island
+CH|Matterhorn~mountain;Lauterbrunnen~falls;Jungfrau Railway~train;Chapel Bridge~town;Château de Chillon~fort;Rhine Falls~falls;Oeschinen Lake~lake;Glacier Express~train;Bern~town
+SY|Palmyra~ruins;Krak des Chevaliers~fort;Umayyad Mosque~temple;Citadel of Aleppo~fort;Bosra~ruins
+TW|Taipei 101~city;Taroko National Park~mountain;Sun Moon Lake~lake;Alishan Forest Railway~train;Jiufen~town;National Palace Museum~palace;Kenting National Park~beach
+TJ|Iskanderkul~lake;Pamir Highway~mountain;Hisor Fortress~fort;Lake Karakul (Tajikistan)~lake
+TZ|Serengeti National Park~wildlife;Mount Kilimanjaro~mountain;Ngorongoro Conservation Area~wildlife;Stone Town~town;Kilwa Kisiwani~ruins;Nungwi~beach;Tarangire National Park~wildlife
+TH|Wat Arun~temple;Phi Phi Islands~island;Ayutthaya Historical Park~ruins;Wat Rong Khun~temple;Railay Beach~beach;Grand Palace~palace;Khao Sok National Park~forest;Doi Inthanon~mountain;Erawan National Park~falls
+TL|Jaco Island~beach;Mount Ramelau~mountain;Cristo Rei of Dili~city;Atauro Island~island
+TG|Koutammakou~town;Lomé Grand Market~city;Fazao Malfakassa National Park~wildlife;Kpalimé~forest
+TO|Haʻamonga ʻa Maui~ruins;Vavaʻu~island;ʻEua~island;Mapu ʻa Vaea~beach
+TT|Maracas Beach~beach;Pitch Lake~lake;Caroni Swamp~wildlife;Main Ridge, Tobago~forest;Pigeon Point Heritage Park~beach
+TN|El Djem Amphitheatre~ruins;Carthage~ruins;Sidi Bou Said~town;Great Mosque of Kairouan~temple;Matmata, Tunisia~desert;Djerba~island
+TR|Hagia Sophia~temple;Cappadocia~mountain;Pamukkale~river;Ephesus~ruins;Blue Mosque, Istanbul~temple;Mount Nemrut~ruins;Ölüdeniz~beach;Sumela Monastery~temple;Rize~tea
+TM|Darvaza gas crater~desert;Merv~ruins;Ashgabat~city;Kunya-Urgench~ruins
+TV|Funafuti~island;Funafuti Conservation Area~island;Nanumea~island
+UG|Bwindi Impenetrable National Park~wildlife;Murchison Falls~falls;Queen Elizabeth National Park~wildlife;Lake Bunyonyi~lake;Rwenzori Mountains~mountain;Kasubi Tombs~palace
+UA|Saint Sophia Cathedral, Kyiv~temple;Lviv~town;Kamianets-Podilskyi Castle~fort;Tunnel of Love (railway)~train;Chernivtsi University~palace;Hoverla~mountain;Kyiv Pechersk Lavra~temple
+AE|Burj Khalifa~city;Sheikh Zayed Grand Mosque~temple;Palm Jumeirah~beach;Al Ain Oasis~garden;Liwa Oasis~desert;Louvre Abu Dhabi~city;Hatta, United Arab Emirates~mountain
+GB|Big Ben~city;Stonehenge~ruins;Edinburgh Castle~fort;Lake District~lake;Giant's Causeway~beach;Roman Baths (Bath)~ruins;Isle of Skye~island;Snowdon~mountain;Glenfinnan Viaduct~train;Tower of London~fort
+US|Grand Canyon~mountain;Statue of Liberty~city;Yellowstone National Park~wildlife;Yosemite National Park~mountain;Golden Gate Bridge~city;Monument Valley~desert;Antelope Canyon~desert;Nā Pali Coast State Park~beach;Everglades National Park~wildlife;Glacier National Park (U.S.)~mountain;Mesa Verde National Park~ruins
+UY|Colonia del Sacramento~town;Montevideo~city;Punta del Este~beach;Cabo Polonio~beach
+UZ|Registan~temple;Itchan Kala~fort;Bukhara~town;Shah-i-Zinda~temple;Chorsu Bazaar~city;Aral Sea~desert
+VU|Mount Yasur~mountain;Espiritu Santo~island;Chief Roi Mata's Domain~ruins;Mele Cascades~falls
+VA|St. Peter's Basilica~temple;Sistine Chapel~temple;Vatican Museums~city;Gardens of Vatican City~garden
+VE|Angel Falls~falls;Los Roques Archipelago~island;Mount Roraima~mountain;Coro, Venezuela~town;Morrocoy National Park~beach
+VN|Hạ Long Bay~island;Hội An~town;Golden Bridge (Vietnam)~mountain;Phong Nha-Kẻ Bàng National Park~cave;Sa Pa~tea;Imperial City of Huế~palace;Mỹ Sơn~temple;Phú Quốc~island;Reunification Express~train;Bản Giốc–Detian Falls~falls
+YE|Socotra~island;Shibam~town;Old City of Sanaa~town;Dar al-Hajar~palace
+ZM|Victoria Falls~falls;South Luangwa National Park~wildlife;Lower Zambezi National Park~wildlife;Kalambo Falls~falls;Lake Kariba~lake
+ZW|Great Zimbabwe~ruins;Mana Pools National Park~wildlife;Hwange National Park~wildlife;Matobo National Park~mountain;Honde Valley~tea
