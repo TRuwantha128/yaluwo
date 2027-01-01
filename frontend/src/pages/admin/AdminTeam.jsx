@@ -103,7 +103,7 @@ export function StaffJoin({ base = '/staff-join' }) {
   const { token } = useParams()
   const navigate = useNavigate()
   const [d, setD] = useState(null)
-  const [f, setF] = useState({ name: '', phone: '', password: '', confirm: '', code: '' })
+  const [f, setF] = useState({ name: '', phone: '', password: '', confirm: '', code: '', moveEmail: false })
   const [codes, setCodes] = useState(null)
   const a = useAction()
   useEffect(() => { a.run(async () => setD(await get(`${base}/${token}`))) }, [token])
@@ -132,8 +132,14 @@ export function StaffJoin({ base = '/staff-join' }) {
               <p className="text-sm"><b>Two-step login.</b> Scan this with Google Authenticator or a similar app. Or type the key:<span className="mt-1 block break-all font-mono text-xs">{d.secret}</span></p>
             </div>
             <Field label="6-digit code from the app" error={a.fields.code}><input inputMode="numeric" value={f.code} onChange={set('code')} className={`${input} text-center tracking-[0.4em]`} /></Field>
+            {d.hasAccount && (
+              <label className="flex cursor-pointer gap-3 rounded-2xl bg-accent-soft p-4 text-sm">
+                <input type="checkbox" checked={f.moveEmail} onChange={(e) => setF({ ...f, moveEmail: e.target.checked })} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--brand-ui)]" />
+                <span><b>Move my email and number from my ordinary account.</b> <span>Its trips stay, but you can no longer log in to it.</span></span>
+              </label>
+            )}
             {a.error && <Notice tone="danger">{a.error}</Notice>}
-            <button disabled={a.busy || f.code.length < 6} className={`${btn.primary} w-full`}>{a.busy && <Loader2 className="h-4 w-4 animate-spin" />} {d.owner ? 'Create the owner account' : 'Join the team'}</button>
+            <button disabled={a.busy || f.code.length < 6 || (d.hasAccount && !f.moveEmail)} className={`${btn.primary} w-full`}>{a.busy && <Loader2 className="h-4 w-4 animate-spin" />} {d.owner ? 'Create the owner account' : 'Join the team'}</button>
           </form>
         )}
       </div>

@@ -11,7 +11,7 @@ Checked against *Platform Workflow v3*. Setup steps are in `README.md`.
 5. **A permanent disk** for `STORAGE_DIR`. Without one, ID photos and slips disappear at every restart.
 6. **Back up the database**, then deploy. Migration 007 runs by itself when the API starts and only adds tables and columns.
 7. **Everyone with an account** enters a code at their next login.
-8. **Create the owner admin**: set `OWNER_EMAIL` on the server, then open `/admin/setup`. It closes for good once the owner exists.
+8. **Create the owner admin**: set `OWNER_EMAIL` on the server, then open `/admin/setup`. If that email already has an ordinary account, tick the box on the form to move it. The page closes for good once the owner exists.
 9. Invite staff: *Admin, Staff*. Test one real NIC of each kind (old and new) with your own phones.
 
 ## How login and ID checks work now
