@@ -27,6 +27,8 @@ For a competition or an exam. Practise it twice. Open the site one minute early:
 
 **Empty vans (the strongest idea).** Say: "A driver brings a group to Ella and drives back to Colombo alone. On Yaluwo he sells that road, and travellers pay less." Show `/partner/empty` as a driver, then `/vans`, press **Take this van**, and show how the price falls with every person. Needs one checked driver with an approved vehicle, and a day at least 5 days ahead.
 
+**A private trip with your own friends (the easiest real demonstration).** Create a trip, tick **Private trip**, publish it and send the link by WhatsApp. Your friends ask to join from their phones while the judges watch. Open the same address without the link's key: "Page not found".
+
 **Budget.** `/budget`: change the number of people from 4 to 8 and show how the price for each person falls.
 
 ## How it is built, in one minute
@@ -36,7 +38,7 @@ For a competition or an exam. Practise it twice. Open the site one minute early:
 - Every price and deadline is a setting with a history, not a number in the code.
 - Deadlines run by themselves: a job each minute closes unanswered requests and unpaid seats.
 
-- Every change runs 106 automatic tests on GitHub before it is published.
+- Every change runs 114 automatic tests on GitHub before it is published.
 
 ## Questions you may get
 

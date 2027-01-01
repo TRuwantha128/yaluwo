@@ -334,7 +334,7 @@ r.get('/trips-nearby', async (req, res) => {
       const offered = await db('driver_offers').where({ trip_id: t.id, vehicle_id: v.id, status: 'OPEN' }).first()
       options.push({ vehicleId: v.id, vehicle: `${v.make} ${v.model}`, suggested: price.total, band: priceBand(price.total, min, max), offered: offered ? { id: offered.id, price: offered.price, validUntil: offered.valid_until } : null })
     }
-    out.push({ code: t.code, title: t.title, status: t.status, startDate: t.start_date, endDate: t.end_date, km: t.total_km, group: members.length, seats: t.seats, flexible: Boolean(t.flexible), route: stops.map((s) => s.name), options })
+    out.push({ code: t.code, title: t.private ? 'A private group' : t.title, status: t.status, startDate: t.start_date, endDate: t.end_date, km: t.total_km, group: members.length, seats: t.seats, flexible: Boolean(t.flexible), route: stops.map((s) => s.name), options })
   }
   res.json({ trips: out })
 })

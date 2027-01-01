@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { del, post } from '../api/client'
+import { distanceKm } from './places'
 import { demoOn } from '../demo/flag'
 
 // Showing the group where I am: only after I press the button, only until the time I chose, and only
@@ -16,9 +17,20 @@ let watch = null
 let beat = null
 let place = null
 let sent = 0
+let before = null // the last place and time, to work out the speed when the phone does not tell it
 let moved = false // a new place the group has not seen yet
 
 export const useSharing = () => useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => state)
+
+// Kilometres an hour. Phones tell metres a second while moving; otherwise from two good places at least 8 seconds apart.
+export function speedOf(p, last = before) {
+  const c = p.coords
+  const here = { lat: c.latitude, lng: c.longitude, t: p.timestamp, accuracy: c.accuracy }
+  if (!last || here.t - last.t >= 8000) before = here
+  if (c.speed != null && c.speed >= 0) return Math.min(400, Math.round(c.speed * 3.6))
+  if (!last || here.t - last.t < 8000 || here.t - last.t > 120000 || here.accuracy > 30 || last.accuracy > 30) return null
+  return Math.min(400, Math.round((distanceKm(last, here) * 36e5) / (here.t - last.t)))
+}
 
 async function send() {
   if (!state.code || !place) return
@@ -42,6 +54,7 @@ function end() {
   watch = null
   beat = null
   place = null
+  before = null
   set({ code: null, until: null })
 }
 
@@ -56,7 +69,7 @@ export function startSharing(code, hours) {
   if (!navigator.geolocation) return set({ error: 'This browser cannot find your location.' })
   set({ code, until: Date.now() + hours * 36e5, error: '' })
   watch = navigator.geolocation.watchPosition((p) => {
-    place = { lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy }
+    place = { lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy, kmh: speedOf(p) }
     moved = true
     if (Date.now() - sent > EVERY_MS) send()
   }, (e) => {

@@ -20,7 +20,7 @@ export function fits(a, x) {
   return true
 }
 
-async function tell(x, { except, gender = null, message }, trx) {
+async function tell(x, { except, gender = null, message, heard = [] }, trx) {
   const q = trx('trip_alerts as a').join('users as u', 'u.id', 'a.user_id').where('u.status', 'ACTIVE').whereNot('a.user_id', except).select('a.*', 'u.gender')
     .whereNotExists(trx('blocks as b').whereRaw('(b.user_id = a.user_id and b.blocked_user_id = ?) or (b.blocked_user_id = a.user_id and b.user_id = ?)', [except, except]))
   if (gender) q.where('u.gender', gender)
@@ -28,27 +28,27 @@ async function tell(x, { except, gender = null, message }, trx) {
   if (!hits.length) return 0
   await trx('trip_alerts').whereIn('id', hits.map((a) => a.id)).increment('found', 1)
   // Once per person, and by email only to those who asked for it
-  const mail = new Set(hits.filter((a) => a.email).map((a) => a.user_id))
-  const quiet = new Set(hits.filter((a) => !mail.has(a.user_id)).map((a) => a.user_id))
+  const mail = new Set(hits.filter((a) => a.email).map((a) => a.user_id).filter((id) => !heard.includes(id)))
+  const quiet = new Set(hits.filter((a) => !mail.has(a.user_id) && !heard.includes(a.user_id)).map((a) => a.user_id))
   await notify([...mail], { ...message, email: true }, trx)
   await notify([...quiet], message, trx)
   return hits.length
 }
 
-export async function tellAboutTrip(trip, trx = db) {
+export async function tellAboutTrip(trip, trx = db, heard = []) {
   const stops = await trx('trip_stops').where({ trip_id: trip.id }).orderBy('position')
   const price = trip.price_estimate
   return tell({ stops, date: trip.start_date, price, tags: list(trip.tags), access: list(trip.access), women: trip.gender_rule === 'WOMEN' }, {
-    except: trip.organiser_id, gender: { WOMEN: 'FEMALE', MEN: 'MALE' }[trip.gender_rule] ?? null,
+    heard, except: trip.organiser_id, gender: { WOMEN: 'FEMALE', MEN: 'MALE' }[trip.gender_rule] ?? null,
     message: { type: 'ALERT', title: `New trip for you: ${trip.title}`, body: price ? `About Rs ${Math.round(price).toLocaleString('en-LK')} each. Ask to join before it is full.` : 'Ask to join before it is full.', link: `/trips/${trip.code}` },
   }, trx)
 }
 
-export async function tellAboutDeal(deal, { seats, feePct, access = [] }, trx = db) {
+export async function tellAboutDeal(deal, { seats, feePct, access = [] }, trx = db, heard = []) {
   const price = round2((Number(deal.price) * (1 + feePct / 100)) / seats)
   const stops = [{ name: deal.from_name, lat: deal.from_lat, lng: deal.from_lng }, { name: deal.to_name, lat: deal.to_lat, lng: deal.to_lng }]
   return tell({ stops, date: deal.date, price, tags: [], access, women: false }, {
-    except: deal.driver_id,
+    heard, except: deal.driver_id,
     message: { type: 'ALERT', title: `Empty van: ${deal.from_name} to ${deal.to_name}`, body: `From Rs ${Math.round(price).toLocaleString('en-LK')} each when the van is full.`, link: '/vans' },
   }, trx)
 }

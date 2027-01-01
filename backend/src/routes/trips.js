@@ -4,7 +4,7 @@ import { db } from '../db/knex.js'
 import { parse, upload, limiter } from '../middleware/http.js'
 import { optionalAuth, requireActive, requireAuth, requireVerified } from '../middleware/auth.js'
 import { bad, conflict, forbidden, notFound } from '../lib/errors.js'
-import { hmac, safeEqual } from '../lib/crypto.js'
+import { hmac, randomToken, safeEqual } from '../lib/crypto.js'
 import { maskContacts } from '../lib/mask.js'
 import { addDays, addHours, colomboDate, colomboMidnight, daysBetween, now } from '../lib/time.js'
 import { setting, settings, activeRateCard, vehicleRates } from '../services/settings.js'
@@ -16,6 +16,7 @@ import { haversineKm, memberShares, round2, suggestedTransportPrice, commissionO
 import { saveUpload, signedUrl } from '../services/files.js'
 import { waitPlace } from '../services/waitlist.js'
 import { notify, adminIds, pingAdmins } from '../services/notify.js'
+import { keyFits } from '../services/private.js'
 import { dealOf, dropOpenDeals, promised } from '../services/deals.js'
 import { TRIP_ACCESS, pickupsOf } from './pickups.js'
 import { addParticipant, createThread, removeParticipant, systemMessage, tripThread } from '../services/chat.js'
@@ -49,6 +50,7 @@ const tripSchema = z.object({
   tags: z.array(z.string().max(30)).max(8).default([]),
   vehiclePref: z.string().max(40).nullable().optional(),
   access: z.array(z.enum(TRIP_ACCESS)).max(TRIP_ACCESS.length).default([]),
+  private: z.boolean().default(false),
   stops: z.array(stopSchema).min(1, 'Add at least one stop').max(20),
 })
 
@@ -117,7 +119,7 @@ r.get('/trips', optionalAuth, async (req, res) => {
     gender: z.enum(['MIXED', 'WOMEN', 'MEN']).optional(), flexible: z.enum(['1', '0']).optional(), maxPrice: z.coerce.number().optional(),
     sort: z.enum(['soonest', 'newest', 'cheapest']).default('soonest'), women: z.enum(['1']).optional(),
   }), req.query)
-  const query = db('trips as t').whereIn('t.status', ['OPEN', 'FULL']).where('t.hidden', false).where('t.start_date', '>=', colomboDate())
+  const query = db('trips as t').whereIn('t.status', ['OPEN', 'FULL']).where({ 't.hidden': false, 't.private': false }).where('t.start_date', '>=', colomboDate())
   if (q.place) query.where((w) => w.where('t.title', 'ilike', `%${q.place}%`).orWhereExists(db('trip_stops as s').whereRaw('s.trip_id = t.id').where('s.name', 'ilike', `%${q.place}%`)))
   if (q.month) query.whereRaw("to_char(t.start_date, 'YYYY-MM') = ?", [q.month])
   if (q.tag) query.whereRaw('t.tags::jsonb @> ?::jsonb', [JSON.stringify([q.tag])])
@@ -196,6 +198,7 @@ async function tripCard(t, { myPrefs = null, viewer = null } = {}) {
     vehicle: t.vehicle_pref,
     price: t.price_estimate,
     access: parseJson(t.access, []),
+    private: Boolean(t.private),
     startTime: t.start_time,
     deal: deal ? { price: deal.price, normal: deal.normal_price, saves: Math.round((1 - deal.price / deal.normal_price) * 100) } : null,
     createdAt: t.created_at,
@@ -231,6 +234,8 @@ r.get('/trips/:code', optionalAuth, async (req, res) => {
   const inside = ['ORGANISER', 'MEMBER', 'ADMIN'].includes(v.role)
   if (!['OPEN', 'FULL', 'BOOKING', 'PAYMENT_DUE', 'CONFIRMED', 'ONGOING', 'COMPLETED', 'CLOSED'].includes(trip.status) && !inside && v.role !== 'PARTNER') throw notFound('This trip')
   if (trip.hidden && !inside) throw notFound('This trip')
+  // A private trip: the group, its partners, people who already asked, and everyone with the link
+  if (!inside && v.role !== 'PARTNER' && !['REQUESTED', 'APPROVED'].includes(v.member?.status) && !keyFits(trip, String(req.query.key ?? ''))) throw notFound('This trip')
 
   const myPrefs = req.user ? await db('preferences').where({ user_id: req.user.id }).first() : null
   const card = await tripCard(trip, { myPrefs, viewer: inside || v.role === 'PARTNER' ? { isAdmin: true } : req.user })
@@ -255,6 +260,7 @@ r.get('/trips/:code', optionalAuth, async (req, res) => {
   }
   if (v.role === 'PARTNER' && v.booking) out.checkedIn = Boolean(v.booking.partner_checked_in_at)
   if (inside) {
+    if (trip.private) out.joinKey = trip.join_key
     const thread = await tripThread(trip.id)
     out.threadId = thread?.id ?? null
     out.history = (await db('trip_history').where({ trip_id: trip.id }).orderBy('id', 'desc').limit(50)).map((h) => ({ event: h.event, text: h.text, at: h.created_at }))
@@ -334,25 +340,28 @@ async function estimatePerPerson(stops, km, seats, flexible, vehiclePref) {
   return chosen ? chosen.perPersonWithFee : null
 }
 
-r.post('/trips', requireAuth, requireActive, async (req, res) => {
-  const body = parse(tripSchema, req.body)
-  await validateTrip(body, req.user, { submitting: false })
-  const code = await db.transaction(async (trx) => {
+// A new draft with its route, its organiser and its chat
+export async function createDraft(trx, user, body, extra = {}) {
     const tripCode = await newTripCode(trx)
     const days = tripDays(body.stops)
     const [id] = await trx('trips').insert({
-      code: tripCode, organiser_id: req.user.id, title: body.title, description: body.description, start_date: body.startDate ?? null,
+      code: tripCode, organiser_id: user.id, title: body.title, description: body.description, start_date: body.startDate ?? null,
       end_date: body.startDate ? addDays(body.startDate, days - 1) : null, seats: body.seats, gender_rule: body.genderRule, flexible: body.flexible,
-      children_welcome: body.childrenWelcome, tags: JSON.stringify(body.tags), vehicle_pref: body.vehiclePref ?? null, status: 'DRAFT', access: JSON.stringify(body.access),
+      children_welcome: body.childrenWelcome, tags: JSON.stringify(body.tags), vehicle_pref: body.vehiclePref ?? null, status: 'DRAFT', access: JSON.stringify(body.access), private: body.private, join_key: body.private ? randomToken(12) : null, ...extra,
     })
     const route = await saveRoute(trx, id, body.stops, body.startDate)
     const estimate = await estimatePerPerson(body.stops, route.totalKm, body.seats, body.flexible, body.vehiclePref)
     await trx('trips').where({ id }).update({ total_km: route.totalKm, total_minutes: route.totalMinutes, route_source: route.source, price_estimate: estimate })
-    await trx('trip_members').insert({ trip_id: id, user_id: req.user.id, role: 'ORGANISER', status: 'APPROVED', decided_at: now() })
-    await createThread({ type: 'TRIP', refId: id, tripId: id, userIds: [req.user.id] }, trx)
-    await history(id, req.user.id, 'CREATED', 'Trip created as a draft', null, trx)
+    await trx('trip_members').insert({ trip_id: id, user_id: user.id, role: 'ORGANISER', status: 'APPROVED', decided_at: now() })
+    await createThread({ type: 'TRIP', refId: id, tripId: id, userIds: [user.id] }, trx)
+    await history(id, user.id, 'CREATED', 'Trip created as a draft', null, trx)
     return tripCode
-  })
+}
+
+r.post('/trips', requireAuth, requireActive, async (req, res) => {
+  const body = parse(tripSchema, req.body)
+  await validateTrip(body, req.user, { submitting: false })
+  const code = await db.transaction((trx) => createDraft(trx, req.user, body))
   res.status(201).json({ code })
 })
 
@@ -374,7 +383,7 @@ r.put('/trips/:code', requireAuth, requireActive, async (req, res) => {
       await trx('trips').where({ id: trip.id }).update({
         title: body.title, description: body.description, start_date: body.startDate ?? null, end_date: body.startDate ? addDays(body.startDate, days - 1) : null,
         seats: body.seats, gender_rule: body.genderRule, flexible: body.flexible, children_welcome: body.childrenWelcome, tags: JSON.stringify(body.tags),
-        vehicle_pref: body.vehiclePref ?? null, access: JSON.stringify(body.access), total_km: route.totalKm, total_minutes: route.totalMinutes, route_source: route.source, price_estimate: estimate, updated_at: now(),
+        vehicle_pref: body.vehiclePref ?? null, access: JSON.stringify(body.access), private: body.private, join_key: body.private ? trip.join_key ?? randomToken(12) : null, total_km: route.totalKm, total_minutes: route.totalMinutes, route_source: route.source, price_estimate: estimate, updated_at: now(),
       })
     })
   } else if (['OPEN', 'FULL'].includes(trip.status)) {
@@ -396,6 +405,15 @@ r.post('/trips/:code/cover', requireAuth, upload.single('cover'), async (req, re
   res.json({ cover: signedUrl(f.key, 3600) })
 })
 
+// A link that went to the wrong people: the old one stops working
+r.post('/trips/:code/new-link', requireAuth, requireActive, limiter(10, 60), async (req, res) => {
+  const trip = await organiserOnly(req)
+  if (!trip.private) throw conflict('Only a private trip has a secret link.')
+  const key = randomToken(12)
+  await db('trips').where({ id: trip.id }).update({ join_key: key })
+  res.json({ joinKey: key })
+})
+
 // ---------- Submit: verified organisers go live at once; others go to the admin (section 7) ----------
 r.post('/trips/:code/submit', requireAuth, requireActive, async (req, res) => {
   const result = await db.transaction(async (trx) => {
@@ -405,7 +423,7 @@ r.post('/trips/:code/submit', requireAuth, requireActive, async (req, res) => {
     await validateTrip({ seats: trip.seats, title: trip.title, description: trip.description ?? '', genderRule: trip.gender_rule, startDate: trip.start_date }, req.user, { submitting: true })
     if (!stops.length) throw bad('Add at least one stop.')
     if (req.user.id_verified_at) {
-      await setStatus(trip, 'OPEN', { actorId: req.user.id, trx, text: 'The trip is live on the Trip Board.', extra: { submitted_at: now(), published_at: now(), rejected_reason: null } })
+      await setStatus(trip, 'OPEN', { actorId: req.user.id, trx, text: trip.private ? 'The private trip is open. Send its link to your group.' : 'The trip is live on the Trip Board.', extra: { submitted_at: now(), published_at: now(), rejected_reason: null } })
       return { status: 'OPEN' }
     }
     const nic = await trx('verifications').where({ user_id: req.user.id }).whereIn('type', ['NIC', 'PASSPORT']).whereIn('status', ['PENDING', 'APPROVED']).first()
@@ -453,9 +471,10 @@ function genderAllowed(trip, user) {
 }
 
 r.post('/trips/:code/join-requests', requireAuth, requireActive, async (req, res) => {
-  const { message } = parse(z.object({ message: z.string().trim().min(5, 'Say a little about yourself').max(500) }), req.body)
+  const { message, key } = parse(z.object({ message: z.string().trim().min(5, 'Say a little about yourself').max(500), key: z.string().max(64).optional() }), req.body)
   const result = await db.transaction(async (trx) => {
     const trip = await tripByCode(req.params.code, trx, { lock: true })
+    if (!keyFits(trip, key)) throw notFound('This trip')
     const reopened = trip.status === 'PAYMENT_DUE' && trip.seat_open_until && new Date(trip.seat_open_until) > now()
     if (trip.status !== 'OPEN' && !reopened) throw conflict(trip.status === 'FULL' ? 'This trip is full.' : 'This trip is not taking join requests.')
     if (trip.organiser_id === req.user.id) throw conflict('You are the organiser.')

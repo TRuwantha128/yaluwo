@@ -6,6 +6,7 @@ import { get } from '../../api/client'
 import { useAuth, useLive } from '../../auth/AuthProvider'
 import { Countdown, PageLoader, StatusBadge } from '../../components/form'
 import { Cover, btn } from '../../components/ui'
+import { Follows } from '../../components/Follow'
 import { kindFor } from '../../lib/places'
 
 function NextAction({ action }) {
@@ -94,6 +95,8 @@ export default function MyTrips() {
           <div className="mt-4 grid gap-3 md:grid-cols-2">{past.map((t) => <TripRow key={t.code} t={t} />)}</div>
         </section>
       )}
+
+      <Follows />
 
       <section className="mt-12 grid gap-3 sm:grid-cols-3">
         <Link to="/me/profile" className="rounded-3xl bg-surface p-5 ring-1 ring-line hover:ring-ink/20">

@@ -23,6 +23,9 @@ export async function exportFor(userId) {
     travelStyle: pick(await mine('preferences'), ['budget', 'pace', 'food', 'smoking', 'drinking', 'wake_time'])[0] ?? null,
     emergencyContacts: pick(await mine('emergency_contacts'), ['name', 'phone', 'relationship', 'email']),
     roadReports: pick(await mine('road_reports'), ['kind', 'place', 'note', 'created_at']),
+    following: (await mine('follows')).length,
+    lostThings: (await db('lost_items').where({ user_id: userId }).select('what', 'place', 'status', 'created_at')),
+    voiceMessages: Number((await db('messages').where({ sender_id: userId, kind: 'VOICE' }).count({ n: '*' }).first()).n),
     tripAlerts: pick(await mine('trip_alerts'), ['place', 'month', 'max_price', 'tag', 'access', 'women', 'created_at']),
     pickups: pick(await mine('trip_pickups'), ['name', 'status', 'created_at']),
     emptyVanDeals: pick(await mine('van_deals', 'driver_id'), ['from_name', 'to_name', 'date', 'price', 'status']),
@@ -79,7 +82,9 @@ export async function closeAccount(userId) {
       date_of_birth: null, status: 'BANNED', status_reason: 'CLOSED_BY_USER', id_verified_at: null, last_login_ip: null, updated_at: now(),
     })
     await trx('profiles').where({ user_id: userId }).update({ photo_key: null, bio: null, languages: null })
-    for (const t of ['preferences', 'emergency_contacts', 'backup_codes', 'password_history', 'security_tokens', 'notifications', 'trip_photos', 'trip_waitlist', 'push_devices', 'safety_checks', 'road_reports', 'trip_alerts', 'trip_pickups', 'invite_codes', 'invites_used']) await trx(t).where({ user_id: userId }).del()
+    for (const t of ['preferences', 'emergency_contacts', 'backup_codes', 'password_history', 'security_tokens', 'notifications', 'trip_photos', 'trip_waitlist', 'push_devices', 'safety_checks', 'road_reports', 'trip_alerts', 'trip_pickups', 'follows', 'lost_items', 'lost_answers', 'invite_codes', 'invites_used']) await trx(t).where({ user_id: userId }).del()
+    await trx('follows').where({ followed_id: userId }).del()
+    await trx('voice_notes').whereIn('message_id', trx('messages').where({ sender_id: userId, kind: 'VOICE' }).select('id')).del()
     await trx('vehicles').where({ owner_id: userId }).update({ status: 'SUSPENDED' })
     await trx('listings').where({ owner_id: userId }).update({ status: 'PAUSED' })
     await trx('verifications').where({ user_id: userId }).whereIn('status', ['PENDING', 'APPROVED']).update({ status: 'REPLACED' }) // the same person may come back later

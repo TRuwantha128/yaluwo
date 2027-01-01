@@ -9,6 +9,7 @@ import { promotePayouts } from '../services/payouts.js'
 import { expireOldSlips } from '../services/slips.js'
 import { publishAllForTrip } from '../services/reviews.js'
 import { resumeChecks } from '../services/identity.js'
+import { forgetOldFiles } from '../routes/afterwards.js'
 import { deleteOldIdPhotos } from '../services/privacy.js'
 import { safetyJob } from '../services/safety.js'
 import { missingTonight } from '../routes/group.js'
@@ -247,7 +248,7 @@ export async function safeArrivalCheck() {
   return n
 }
 
-const JOBS = { safetyChecks: () => safetyJob(), safeArrivalCheck, expireJoinRequests, expireBookingRequests, paymentDeadlines, unpaidDecisionTimeouts, startDateRules, startAndCompleteTrips, reviewWindow, promotePayouts: () => promotePayouts(), expireOldSlips: () => expireOldSlips(), activateRateCards, documentExpiry, resumeChecks: () => resumeChecks(), deleteOldIdPhotos: () => deleteOldIdPhotos() }
+const JOBS = { safetyChecks: () => safetyJob(), safeArrivalCheck, expireJoinRequests, expireBookingRequests, paymentDeadlines, unpaidDecisionTimeouts, startDateRules, startAndCompleteTrips, reviewWindow, promotePayouts: () => promotePayouts(), expireOldSlips: () => expireOldSlips(), activateRateCards, documentExpiry, resumeChecks: () => resumeChecks(), deleteOldIdPhotos: () => deleteOldIdPhotos(), forgetOldFiles }
 
 export async function runJobs() {
   const results = {}

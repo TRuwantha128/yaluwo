@@ -3,6 +3,7 @@ import { Copy, Download, MessageCircle, Share2 } from 'lucide-react'
 import { btn } from '../../components/ui'
 import { dateRange, rs, tripDays } from '../../lib/format'
 import { PLACES, distanceKm } from '../../lib/places'
+import { tripUrl } from '../../lib/private'
 import { lang, tr } from '../../i18n/runtime.js'
 
 const W = 1080
@@ -85,7 +86,7 @@ export default function ShareCard({ trip }) {
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   const [failed, setFailed] = useState(false)
-  const url = `${window.location.origin}/trips/${trip.code}`
+  const url = tripUrl(trip)
   useEffect(() => {
     if (!open) return
     box.current.showModal()

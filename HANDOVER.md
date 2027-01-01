@@ -86,6 +86,18 @@ Switches in *Admin, Settings*: `accounts.auto_approve_match` (0 = staff decide e
 - **Food and temples** (`/taste`): `frontend/src/data/taste.js`.
 - The hourly wake-up is off: the host refuses it. Reminders and deadlines run only while the server is awake.
 
+## Private trips, trip again, follow, voice, lost and found, speed (January 2027)
+
+Real features for real accounts, tested in `backend/test/six.test.js`.
+
+- **Private trips:** a tick in Create a trip. Not on the Trip Board, in alerts or for followers. The link holds a secret key, because trip codes can be guessed. The organiser still accepts each person, and can make a new link. Drivers and guides near the route see it as "A private group", so that they can send an offer.
+- **Trip again:** on a finished trip, for everyone who was on it. It makes a draft with the same route and plan. When it is published, the old group gets the link.
+- **Follow:** anyone with a checked ID can follow drivers and guides. Other people only after a finished trip together, so that nobody can watch a stranger's plans. The followed person is told and can remove a follower.
+- **Voice messages:** up to one minute, after the trip is confirmed (before that, nobody can check a recording for phone numbers). Kept in the database for 180 days. Staff hear one only when it is reported.
+- **Lost and found:** during the trip and 30 days after it, for the group and its partners. Photos are made small, lose their hidden data, and go after 180 days.
+- **Speed:** measured by the phone of someone who shows their place. Above 105 km/h twice in a row, the whole group is warned, at most every 15 minutes. From the second warning of a trip, staff are told too. The system cannot see which road it is, so between 80 and 105 it only shows the number. Only the speed and the time are saved, never the place or whose phone. Train rides and other vehicles can also cause a warning.
+- New table file: `015_private_again_follow_voice_lost.js`. The server runs it when it starts.
+
 ## Empty vans, price meter, trip alerts, meeting point, access (January 2027)
 
 These are real features for real accounts. The whole way (deal, group, booking, payment, confirmed trip, payout) is tested in `backend/test/deals.test.js`.

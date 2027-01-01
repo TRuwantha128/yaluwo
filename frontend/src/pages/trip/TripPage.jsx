@@ -20,6 +20,8 @@ import ShareCard from './ShareCard'
 import { TrainHint } from '../../components/TrainInfo'
 import HolidayNote from '../../components/HolidayNote'
 import RoadPanel from './RoadPanel'
+import LostPanel from './LostPanel'
+import { AgainPanel, PrivatePanel } from './LinkPanels'
 import MeetingPanel from './MeetingPanel'
 import PriceMeter from '../../components/PriceMeter'
 import { TRIP_ACCESS, accessName } from '../../lib/access'
@@ -162,6 +164,7 @@ export default function TripPage() {
         <div className="relative">
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={trip.status} />
+            {trip.private && <span className="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-bg"><Lock className="h-3.5 w-3.5" /> <span>Private trip</span></span>}
             {trip.womenOnly && <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-on-accent">Women only</span>}
             {trip.genderRule === 'MEN' && <span className="rounded-full bg-brand px-2.5 py-1 text-xs font-semibold text-on-brand">Men only</span>}
             {trip.flexible && <span className="rounded-full bg-surface px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ring-line">Flexible route</span>}
@@ -179,7 +182,7 @@ export default function TripPage() {
         </div>
 
         {trip.womenOnly && !inside && <WomenNote hidden={trip.namesHidden} className="mt-6" />}
-        {params.get('published') && <Notice tone="success" className="mt-6">Your trip is live on the Trip Board. Share it with friends!</Notice>}
+        {params.get('published') && <Notice tone="success" className="mt-6">{trip.private ? 'Your private trip is ready. Send the link below to your group.' : 'Your trip is live on the Trip Board. Share it with friends!'}</Notice>}
         {params.get('review') && <Notice className="mt-6">Thanks! Yaluwo checks your first trip within 24 hours. You'll get an email.</Notice>}
         {trip.status === 'CANCELLED' && <Notice tone="danger" className="mt-6">This trip was cancelled{trip.cancelReason ? `: ${trip.cancelReason}` : '.'} Anything paid is refunded.</Notice>}
         {trip.rejectedReason && trip.status === 'DRAFT' && <Notice tone="warning" className="mt-6">Yaluwo asked for changes: {trip.rejectedReason}</Notice>}
@@ -187,6 +190,7 @@ export default function TripPage() {
         <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[1.35fr_1fr]">
           <div className="min-w-0 space-y-6">
             {role === 'ORGANISER' && <OrganiserBar trip={trip} reload={reload} />}
+            {inside && role !== 'ADMIN' && trip.private && ['OPEN', 'FULL'].includes(trip.status) && <PrivatePanel trip={trip} reload={reload} />}
             {role === 'ORGANISER' && <RequestsPanel trip={trip} reload={reload} />}
             <JoinPanel trip={trip} user={user} reload={reload} />
             {(inside || role === 'PARTNER') && role !== 'ADMIN' && <MeetingPanel key={`${trip.startTime}${trip.meetPlace}`} trip={trip} reload={reload} />}
@@ -201,6 +205,8 @@ export default function TripPage() {
             {role === 'PARTNER' && <LivePanel trip={trip} />}
             {inside && role !== 'ADMIN' && <LivePanel trip={trip} />}
             {(inside || role === 'PARTNER') && role !== 'ADMIN' && <RoadPanel trip={trip} user={user} />}
+            {inside && role !== 'ADMIN' && ['COMPLETED', 'CLOSED'].includes(trip.status) && <AgainPanel trip={trip} />}
+            {(inside || role === 'PARTNER') && role !== 'ADMIN' && <LostPanel trip={trip} />}
             {inside && <StoryPanel trip={trip} />}
             {inside && role !== 'ADMIN' && <RainPanel trip={trip} reload={reload} />}
             {inside && role !== 'ADMIN' && <PollsPanel trip={trip} />}
