@@ -41,9 +41,8 @@ export async function exportFor(userId) {
   }
 }
 
-// Closing an account: the login and the personal details go at once. Payments and bookings stay
-// (accounting), without the person's name. ID photos go after the time in the settings.
-export async function closeAccount(userId) {
+// Nothing may be left open with other people: no running trip, booking, payout or refund
+async function checkNothingOpen(userId) {
   const trip = await db('trip_members as m').join('trips as t', 't.id', 'm.trip_id').where({ 'm.user_id': userId, 'm.status': 'APPROVED' }).whereIn('t.status', ACTIVE_STATUSES).first('t.title')
   if (trip) throw conflict(`You are still in "${trip.title}". Leave or finish the trip first.`)
   const booking = await db('bookings as b').join('trips as t', 't.id', 'b.trip_id').where('b.partner_id', userId).whereIn('b.status', ['REQUESTED', 'ACCEPTED']).first('t.title')
@@ -52,6 +51,21 @@ export async function closeAccount(userId) {
   if (owed) throw conflict('You still have a payout on the way. Close the account after it is paid.')
   const refund = await db('refunds').where({ user_id: userId, status: 'PENDING' }).first()
   if (refund) throw conflict('You still have a refund on the way. Close the account after it arrives.')
+}
+
+// The owner's setup link proves who reads this email, so the ordinary account gives it up.
+// Nothing is deleted: the account keeps its trips and name, but nobody can log in to it.
+export async function freeEmailAndPhone(userId, trx) {
+  await checkNothingOpen(userId)
+  await trx('users').where({ id: userId }).update({ email: `moved-${userId}@moved.invalid`, phone: `moved-${userId}`, status: 'LOCKED', status_reason: 'EMAIL_MOVED_TO_OWNER', updated_at: now() })
+  for (const t of ['push_devices', 'security_tokens', 'trusted_devices']) await trx(t).where({ user_id: userId }).del()
+  await revokeAll(userId, null, trx)
+}
+
+// Closing an account: the login and the personal details go at once. Payments and bookings stay
+// (accounting), without the person's name. ID photos go after the time in the settings.
+export async function closeAccount(userId) {
+  await checkNothingOpen(userId)
   const profile = await db('profiles').where({ user_id: userId }).first()
   await db.transaction(async (trx) => {
     await trx('users').where({ id: userId }).update({
