@@ -40,6 +40,10 @@ async function ask(params, tries = 4) {
   }
   if (!res.ok) throw new Error(`Wikidata ${res.status}`)
   const d = await res.json()
+  if (/too busy/i.test(d.error?.info ?? '') && tries > 1) {
+    await pause(env.isTest ? 0 : 12000)
+    return ask(params, tries - 2)
+  }
   if (d.error) throw new Error(`Wikidata: ${d.error.info}`)
   await pause(env.isTest ? 0 : 250)
   return d
@@ -73,7 +77,9 @@ async function load(cc) {
     const d = await ask({ generator: 'search', gsrnamespace: '0', gsrlimit: '50', gsrsort: 'incoming_links_desc', gsrsearch: `haswbstatement:P17=${country} haswbstatement:P625 -haswbstatement:P576 haswbstatement:${types.map((t) => `P31=${t}`).join('|')}`, prop: 'coordinates|pageprops|entityterms', ppprop: 'wb-sitelinks', wbetterms: 'label|description', wbetlanguage: 'en', colimit: 'max' })
     for (const x of readItems(d.query?.pages ?? [], theme, Math.ceil(most * 1.5 * factor))) if (!found.has(x.q)) found.set(x.q, x)
   }
-  for (const g of groups) await one(g)
+  // A big country can be too much for one search. Then we go on without that kind, and ask again tomorrow.
+  let missed = 0
+  for (const g of groups) await one(g).catch((e) => { if (!/too busy/i.test(e.message) || ++missed > 5) throw e })
   found.delete(country)
   // The name of the article, which the pages need for the photo and the text, and the country of today:
   // the search also finds places that were in this country long ago. A sea or a mountain range of many countries is left out too.
@@ -83,24 +89,26 @@ async function load(cc) {
     for (const [q, e] of Object.entries(d.entities ?? {})) { const x = found.get(q); if (x) x.title = isHere(e.claims?.P17, country) ? e.sitelinks?.enwiki?.title ?? null : null }
   }
   const left = {}
-  return [...found.values()].filter((x) => x.title && !/^(List of|History of)/.test(x.title)).sort((a, b) => b.known - a.known)
+  const places = [...found.values()].filter((x) => x.title && !/^(List of|History of)/.test(x.title)).sort((a, b) => b.known - a.known)
     .filter((x) => (left[x.theme] = (left[x.theme] ?? KINDS[x.theme][1] * factor) - 1) >= 0)
     .map(({ q, name, about, theme, lat, lng, title }) => [q, name, theme, Math.round(lat * 1e4) / 1e4, Math.round(lng * 1e4) / 1e4, title === name ? 0 : title, about])
+  return { places, missed }
 }
 
-const FORMAT = new Date('2027-01-01T17:08:00Z') // lists from before this were made with older rules
 const WAIT = 12000 // a visitor waits this long; then the page asks again a little later
 const busy = new Map()
 const failed = new Map() // after an error the next try waits a few minutes
 const why = new Map()
 export const whyNot = (cc) => why.get(cc)
 let line = Promise.resolve() // one country after the other
-const isOld = (row) => !row || new Date(row.loaded_at) < new Date(Math.max(env.isTest ? 0 : FORMAT, now().getTime() - KEEP_DAYS * 864e5))
+// The first lists, made in one hour with older rules, are made again
+const firstLists = (t) => t > Date.parse('2027-01-01T16:00:00Z') && t < Date.parse('2027-01-01T17:08:00Z') && !env.isTest
+const isOld = (row) => { const t = row && new Date(row.loaded_at).getTime(); return !row || t < now().getTime() - KEEP_DAYS * 864e5 || firstLists(t) }
 function start(cc) {
   if (!busy.has(cc)) {
-    const job = line.then(() => load(cc)).then(async (places) => {
+    const job = line.then(() => load(cc)).then(async ({ places, missed }) => {
       if (!places.length) throw new Error('nothing found')
-      await db('world_places').insert({ country: cc, places: JSON.stringify(places), loaded_at: now() }).onConflict('country').merge()
+      await db('world_places').insert({ country: cc, places: JSON.stringify(places), loaded_at: missed ? new Date(now().getTime() - (KEEP_DAYS - 1) * 864e5) : now() }).onConflict('country').merge()
       return places
     }).catch((e) => { console.warn(`Places of ${cc} could not be loaded:`, e.message); failed.set(cc, Date.now() + 5 * 60000); why.set(cc, String(e.message).slice(0, 160)); return null }).finally(() => busy.delete(cc))
     busy.set(cc, job)
