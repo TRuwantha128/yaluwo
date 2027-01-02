@@ -10,8 +10,8 @@ import { GUIDE_TYPE, KIND, PER } from '../ServicesPages'
 import { GUIDE_LANGUAGES, GUIDE_SKILLS } from '../../lib/guides'
 import PartnerShell from './PartnerShell'
 
-const NEW_ITEM = { STAY: { unit: 'NIGHT', name: '', price: '', capacity: 2, quantity: 1 }, FOOD: { unit: 'PERSON', name: '', price: '', capacity: 1, quantity: 30 }, GUIDE: { unit: 'DAY', name: 'Full day', price: '', capacity: 10, quantity: 1 }, ACTIVITY: { unit: 'PERSON', name: '', price: '', capacity: 1, quantity: 10 } }
-const HINT = { STAY: 'One line for each room type.', FOOD: 'Set menus work best for groups.', GUIDE: 'Your price for a full day, and for one site visit if you do those.', ACTIVITY: 'Per person, or per group for a jeep or boat.' }
+const NEW_ITEM = { STAY: { unit: 'NIGHT', name: '', price: '', capacity: 2, quantity: 1 }, FOOD: { unit: 'PERSON', name: '', price: '', capacity: 1, quantity: 30 }, GUIDE: { unit: 'DAY', name: 'Full day', price: '', capacity: 10, quantity: 1 }, ACTIVITY: { unit: 'PERSON', name: '', price: '', capacity: 1, quantity: 10 }, MAKER: { unit: 'PERSON', name: '', price: '', capacity: 1, quantity: 10 } }
+const HINT = { STAY: 'One line for each room type.', FOOD: 'Set menus work best for groups.', GUIDE: 'Your price for a full day, and for one site visit if you do those.', ACTIVITY: 'Per person, or per group for a jeep or boat.', MAKER: 'For example: one hour of mask carving, or a home meal, per person.' }
 const QTY = { NIGHT: 'Rooms like this', PERSON: 'Places a day', GROUP: 'Groups a day', DAY: 'Groups a day' }
 
 function Chips({ label, all, on, flip }) {
@@ -38,7 +38,7 @@ function Basics({ kinds, listing, onSaved, onCancel }) {
   const here = () => navigator.geolocation?.getCurrentPosition((p) => setF((x) => ({ ...x, lat: p.coords.latitude, lng: p.coords.longitude })), () => a.setError('Your location could not be read. The town centre is used instead.'))
   return (
     <form onSubmit={save} className="grid gap-4 rounded-3xl bg-surface p-6 ring-1 ring-line sm:grid-cols-2">
-      {!listing && kinds.length > 1 && <Field label="What do you offer?"><select value={f.kind} onChange={set('kind')} className={input}>{kinds.map((k) => <option key={k} value={k}>{{ STAY: 'Rooms (hotel, cabana, villa)', FOOD: 'Restaurant' }[k] ?? KIND[k][0]}</option>)}</select></Field>}
+      {!listing && kinds.length > 1 && <Field label="What do you offer?"><select value={f.kind} onChange={set('kind')} className={input}>{kinds.map((k) => <option key={k} value={k}>{{ STAY: 'Rooms (hotel, cabana, villa)', FOOD: 'Restaurant', MAKER: 'Village or craft visit' }[k] ?? KIND[k][0]}</option>)}</select></Field>}
       {f.kind === 'GUIDE' && <Field label="SLTDA guide type" error={a.fields.guideType}><select value={f.guideType} onChange={set('guideType')} className={input}><option value="">Choose</option>{Object.entries(GUIDE_TYPE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>}
       <Field label="Name" error={a.fields.name}><input value={f.name} onChange={set('name')} className={input} maxLength={120} /></Field>
       <Field label="Nearest town" hint="groups passing here see you">
@@ -54,8 +54,8 @@ function Basics({ kinds, listing, onSaved, onCancel }) {
           <label className="flex items-center gap-3 self-end pb-3 font-semibold"><input type="checkbox" checked={f.drives} onChange={(e) => setF({ ...f, drives: e.target.checked })} className="h-5 w-5 accent-[var(--brand)]" /> <span>I can also drive the group</span></label>
         </>
       )}
-      {f.kind === 'ACTIVITY' && <Field label="Languages" hint="separate with commas"><input value={f.languages} onChange={set('languages')} className={input} placeholder="English, Sinhala" /></Field>}
-      {f.kind === 'ACTIVITY' && <Field label="What to bring"><input value={f.bring} onChange={set('bring')} className={input} placeholder="Towel, sunscreen" /></Field>}
+      {['ACTIVITY', 'MAKER'].includes(f.kind) && <Field label="Languages" hint="separate with commas"><input value={f.languages} onChange={set('languages')} className={input} placeholder="English, Sinhala" /></Field>}
+      {['ACTIVITY', 'MAKER'].includes(f.kind) && <Field label="What to bring"><input value={f.bring} onChange={set('bring')} className={input} placeholder="Towel, sunscreen" /></Field>}
       {a.error && <Notice tone="danger" className="sm:col-span-2">{a.error}</Notice>}
       <div className="flex gap-2 sm:col-span-2"><button type="button" onClick={onCancel} className={btn.ghost}>Cancel</button><button disabled={a.busy} className={btn.primary}>{a.busy && <Loader2 className="h-4 w-4 animate-spin" />} Save</button></div>
     </form>
@@ -116,10 +116,10 @@ function ListingEditor({ l, minPhotos, units, onSaved }) {
       {a.error && <Notice tone="danger" className="mt-4">{a.error}</Notice>}
       {['DRAFT', 'REJECTED'].includes(l.status) && (
         <div className="mt-6 grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
-          <p className="font-bold sm:col-span-2">{guide ? 'Your SLTDA licence' : 'Business registration'}<span className="block text-sm font-normal text-muted">Checked by a person. Travellers never see it.</span></p>
-          <Field label={guide ? 'Licence number' : 'Registration number'} error={a.fields.number}><input value={doc.number} onChange={(e) => setDoc({ ...doc, number: e.target.value })} className={input} /></Field>
+          <p className="font-bold sm:col-span-2">{guide ? 'Your SLTDA licence' : l.kind === 'MAKER' ? 'Business registration, or a letter from your Grama Niladhari' : 'Business registration'}<span className="block text-sm font-normal text-muted">Checked by a person. Travellers never see it.</span></p>
+          <Field label={guide ? 'Licence number' : l.kind === 'MAKER' ? 'Number on the paper' : 'Registration number'} error={a.fields.number}><input value={doc.number} onChange={(e) => setDoc({ ...doc, number: e.target.value })} className={input} /></Field>
           <Field label="Expiry date" hint={guide ? undefined : 'if it has one'} error={a.fields.expiresOn}><input type="date" value={doc.expiresOn} onChange={(e) => setDoc({ ...doc, expiresOn: e.target.value })} className={input} /></Field>
-          <FilePick label={guide ? 'Photo of the licence' : 'Registration document'} value={doc.document} onChange={(x) => setDoc({ ...doc, document: x })} error={a.fields.document} />
+          <FilePick label={guide ? 'Photo of the licence' : l.kind === 'MAKER' ? 'Photo of the paper' : 'Registration document'} value={doc.document} onChange={(x) => setDoc({ ...doc, document: x })} error={a.fields.document} />
           {l.kind !== 'GUIDE' && <FilePick label="Other permit" hint="SLTDA, trade or park permit" value={doc.permit} onChange={(x) => setDoc({ ...doc, permit: x })} />}
           <button disabled={a.busy || !ready || !doc.number || !doc.document} onClick={() => save(() => upload(`/partner/listings/${l.id}/submit`, { ...doc, expiresOn: doc.expiresOn || null }))} className={`${btn.accent} sm:col-span-2`}>{ready ? 'Send for checking' : `Add ${minPhotos} photos and save a price first`}</button>
         </div>

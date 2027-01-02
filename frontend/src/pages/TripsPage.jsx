@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router-dom'
 import { Link } from 'react-router-dom'
-import { Accessibility, ArrowRight, CalendarDays, CarFront, GraduationCap, PlaneLanding, Plus, Search, ShieldCheck, X } from 'lucide-react'
+import { Accessibility, ArrowRight, CalendarDays, CarFront, GraduationCap, PlaneLanding, Plus, Route, Search, ShieldCheck, X } from 'lucide-react'
 import { useAuth } from '../auth/AuthProvider'
 import { btn } from '../components/ui'
 import TripCard from '../components/TripCard'
@@ -116,6 +116,7 @@ export default function TripsPage() {
         <Link to={`/trips/new${COUNTRY[country] ? `?country=${country}` : ''}`} className={`${btn.ghost} !py-2.5 md:ml-auto`}><Plus className="h-4 w-4" /> <span>Create a trip</span></Link>
       </div>
       <Link to="/airport-van" className="mt-4 flex items-center gap-3 rounded-3xl bg-brand-soft px-5 py-4 hover:underline"><PlaneLanding className="h-6 w-6 shrink-0 text-brand" /><span className="flex-1"><b>Share a van from the airport</b> <span className="text-muted">Find people who land when you do and go the same way.</span></span><ArrowRight className="h-5 w-5 shrink-0" /></Link>
+      <Link to="/ready" className="mt-3 flex items-center gap-3 rounded-3xl bg-surface-2 px-5 py-4 hover:underline"><Route className="h-6 w-6 shrink-0 text-brand" /><span className="flex-1"><b>Ready-made trips</b> <span className="text-muted">Good routes. Choose a date and invite people.</span></span><ArrowRight className="h-5 w-5 shrink-0" /></Link>
       <Link to="/vans" className="mt-3 flex items-center gap-3 rounded-3xl bg-accent-soft px-5 py-4 hover:underline"><CarFront className="h-6 w-6 shrink-0 text-accent" /><span className="flex-1"><b>Empty vans going home</b> <span className="text-muted">The whole van for less, when a driver goes back alone.</span></span><ArrowRight className="h-5 w-5 shrink-0" /></Link>
       <div className="scrollbar-none mt-4 flex gap-2 overflow-x-auto pb-1">
         <button onClick={() => set('women', women ? '' : '1')} className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition ${women ? 'bg-ink text-bg' : 'bg-surface ring-1 ring-inset ring-line hover:bg-surface-2'}`}>

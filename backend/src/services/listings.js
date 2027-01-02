@@ -7,9 +7,11 @@ import { round2 } from './pricing.js'
 // Hotels, restaurants, guides and activities. One listing sells one or more items:
 //   NIGHT   a room, per night        PERSON  per person (a set menu, a surf lesson)
 //   GROUP   per group (a safari jeep) DAY    per day (a guide)
-export const KINDS = { STAY: ['NIGHT'], FOOD: ['PERSON', 'GROUP'], GUIDE: ['DAY', 'GROUP'], ACTIVITY: ['PERSON', 'GROUP'] }
-export const KIND_ROLE = { STAY: 'SUPPLIER', FOOD: 'SUPPLIER', GUIDE: 'GUIDE', ACTIVITY: 'ACTIVITY' }
-export const KIND_LABEL = { STAY: 'stay', FOOD: 'restaurant', GUIDE: 'guide', ACTIVITY: 'activity' }
+export const KINDS = { STAY: ['NIGHT'], FOOD: ['PERSON', 'GROUP'], GUIDE: ['DAY', 'GROUP'], ACTIVITY: ['PERSON', 'GROUP'], MAKER: ['PERSON', 'GROUP'] }
+export const KIND_ROLE = { STAY: 'SUPPLIER', FOOD: 'SUPPLIER', GUIDE: 'GUIDE', ACTIVITY: 'ACTIVITY', MAKER: 'SUPPLIER' }
+// A visit to a craft host is booked and paid like an activity
+export const BOOKING_KIND = { MAKER: 'ACTIVITY' }
+export const KIND_LABEL = { STAY: 'stay', FOOD: 'restaurant', GUIDE: 'guide', ACTIVITY: 'activity', MAKER: 'village visit' }
 const json = (v, d) => (v == null ? d : typeof v === 'string' ? JSON.parse(v) : v)
 
 export const shapeItem = (i) => ({ id: i.id, name: i.name, description: i.description, unit: i.unit, price: i.price, capacity: i.capacity, quantity: i.quantity, active: Boolean(i.active) })

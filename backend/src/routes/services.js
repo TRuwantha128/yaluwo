@@ -10,7 +10,7 @@ import { notify } from '../services/notify.js'
 import { commissionOf, haversineKm } from '../services/pricing.js'
 import { activeMembers, history, newCode, tripByCode } from '../services/trips.js'
 import { fmt } from '../services/money.js'
-import { KIND_LABEL, priceService, shapeListing } from '../services/listings.js'
+import { BOOKING_KIND, KIND_LABEL, priceService, shapeListing } from '../services/listings.js'
 import { reviewsOf } from './trust.js'
 
 const r = Router()
@@ -37,6 +37,7 @@ r.get('/trips/:code/services', requireAuth, async (req, res) => {
   if (!member && !req.user.isAdmin) throw forbidden()
   const radius = await settings({ STAY: 'partners.stay_radius_km', FOOD: 'partners.meal_radius_km', ACTIVITY: 'partners.activity_radius_km' })
   radius.GUIDE = radius.ACTIVITY
+  radius.MAKER = radius.ACTIVITY
   const stops = await db('trip_stops').where({ trip_id: trip.id }).orderBy('position')
   const listings = await db('listings as l').join('users as u', 'u.id', 'l.owner_id').where({ 'l.status': 'APPROVED', 'u.status': 'ACTIVE' }).whereNotNull('u.id_verified_at').whereNot('l.owner_id', trip.organiser_id).select('l.*')
   const out = []
@@ -86,7 +87,7 @@ r.post('/trips/:code/services', requireAuth, requireActive, async (req, res) => 
     const hours = await setting('partners.reply_hours')
     const code = await newCode('bookings', 'BK', trx)
     const [id] = await trx('bookings').insert({
-      code, trip_id: trip.id, partner_id: listing.owner_id, kind: listing.kind, listing_id: listing.id, amount: price.total, commission_rate: pct, commission, partner_net: net,
+      code, trip_id: trip.id, partner_id: listing.owner_id, kind: BOOKING_KIND[listing.kind] ?? listing.kind, listing_id: listing.id, amount: price.total, commission_rate: pct, commission, partner_net: net,
       price_breakdown_json: JSON.stringify({ lines: price.lines.map((l) => ({ label: l.label, amount: l.amount })) }), status: 'REQUESTED', expires_at: addHours(now(), hours), date_from: body.from, date_to: body.to, people, note: body.note || null,
     })
     await trx('booking_items').insert(price.lines.map((l) => ({ booking_id: id, item_id: l.itemId, name: l.name, quantity: l.quantity, amount: l.amount })))

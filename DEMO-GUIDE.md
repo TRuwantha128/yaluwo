@@ -170,3 +170,9 @@ Say it clearly: in the demo the people, flights and prices are samples, and noth
 5. **Fingerprint login:** first turn it on in **Login, security and data**. Then log out and press **Use fingerprint or face**. Your password still works if it fails.
 
 Say it clearly: the card and the fingerprint never leave the phone.
+
+## New: from nothing to a trip in 20 seconds
+
+1. Open `/ready`, press **Hill country and the blue train**. The route, the nights and the price are there. Choose a date.
+2. In the demo open the Japan trip, **Money**, **Save together**. Each person sees what is left for each week. Nobody sees how much the others have.
+3. `/makers` has no hosts yet. If you show it, say so: "Village families can register here. The first ones are our next step."

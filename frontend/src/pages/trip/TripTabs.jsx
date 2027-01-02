@@ -11,7 +11,7 @@ const PARTS = {
   today: ['ready', 'requests', 'private', 'meeting', 'gather', 'checkin', 'safe', 'live', 'roads', 'lost', 'review', 'again', 'repeat'],
   plan: ['flights', 'hotels', 'before', 'booking', 'services', 'guide', 'rain', 'way'],
   group: ['dates', 'polls', 'seats', 'rooms', 'meals', 'packing'],
-  money: ['costs', 'pay', 'banks', 'expenses', 'tickets'],
+  money: ['costs', 'goal', 'pay', 'banks', 'expenses', 'tickets'],
   photos: ['story'],
 }
 export const tabOf = (part) => Object.keys(PARTS).find((t) => PARTS[t].includes(part)) ?? null

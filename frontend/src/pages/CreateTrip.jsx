@@ -1,3 +1,4 @@
+import { readyTrip } from '../data/readyTrips'
 import About from '../components/About'
 import { tr } from '../i18n/runtime.js'
 import { shorterOrder } from '../lib/optimise'
@@ -235,6 +236,15 @@ export default function CreateTrip() {
       setCopied({ title: s.title, plan: s.plan })
     }).catch(() => setCopied({ failed: true }))
   }, [story])
+  // A ready-made trip: the same, from our own list
+  useEffect(() => {
+    const r = !code && !story && readyTrip(params.get('ready'))
+    if (!r) return
+    setStops(r.stops.map(([id, nights]) => { const p = PLACE_BY_ID[id]; return { name: p.name, lat: p.lat, lng: p.lng, placeId: null, placeRef: p.id, kind: p.kind, nights } }))
+    setForm((f) => ({ ...f, title: tr(r.title) }))
+    setCopied({ title: tr(r.title) })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const choose = (next) => { if (next === cc) return; setCopied(null); setCc(next); setCc(next); setStops([]); setRoute(null); setForm((f) => ({ ...f, title: '' })) }
 
   // Every change redraws the route and updates km, time and price

@@ -1,7 +1,7 @@
 import About from '../components/About'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { BadgeCheck, BedDouble, Compass, MapPin, Search, Star, Users, Utensils, Waves } from 'lucide-react'
+import { BadgeCheck, BedDouble, Compass, HandHeart, MapPin, Search, Star, Users, Utensils, Waves } from 'lucide-react'
 import { get } from '../api/client'
 import { Notice, PageLoader } from '../components/form'
 import { btn } from '../components/ui'
@@ -9,7 +9,7 @@ import { rs } from '../lib/format'
 import { tr } from '../i18n/runtime.js'
 import NotFound from './NotFound'
 
-export const KIND = { STAY: ['Stay', BedDouble], FOOD: ['Food', Utensils], GUIDE: ['Guide', Compass], ACTIVITY: ['Activity', Waves] }
+export const KIND = { STAY: ['Stay', BedDouble], FOOD: ['Food', Utensils], GUIDE: ['Guide', Compass], ACTIVITY: ['Activity', Waves], MAKER: ['Village and craft', HandHeart] }
 export const PER = { NIGHT: 'a night', PERSON: 'per person', GROUP: 'per group', DAY: 'a day' }
 export const GUIDE_TYPE = { NATIONAL: 'SLTDA national guide', CHAUFFEUR: 'SLTDA chauffeur guide', AREA: 'SLTDA area guide', SITE: 'SLTDA site guide' }
 
@@ -34,6 +34,7 @@ export function ListingCard({ l }) {
 const PAGES = {
   stays: { kinds: 'STAY,FOOD', title: 'Stays and food', text: 'Rooms and set menus near the places on your route. Book them from your trip once the group is locked.', role: 'SUPPLIER', call: 'List your hotel or restaurant' },
   experiences: { kinds: 'GUIDE,ACTIVITY', title: 'Guides and activities', text: 'Licensed guides, safaris, surf lessons and classes. Every licence is checked by a person.', role: 'GUIDE', call: 'Become a guide or host' },
+  makers: { kinds: 'MAKER', title: 'Village and craft visits', text: 'Cook with a family, carve a mask, see how clay, cloth or cinnamon is made. Your visit pays the people who do the work.', role: 'SUPPLIER', call: 'Host visitors in my village' },
 }
 export function ServicesPage({ page }) {
   const p = PAGES[page]
