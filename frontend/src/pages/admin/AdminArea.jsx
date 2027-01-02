@@ -3,6 +3,7 @@ import AdminShell from './AdminShell'
 import { AdminAudit, AdminOutbox, AdminReports, AdminToday, AdminTrip, AdminTrips, AdminUser, AdminUsers, AdminVerification, AdminVerifications } from './AdminPages'
 import { AdminDisputes, AdminPayments } from './AdminMoney'
 import { AdminAnalytics, AdminStaff, AdminSupport, AdminTicket } from './AdminTeam'
+import AdminLaunch from './AdminLaunch'
 import AdminSettings from './AdminSettings'
 import Security from '../me/Security'
 import NotFound from '../NotFound'
@@ -27,6 +28,7 @@ export default function AdminArea() {
         <Route path="staff" element={<AdminStaff />} />
         <Route path="numbers" element={<AdminAnalytics />} />
         <Route path="settings" element={<AdminSettings />} />
+        <Route path="launch" element={<AdminLaunch />} />
         <Route path="security" element={<Security />} />
         <Route path="audit" element={<AdminAudit />} />
         <Route path="outbox" element={<AdminOutbox />} />

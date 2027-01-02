@@ -75,8 +75,12 @@ export async function setStatus(trip, to, { actorId = null, text, trx = db, extr
     // A private trip is for the people who get its link
     if (!trip.private) {
       const me = await trx('users').where({ id: trip.organiser_id }).first('full_name')
-      const heard = await tellFollowers(trip.organiser_id, { campus: trip.campus, gender: { WOMEN: 'FEMALE', MEN: 'MALE' }[trip.gender_rule] ?? null, title: `${me.full_name.split(' ')[0]} has a new trip: ${trip.title}`, body: 'You follow this person.', link: `/trips/${trip.code}`, except: told }, trx)
-      await tellAboutTrip(trip, trx, [...told, ...heard])
+      const heard = await tellFollowers(trip.organiser_id, { only: trip, gender: { WOMEN: 'FEMALE', MEN: 'MALE' }[trip.gender_rule] ?? null, title: `${me.full_name.split(' ')[0]} has a new trip: ${trip.title}`, body: 'You follow this person.', link: `/trips/${trip.code}`, except: told }, trx)
+      const circle = trip.circle_id && (await trx('circles').where({ id: trip.circle_id }).first('name'))
+      const mates = circle ? (await trx('circle_members as c').join('users as u', 'u.id', 'c.user_id').where({ 'c.circle_id': trip.circle_id, 'u.status': 'ACTIVE' }).modify((q) => trip.gender_rule !== 'MIXED' && q.where('u.gender', trip.gender_rule === 'WOMEN' ? 'FEMALE' : 'MALE')).pluck('c.user_id'))
+        .filter((id) => ![trip.organiser_id, ...told, ...heard].some((x) => String(x) === String(id))) : []
+      if (mates.length) await notify(mates, { type: 'CIRCLE', title: `New trip in ${circle.name}: ${trip.title}`, body: `It starts on ${trip.start_date}.`, link: `/trips/${trip.code}` }, trx)
+      await tellAboutTrip(trip, trx, [...told, ...heard, ...mates])
     }
   }
   return trip

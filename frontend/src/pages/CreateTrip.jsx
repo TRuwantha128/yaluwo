@@ -9,6 +9,7 @@ import { AlertTriangle, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Car, Check, C
 import { TRIP_ACCESS } from '../lib/access'
 import { dayAfter } from '../lib/rain'
 import { useCampus } from '../components/Campus'
+import { useGroups } from '../components/Groups'
 import HolidayNote from '../components/HolidayNote'
 import TalkPlan from '../components/TalkPlan'
 import PlaceSearch from '../maps/PlaceSearch'
@@ -172,6 +173,7 @@ export default function CreateTrip() {
   const { user } = useAuth()
   const config = useConfig()
   const [campus] = useCampus()
+  const groups = useGroups()
   const fromPicks = params.get('from') === 'picks'
   const [cc, setCc] = useState(() => { const x = params.get('country')?.toUpperCase(); return COUNTRY[x] ? x : 'LK' })
   const country = COUNTRY[cc] ?? null // null: Sri Lanka
@@ -184,7 +186,7 @@ export default function CreateTrip() {
     return p ? [{ name: p.name, lat: p.lat, lng: p.lng, placeId: null, placeRef: p.id, kind: p.kind, nights: 0 }] : []
   })
   const [route, setRoute] = useState(null)
-  const [form, setForm] = useState({ title: '', startDate: '', seats: 4, genderRule: 'MIXED', flexible: false, childrenWelcome: false, tags: [], access: [], private: false, campusOnly: false, vehiclePref: '', description: '' })
+  const [form, setForm] = useState({ title: '', startDate: '', seats: 4, genderRule: 'MIXED', flexible: false, childrenWelcome: false, tags: [], access: [], private: false, campusOnly: false, circle: params.get('group') ?? '', vehiclePref: '', description: '' })
   // "Create a women-only trip" on the trips page
   useEffect(() => {
     if (params.get('women') === '1' && user?.gender === 'FEMALE') setForm((f) => ({ ...f, genderRule: 'WOMEN' }))
@@ -208,7 +210,7 @@ export default function CreateTrip() {
     get(`/trips/${code}`).then(({ trip }) => {
       setCc(trip.country ?? 'LK')
       setStops(trip.stops.map((s) => ({ ...s, placeId: s.placeId ?? null })))
-      setForm({ title: trip.title, startDate: trip.startDate ?? '', seats: trip.seats, genderRule: trip.genderRule, flexible: trip.flexible, childrenWelcome: trip.childrenWelcome, tags: trip.tags, access: trip.access ?? [], private: Boolean(trip.private), campusOnly: Boolean(trip.campus), vehiclePref: trip.vehicle ?? '', description: trip.description ?? '' })
+      setForm({ title: trip.title, startDate: trip.startDate ?? '', seats: trip.seats, genderRule: trip.genderRule, flexible: trip.flexible, childrenWelcome: trip.childrenWelcome, tags: trip.tags, access: trip.access ?? [], private: Boolean(trip.private), campusOnly: Boolean(trip.campus), circle: trip.circle?.code ?? '', vehiclePref: trip.vehicle ?? '', description: trip.description ?? '' })
       setLoaded(true)
     })
   }, [code])
@@ -411,7 +413,8 @@ export default function CreateTrip() {
               <span><span className="flex items-center gap-2 font-semibold"><Lock className="h-4 w-4" /> <span>Private trip</span></span><span className="text-sm text-muted">For your batch, office or family. It is not on the Trip Board. You send a link, and only people with the link can see it.</span></span>
               <input type="checkbox" checked={form.private} onChange={set('private')} className="h-5 w-5 shrink-0 accent-[var(--brand-ui)]" />
             </label>
-            {campus?.mine && !campus.mine.expired ? (
+            {groups?.length > 0 && <Field label="Only for one of my groups" error={errors.circle} className="sm:col-span-2"><select value={groups.some((g) => g.code === form.circle) ? form.circle : ''} onChange={(e) => setForm((f) => ({ ...f, circle: e.target.value, ...(e.target.value && { campusOnly: false }) }))} className={input}><option value="">No, this trip is not for a group</option>{groups.map((g) => <option key={g.code} value={g.code} translate="no">{g.name}</option>)}</select></Field>}
+            {form.circle ? null : campus?.mine && !campus.mine.expired ? (
               <label className={`flex items-center justify-between gap-4 rounded-2xl px-4 py-3 ring-1 sm:col-span-2 ${form.campusOnly ? 'bg-brand-soft ring-brand/30' : 'bg-surface ring-line'}`}>
                 <span><span className="flex items-center gap-2 font-semibold"><GraduationCap className="h-4 w-4" /> <span>Only my university</span></span><span className="text-sm text-muted">{campus.mine.name}</span></span>
                 <input type="checkbox" checked={form.campusOnly} onChange={set('campusOnly')} className="h-5 w-5 shrink-0 accent-[var(--brand-ui)]" />

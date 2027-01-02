@@ -249,3 +249,13 @@ Database change `025_tips_savings_makers.js` (three new tables, and reports may 
 - **Tips.** One tip for each person and place, only after a finished Yaluwo trip with that place as a stop and a check-in. No phone numbers or links. Three reports hide a tip until staff decide under Reports. If staff take a tip away, that person cannot write another one there.
 - **Save together** (Money on the trip). The organiser sets an amount and a date. Yaluwo holds no money. Others see only who is ready, never how much somebody has. One reminder a week before the date.
 - **Village and craft hosts** (`/makers`). They register as "Hotel, restaurant or village host" and add a listing "Village or craft visit". Instead of a business registration they may send a letter of the Grama Niladhari; staff check it by eye. Ask a lawyer and an accountant if this paper is enough before real money. Groups book them like an activity. The page is empty until real hosts join.
+
+## Driver's day, regular trips, groups, WhatsApp, ready for real money (2 January 2027)
+
+- **My day** (`/partner/today`, drivers): pickups in order with times, one "Got in" button for each person, the road of the day in Google Maps, and what the driver keeps. Server: `backend/src/routes/day.js`.
+- **Regular trips** (`/regular`): every public trip that repeats, with its open dates. People can follow one and get a message for each new date. A driver can put the same empty road on sale for up to 8 weeks ("Empty way home"); days that do not work are left out and named. Server: `routes/regular.js`, `routes/deals.js`.
+- **Groups** (`/groups`): a company, school, club or family. People come in only by a secret link. A trip of a group is invisible to everybody else (Trip Board, alerts, direct address). Taking a person out changes the link. When a group ends, its trips become private, never public. Server: `services/circles.js`, `routes/circles.js`; the rule is `fitsCampus` in `services/campus.js`.
+- **WhatsApp**: under "Meeting point". The message opens ready in the sender's own WhatsApp, so it is free and Yaluwo sends nothing. A phone number is shown to the organiser and the driver only if that person says yes for that trip, and only until it ends.
+- **Ready for real money?** (`/admin/launch`, owner): what the server can check by itself, and what the owner ticks. It switches nothing on. Real payments start only when `PAYHERE_MODE=live` is set on the server with the real keys. From then on the test airline refuses to sell.
+- Demo: `/demo/driver` shows the driver's side.
+- Still to be done by the owner: the PayHere approval, the lawyer, and a contract with a ticket seller. They need the owner's name and papers.

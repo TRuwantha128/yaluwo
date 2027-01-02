@@ -94,6 +94,13 @@ function numbers(days) {
 const SAME = { money: [{ month: day(0).slice(0, 7), bookingFees: 61200, commission: 98600, ads: 4500, total: 164300 }, { month: day(-32).slice(0, 7), bookingFees: 48100, commission: 77300, ads: 3000, total: 128400 }] }
 const done = { ok: true }
 
+const ticked = { LAWYER: { note: 'Ms Fernando read all five pages', by: 'Demo', at: at(-70) } }
+const launch = () => {
+  const auto = [['EMAIL', true], ['SMS', false, { soft: true }], ['DEMO_CODES', true], ['LEGAL', true], ['BANK', true], ['DRIVERS', true], ['KEYS', false], ['MODE', false]].map(([key, ok, more]) => ({ key, ok, ...more }))
+  const steps = ['PAYHERE', 'LAWYER', 'ACCOUNTANT', 'TOURISM', 'SECURITY', 'BACKUP', 'SUPPORT', 'TICKETS'].map((key) => ({ key, must: key !== 'TICKETS', done: Boolean(ticked[key]), note: null, by: null, at: null, ...ticked[key] }))
+  const need = [...auto.filter((a) => !a.soft), ...steps.filter((s) => s.must)]
+  return { auto, steps, ready: need.filter((x) => x.ok ?? x.done).length, of: need.length, live: false }
+}
 const ROUTES = [
   ['GET', '/admin/today', () => today()],
   ['GET', '/admin/verifications', (_p, _b, q) => ({ verifications: checks.filter((v) => v.status === (q.status ?? 'PENDING')).map(rowOf) })],
@@ -139,6 +146,8 @@ const ROUTES = [
   ['GET', '/admin/settings', () => fixed.settings],
   ['GET', '/admin/rate-cards', () => fixed['rate-cards']],
   ['GET', '/admin/lookups', () => fixed.lookups],
+  ['GET', '/admin/launch', () => launch()],
+  ['PUT', '/admin/launch/:s', (p, b) => { if (b.done) ticked[p.split('/')[3]] = { note: b.note, by: 'Demo', at: at(0) }; else delete ticked[p.split('/')[3]]; return launch() }],
   ['GET', '/admin/legal', () => fixed.legal],
   ['GET', '/admin/audit-log', () => ({ entries: audit })],
 ]

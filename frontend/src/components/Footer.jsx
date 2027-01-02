@@ -6,6 +6,8 @@ const COLUMNS = {
   Travel: [
     ['Find trips', '/trips'],
     ['Empty vans going home', '/vans'],
+    ['Regular trips', '/regular'],
+    ['Groups for offices and clubs', '/groups'],
     ['Create a trip', '/trips/new'],
     ['Destinations', '/places'],
     ['Look around the world', '/world'],

@@ -176,3 +176,11 @@ Say it clearly: the card and the fingerprint never leave the phone.
 1. Open `/ready`, press **Hill country and the blue train**. The route, the nights and the price are there. Choose a date.
 2. In the demo open the Japan trip, **Money**, **Save together**. Each person sees what is left for each week. Nobody sees how much the others have.
 3. `/makers` has no hosts yet. If you show it, say so: "Village families can register here. The first ones are our next step."
+
+## New on 2 January 2027 (second update)
+
+- **The driver's side**: open `tharinduruwantha.dev/demo/driver`. Press "Got in" for two people, then "Open in Google Maps".
+- **Trips that go every week**: in the demo list, "Trips that go every week".
+- **A closed group for an office**: in the demo list. Show the secret link and say: nobody else can see these trips.
+- **WhatsApp**: in the demo list, "Send the meeting point by WhatsApp". WhatsApp opens with the text ready.
+- **Honest slide for real money**: `tharinduruwantha.dev/demo/team`, then "What is missing before real money".

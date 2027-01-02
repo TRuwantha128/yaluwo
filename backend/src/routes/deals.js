@@ -5,6 +5,7 @@ import { limiter, parse } from '../middleware/http.js'
 import { requireActive, requireAuth, requireRole, requireVerified } from '../middleware/auth.js'
 import { bad, conflict, forbidden, notFound } from '../lib/errors.js'
 import { maskContacts } from '../lib/mask.js'
+import { randomToken } from '../lib/crypto.js'
 import { addDays, colomboDate, colomboMidnight, now } from '../lib/time.js'
 import { setting, activeRateCard, vehicleRates } from '../services/settings.js'
 import { haversineKm, round2, suggestedTransportPrice } from '../services/pricing.js'
@@ -54,7 +55,7 @@ publicDeals.get('/van-deals', async (_req, res) => {
       const p = await db('profiles').where({ user_id: d.driver_id }).first()
       return {
         id: d.id, from: { name: d.from_name, lat: d.from_lat, lng: d.from_lng }, to: { name: d.to_name, lat: d.to_lat, lng: d.to_lng }, date: d.date, time: d.time, km: d.km, minutes: d.minutes, seats: d.seats,
-        price: d.price, normal: d.normal_price, saves: Math.round((1 - d.price / d.normal_price) * 100), each: round2((d.price * (1 + fee / 100)) / d.seats), feePct: fee, note: d.note,
+        weekly: Boolean(d.run), price: d.price, normal: d.normal_price, saves: Math.round((1 - d.price / d.normal_price) * 100), each: round2((d.price * (1 + fee / 100)) / d.seats), feePct: fee, note: d.note,
         vehicle: { name: `${d.make} ${d.model}`, type: d.type, ac: Boolean(d.ac), access: list(d.access), photo: signedUrl(photo?.file_key, 3600) },
         driver: { id: d.driver_id, firstName: d.full_name.split(' ')[0], rating: p?.avg_rating ?? null, reviews: p?.review_count ?? 0 },
       }
@@ -127,7 +128,7 @@ driverDeals.get('/empty', async (req, res) => {
   res.json({
     first, last: addDays(colomboDate(), LATEST), ideas,
     vehicles: vehicles.map((v) => ({ id: v.id, name: `${v.make} ${v.model}`, seats: v.seats, base: { name: v.base_name, lat: v.base_lat, lng: v.base_lng } })),
-    deals: deals.map((d) => ({ id: d.id, from: d.from_name, to: d.to_name, date: d.date, time: d.time, price: d.price, normal: d.normal_price, status: d.status, vehicle: `${d.make} ${d.model}`, trip: d.trip_code && { code: d.trip_code, status: d.trip_status, people: Number(d.people), seats: d.trip_seats } })),
+    deals: deals.map((d) => ({ id: d.id, from: d.from_name, to: d.to_name, date: d.date, time: d.time, price: d.price, normal: d.normal_price, status: d.status, run: d.run, vehicle: `${d.make} ${d.model}`, trip: d.trip_code && { code: d.trip_code, status: d.trip_status, people: Number(d.people), seats: d.trip_seats } })),
   })
 })
 
@@ -148,36 +149,52 @@ driverDeals.post('/empty/price', limiter(60, 60), async (req, res) => {
 })
 
 driverDeals.post('/empty', requireActive, requireVerified, limiter(20, 60), async (req, res) => {
-  const b = parse(roadSchema.extend({ date: day, time, price: z.coerce.number().positive(), note: z.string().trim().max(200).default('') }), req.body)
+  const b = parse(roadSchema.extend({ date: day, time, price: z.coerce.number().positive(), note: z.string().trim().max(200).default(''), weeks: z.coerce.number().int().min(1).max(8).default(1) }), req.body)
   if (maskContacts(`${b.note} ${b.from.name} ${b.to.name}`).found) throw bad('Please leave out phone numbers, emails and links.', { fields: { note: 'No contact details' } })
   const first = await firstDealDay()
-  if (b.date < first || b.date > addDays(colomboDate(), LATEST)) throw bad(`Choose a day from ${first} on, and at most ${LATEST} days ahead. Travellers need time to find each other and pay.`, { fields: { date: `${first} or later` } })
+  const end = addDays(colomboDate(), LATEST)
+  if (b.date < first || b.date > end) throw bad(`Choose a day from ${first} on, and at most ${LATEST} days ahead. Travellers need time to find each other and pay.`, { fields: { date: `${first} or later` } })
   const { v, km, minutes, normal, max } = await road(req, b)
   if (b.price > max) throw bad(`A deal must be clearly cheaper than the normal ${fmt(normal)}. ${fmt(max)} or less.`, { fields: { price: `Max ${max}` } })
   if (b.price < LEAST) throw bad(`At least ${fmt(LEAST)}.`, { fields: { price: `Min ${LEAST}` } })
-  const licence = await db('verifications').where({ user_id: req.user.id, type: 'LICENCE', status: 'APPROVED' }).where('expires_on', '>', b.date).first()
-  if (!licence) throw conflict('Your driving licence must be checked and valid on this day.')
-  if ((v.insurance_expires && v.insurance_expires < b.date) || (v.licence_expires && v.licence_expires < b.date)) throw conflict('The insurance and revenue licence must be valid on this day.')
-  const deal = await db.transaction(async (trx) => {
+  // The same road on the same weekday: a day that does not work is left out, and the driver sees which
+  const dates = Array.from({ length: b.weeks }, (_, i) => addDays(b.date, i * 7)).filter((d) => d <= end)
+  const run = dates.length > 1 ? randomToken(9) : null
+  const { made, skipped } = await db.transaction(async (trx) => {
     await trx('vehicles').where({ id: v.id }).forUpdate().first()
-    const jobs = await jobsOn(v.id, b.date, trx)
-    if (jobs.some((j) => j.end_date !== b.date)) throw conflict('This vehicle has a job on this day.')
-    const off = await trx('availability').where({ owner_type: 'VEHICLE', owner_id: v.id, date: b.date, status: 'BLOCKED' }).first()
-    if (off) throw conflict('You blocked this day in your calendar.')
-    if (await trx('van_deals').where({ vehicle_id: v.id, date: b.date }).whereIn('status', ['OPEN', 'TAKEN']).first()) throw conflict('This vehicle already has a deal on this day.')
-    if (await promised(v.id, { id: 0, start_date: b.date, end_date: b.date }, trx)) throw conflict('This vehicle already has a deal on this day.')
-    const [id] = await trx('van_deals').insert({
-      driver_id: req.user.id, vehicle_id: v.id, from_name: b.from.name, from_lat: b.from.lat, from_lng: b.from.lng, to_name: b.to.name, to_lat: b.to.lat, to_lng: b.to.lng,
-      date: b.date, time: b.time, km, minutes, price: round2(b.price), normal_price: normal, note: b.note || null, source_booking_id: jobs[0]?.id ?? null,
-    })
-    const row = await trx('van_deals').where({ id }).first()
-    const heard = await tellFollowers(req.user.id, { title: `${req.user.full_name.split(' ')[0]} sells an empty way home: ${b.from.name} to ${b.to.name}`, body: 'You follow this driver.', link: '/vans' }, trx)
+    const made = []
+    const skipped = []
+    for (const date of dates) {
+      const licence = await trx('verifications').where({ user_id: req.user.id, type: 'LICENCE', status: 'APPROVED' }).where('expires_on', '>', date).first()
+      const jobs = await jobsOn(v.id, date, trx)
+      const why = !licence ? 'Your driving licence must be checked and valid on this day.'
+        : (v.insurance_expires && v.insurance_expires < date) || (v.licence_expires && v.licence_expires < date) ? 'The insurance and revenue licence must be valid on this day.'
+          : jobs.some((j) => j.end_date !== date) ? 'This vehicle has a job on this day.'
+            : (await trx('availability').where({ owner_type: 'VEHICLE', owner_id: v.id, date, status: 'BLOCKED' }).first()) ? 'You blocked this day in your calendar.'
+              : (await trx('van_deals').where({ vehicle_id: v.id, date }).whereIn('status', ['OPEN', 'TAKEN']).first()) || (await promised(v.id, { id: 0, start_date: date, end_date: date }, trx)) ? 'This vehicle already has a deal on this day.' : null
+      if (why) { if (!run) throw conflict(why); skipped.push({ date, why }); continue }
+      const [id] = await trx('van_deals').insert({
+        driver_id: req.user.id, vehicle_id: v.id, from_name: b.from.name, from_lat: b.from.lat, from_lng: b.from.lng, to_name: b.to.name, to_lat: b.to.lat, to_lng: b.to.lng,
+        date, time: b.time, km, minutes, price: round2(b.price), normal_price: normal, note: b.note || null, source_booking_id: jobs[0]?.id ?? null, run,
+      })
+      made.push(id)
+    }
+    if (!made.length) throw conflict(skipped[0].why)
+    const row = await trx('van_deals').where({ id: made[0] }).first()
+    const who = req.user.full_name.split(' ')[0]
+    const heard = await tellFollowers(req.user.id, { title: run ? `${who} drives every week: ${b.from.name} to ${b.to.name}` : `${who} sells an empty way home: ${b.from.name} to ${b.to.name}`, body: 'You follow this driver.', link: run ? '/regular' : '/vans' }, trx)
     await tellAboutDeal(row, { seats: v.seats, feePct: await setting('fees.booking_fee_pct'), access: list(v.access) }, trx, heard)
-    return row
+    return { made, skipped }
   })
-  res.status(201).json({ id: deal.id })
+  res.status(201).json({ id: made[0], made: made.length, skipped })
 })
 
+// All weeks that nobody took yet
+driverDeals.delete('/empty/run/:run', async (req, res) => {
+  const n = await db('van_deals').where({ run: String(req.params.run), driver_id: req.user.id, status: 'OPEN' }).update({ status: 'WITHDRAWN' })
+  if (!n) throw notFound('This deal')
+  res.json({ ok: true, n })
+})
 driverDeals.delete('/empty/:id', async (req, res) => {
   await db.transaction(async (trx) => {
     const d = await trx('van_deals').where({ id: req.params.id, driver_id: req.user.id }).forUpdate().first()

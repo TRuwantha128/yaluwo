@@ -125,7 +125,7 @@ guideDesk.get('/trips', async (req, res) => {
     const offered = await db('guide_offers').where({ trip_id: t.id, listing_id: listing.id, status: 'OPEN' }).where('valid_until', '>', now()).first()
     const full = round2(Number(item.price) * daysIn(days))
     out.push({
-      code: t.code, title: t.private ? 'A private group' : t.title, status: t.status, startDate: t.start_date, endDate: t.end_date, km: t.total_km, group: members.length, seats: t.seats, route: stops.map((s) => s.name),
+      code: t.code, title: t.private || t.circle_id ? 'A private group' : t.title, status: t.status, startDate: t.start_date, endDate: t.end_date, km: t.total_km, group: members.length, seats: t.seats, route: stops.map((s) => s.name),
       lead: { from: days.from, to: days.to, days: daysIn(days), stop: days.stop ?? null }, price: full, lowest: round2(full / 2), offered: offered ? { id: offered.id, price: offered.price, validUntil: offered.valid_until } : null,
     })
   }

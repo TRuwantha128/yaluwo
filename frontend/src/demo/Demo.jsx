@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Check, ChevronDown, ChevronUp, FlaskConical, LogOut, Repeat } from 'lucide-react'
 import { btn } from '../components/ui'
-import { JAPAN_TRIP, LIVE_TRIP, OPEN_TRIP, demoOn, demoTeam, startDemo, stopDemo } from './flag'
+import { JAPAN_TRIP, LIVE_TRIP, OPEN_TRIP, demoDriver, demoOn, demoTeam, startDemo, stopDemo } from './flag'
 
 // /demo: the address for a slide or a QR code. It opens the demo at once.
-export function DemoStart({ team = false }) {
+export function DemoStart({ side = null }) {
   const [failed, setFailed] = useState(false)
-  useEffect(() => { setFailed(!startDemo(team)) }, [team])
+  useEffect(() => { setFailed(!startDemo(side)) }, [side])
   return (
     <div className="mx-auto max-w-xl px-5 pb-20 pt-36">
       <h1 className="text-3xl">{failed ? 'The demo cannot open here' : 'Opening the demo'}</h1>
@@ -30,6 +30,9 @@ const THINGS = [
   ['seats', 'Give the front seat to Kavya', `/trips/${LIVE_TRIP}`, 'seats'],
   ['replay', 'Watch the trip again', `/trips/${LIVE_TRIP}/summary`, 'replay'],
   ['roads', 'See a warning on your road', `/trips/${LIVE_TRIP}`, 'roads'],
+  ['whatsapp', 'Send the meeting point by WhatsApp', `/trips/${OPEN_TRIP}`, 'meeting'],
+  ['regular', 'Trips that go every week', '/regular', null],
+  ['group', 'A closed group for an office', '/groups/DEMO-OFFICE', null],
   ['year', 'Poya days and festivals', '/calendar', null],
   ['impact', 'What sharing saves', '/impact', null],
 ]
@@ -40,10 +43,17 @@ const TEAM_THINGS = [
   ['payout', 'Pay the drivers', '/admin/payments?tab=ready', null],
   ['dispute', 'Decide a dispute', '/admin/disputes', null],
   ['numbers', 'Growth and money', '/admin/numbers', null],
+  ['launch', 'What is missing before real money', '/admin/launch', null],
   ['staff', 'Staff and what they may see', '/admin/staff', null],
   ['audit', 'The log that nobody can edit', '/admin/audit', null],
 ]
 
+const DRIVER_THINGS = [
+  ['day', 'Tick the people who got in', '/partner/today', null],
+  ['money', 'What you keep this month', '/partner', null],
+  ['week', 'Sell the same road every week', '/partner/empty', null],
+  ['regular', 'What travellers see', '/regular', null],
+]
 // Goes with the visitor through the demo: what to try, and the way out
 export default function DemoBar() {
   const navigate = useNavigate()
@@ -60,6 +70,7 @@ export default function DemoBar() {
   }, [open])
   if (!demoOn()) return null
   const team = demoTeam()
+  const driver = demoDriver()
   const go = ([id, , to, part]) => {
     setDone((d) => [...new Set([...d, id])])
     setOpen(false) // out of the way of the page
@@ -80,16 +91,17 @@ export default function DemoBar() {
     <aside aria-label="Demo" className={`fixed bottom-[5.25rem] left-4 z-[55] rounded-3xl bg-ink text-bg shadow-[0_16px_48px_-12px_rgba(11,43,54,0.5)] md:bottom-6 md:left-6 print:hidden ${open ? 'w-[min(20rem,calc(100vw-2rem))]' : ''} ${team && pathname.startsWith('/admin') ? '!bottom-4 lg:!bottom-6 lg:!left-auto lg:!right-6' : ''}`}>
       <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center gap-3 rounded-3xl px-4 py-3 text-left">
         <FlaskConical className="h-5 w-5 shrink-0" />
-        <span className="min-w-0 flex-1"><b className="block">{team && open ? 'Demo: the Yaluwo team' : 'Demo'}</b>{open && <span className="block text-sm">Sample people, no real money. Nothing is saved.</span>}</span>
+        <span className="min-w-0 flex-1"><b className="block">{team && open ? 'Demo: the Yaluwo team' : driver && open ? 'Demo: the driver' : 'Demo'}</b>{open && <span className="block text-sm">Sample people, no real money. Nothing is saved.</span>}</span>
         {open ? <ChevronDown className="h-5 w-5" /> : <ChevronUp className="h-5 w-5" />}
       </button>
       {open && (
         <div data-lenis-prevent className="max-h-[min(34rem,calc(100vh-13rem))] overflow-y-auto px-2 pb-3">
-          <ul>{(team ? TEAM_THINGS : THINGS).map((t) => (
+          <ul>{(team ? TEAM_THINGS : driver ? DRIVER_THINGS : THINGS).map((t) => (
             <li key={t[0]}><button onClick={() => go(t)} className="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-[0.94rem] font-medium hover:bg-bg/15"><span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ring-1 ring-bg/60 ${done.includes(t[0]) ? 'bg-bg text-ink' : ''}`}>{done.includes(t[0]) && <Check className="h-3.5 w-3.5" />}</span><span>{t[1]}</span></button></li>
           ))}</ul>
           <div className="mt-2 flex flex-wrap items-center gap-2 px-2">
-            <button onClick={() => startDemo(!team)} className="inline-flex items-center gap-1.5 rounded-2xl px-3 py-2 text-sm font-semibold ring-1 ring-bg/60 hover:bg-bg/15"><Repeat className="h-4 w-4" /> <span>{team ? 'See the traveller side' : 'See the team side'}</span></button>
+            <button onClick={() => startDemo(team || driver ? null : 'team')} className="inline-flex items-center gap-1.5 rounded-2xl px-3 py-2 text-sm font-semibold ring-1 ring-bg/60 hover:bg-bg/15"><Repeat className="h-4 w-4" /> <span>{team || driver ? 'See the traveller side' : 'See the team side'}</span></button>
+            {!team && !driver && <button onClick={() => startDemo('driver')} className="inline-flex items-center gap-1.5 rounded-2xl px-3 py-2 text-sm font-semibold ring-1 ring-bg/60 hover:bg-bg/15"><Repeat className="h-4 w-4" /> <span>See the driver side</span></button>}
             <button onClick={() => stopDemo('/signup')} className="rounded-2xl bg-bg px-4 py-2 text-sm font-semibold text-ink">Create my account</button>
             <button onClick={() => stopDemo('/')} className="inline-flex items-center gap-1.5 rounded-2xl px-3 py-2 text-sm font-semibold hover:bg-bg/15"><LogOut className="h-4 w-4" /> <span>Leave</span></button>
           </div>

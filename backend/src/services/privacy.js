@@ -7,6 +7,7 @@ import { setting } from './settings.js'
 import { filePath } from './files.js'
 import { ACTIVE_STATUSES } from './trips.js'
 import { revokeAll } from './sessions.js'
+import { leaveAllCircles } from './circles.js'
 
 const json = (v, d) => (v == null ? d : typeof v === 'string' ? JSON.parse(v) : v)
 
@@ -36,6 +37,8 @@ export async function exportFor(userId) {
     seats: pick(await mine('trip_seats'), ['seat']),
     foodOnTrips: pick(await mine('trip_meals'), ['diets', 'note']),
     university: pick(await mine('campus_members'), ['campus', 'until'])[0] ?? null,
+    groups: (await db('circle_members as m').join('circles as c', 'c.id', 'm.circle_id').where('m.user_id', userId).select('c.name', 'c.kind', 'm.created_at')),
+    regularTripsFollowed: (await mine('repeat_fans')).length,
     repeatingTrips: pick(await mine('trip_repeats'), ['every', 'first_date', 'times', 'made', 'active']),
     following: (await mine('follows')).length,
     lostThings: (await db('lost_items').where({ user_id: userId }).select('what', 'place', 'status', 'created_at')),
@@ -99,8 +102,10 @@ export async function closeAccount(userId) {
       date_of_birth: null, status: 'BANNED', status_reason: 'CLOSED_BY_USER', id_verified_at: null, last_login_ip: null, updated_at: now(),
     })
     await trx('profiles').where({ user_id: userId }).update({ photo_key: null, bio: null, languages: null })
-    for (const t of ['preferences', 'emergency_contacts', 'backup_codes', 'passkeys', 'password_history', 'security_tokens', 'notifications', 'trip_photos', 'trip_waitlist', 'push_devices', 'safety_checks', 'road_reports', 'trip_alerts', 'trip_pickups', 'follows', 'campus_members', 'trip_meals', 'trip_free_days', 'trip_ready', 'country_votes', 'trip_flyers', 'tickets', 'trip_fly_ready', 'place_tips', 'trip_saved', 'trip_hotel_people', 'airport_arrivals', 'trip_seats', 'trip_front_asks', 'trip_room_people', 'trip_gather_here', 'trip_repeats', 'lost_items', 'lost_answers', 'invite_codes', 'invites_used']) await trx(t).where({ user_id: userId }).del()
+    for (const t of ['preferences', 'emergency_contacts', 'backup_codes', 'passkeys', 'password_history', 'security_tokens', 'notifications', 'trip_photos', 'trip_waitlist', 'push_devices', 'safety_checks', 'road_reports', 'trip_alerts', 'trip_pickups', 'follows', 'campus_members', 'repeat_fans', 'trip_meals', 'trip_free_days', 'trip_ready', 'country_votes', 'trip_flyers', 'tickets', 'trip_fly_ready', 'place_tips', 'trip_saved', 'trip_hotel_people', 'airport_arrivals', 'trip_seats', 'trip_front_asks', 'trip_room_people', 'trip_gather_here', 'trip_repeats', 'lost_items', 'lost_answers', 'invite_codes', 'invites_used']) await trx(t).where({ user_id: userId }).del()
     await trx('follows').where({ followed_id: userId }).del()
+    await leaveAllCircles(userId, trx)
+    await trx('trip_members').where({ user_id: userId }).update({ share_phone: false })
     await trx('voice_notes').whereIn('message_id', trx('messages').where({ sender_id: userId, kind: 'VOICE' }).select('id')).del()
     await trx('vehicles').where({ owner_id: userId }).update({ status: 'SUSPENDED' })
     await trx('listings').where({ owner_id: userId }).update({ status: 'PAUSED' })

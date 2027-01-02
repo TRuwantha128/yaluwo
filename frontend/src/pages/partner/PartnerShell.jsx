@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthProvider'
 import { isGuide } from '../../lib/guides'
-import { CalendarDays, Car, IdCard, Gauge, HandCoins, Inbox, LayoutList, Send, Undo2 } from 'lucide-react'
+import { CalendarDays, Car, IdCard, Gauge, HandCoins, Inbox, LayoutList, Send, Sun, Undo2 } from 'lucide-react'
 
 const HOST_TABS = [
   ['/partner', 'Dashboard', Gauge],
@@ -19,6 +19,7 @@ const GUIDE_TABS = [
 ]
 const TABS = [
   ['/partner', 'Dashboard', Gauge],
+  ['/partner/today', 'My day', Sun],
   ['/partner/requests', 'Requests', Inbox],
   ['/partner/offers', 'Find trips', Send],
   ['/partner/empty', 'Empty way home', Undo2],

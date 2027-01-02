@@ -30,7 +30,7 @@ async function rides(a, me) {
   const from = clockAt(new Date(a.lands_at), TZ)
   const day = from.slice(0, 10)
   const trips = await db('trips as t').join('trip_stops as s', (j) => j.on('s.trip_id', 't.id').andOn('s.position', db.raw('0'))).where('s.place_ref', `air:${a.airport}`)
-    .where({ 't.status': 'OPEN', 't.hidden': false, 't.private': false }).whereNull('t.campus').whereIn('t.start_date', [day, addDays(day, 1)]).select('t.*').limit(40)
+    .where({ 't.status': 'OPEN', 't.hidden': false, 't.private': false }).whereNull('t.campus').whereNull('t.circle_id').whereIn('t.start_date', [day, addDays(day, 1)]).select('t.*').limit(40)
   const out = []
   for (const t of trips) {
     const leaves = momentAt(`${String(t.start_date).slice(0, 10)}T${t.start_time ?? '09:00'}`, TZ)

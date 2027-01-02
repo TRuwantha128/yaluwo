@@ -1,7 +1,7 @@
 import { demoOn } from '../../demo/flag'
 import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { BadgeCheck, Banknote, ChartColumn, FileClock, Flag, Gavel, Inbox, LifeBuoy, LogOut, Mail, Map, Settings, UserCog, Users } from 'lucide-react'
+import { BadgeCheck, Banknote, ChartColumn, FileClock, Flag, Gavel, Inbox, LifeBuoy, LogOut, Mail, Map, Rocket, Settings, UserCog, Users } from 'lucide-react'
 import { get } from '../../api/client'
 import { useAuth, useLive } from '../../auth/AuthProvider'
 import { useConfig } from '../../config/useConfig'
@@ -21,6 +21,7 @@ const NAV = [
   ['/admin/numbers', 'Growth and money', ChartColumn, null, 'FINANCE', 'MARKETING'],
   ['/admin/staff', 'Staff', UserCog, null, 'OWNER'],
   ['/admin/settings', 'Settings and rates', Settings, null, 'OWNER'],
+  ['/admin/launch', 'Ready for real money?', Rocket, null, 'OWNER'],
   ['/admin/audit', 'Audit log', FileClock, null, 'OWNER'],
 ]
 

@@ -1,6 +1,6 @@
 import { PLACE_BY_ID, distanceKm } from '../lib/places'
 import { makeAbroad } from './abroad'
-import { DEMO_USER, DemoRefusal, JAPAN_TRIP, LIVE_TRIP, OPEN_TRIP, demoTeam, emitDemo } from './flag'
+import { DEMO_USER, DemoRefusal, JAPAN_TRIP, LIVE_TRIP, OPEN_TRIP, demoDriver, demoTeam, emitDemo } from './flag'
 import config from './config.json'
 const API_ORIGIN = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 
@@ -68,6 +68,7 @@ const trips = {
   [OPEN_TRIP]: makeTrip({
     code: OPEN_TRIP, title: 'South coast long weekend', status: 'OPEN', start: 21, seats: 4, stops: [stop('colombo', 0), stop('galle', 1), stop('mirissa', 2)], members: [member(ASHA, 'ORGANISER'), member(NIMAL)],
     extra: {
+      startTime: '06:30', meetPlace: 'Makumbura bus station, gate 2',
       description: 'Galle Fort on foot, a swim at Jungle Beach and an early whale boat from Mirissa.', threadId: 502, waiting: 0, paymentStatus: [],
       requests: [
         { memberId: 205, waitPlace: null, friendOf: 'Nimal', message: 'Hi! I surf a little and I get up early. I can bring a speaker and a first aid kit.', expiresAt: at(50), threadId: null, person: THARUSHI, match: 92 },
@@ -263,6 +264,31 @@ function mealsView() {
   for (const x of list) for (const k of x.diets ?? []) count[k] = (count[k] ?? 0) + 1
   return { open: true, people: 4, answered: list.filter((x) => x.diets).length, lead: true, mine: meal, counts: Object.entries(count), list }
 }
+// A closed group, trips that go every week, and WhatsApp
+let office = { code: 'DEMO-OFFICE', kind: 'COMPANY', name: 'Blue Lanka office', lead: true, joinKey: 'demo-link', people: [[ASHA, true], [NIMAL], [KAVYA], [ISHAN]].map(([p, lead]) => ({ id: p.id, name: p.firstName, photo: null, verified: true, lead: Boolean(lead), me: p.id === ASHA.id })) }
+const theOffice = () => office ?? sorry('This group was only in the demo.')
+let fans = []
+const weekly = (x) => ({ km: 216, price: 8860, startTime: '06:00', womenOnly: false, mine: false, every: 'WEEK', ...x, fan: fans.includes(x.id) })
+const friday = (n) => { const d = new Date(`${day(0)}T12:00:00Z`); return day(((5 - d.getUTCDay() + 7) % 7 || 7) + 7 * n) }
+const GROUP_ROUTES = [
+  ['GET', '/circles', () => ({ circles: office ? [{ code: office.code, kind: office.kind, name: office.name, lead: true, people: office.people.length }] : [] })],
+  ['POST', '/circles', (_p, b) => { office = { ...b, code: 'DEMO-OFFICE', lead: true, joinKey: 'demo-link', people: [{ id: 1, name: 'Asha', photo: null, verified: true, lead: true, me: true }] }; return office }],
+  ['GET', '/circles/join/:k', () => ({ ...theOffice(), people: theOffice().people.length })],
+  ['GET', '/circles/:c', () => theOffice()],
+  ['PUT', '/circles/:c', (_p, b) => Object.assign(theOffice(), b)],
+  ['POST', '/circles/:c/new-link', () => Object.assign(theOffice(), { joinKey: `demo-link-${++next}` })],
+  ['DELETE', '/circles/:c/people/:i', (p) => { office.people = office.people.filter((x) => String(x.id) !== code(p, 4)); return Object.assign(office, { joinKey: `demo-link-${++next}` }) }],
+  ['POST', '/circles/:c/leave', () => { office = null; return { ok: true } }],
+  ['DELETE', '/circles/:c', () => { office = null; return { ok: true } }],
+  ['GET', '/regular', () => ({
+    trips: [weekly({ id: 1, title: 'Ella on the blue train', stops: [stop('colombo', 0), stop('kandy', 1), stop('ella', 2)], organiser: NIMAL, dates: [{ code: 'DEMO-NORTH', date: friday(1), seatsLeft: 1 }, { code: OPEN_TRIP, date: friday(2), seatsLeft: 3 }], later: [friday(4), friday(5)] }),
+      weekly({ id: 2, title: 'Surf weekend in Hiriketiya', every: 'TWO_WEEKS', km: 190, price: 6400, startTime: '05:30', stops: [stop('colombo', 0), stop('mirissa', 1), stop('hiriketiya', 1)], organiser: KAVYA, dates: [{ code: 'DEMO-WOMEN', date: friday(2), seatsLeft: 2 }], later: [friday(4)] })],
+    vans: [{ id: 'v1', from: 'Colombo', to: 'Jaffna', time: '05:00', price: 31000, seats: 9, type: 'Van', driver: { id: 21, firstName: 'Sunil' }, dates: [friday(1), friday(2), friday(3)] }],
+  })],
+  ['POST', '/regular/:i/follow', (p) => { fans.push(Number(code(p))); return { fan: true } }],
+  ['DELETE', '/regular/:i/follow', (p) => { fans = fans.filter((x) => x !== Number(code(p))); return { fan: false } }],
+  ['GET', '/trips/:c/reach', (p) => { const t = trip(code(p)); return { open: Boolean(t.startTime && t.meetPlace), lead: t.viewer.role === 'ORGANISER', mine: false, people: t.members.filter((m) => m.id !== ASHA.id).map((m) => { const u = (t.pickups ?? []).find((x) => x.who === m.firstName && x.status === 'YES'); return { id: m.memberId, name: m.firstName, phone: null, pickup: u ? { name: u.name, at: u.at, lat: u.lat, lng: u.lng } : null } }) } }],
+]
 const ROUTES = [
   ['GET', '/config', () => config],
   ['GET', '/auth/me', () => ({ user: DEMO_USER })],
@@ -273,7 +299,8 @@ const ROUTES = [
   ['GET', '/me/payments', () => ({ payments, refunds: [] })],
   ['GET', '/me/invite', () => ({ code: 'DEMO', link: `${window.location.origin}/signup`, joined: 2 })],
   ['GET', '/support/tickets', () => ({ tickets: [] })],
-  ['GET', '/trips', () => ({ trips: board() })],
+  ['GET', '/trips', (_p, _b, q) => ({ trips: board().filter((t) => !q.circle || t.circle?.code === q.circle) })],
+  ...GROUP_ROUTES,
   ['GET', '/threads', () => ({ threads: mine().filter((t) => t.threadId).map(threadOf), unread: 0 })],
   ['GET', '/threads/:id/messages', (p) => { const t = Object.values(trips).find((x) => String(x.threadId) === code(p)) ?? sorry(); return { thread: threadOf(t), people: t.members.map((m) => ({ id: m.id, firstName: m.firstName, phone: null })), messages: chats[t.threadId] ?? [] } }],
   ['POST', '/threads/:id/messages', (p, b) => {
@@ -481,7 +508,7 @@ function saveTrip(c, b, status) {
   const old = trips[c]
   const start = b.startDate ? Math.round((new Date(b.startDate) - new Date(day(0))) / 864e5) : 30
   const thread = old?.threadId ?? ++next
-  trips[c] = makeTrip({ code: c, title: b.title, status, start, stops: b.stops, seats: b.seats, members: old?.members ?? [member(ASHA, 'ORGANISER')], extra: { description: b.description, genderRule: b.genderRule, womenOnly: b.genderRule === 'WOMEN', flexible: b.flexible, country: b.country ?? old?.country ?? 'LK', ...((b.country ?? old?.country ?? 'LK') !== 'LK' && { price: null }), childrenWelcome: b.childrenWelcome, tags: b.tags, vehicle: b.vehiclePref, threadId: thread, startDate: b.startDate, history: old?.history ?? [] } })
+  trips[c] = makeTrip({ code: c, title: b.title, status, start, stops: b.stops, seats: b.seats, members: old?.members ?? [member(ASHA, 'ORGANISER')], extra: { description: b.description, genderRule: b.genderRule, womenOnly: b.genderRule === 'WOMEN', flexible: b.flexible, circle: b.circle && office ? { code: office.code, name: office.name } : null, country: b.country ?? old?.country ?? 'LK', ...((b.country ?? old?.country ?? 'LK') !== 'LK' && { price: null }), childrenWelcome: b.childrenWelcome, tags: b.tags, vehicle: b.vehiclePref, threadId: thread, startDate: b.startDate, history: old?.history ?? [] } })
   chats[thread] ??= []
 }
 const api = (path) => fetch(`${API_ORIGIN}/api/v1${path}`, { signal: AbortSignal.timeout(8000) }).then((r) => r.json())
@@ -528,8 +555,8 @@ export async function answer(method, path, body = {}, query = {}) {
   if (path === '/help-near') return undefined // real hospitals, from the real server
   if (path === '/tickets' && method === 'POST') return demoTicket(body)
   if (/^\/tickets\/T/.test(path)) { const t = tickets.find((x) => x.ref === code(path)); if (!t) return sorry('This ticket was only in the demo.'); if (method === 'DELETE') t.status = 'CANCELLED'; return copy(t) }
-  const team = demoTeam() && (await import('./team')).TEAM
-  const hit = (team || []).find(([m, re]) => m === method && re.test(path)) ?? TABLE.find(([m, re]) => m === method && re.test(path))
+  const side = demoTeam() ? (await import('./team')).TEAM : demoDriver() ? (await import('./driver')).DRIVER : []
+  const hit = side.find(([m, re]) => m === method && re.test(path)) ?? TABLE.find(([m, re]) => m === method && re.test(path))
   if (!hit) {
     if (method === 'GET' && PUBLIC.some((re) => re.test(path))) return undefined
     sorry()

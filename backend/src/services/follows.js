@@ -2,6 +2,7 @@ import { db } from '../db/knex.js'
 
 import { notify } from './notify.js'
 import { tripLink } from './private.js'
+import { onlyCampus } from './campus.js'
 
 // Drivers and guides offer a service, so anyone may follow them. Everybody else only by people who finished a trip
 // with them: nobody should be able to watch the plans of a stranger.
@@ -19,8 +20,8 @@ const followersOf = (id, trx, gender = null) => trx('follows as f').join('users 
   .whereNotExists(trx('blocks as b').whereRaw('(b.user_id = f.user_id and b.blocked_user_id = f.followed_id) or (b.user_id = f.followed_id and b.blocked_user_id = f.user_id)')).pluck('f.user_id')
 
 // Who heard it, so that an alert does not say the same thing twice
-export async function tellFollowers(userId, { gender = null, campus = null, title, body, link, except = [] }, trx = db) {
-  const may = campus ? (await trx('campus_members').where({ campus }).pluck('user_id')).map(String) : null
+export async function tellFollowers(userId, { gender = null, only = {}, title, body, link, except = [] }, trx = db) {
+  const may = only.campus || only.circle_id ? (await trx('users').modify(onlyCampus(only, 'id', trx)).pluck('id')).map(String) : null
   const ids = (await followersOf(userId, trx, gender)).filter((id) => !except.includes(id) && (!may || may.includes(String(id))))
   await notify(ids, { type: 'FOLLOW', title, body, link }, trx)
   return ids
