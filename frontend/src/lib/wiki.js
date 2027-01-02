@@ -47,7 +47,7 @@ export function readPhoto(p) {
   const i = p.imageinfo?.[0]
   const m = i?.extmetadata ?? {}
   if (!i || !(p.imagerepository === 'shared' || i.descriptionurl?.startsWith('https://commons.wikimedia.org/')) || !m.LicenseShortName) return null
-  return { file: bare(p.title), url: safe(i.thumburl ?? i.url), w: i.thumbwidth ?? i.width, h: i.thumbheight ?? i.height, by: text(m.Artist?.value).slice(0, 80) || 'Wikimedia Commons', licence: text(m.LicenseShortName.value), year: Number(/\b(1[5-9]|20)\d\d\b/.exec(text(m.DateTimeOriginal?.value))?.[0]) || null, licenceUrl: safe(m.LicenseUrl?.value), page: safe(i.descriptionurl) }
+  return { file: bare(p.title), url: safe(i.thumburl ?? i.url), full: i.width ?? 0, w: i.thumbwidth ?? i.width, h: i.thumbheight ?? i.height, by: text(m.Artist?.value).slice(0, 80) || 'Wikimedia Commons', licence: text(m.LicenseShortName.value), year: Number(/\b(1[5-9]|20)\d\d\b/.exec(text(m.DateTimeOriginal?.value))?.[0]) || null, licenceUrl: safe(m.LicenseUrl?.value), page: safe(i.descriptionurl) }
 }
 const INFO = { prop: 'imageinfo', iiprop: 'url|size|extmetadata', iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl|DateTimeOriginal', iiurlwidth: '960' }
 async function photosOf(files) {

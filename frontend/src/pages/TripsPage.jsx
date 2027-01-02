@@ -79,7 +79,7 @@ export default function TripsPage() {
 
   return (
     <div className="pb-20">
-      <PageHero title="Find a trip" text="Search by any place on the route, not just where it ends.">
+      <PageHero photo="TR.cappadocia" title="Find a trip" text="Search by any place on the route, not just where it ends.">
       <div className="day grid gap-2 rounded-3xl bg-surface-2 p-2 md:grid-cols-[1.5fr_1fr_auto]">
         <label className="flex items-center gap-3 rounded-2xl bg-surface px-4">
           <Search className="h-5 w-5 text-muted" />

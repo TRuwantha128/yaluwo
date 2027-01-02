@@ -19,7 +19,6 @@ import { countryName, everyCountry } from '../../lib/globe'
 import { useIsland } from '../../lib/where'
 import { kmBetween, spotOf } from '../../lib/meet'
 import { COUNTRY, SIDES, countryUrl, hoursFrom, kmFromColombo, nameOf, pinAt, timeThere } from '../../lib/world'
-import Rays from '../../components/Rays'
 
 // Where the capital is, asked only for its weather
 function useCapital(c) {
@@ -108,7 +107,7 @@ export default function CountryPage() {
   return (
     <div className="pb-20">
       <header className="sky relative isolate overflow-hidden">
-        <div className={`absolute inset-0 -z-10 md:start-[30%] ${!data && !error ? 'animate-pulse bg-surface' : ''}`}>{big ? <WorldPhoto key={big.file} photo={big} large eager alt={first.name} /> : (data || error) && <Rays seed={c.cc} className="h-full w-full" />}</div>
+        <div className={`absolute inset-0 -z-10 ${!data && !error ? 'animate-pulse bg-surface' : ''}`}>{big ? <WorldPhoto key={big.file} photo={big} banner eager alt={first.name} /> : null}</div>
         <span aria-hidden="true" className="country-shade absolute inset-0 -z-10" />
         <div className="wrap flex min-h-[34rem] flex-col pb-10 pt-28 md:min-h-[min(44rem,88svh)] md:pb-14">
           <Breadcrumbs items={[['World', '/world'], [name]]} />

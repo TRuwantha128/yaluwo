@@ -59,21 +59,6 @@ const LEGAL = [
   ['Community guidelines', '/legal/community'],
 ]
 
-// The Earth in the evening. Lines from far away meet on its edge, as in the film on the home page.
-const RAYS = ['M-20 214C150 40 470 -30 720 96', 'M300 128C420 30 590 18 720 96', 'M1140 128C1030 20 850 10 720 96', 'M1460 214C1290 30 960 -40 720 96']
-function Horizon() {
-  return (
-    <svg viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true" className="sky !bg-transparent block h-44 w-full sm:h-60 lg:h-72">
-      <defs><linearGradient id="foot-edge" x1="0" x2="1"><stop stopColor="var(--ray-2)" stopOpacity="0" /><stop offset="0.5" stopColor="var(--ray-2)" /><stop offset="1" stopColor="var(--ray-2)" stopOpacity="0" /></linearGradient><linearGradient id="foot-air" x1="0" y1="0" x2="0" y2="1"><stop stopColor="var(--c)" /><stop offset="0.55" stopColor="var(--sky)" /></linearGradient></defs>
-      <path d="M0 232Q720 -40 1440 232V300H0Z" fill="url(#foot-air)" />
-      <path d="M0 232Q720 -40 1440 232" fill="none" stroke="url(#foot-edge)" strokeWidth="3" />
-      {RAYS.map((d, i) => <path key={d} d={d} fill="none" stroke={i % 2 ? 'var(--accent)' : 'var(--c)'} strokeWidth="2.5" strokeLinecap="round" />)}
-      <circle cx="720" cy="96" r="34" fill="none" stroke="var(--accent)" strokeWidth="2" className="ping" />
-      <circle cx="720" cy="96" r="11" fill="var(--accent)" /><circle cx="720" cy="96" r="4" fill="#fff" />
-    </svg>
-  )
-}
-
 function Group({ title, links }) {
   const [open, setOpen] = useState(false)
   return (
@@ -95,12 +80,11 @@ export default function Footer() {
   const c = COUNTRY[useMyCountry()]
   const groups = island ? [TRAVEL, ...ISLAND, YALUWO, PARTNERS] : [TRAVEL, WORLD, YALUWO, PARTNERS]
   return (
-    <footer className="mt-auto pt-10 print:hidden">
-      <Horizon />
-      <div className="sky pb-16 md:pb-0">
+    <footer className="mt-20 print:hidden">
+      <div className="border-t border-line bg-surface-2 pb-16 pt-14 md:pb-0 md:pt-20">
         <div className="wrap">
           <div className="flex flex-col gap-10 pb-12 lg:flex-row lg:items-end lg:justify-between lg:pb-16">
-            <p className="display max-w-[15ch] text-[clamp(2.1rem,5vw,4.2rem)]">See you somewhere in the world</p>
+            <p className="display max-w-[15ch] text-[clamp(1.9rem,3.6vw,3rem)]">See you somewhere in the world</p>
             <ul className="flex flex-wrap gap-x-9 gap-y-5">
               {island ? <>
                 <li><a href="tel:119" className={call}><span className="text-sm text-muted">Police in Sri Lanka</span> <b className={big}>119</b></a></li>

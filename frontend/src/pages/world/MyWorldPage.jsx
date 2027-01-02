@@ -40,7 +40,7 @@ export default function MyWorldPage() {
   return (
     <div className="pb-20 pt-28">
       <div className="wrap">
-        <PageHero bleed title={friend ? 'A friend sent you a world list' : 'My world list'} text={places.length ? (friend ? 'Keep the places that you like too.' : 'The list stays on this phone or computer. A link sends a copy to a friend.') : 'Your list is empty. Press the heart on a place that you dream about. Then send the list to your friends.'} />
+        <PageHero photo="GR.santorini" bleed title={friend ? 'A friend sent you a world list' : 'My world list'} text={places.length ? (friend ? 'Keep the places that you like too.' : 'The list stays on this phone or computer. A link sends a copy to a friend.') : 'Your list is empty. Press the heart on a place that you dream about. Then send the list to your friends.'} />
         {!places.length && <div className="mt-6 max-w-xl"><Link to="/world" className={`${btn.primary} mt-6`}>Look around the world</Link></div>}
         {places.length > 0 && (
           <>

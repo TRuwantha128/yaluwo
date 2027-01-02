@@ -108,7 +108,7 @@ export default function FlightTicketsPage() {
   const here = `/flights?${params.toString()}`
   return (
     <div className="pb-20">
-      <PageHero title="Book a flight" text="Search, choose, write the names and get a ticket, without leaving Yaluwo."><TestNote className="max-w-3xl" /></PageHero>
+      <PageHero photo="NP.mount-everest" title="Book a flight" text="Search, choose, write the names and get a ticket, without leaving Yaluwo."><TestNote className="max-w-3xl" /></PageHero>
       <div id="buy" className="wrap mt-10 scroll-mt-28">
         <ol className="flex flex-wrap gap-2" aria-label="Steps">{STEPS.map((s, i) => <li key={s} aria-current={i === at ? 'step' : undefined} className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold ${i === at ? 'bg-brand text-on-brand' : i < at ? 'bg-brand-soft text-brand' : 'bg-surface-2 text-muted'}`}>{i < at && <Check className="h-4 w-4" />}<span>{s}</span></li>)}</ol>
         {trip && <p className="mt-4"><span>For your trip</span> <Link to={`/trips/${code}#flights`} className="font-semibold text-brand underline underline-offset-4" translate="no">{trip.title}</Link></p>}

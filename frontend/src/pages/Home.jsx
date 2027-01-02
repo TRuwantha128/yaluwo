@@ -10,8 +10,8 @@ import { Closing, ForDrivers, OpenTrips, OwnVans } from '../components/home/Sect
 import { useTrips } from '../hooks/useTrips'
 import { useMyCountry } from '../lib/where'
 
-// One day around the Earth: night with the film, dawn when friends find a place to meet, the day, and evening at the
-// foot of the page. Nothing here is about one country, until we know where the person lives.
+// The film first, then bright pages where the photos bring the colour.
+// Nothing here is about one country, until we know where the person lives.
 export default function Home() {
   const { trips, loading, error } = useTrips()
   const { hash } = useLocation()
@@ -24,8 +24,7 @@ export default function Home() {
       <div className="wrap"><FirstSteps className="mt-10" /></div>
       <YourCountry />
       <OpenTrips trips={trips} loading={loading} error={error} />
-      <section id="meet" className="sky scroll-mt-16 pt-20 md:pt-28"><div className="wrap"><MeetPlanner /></div></section>
-      <div aria-hidden="true" className="dawn h-56 md:h-80" />
+      <section id="meet" className="wrap scroll-mt-20 pb-20 md:pb-28"><MeetPlanner /></section>
       <TryTrip />
       <SixSides />
       {mine === 'LK' && <OwnVans />}

@@ -63,7 +63,7 @@ export default function AirportVanPage() {
   const done = (id) => a.run(async () => { const r = await del(`/airport-van/${id}`); setD((x) => ({ ...x, ...r })) })
   return (
     <div className="pb-20">
-      <PageHero title="Share a van from the airport" text="Tell us when you land and where you go. We look for people who land at about the same time and go the same way. One checked driver, one van, and everyone pays a part." />
+      <PageHero photo="negombo" title="Share a van from the airport" text="Tell us when you land and where you go. We look for people who land at about the same time and go the same way. One checked driver, one van, and everyone pays a part." />
       <div className="wrap mt-10">
         {!d ? <PageLoader /> : !user ? (
           <div className="rounded-4xl bg-surface-2 p-6 md:p-10"><h2 className="text-2xl font-bold">How it works</h2><ol className="mt-4 list-decimal space-y-2 ps-6"><li>Add your landing. Others see only the time and the place, never your name.</li><li>Join a van that fits, or start one.</li><li>A checked driver waits in the arrivals hall. You pay your part on Yaluwo.</li></ol><div className="mt-6 flex flex-wrap gap-3"><Link to="/login?next=%2Fairport-van" className={btn.primary}>Log in</Link><Link to="/signup" className={btn.ghost}>Create my account</Link></div></div>
