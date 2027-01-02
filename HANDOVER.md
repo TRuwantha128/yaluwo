@@ -220,3 +220,12 @@ Database change `022_tickets_ready_hotels.js`. Server: `backend/src/routes/ticke
 - **Hotels.** Links, likes and "I booked this one", for each place with a night. Only `https` links.
 - **Costs.** For one person: my flight or the lowest real price in the list, my hotel or the one most people like, and daily amounts the group writes. Test flights are not used.
 - **Without internet.** When people on a trip open it, the plan, their flights and hotels and the emergency number are saved on that phone. Without internet the trip page opens this copy. Logging out removes it.
+
+## Expenses in other money, listen to a place, postcards, a Japan trip in demo mode (2 January 2027)
+
+Database change `023_expense_money.js` (two new columns, nothing else). Server: `backend/src/routes/together.js`. Website: `frontend/src/components/Listen.jsx`, `frontend/src/pages/trip/Postcard.jsx`, `TogetherPanels.jsx`, `frontend/src/demo/abroad.js`.
+
+- **Expenses in other money.** On a trip abroad the form starts with the money of that country. The rate of the day (the same free rates as before, exchangerate-api.com) turns it into rupees. The rupees are saved with the expense and never change later; who owes whom is counted in rupees. A person can write the real rupees from the bank instead. If these are more than double or less than half of the rate, the server asks to check them. Without a rate (the rates are older than a week) the rupees must be written.
+- **Listen.** Uses the voice that is in the phone or the computer, so it is free. With some voices the browser itself asks its own maker (for example Google) to read the text. Many phones have no Sinhala or Tamil voice: then the page says so and reads in English.
+- **Postcards.** Made in the browser, from a photo of the album or of the phone. A photo of the phone is not sent to us. Photos marked "Only our group" or kept out of the story are not offered.
+- **Demo mode.** `DEMO-JAPAN` is a ready trip abroad. Flights, late times, hotels, costs and ready to fly work inside the browser tab. Its flight numbers start with XX, so no real airline is meant. Trips abroad that a visitor makes in the demo work too.

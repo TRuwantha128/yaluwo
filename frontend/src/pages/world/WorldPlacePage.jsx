@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Expand, MapPinned, Plane, Share2 } from 'lucide-react'
 import NotFound from '../NotFound'
+import Listen from '../../components/Listen'
 import { Breadcrumbs } from '../../components/places'
 import { Credit, Flag, OnlyHere, PhotoView, PinMap, SameHere, SaveButton, WorldCard, WorldPhoto, placesLike } from '../../components/World'
 import { Notice, PageLoader } from '../../components/form'
@@ -71,6 +72,7 @@ export default function WorldPlacePage() {
             <div className="mt-4 flex flex-wrap gap-2"><span className="rounded-full bg-surface px-3 py-1.5 text-sm font-semibold ring-1 ring-inset ring-line">{THEMES[place.theme].label}</span>{spot.length > 0 && <WeatherNow at={spot} />}</div>
             {error && <Notice tone="warning" className="mt-5">The photos and the text could not be loaded. <button type="button" onClick={retry} className="font-semibold underline">Try again</button></Notice>}
             {(info?.text || place.about) && <p translate="no" lang={info?.own ? undefined : 'en'} className="mt-5 text-lg leading-relaxed">{info?.text || place.about}</p>}
+            {(info || !waiting) && <Listen key={place.id} text={info?.text || place.about} own={Boolean(info?.own)} english={place.about} className="mt-4" />}
             {info?.url && <p className="mt-3 text-sm text-muted"><a href={info.url} target="_blank" rel="noreferrer" className="underline underline-offset-4">Read more on Wikipedia</a> <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer" translate="no" className="ml-2 underline underline-offset-4">CC BY-SA 4.0</a></p>}
             <div className="mt-7 flex flex-wrap gap-3">
               <Link to={`/trips/new?country=${c.cc}&place=${place.id}`} className={btn.primary}><Plane className="h-4 w-4" /> <span>Make a group trip here</span></Link>

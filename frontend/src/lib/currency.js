@@ -36,3 +36,8 @@ export function inMoney(rupees, code, rate) {
   const x = n < 3 ? Math.round(n * 10) / 10 : Math.round(n / step) * step
   return new Intl.NumberFormat('en', { style: 'currency', currency: code, minimumFractionDigits: 0, maximumFractionDigits: n < 3 ? 1 : 0 }).format(x)
 }
+// What somebody really paid: every cent of it
+export function paidIn(amount, code) {
+  const whole = Number.isInteger(Number(amount))
+  try { return new Intl.NumberFormat('en', { style: 'currency', currency: code, minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 }).format(amount) } catch { return `${amount} ${code}` }
+}

@@ -10,6 +10,7 @@ import { smallPhoto } from '../services/small.js'
 import { signedLink } from '../services/files.js'
 import { balances, settle } from '../services/expenses.js'
 import { fmt } from '../services/money.js'
+import { rates } from '../services/fx.js'
 import { notify } from '../services/notify.js'
 import { activeMembers, notifyMembers, tripByCode } from '../services/trips.js'
 
@@ -32,7 +33,7 @@ export const clean = (text, field) => {
 
 async function book(trip, members, me) {
   const rows = (await db('trip_expenses').where({ trip_id: trip.id }).whereNull('removed_at').orderBy('id', 'desc')
-    .select('id', 'kind', 'category', 'title', 'amount', 'paid_by', 'added_by', 'shared_with', 'created_at', db.raw('bill is not null as has_bill'))).map((x) => ({ ...x, paidBy: String(x.paid_by), sharedWith: json(x.shared_with).map(String) }))
+    .select('id', 'kind', 'category', 'title', 'amount', 'paid_by', 'added_by', 'shared_with', 'created_at', 'currency', 'paid_amount', db.raw('bill is not null as has_bill'))).map((x) => ({ ...x, paidBy: String(x.paid_by), sharedWith: json(x.shared_with).map(String) }))
   // Someone may have left after an expense was written down: their name still belongs in the book
   const ids = [...new Set([...members.map((m) => String(m.user_id)), ...rows.flatMap((x) => [x.paidBy, ...x.sharedWith])])]
   const names = Object.fromEntries((await db('users').whereIn('id', ids).select('id', 'full_name')).map((u) => [String(u.id), u.full_name.split(' ')[0]]))
@@ -44,7 +45,7 @@ async function book(trip, members, me) {
     people: ids.map((id) => ({ id, name: names[id], here: members.some((m) => String(m.user_id) === id), balance: (b[id] ?? 0) / 100 })),
     total: spent.reduce((s, x) => s + Number(x.amount), 0),
     settle: settle(b),
-    expenses: rows.map((x) => ({ id: x.id, kind: x.kind, category: x.category, title: x.title, amount: Number(x.amount), paidBy: x.paidBy, sharedWith: x.sharedWith, at: x.created_at, bill: x.has_bill ? signedLink(`bill/${x.id}`, 3600) : null, canRemove: [String(x.added_by), x.paidBy].includes(String(me)) })),
+    expenses: rows.map((x) => ({ id: x.id, kind: x.kind, category: x.category, title: x.title, amount: Number(x.amount), ...(x.currency && { currency: x.currency, paid: Number(x.paid_amount) }), paidBy: x.paidBy, sharedWith: x.sharedWith, at: x.created_at, bill: x.has_bill ? signedLink(`bill/${x.id}`, 3600) : null, canRemove: [String(x.added_by), x.paidBy].includes(String(me)) })),
   }
 }
 
@@ -56,7 +57,9 @@ r.get('/trips/:code/expenses', requireAuth, async (req, res) => {
 r.post('/trips/:code/expenses', requireAuth, requireActive, limiter(120, 60), async (req, res) => {
   const body = parse(z.object({
     title: z.string().trim().min(2, 'What was it for?').max(80),
-    amount: z.coerce.number().min(1, 'Enter the amount').max(5_000_000),
+    amount: z.coerce.number().positive('Enter the amount').max(1e11),
+    currency: z.string().regex(/^[A-Z]{3}$/).nullish(),
+    rupees: z.coerce.number().min(1).max(5_000_000).nullish(),
     category: z.enum(['FOOD', 'TICKETS', 'FUEL', 'STAY', 'OTHER']).default('OTHER'),
     paidBy: z.coerce.string().max(20),
     sharedWith: z.array(z.coerce.string().max(20)).min(1, 'Choose who shares it').max(60),
@@ -67,9 +70,28 @@ r.post('/trips/:code/expenses', requireAuth, requireActive, limiter(120, 60), as
   const shared = [...new Set(body.sharedWith)]
   if (!ids.includes(body.paidBy) || shared.some((x) => !ids.includes(x))) throw bad('Choose people from this trip.')
   clean(body.title, 'title')
-  await db('trip_expenses').insert({ trip_id: trip.id, paid_by: body.paidBy, added_by: req.user.id, title: body.title, category: body.category, amount: body.amount, shared_with: JSON.stringify(shared) })
+  const money = await inRupees(body)
+  await db('trip_expenses').insert({ trip_id: trip.id, paid_by: body.paidBy, added_by: req.user.id, title: body.title, category: body.category, ...money, shared_with: JSON.stringify(shared) })
   res.status(201).json(await book(trip, members, req.user.id))
 })
+
+// Rupees are what the group counts in. The rate of the day is used once and kept, so old expenses never change.
+// Somebody who sees the real amount on the bank statement can write that instead.
+async function inRupees(body) {
+  if (!body.currency || body.currency === 'LKR') {
+    if (body.amount < 1) throw bad('Enter the amount', { fields: { amount: 'Enter the amount' } })
+    if (body.amount > 5_000_000) throw bad('Enter the amount', { fields: { amount: 'Check this number' } })
+    return { amount: body.amount }
+  }
+  const rate = Number((await rates()).rates?.[body.currency]) || null
+  const about = rate && body.amount / rate
+  if (!body.rupees && !about) throw conflict('There is no exchange rate today. Write the rupees too.')
+  // A missing or an extra zero is easy to type
+  if (body.rupees && about && (body.rupees > about * 2 || body.rupees < about / 2)) throw bad('The rupees do not fit this amount. Check both numbers.', { fields: { rupees: 'Check this number' } })
+  const amount = Math.round((body.rupees ?? about) * 100) / 100
+  if (amount < 1 || amount > 5_000_000) throw bad('Enter the amount', { fields: { amount: 'Check this number' } })
+  return { amount, currency: body.currency, paid_amount: body.amount }
+}
 
 // Only the person who got the money can say it arrived
 r.post('/trips/:code/paybacks', requireAuth, requireActive, limiter(60, 60), async (req, res) => {

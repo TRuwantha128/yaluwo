@@ -12,6 +12,8 @@ import NotFound from './NotFound'
 import { describeWeather, useLiveWeather } from '../hooks/useLiveWeather'
 import { DISTRICT_BY_ID, districtUrl, googleMapsLink, nearestPlaces, PLACE_BY_ID, placeUrl } from '../lib/places'
 import { btn } from '../components/ui'
+import Listen from '../components/Listen'
+import { tr } from '../i18n/runtime.js'
 import SeasonBar from '../components/SeasonBar'
 import { seasonText } from '../helper/season'
 import { helper } from '../helper/store'
@@ -193,6 +195,7 @@ export default function PlacePage() {
               )}
             </div>
             <p className="mt-5 text-lg leading-relaxed">{place.about}</p>
+            <Listen key={place.id} title={tr(place.name)} text={tr(place.about)} english={`${place.name}. ${place.about}`} className="mt-4" />
 
             <div className="mt-6">
               <p className="mb-2 font-semibold">When to go <span className="font-normal text-muted">{seasonText(place)}</span></p>

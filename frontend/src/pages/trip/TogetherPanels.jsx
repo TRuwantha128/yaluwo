@@ -8,6 +8,8 @@ import { btn } from '../../components/ui'
 import { carbonSaved } from '../../lib/green'
 import { packingFor } from '../../lib/packing'
 import { rs } from '../../lib/format'
+import { CURRENCIES, SOURCE, paidIn, useRates } from '../../lib/currency'
+import { COUNTRY } from '../../lib/world'
 import { tr } from '../../i18n/runtime.js'
 import { GUIDE_TYPE, ListingPhoto } from '../ServicesPages'
 import { Section } from './TripPanels'
@@ -19,17 +21,31 @@ function NewExpense({ trip, book, onSaved, close }) {
   const a = useAction()
   const here = book.people.filter((p) => p.here)
   const [photo, setPhoto] = useState(null)
-  const [f, setF] = useState({ title: '', amount: '', category: 'FOOD', paidBy: book.me, sharedWith: here.map((p) => p.id) })
+  const rates = useRates()
+  const there = COUNTRY[trip.country]?.money?.[0]
+  // On a trip abroad people pay in the money of that country
+  const [f, setF] = useState({ title: '', amount: '', currency: there ?? 'LKR', rupees: '', category: 'FOOD', paidBy: book.me, sharedWith: here.map((p) => p.id) })
   const flip = (id) => setF({ ...f, sharedWith: f.sharedWith.includes(id) ? f.sharedWith.filter((x) => x !== id) : [...f.sharedWith, id] })
-  const each = f.sharedWith.length && Number(f.amount) > 0 ? Number(f.amount) / f.sharedWith.length : 0
+  const rate = f.currency === 'LKR' ? 1 : Number(rates?.[f.currency]) || null
+  const total = Number(f.rupees) || (Number(f.amount) > 0 && rate ? Number(f.amount) / rate : 0)
+  const each = f.sharedWith.length && total ? total / f.sharedWith.length : 0
+  const kinds = [...new Set(['LKR', there, ...CURRENCIES.map(([c]) => c)])].filter(Boolean)
+  const send = { title: f.title, category: f.category, paidBy: f.paidBy, sharedWith: f.sharedWith, amount: Number(f.amount), ...(f.currency !== 'LKR' && { currency: f.currency, ...(Number(f.rupees) > 0 && { rupees: Number(f.rupees) }) }) }
   return (
-    <form onSubmit={(e) => { e.preventDefault(); a.run(async () => { onSaved(await post(`/trips/${trip.code}/expenses`, { ...f, amount: Number(f.amount) }), photo); close() }) }} className="space-y-4 rounded-2xl bg-surface-2 p-4">
+    <form onSubmit={(e) => { e.preventDefault(); a.run(async () => { onSaved(await post(`/trips/${trip.code}/expenses`, send), photo); close() }) }} className="space-y-4 rounded-2xl bg-surface-2 p-4">
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="What was it for?" error={a.fields.title}><input autoFocus value={f.title} maxLength={80} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Lunch in Kandy" className={input} /></Field>
-        <Field label="Amount (Rs)" error={a.fields.amount}><input type="number" inputMode="decimal" min={1} step="0.01" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} className={input} /></Field>
+        <div className="grid grid-cols-[1fr_7rem] gap-2">
+          <Field label="Amount" error={a.fields.amount}><input type="number" inputMode="decimal" min={0.01} step="0.01" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} className={input} /></Field>
+          <Field label="Money"><select translate="no" value={f.currency} onChange={(e) => setF({ ...f, currency: e.target.value, rupees: '' })} className={input}>{kinds.map((c) => <option key={c} value={c}>{c === 'LKR' ? 'Rs' : c}</option>)}</select></Field>
+        </div>
         <Field label="Kind"><select value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })} className={input}>{CATEGORIES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
         <Field label="Who paid?"><select value={f.paidBy} onChange={(e) => setF({ ...f, paidBy: e.target.value })} className={input}>{here.map((p) => <option key={p.id} value={p.id}>{p.id === book.me ? tr('Me') : p.name}</option>)}</select></Field>
       </div>
+      {f.currency !== 'LKR' && <div className="grid items-start gap-3 sm:grid-cols-2">
+        <p className="text-sm">{rate ? <>{Number(f.amount) > 0 && <b className="block text-lg tabular-nums">{`About ${rs(Number(f.amount) / rate)}`}</b>}<span className="text-muted">With the rate of today. It is saved with this expense and does not change later.</span> <a href={SOURCE} target="_blank" rel="noreferrer" translate="no" className="text-muted underline">Rates By Exchange Rate API</a></> : <span>There is no exchange rate today. Write the rupees too.</span>}</p>
+        <Field label={rate ? 'Rupees your bank took (optional)' : 'In rupees'} error={a.fields.rupees}><input type="number" inputMode="decimal" min={1} step="0.01" value={f.rupees} onChange={(e) => setF({ ...f, rupees: e.target.value })} className={input} /></Field>
+      </div>}
       <fieldset>
         <legend className="text-sm font-semibold">Shared by</legend>
         <div className="mt-2 flex flex-wrap gap-2">{here.map((p) => <button key={p.id} type="button" aria-pressed={f.sharedWith.includes(p.id)} onClick={() => flip(p.id)} className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold ring-1 ring-inset ${f.sharedWith.includes(p.id) ? 'bg-ink text-bg ring-ink' : 'bg-surface ring-line'}`}>{f.sharedWith.includes(p.id) && <Check className="h-3.5 w-3.5" />}<span>{p.id === book.me ? tr('Me') : p.name}</span></button>)}</div>
@@ -37,7 +53,7 @@ function NewExpense({ trip, book, onSaved, close }) {
       </fieldset>
       <label className={`${btn.ghost} cursor-pointer focus-within:ring-2 focus-within:ring-brand`}><Camera className="h-4 w-4" /> <span>{photo ? 'Bill photo added' : 'Photo of the bill (optional)'}</span><input type="file" accept="image/*" className="sr-only" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} /></label>
       {a.error && <Notice tone="danger">{a.error}</Notice>}
-      <div className="flex gap-2"><button disabled={a.busy || f.title.trim().length < 2 || !(Number(f.amount) >= 1) || !f.sharedWith.length} className={btn.primary}>Add expense</button><button type="button" onClick={close} className={btn.ghost}>Cancel</button></div>
+      <div className="flex gap-2"><button disabled={a.busy || f.title.trim().length < 2 || !(total >= 1) || !f.sharedWith.length} className={btn.primary}>Add expense</button><button type="button" onClick={close} className={btn.ghost}>Cancel</button></div>
     </form>
   )
 }
@@ -84,7 +100,7 @@ export function ExpensesPanel({ trip }) {
                 </span>
                 {x.bill ? <a href={x.bill} target="_blank" rel="noreferrer" aria-label={`See the bill: ${x.title}`} title="See the bill" className="shrink-0"><img src={x.bill} alt="" className="h-11 w-11 rounded-lg object-cover ring-1 ring-line" /></a>
                   : x.canRemove && book.open && x.kind === 'EXPENSE' && <label title="Add a photo of the bill" className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full text-muted focus-within:ring-2 focus-within:ring-brand hover:bg-surface-2"><Receipt className="h-4 w-4" /><input type="file" accept="image/*" aria-label={`Add a photo of the bill: ${x.title}`} className="sr-only" onChange={(e) => e.target.files?.[0] && addBill(x.id, e.target.files[0])} /></label>}
-                <span className="font-semibold tabular-nums">{money(x.amount)}</span>
+                <span className="shrink-0 text-right tabular-nums"><b className="block font-semibold">{money(x.amount)}</b>{x.currency && <span translate="no" className="block text-sm text-muted">{paidIn(x.paid, x.currency)}</span>}</span>
                 {x.canRemove && book.open && <button disabled={a.busy} onClick={() => a.run(async () => setBook(await del(`/expenses/${x.id}`)))} aria-label={`Remove ${x.title}`} className="grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-danger"><Trash2 className="h-4 w-4" /></button>}
               </li>
             ))}</ul>
