@@ -44,7 +44,7 @@
 
 :root {
   /* Left/right edge of the page frame (same as .wrap padding), for full-bleed rows */
-  --edge: max(clamp(20px, 4.5vw, 64px), calc((100vw - 1440px) / 2 + clamp(20px, 4.5vw, 64px)));
+  --edge: max(clamp(20px, 4.5vw, 64px), calc((100% - 1440px) / 2 + clamp(20px, 4.5vw, 64px)));
   --night: #0b2b36;
   --nav: 4.25rem;
 }
@@ -185,8 +185,13 @@ h3 { letter-spacing: -0.012em; }
 .shutter-flash { animation: shutter 0.45s ease-out forwards; }
 @keyframes scanline { 0% { transform: translateY(-10%); } 100% { transform: translateY(110%); } }
 
-.scrollbar-none { scrollbar-width: none; }
-.scrollbar-none::-webkit-scrollbar { display: none; }
+.scrollbar-none, .rail { scrollbar-width: none; }
+.scrollbar-none::-webkit-scrollbar, .rail::-webkit-scrollbar { display: none; }
+/* A mouse cannot swipe: rows that go on past the edge show a thin bar there. Rows that fit show nothing. */
+@media (hover: hover) and (pointer: fine) {
+  .scrollbar-none { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--ink) 38%, transparent) transparent; }
+  .scrollbar-none::-webkit-scrollbar { display: block; }
+}
 
 /* Page frame: wide on big screens, with side margins that grow with the window */
 @utility wrap {
