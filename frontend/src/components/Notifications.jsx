@@ -39,11 +39,11 @@ export default function Notifications() {
     <div ref={box} className="relative">
       <button onClick={() => setOpen(!open)} className="relative grid h-10 w-10 place-items-center rounded-full text-ink hover:bg-surface-2" aria-label={`Notifications${unread.notifications ? `, ${unread.notifications > 9 ? '9+' : unread.notifications} unread` : ''}`}>
         <Bell className="h-5 w-5" />
-        {unread.notifications > 0 && <span aria-hidden className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-on-accent">{unread.notifications > 9 ? '9+' : unread.notifications}</span>}
+        {unread.notifications > 0 && <span aria-hidden className="absolute end-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-on-accent">{unread.notifications > 9 ? '9+' : unread.notifications}</span>}
       </button>
       <AnimatePresence>
         {open && (
-          <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="nav-pop absolute right-0 top-12 z-50 w-[min(92vw,380px)] overflow-hidden rounded-3xl bg-surface shadow-[0_16px_48px_-12px_rgba(11,43,54,0.28)] ring-1 ring-line">
+          <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="nav-pop absolute end-0 top-12 z-50 w-[min(92vw,380px)] overflow-hidden rounded-3xl bg-surface shadow-[0_16px_48px_-12px_rgba(11,43,54,0.28)] ring-1 ring-line">
             <div className="flex items-center justify-between px-5 py-3">
               <p className="font-bold">Notifications</p>
               {items.some((n) => !n.read) && <button onClick={readAll} className="text-xs font-semibold text-brand hover:underline">Mark all read</button>}

@@ -146,6 +146,7 @@ const ROUTES = [
   ['GET', '/admin/settings', () => fixed.settings],
   ['GET', '/admin/rate-cards', () => fixed['rate-cards']],
   ['GET', '/admin/lookups', () => fixed.lookups],
+  ['GET', '/admin/languages', () => ({ leads: { de: [{ id: 9, name: 'Hanna Weber' }] } })],
   ['GET', '/admin/launch', () => launch()],
   ['PUT', '/admin/launch/:s', (p, b) => { if (b.done) ticked[p.split('/')[3]] = { note: b.note, by: 'Demo', at: at(0) }; else delete ticked[p.split('/')[3]]; return launch() }],
   ['GET', '/admin/legal', () => fixed.legal],

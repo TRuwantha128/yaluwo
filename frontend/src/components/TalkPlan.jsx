@@ -36,13 +36,13 @@ export default function TalkPlan({ earliest, maxGroup, onUse }) {
       <h2 className="text-xl font-bold">Say your trip</h2>
       <p className="mt-1 text-muted">Places, days, people and money, in any order. Yaluwo fills in the rest.</p>
       <form onSubmit={(e) => { e.preventDefault(); if (text.trim()) make(text) }} className="mt-4">
-        <div className="flex items-end gap-2 rounded-3xl bg-surface-2 p-2 pl-4 focus-within:outline-2 focus-within:outline-brand">
+        <div className="flex items-end gap-2 rounded-3xl bg-surface-2 p-2 ps-4 focus-within:outline-2 focus-within:outline-brand">
           <textarea value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (text.trim()) make(text) } }} rows={3} maxLength={300} aria-label="Your trip in your own words" placeholder={voice.listening ? 'Listening' : '3 days in Ella with 4 friends, Rs 80,000'} className="min-h-12 min-w-0 flex-1 resize-none bg-transparent py-2 text-lg outline-none placeholder:text-muted" />
           {voice.can && <button type="button" onClick={voice.toggle} aria-pressed={voice.listening} aria-label={voice.listening ? 'Stop listening' : 'Speak'} className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl ${voice.listening ? 'bg-accent text-on-accent' : 'bg-brand text-on-brand hover:bg-brand-strong'}`}>{voice.listening ? <Square className="h-5 w-5" /> : <Mic className="h-6 w-6" />}</button>}
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <button disabled={!text.trim() || busy} className={btn.primary}>{busy && <Loader2 className="h-4 w-4 animate-spin" />} <span>Make the plan</span></button>
-          {!plan && TRY.map((t) => <button key={t} type="button" onClick={() => { setText(tr(t)); make(tr(t)) }} className="rounded-full px-3.5 py-2 text-left text-sm font-medium ring-1 ring-inset ring-line hover:bg-surface-2">{t}</button>)}
+          {!plan && TRY.map((t) => <button key={t} type="button" onClick={() => { setText(tr(t)); make(tr(t)) }} className="rounded-full px-3.5 py-2 text-start text-sm font-medium ring-1 ring-inset ring-line hover:bg-surface-2">{t}</button>)}
         </div>
       </form>
       <div aria-live="polite">

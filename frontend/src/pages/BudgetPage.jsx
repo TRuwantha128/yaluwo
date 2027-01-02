@@ -95,7 +95,7 @@ export default function BudgetPage() {
                       {i.tickets.rows.length > 0 && <p className="mt-1 text-sm text-muted">{i.tickets.rows.map((t) => tr(PLACE_BY_ID[t.id].name)).join(', ')}</p>}
                       <div className="mt-4 flex flex-wrap gap-2"><button onClick={() => use(i.plan, '/trips/new?from=picks')} className={`${btn.primary} !px-4 !py-2 text-sm`}>Create this trip</button><button onClick={() => use(i.plan, '/#plan')} className={`${btn.ghost} !px-4 !py-2 text-sm`}>See it on the map</button></div>
                     </div>
-                    <p className="md:text-right"><b className="text-3xl tracking-tight">{rs(i.total)}</b><span className="block text-sm text-muted">each, about</span><About rs={i.total} /><span className={`mt-1 block text-sm font-semibold ${spare >= 0 ? 'text-success' : 'text-danger'}`}>{spare >= 0 ? `${rs(spare)} left over` : `${rs(-spare)} too much`}</span></p>
+                    <p className="md:text-end"><b className="text-3xl tracking-tight">{rs(i.total)}</b><span className="block text-sm text-muted">each, about</span><About rs={i.total} /><span className={`mt-1 block text-sm font-semibold ${spare >= 0 ? 'text-success' : 'text-danger'}`}>{spare >= 0 ? `${rs(spare)} left over` : `${rs(-spare)} too much`}</span></p>
                   </li>
                 )
               })}

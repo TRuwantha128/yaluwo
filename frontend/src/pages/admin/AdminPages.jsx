@@ -67,7 +67,7 @@ function FaceCompare({ files, score }) {
   const box = 'h-72 w-full rounded-2xl bg-surface-2 object-contain'
   return (
     <section className="rounded-3xl bg-surface p-5 ring-1 ring-line">
-      <div className="flex items-center justify-between gap-3"><h2 className="font-bold">Same person?</h2>{score != null && <span className={`text-2xl font-bold tabular-nums ${score >= 80 ? 'text-success' : score < 50 ? 'text-danger' : 'text-accent'}`}>{Math.round(score)}%<span className="ml-1 text-xs font-semibold text-muted">face match</span></span>}</div>
+      <div className="flex items-center justify-between gap-3"><h2 className="font-bold">Same person?</h2>{score != null && <span className={`text-2xl font-bold tabular-nums ${score >= 80 ? 'text-success' : score < 50 ? 'text-danger' : 'text-accent'}`}>{Math.round(score)}%<span className="ms-1 text-xs font-semibold text-muted">face match</span></span>}</div>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <figure><img src={files.selfie} alt="Live photo of the person" className={box} /><figcaption className="mt-1.5 text-sm text-muted">Live photo, now</figcaption></figure>
         <figure><button type="button" onClick={() => setBig(!big)} className="block w-full overflow-hidden rounded-2xl" aria-label="Zoom the ID photo"><img src={files.front} alt="Front of the ID" className={`${box} origin-left transition-transform ${big ? 'scale-[2]' : ''}`} /></button><figcaption className="mt-1.5 text-sm text-muted">ID. Tap to zoom in on the photo</figcaption></figure>
@@ -174,7 +174,7 @@ export function AdminVerification() {
           {v.reason && v.status !== 'PENDING' && <Notice>{v.reason}</Notice>}
           {v.status === 'PENDING' && (
             <div className="rounded-3xl bg-surface p-5 ring-1 ring-line">
-              <div className="mb-3 flex flex-wrap gap-1.5">{['The photo is not clear. Please take it again in good light.', 'The number typed is not the number on the card.', 'The face does not match the ID photo.', 'The card is cut off or covered.'].map((t) => <button key={t} type="button" onClick={() => setReason(t)} className="rounded-full bg-surface-2 px-3 py-1.5 text-left text-xs font-semibold hover:ring-1 hover:ring-brand">{t}</button>)}</div>
+              <div className="mb-3 flex flex-wrap gap-1.5">{['The photo is not clear. Please take it again in good light.', 'The number typed is not the number on the card.', 'The face does not match the ID photo.', 'The card is cut off or covered.'].map((t) => <button key={t} type="button" onClick={() => setReason(t)} className="rounded-full bg-surface-2 px-3 py-1.5 text-start text-xs font-semibold hover:ring-1 hover:ring-brand">{t}</button>)}</div>
               <Field label="Reason" hint="needed to reject or ask again"><textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={2} className={`${input} h-auto py-2`} /></Field>
               {a.error && <Notice tone="danger" className="mt-3">{a.error}</Notice>}
               <div className="mt-4 grid gap-2">
@@ -388,7 +388,7 @@ export function AdminAudit() {
       <PageTitle title="Audit log" text="Every admin action and every view of ID documents. It can't be edited, even in the database." />
       <div className="overflow-x-auto rounded-3xl bg-surface ring-1 ring-line">
         <table className="w-full text-sm">
-          <thead className="bg-surface-2 text-left text-xs text-muted"><tr><th className="px-4 py-3">When</th><th className="px-4 py-3">Who</th><th className="px-4 py-3">Action</th><th className="px-4 py-3">Target</th><th className="px-4 py-3">Amount</th><th className="px-4 py-3">IP</th></tr></thead>
+          <thead className="bg-surface-2 text-start text-xs text-muted"><tr><th className="px-4 py-3">When</th><th className="px-4 py-3">Who</th><th className="px-4 py-3">Action</th><th className="px-4 py-3">Target</th><th className="px-4 py-3">Amount</th><th className="px-4 py-3">IP</th></tr></thead>
           <tbody>{rows.map((e) => <tr key={e.id} className="border-t border-line"><td className="whitespace-nowrap px-4 py-2">{when(e.at)}</td><td className="px-4 py-2">{e.actor}</td><td className="px-4 py-2 font-mono text-xs">{e.action}</td><td className="px-4 py-2">{e.target}</td><td className="px-4 py-2">{e.amount ? rs(e.amount) : ''}</td><td className="px-4 py-2 text-xs text-muted">{e.ip}</td></tr>)}</tbody>
         </table>
       </div>

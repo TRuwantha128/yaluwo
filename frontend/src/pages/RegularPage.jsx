@@ -25,9 +25,9 @@ function Trip({ x, onFan }) {
           <p className="inline-flex items-center gap-2 font-bold text-brand"><CalendarSync className="h-4 w-4" /> <span>{every(x)}</span>{x.startTime && <span>{x.startTime}</span>}</p>
           <h2 className="mt-1 text-2xl font-bold tracking-tight" translate="no">{x.title}</h2>
           <p className="mt-1 text-muted"><span translate="no">{x.stops.map((s) => s.name).join(', ')}</span></p>
-          <p className="mt-1 text-sm text-muted">{x.womenOnly && <b className="mr-2 text-ink">Women only</b>}<span>Organiser</span>: {x.organiser.id ? <Link to={`/people/${x.organiser.id}`} className="font-semibold text-ink hover:underline" translate="no">{x.organiser.firstName}</Link> : <b>{x.organiser.firstName}</b>}</p>
+          <p className="mt-1 text-sm text-muted">{x.womenOnly && <b className="me-2 text-ink">Women only</b>}<span>Organiser</span>: {x.organiser.id ? <Link to={`/people/${x.organiser.id}`} className="font-semibold text-ink hover:underline" translate="no">{x.organiser.firstName}</Link> : <b>{x.organiser.firstName}</b>}</p>
         </div>
-        {x.price != null && <p className="sm:text-right"><b className="text-2xl tracking-tight">{`about ${rs(Math.round(x.price))}`}</b><span className="block text-sm text-muted">each, when the group is full</span><About rs={x.price} /></p>}
+        {x.price != null && <p className="sm:text-end"><b className="text-2xl tracking-tight">{`about ${rs(Math.round(x.price))}`}</b><span className="block text-sm text-muted">each, when the group is full</span><About rs={x.price} /></p>}
       </div>
       <ul className="mt-5 flex flex-wrap gap-2">
         {x.dates.map((d) => <li key={d.code}><Link to={`/trips/${d.code}`} className={`${box} block bg-brand-soft ring-1 ring-inset ring-brand/20 transition hover:ring-brand`}><b className="block">{day(d.date)}</b><span className="text-sm">{d.seatsLeft === 0 ? 'Full' : d.seatsLeft === 1 ? '1 seat left' : `${d.seatsLeft} seats left`}</span></Link></li>)}

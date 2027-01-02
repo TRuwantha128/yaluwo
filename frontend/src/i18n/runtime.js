@@ -3,41 +3,83 @@ import { Fragment, createElement } from 'react'
 // Languages. The source is English; src/i18n/si.json and ta.json hold { "English": "translation" }.
 // scripts/i18n-babel.js turns mixed sentences into tx()/tt() calls, and src/i18n/jsx-runtime.js
 // looks up plain text as it is drawn. A sentence without a translation shows in English.
-export const LANGS = [['en', 'English', 'EN'], ['si', 'සිංහල', 'සිං'], ['ta', 'தமிழ்', 'தமி']]
+// More languages come from the people who translate (/translate): their words live on the server and, once
+// chosen, in this browser. de.json is a computer translation that people make better in the same way.
+export const LANGS = [['en', 'English', 'EN'], ['si', 'සිංහල', 'සිං'], ['ta', 'தமிழ்', 'தமி'], ['de', 'Deutsch', 'DE']]
+export const MACHINE = ['de'] // written by a computer, not yet read by a native speaker
+const FILES = {
+  si: () => [import('./si.json'), import('@fontsource-variable/noto-sans-sinhala')],
+  ta: () => [import('./ta.json'), import('@fontsource-variable/noto-sans-tamil')],
+  de: () => [import('./de.json')],
+}
 const KEY = 'yaluwo.lang'
+const WORDS_KEY = 'yaluwo.words' // { code, name, rtl, v, words } of the chosen language
+const BASE = `${(import.meta.env?.VITE_API_URL ?? '').replace(/\/$/, '')}/api/v1`
+const builtIn = (id) => LANGS.some(([x]) => x === id)
+function saved() {
+  try {
+    return JSON.parse(localStorage.getItem(WORDS_KEY) ?? 'null')
+  } catch {
+    return null
+  }
+}
 
 function initial() {
   try {
     const asked = new URLSearchParams(window.location.search).get('lang')
-    const saved = localStorage.getItem(KEY)
-    if (LANGS.some(([id]) => id === asked)) {
+    const last = localStorage.getItem(KEY)
+    const has = (id) => id && (builtIn(id) || saved()?.code === id)
+    if (has(asked)) {
       localStorage.setItem(KEY, asked)
       return asked
     }
-    if (LANGS.some(([id]) => id === saved)) return saved
+    if (has(last)) return last
   } catch {
     /* storage blocked: English */
   }
   return 'en'
 }
 export const lang = typeof window === 'undefined' ? 'en' : initial()
-export const LOCALE = { en: 'en-GB', si: 'si-LK', ta: 'ta-LK' }[lang]
+const own = typeof window === 'undefined' || lang === 'en' ? null : saved()
+// The language of this page when it is not one of ours: [code, name, short]
+export const NOW = LANGS.find(([id]) => id === lang) ?? [lang, own?.name ?? lang, /^[a-z]{2,3}$/.test(lang) ? lang.toUpperCase() : (own?.name ?? lang).slice(0, 3)]
+// For dates, numbers and voices. A language that the browser does not know gets English dates.
+const knows = (id) => { try { return Intl.DateTimeFormat.supportedLocalesOf([id]).length > 0 } catch { return false } }
+export const LOCALE = { en: 'en-GB', si: 'si-LK', ta: 'ta-LK', de: 'de-DE' }[lang] ?? (knows(lang) ? `${lang}-u-nu-latn` : 'en-GB')
+export const VOICE = knows(lang) || builtIn(lang) ? LOCALE.replace(/-u-.*/, '') : 'en-GB' // for speaking and listening
 let words = null
+
+const askWords = async (code) => {
+  const res = await fetch(`${BASE}/languages/${encodeURIComponent(code)}/words`, { signal: AbortSignal.timeout(90000) })
+  if (!res.ok) throw new Error('No words')
+  return res.json()
+}
+const keepWords = (w) => localStorage.setItem(WORDS_KEY, JSON.stringify({ code: w.code, name: w.name, rtl: w.rtl, v: w.v, words: w.words }))
 
 // Before the first drawing: get the words and the letters of the chosen language, nothing for English
 export async function loadLanguage() {
   document.documentElement.lang = lang
   if (lang === 'en') return
+  const mine = own?.code === lang ? own : null
+  if (mine?.rtl) document.documentElement.dir = 'rtl'
   try {
-    const [w] = await Promise.all(lang === 'si'
-      ? [import('./si.json'), import('@fontsource-variable/noto-sans-sinhala')]
-      : [import('./ta.json'), import('@fontsource-variable/noto-sans-tamil')])
-    words = w.default
+    const [w] = FILES[lang] ? await Promise.all(FILES[lang]()) : [{ default: {} }]
+    words = { ...w.default, ...mine?.words }
   } catch {
     document.documentElement.lang = 'en'
   }
+  // What people improved since the last visit is there the next time: the page never waits for it
+  setTimeout(() => askWords(lang).then((x) => (x.v === mine?.v || !Object.keys(x.words).length ? null : keepWords(x))).catch(() => null), 6000)
 }
-export function setLanguage(id) {
+// A language of the people: first its words, then the page in it. Says false when they cannot be loaded.
+export async function setLanguage(id) {
+  if (!builtIn(id)) {
+    try {
+      keepWords(await askWords(id))
+    } catch {
+      return false
+    }
+  }
   try {
     localStorage.setItem(KEY, id)
   } catch {
@@ -48,6 +90,7 @@ export function setLanguage(id) {
   if (localStorage.getItem(KEY) !== id) url.searchParams.set('lang', id)
   window.history.replaceState(null, '', url)
   window.location.reload()
+  return true
 }
 
 const find = (key) => (words && Object.hasOwn(words, key) ? words[key] : undefined)

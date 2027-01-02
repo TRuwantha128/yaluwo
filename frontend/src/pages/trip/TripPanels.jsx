@@ -5,6 +5,7 @@ import { del, get, post, upload } from '../../api/client'
 import { useConfig, settingOf } from '../../config/useConfig'
 import { Countdown, Field, Notice, StatusBadge, input, useAction } from '../../components/form'
 import { Avatar, btn } from '../../components/ui'
+import { tr } from '../../i18n/runtime.js'
 import { rs } from '../../lib/format'
 import { keyOf } from '../../lib/private'
 import { VAN_ACCESS, accessName } from '../../lib/access'
@@ -28,7 +29,7 @@ export function PersonChip({ p, sub }) {
     <span className="flex items-center gap-3">
       {p.photo ? <img src={p.photo} alt="" className="h-10 w-10 rounded-full object-cover" /> : <Avatar name={p.firstName ?? p.name} size="h-10 w-10 text-sm" ring={false} />}
       <span className="min-w-0">
-        <span className="flex items-center gap-1 font-semibold">{p.firstName ?? p.name}{p.verified && <BadgeCheck className="h-4 w-4 text-brand" aria-label="Verified" />}</span>
+        <span className="flex items-center gap-1 font-semibold">{p.firstName ?? p.name}{p.verified && <BadgeCheck className="h-4 w-4 text-brand" aria-label={tr('Verified')} />}</span>
         <span className="block text-xs text-muted">{sub ?? (p.rating ? <><Star className="inline h-3 w-3 fill-accent text-accent" /> {Number(p.rating).toFixed(1)} · <span>{p.reviews === 1 ? '1 review' : `${p.reviews} reviews`}</span></> : `${p.tripsCompleted ?? 0} trips`)}{p.badges?.map((b) => <span key={b}> · <span>{b}</span></span>)}</span>
       </span>
     </span>
@@ -186,7 +187,7 @@ export function BookingPanel({ trip, reload }) {
                             <p className="font-bold">{v.name} <span className="font-normal text-muted">{v.year}</span></p>
                             <p className="text-xs text-muted"><Car className="inline h-3.5 w-3.5" /> {v.type} · {v.seats} seats{v.ac ? ' · A/C' : ''} · from {v.base}</p>
                           </div>
-                          <p className="text-right text-lg font-bold">{rs(v.price)}<span className="block text-xs font-normal text-muted">{rs(Math.ceil(v.price / trip.members.length))} each</span></p>
+                          <p className="text-end text-lg font-bold">{rs(v.price)}<span className="block text-xs font-normal text-muted">{rs(Math.ceil(v.price / trip.members.length))} each</span></p>
                         </div>
                         {(v.deal || v.access?.length > 0) && <ul className="mt-2 flex flex-wrap gap-1.5 text-xs font-semibold">{v.deal && <li className="rounded-full bg-accent-soft px-2.5 py-1">Empty van deal</li>}{v.access.map((k) => <li key={k} className="rounded-full bg-surface px-2.5 py-1">{accessName(VAN_ACCESS, k)}</li>)}</ul>}
                         <div className="mt-3 flex items-center justify-between gap-2">

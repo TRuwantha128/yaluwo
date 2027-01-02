@@ -69,7 +69,7 @@ export default function DistrictMap({ active = null, focus = null, onHover, onSe
           style={pct(DISTRICT_SHAPES[shown.id].label)}
         >
           {shown.name}
-          {showCounts && <span className="ml-1.5 font-medium opacity-70">{counts[shown.id]} places</span>}
+          {showCounts && <span className="ms-1.5 font-medium opacity-70">{counts[shown.id]} places</span>}
         </div>
       )}
     </div>

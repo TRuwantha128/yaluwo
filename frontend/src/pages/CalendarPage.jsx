@@ -36,7 +36,7 @@ export default function CalendarPage() {
       </section>
 
       <section className="mt-12"><h2 className="text-2xl">All holidays</h2>
-        <ol className="mt-3 divide-y divide-line">{HOLIDAYS.map(([d, name, kind]) => <li key={d} className={`flex items-center gap-4 py-3 ${d < today ? 'text-muted' : ''}`}><span className="w-44 shrink-0">{nice(d)}</span><span className="flex items-center gap-2 font-semibold">{kind === 'poya' && <Moon className="h-4 w-4 text-brand" />} <span>{name}</span></span></li>)}</ol>
+        <ol className="mt-3 divide-y divide-line">{HOLIDAYS.map(([d, name, kind]) => <li key={d} className={`flex items-center gap-4 py-3 ${d < today ? 'text-muted' : ''}`}><span className="w-36 shrink-0 sm:w-44">{nice(d)}</span><span className="flex min-w-0 items-center gap-2 font-semibold [overflow-wrap:anywhere]">{kind === 'poya' && <Moon className="h-4 w-4 text-brand" />} <span>{name}</span></span></li>)}</ol>
       </section>
       <section className="mt-10 rounded-3xl bg-surface-2 p-6"><h2 className="text-xl">What a Poya day changes</h2>
         <p className="mt-2">On a Poya day no alcohol is sold, many shops close and temples are full. Wear white or light clothes to a temple.</p>

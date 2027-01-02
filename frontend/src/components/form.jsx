@@ -9,7 +9,7 @@ export function Field({ label, hint, error, children, className = '' }) {
   return (
     <label className={`block ${className}`}>
       <span className="text-sm font-semibold">{label}</span>
-      {hint && <span className="ml-2 text-xs text-muted">{hint}</span>}
+      {hint && <span className="ms-2 text-xs text-muted">{hint}</span>}
       <div className="mt-1.5">{children}</div>
       {error && <span className="mt-1 block text-xs font-medium text-danger">{error}</span>}
     </label>
@@ -81,7 +81,7 @@ export function FilePick({ label, hint, value, onChange, accept = 'image/*,appli
   return (
     <div>
       <span className="text-sm font-semibold">{label}</span>
-      {hint && <span className="ml-2 text-xs text-muted">{hint}</span>}
+      {hint && <span className="ms-2 text-xs text-muted">{hint}</span>}
       {value ? (
         <div className="relative mt-1.5 flex items-center gap-3 rounded-2xl bg-surface p-2 ring-1 ring-line">
           {url ? <img src={url} alt="" className="h-14 w-20 rounded-xl object-cover" /> : <span className="grid h-14 w-20 place-items-center rounded-xl bg-surface-2 text-xs font-bold text-muted">FILE</span>}

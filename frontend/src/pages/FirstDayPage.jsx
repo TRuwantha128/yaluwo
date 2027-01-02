@@ -22,7 +22,7 @@ export default function FirstDayPage() {
         {PARTS.map(({ Icon, title, text, links = [], own = [] }) => (
           <section key={title}>
             <h2 className="flex items-center gap-3 text-2xl font-bold tracking-tight"><Icon className="h-6 w-6 shrink-0 text-brand" /> <span>{title}</span></h2>
-            <ul className="mt-3 list-disc space-y-2 pl-5">{text.map((t) => <li key={t}>{t}</li>)}</ul>
+            <ul className="mt-3 list-disc space-y-2 ps-5">{text.map((t) => <li key={t}>{t}</li>)}</ul>
             {(links.length > 0 || own.length > 0) && <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1">{own.map(([l, to]) => <Link key={to} to={to} className="font-semibold text-brand underline underline-offset-4">{l}</Link>)}{links.map(([l, to]) => <a key={to} href={to} target="_blank" rel="noreferrer" className="font-semibold text-brand underline underline-offset-4">{l}</a>)}</p>}
           </section>
         ))}

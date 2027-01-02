@@ -78,7 +78,7 @@ function RateCards() {
           <p className="font-bold">Draft, copied from v{active.version}</p>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="text-left text-xs text-muted"><tr><th className="py-2">Type</th>{cols.map(([, l]) => <th key={l} className="px-2 py-2">{l}</th>)}</tr></thead>
+              <thead className="text-start text-xs text-muted"><tr><th className="py-2">Type</th>{cols.map(([, l]) => <th key={l} className="px-2 py-2">{l}</th>)}</tr></thead>
               <tbody>{draft.map((r, i) => <tr key={r.vehicleTypeId}><td className="py-1 font-semibold">{r.name}</td>{cols.map(([k]) => <td key={k} className="px-2 py-1"><input value={r[k] ?? ''} onChange={(e) => setDraft(draft.map((x, n) => (n === i ? { ...x, [k]: e.target.value } : x)))} className="h-9 w-24 rounded-lg bg-surface-2 px-2" /></td>)}</tr>)}</tbody>
             </table>
           </div>

@@ -15,7 +15,7 @@ function Table({ head, rows, empty = 'Nothing here' }) {
   return (
     <div className="overflow-x-auto rounded-3xl bg-surface ring-1 ring-line">
       <table className="w-full text-sm">
-        <thead className="bg-surface-2 text-left text-xs text-muted"><tr>{head.map((h) => <th key={h} className="whitespace-nowrap px-4 py-3">{h === 'Choose' ? <span className="sr-only">Choose</span> : h}</th>)}</tr></thead>
+        <thead className="bg-surface-2 text-start text-xs text-muted"><tr>{head.map((h) => <th key={h} className="whitespace-nowrap px-4 py-3">{h === 'Choose' ? <span className="sr-only">Choose</span> : h}</th>)}</tr></thead>
         <tbody>{rows.length === 0 ? <tr><td colSpan={head.length} className="px-4 py-8 text-center text-muted">{empty}</td></tr> : rows}</tbody>
       </table>
     </div>
@@ -286,8 +286,8 @@ export function AdminDisputes() {
           <div key={d.id} className="mb-4 rounded-3xl bg-surface p-5 ring-1 ring-line">
             <div className="flex flex-wrap items-center justify-between gap-3"><p className="font-bold">{d.code} · {d.booking} · {rs(d.amount)}</p><span className="flex items-center gap-2"><StatusBadge status={d.status} /><Countdown to={d.adminDueAt} className="text-xs" /></span></div>
             <div className="mt-3 grid gap-3 md:grid-cols-2">
-              <div className="rounded-2xl bg-surface-2 p-3 text-sm"><p className="font-semibold">{d.openedBy} (traveller)</p><p>{d.reason}</p>{d.evidence.map((u) => <a key={u} href={u} target="_blank" rel="noreferrer" className="mr-2 text-xs font-semibold text-brand">evidence</a>)}</div>
-              <div className="rounded-2xl bg-surface-2 p-3 text-sm"><p className="font-semibold">{d.partner} (partner)</p><p>{d.response ?? <span className="text-muted">No reply yet (<Countdown to={d.partnerDueAt} />)</span>}</p>{d.partnerEvidence.map((u) => <a key={u} href={u} target="_blank" rel="noreferrer" className="mr-2 text-xs font-semibold text-brand">evidence</a>)}</div>
+              <div className="rounded-2xl bg-surface-2 p-3 text-sm"><p className="font-semibold">{d.openedBy} (traveller)</p><p>{d.reason}</p>{d.evidence.map((u) => <a key={u} href={u} target="_blank" rel="noreferrer" className="me-2 text-xs font-semibold text-brand">evidence</a>)}</div>
+              <div className="rounded-2xl bg-surface-2 p-3 text-sm"><p className="font-semibold">{d.partner} (partner)</p><p>{d.response ?? <span className="text-muted">No reply yet (<Countdown to={d.partnerDueAt} />)</span>}</p>{d.partnerEvidence.map((u) => <a key={u} href={u} target="_blank" rel="noreferrer" className="me-2 text-xs font-semibold text-brand">evidence</a>)}</div>
             </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-[180px_160px_1fr_auto] sm:items-end">
               <Field label="Decision"><select value={v.decision} onChange={set('decision')} className={input}><option value="RELEASE">Release in full</option><option value="PARTIAL">Partial refund</option><option value="REFUND">Full refund</option></select></Field>

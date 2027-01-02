@@ -109,7 +109,7 @@ function ListingEditor({ l, minPhotos, units, onSaved }) {
       </div>
       {l.rejectReason && <Notice tone="warning" className="mt-3">{l.rejectReason}</Notice>}
       <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6">
-        {l.photos.map((p) => <div key={p.key} className="group relative"><img src={p.url} alt="" className="aspect-[4/3] w-full rounded-xl object-cover" /><button onClick={() => save(() => post(`/partner/listings/${l.id}/photos/remove`, { key: p.key }))} className="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-lg bg-night/80 text-white" aria-label="Remove this photo"><X className="h-4 w-4" /></button></div>)}
+        {l.photos.map((p) => <div key={p.key} className="group relative"><img src={p.url} alt="" className="aspect-[4/3] w-full rounded-xl object-cover" /><button onClick={() => save(() => post(`/partner/listings/${l.id}/photos/remove`, { key: p.key }))} className="absolute end-1 top-1 grid h-7 w-7 place-items-center rounded-lg bg-night/80 text-white" aria-label="Remove this photo"><X className="h-4 w-4" /></button></div>)}
         <label className="grid aspect-[4/3] cursor-pointer place-items-center rounded-xl border-2 border-dashed border-line text-center text-xs font-semibold text-muted hover:border-brand hover:text-brand"><span><ImagePlus className="mx-auto mb-1 h-5 w-5" />{l.photos.length < minPhotos ? `${minPhotos - l.photos.length} more needed` : 'Add photos'}</span><input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => e.target.files?.length && save(() => upload(`/partner/listings/${l.id}/photos`, { photos: [...e.target.files] }))} /></label>
       </div>
       <Items key={l.items.map((i) => i.id).join()} l={l} units={units} onSaved={onSaved} />

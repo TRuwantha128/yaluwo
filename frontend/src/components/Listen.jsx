@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Square, Volume2 } from 'lucide-react'
-import { LOCALE, lang, tr } from '../i18n/runtime.js'
+import { VOICE, lang, tr } from '../i18n/runtime.js'
 import { inPieces, pickVoice } from '../lib/listen'
 import { btn } from './ui'
 
@@ -25,7 +25,7 @@ export default function Listen({ text, english, own = true, title, className = '
   useEffect(() => () => { if (synth && turn.current) { turn.current++; synth.cancel() } }, [])
   useEffect(() => { if (on) stop() }, [text]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!synth || !text) return null
-  const mine = own ? LOCALE : 'en-GB'
+  const mine = own ? VOICE : 'en-GB'
   const voice = pickVoice(voices, mine)
   const spare = !voice && voices.length > 0 && !mine.startsWith('en')
   const say = spare ? english : text
@@ -51,7 +51,7 @@ export default function Listen({ text, english, own = true, title, className = '
   return (
     <div className={className}>
       <button type="button" onClick={on ? stop : play} className={`${btn.ghost} !px-4 !py-2.5 text-sm`}>{on ? <Square className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />} <span>{on ? 'Stop' : 'Listen'}</span></button>
-      {spare && <p className="mt-2 text-sm text-muted">{tr(lang === 'si' ? 'This phone has no Sinhala voice, so you hear it in English.' : 'This phone has no Tamil voice, so you hear it in English.')}</p>}
+      {spare && <p className="mt-2 text-sm text-muted">{tr('This phone has no voice for your language, so you hear it in English.')}</p>}
       {failed && <p role="alert" className="mt-2 text-sm text-danger">The voice did not start. Check the sound of your phone and try again.</p>}
     </div>
   )

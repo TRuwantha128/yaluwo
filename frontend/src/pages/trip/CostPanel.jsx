@@ -43,7 +43,7 @@ export default function CostPanel({ trip }) {
       <p className="text-4xl font-bold tracking-tight tabular-nums">{rs(total)}</p>
       {rate && total > 0 && <p className="text-lg text-muted tabular-nums" translate="no">{local(total, code, rate)}</p>}
       {missing > 0 && <p className="mt-1 font-semibold">{missing === 1 ? '1 price is still missing, so it will be more.' : `${missing} prices are still missing, so it will be more.`}</p>}
-      <dl className="mt-5 divide-y divide-line">{rows.map(([label, how, price], i) => <div key={i} className="flex items-baseline justify-between gap-4 py-3"><dt className="min-w-0 break-words"><span className="font-semibold">{label}</span>{how && <span className="block text-sm text-muted">{how}</span>}</dt><dd className="max-w-[50%] text-right">{price === null ? <span className="text-muted">No price yet</span> : money(price)}</dd></div>)}</dl>
+      <dl className="mt-5 divide-y divide-line">{rows.map(([label, how, price], i) => <div key={i} className="flex items-baseline justify-between gap-4 py-3"><dt className="min-w-0 break-words"><span className="font-semibold">{label}</span>{how && <span className="block text-sm text-muted">{how}</span>}</dt><dd className="max-w-[50%] text-end">{price === null ? <span className="text-muted">No price yet</span> : money(price)}</dd></div>)}</dl>
       {d.open && (f ? (
         <form onSubmit={save} className="mt-4 rounded-3xl bg-surface-2 p-4 sm:p-5">
           {rate && <div role="group" aria-label="Write the amounts in" className="mb-4 flex gap-2"><Chip on={!own} onClick={() => turn(false)}><span>Rupees</span></Chip><Chip on={own} onClick={() => turn(true)}><span translate="no">{code}</span></Chip></div>}

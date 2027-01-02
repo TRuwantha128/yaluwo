@@ -66,7 +66,7 @@ export default function GuessPage() {
               <div className="mt-3 grid gap-3" role="group" aria-label="Your answer">{g.options.map((cc) => {
                 const good = pick && cc === g.place.cc
                 const bad = pick === cc && !good
-                return <button key={cc} type="button" disabled={Boolean(pick) || !info} onClick={() => setPick(cc)} className={`flex items-center gap-4 rounded-2xl px-5 py-4 text-left text-lg font-semibold ring-1 ring-inset transition ${good ? 'bg-brand text-on-brand ring-brand' : bad ? 'bg-surface ring-2 ring-danger' : 'bg-surface ring-line enabled:hover:ring-brand'}`}><Flag cc={cc} className="w-9" /><span className="flex-1" translate="no">{nameOf(COUNTRY[cc])}</span>{good && <Check className="h-5 w-5" />}{bad && <X className="h-5 w-5 text-danger" />}</button>
+                return <button key={cc} type="button" disabled={Boolean(pick) || !info} onClick={() => setPick(cc)} className={`flex items-center gap-4 rounded-2xl px-5 py-4 text-start text-lg font-semibold ring-1 ring-inset transition ${good ? 'bg-brand text-on-brand ring-brand' : bad ? 'bg-surface ring-2 ring-danger' : 'bg-surface ring-line enabled:hover:ring-brand'}`}><Flag cc={cc} className="w-9" /><span className="flex-1" translate="no">{nameOf(COUNTRY[cc])}</span>{good && <Check className="h-5 w-5" />}{bad && <X className="h-5 w-5 text-danger" />}</button>
               })}</div>
               <div aria-live="polite">{pick && (
                 <div className="mt-5">

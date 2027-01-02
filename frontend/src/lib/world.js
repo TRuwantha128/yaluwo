@@ -1,11 +1,13 @@
 import WORLD from '../data/world.json'
-import { lang } from '../i18n/runtime.js'
+import { LOCALE, lang } from '../i18n/runtime.js'
 
 // Every country except Sri Lanka, which has its own pages
 export const COUNTRIES = WORLD.map((c) => ({ ...c, places: c.places.map(([id, name, theme, title, file]) => ({ id, name, theme, title, file, cc: c.cc })) }))
 export const COUNTRY = Object.fromEntries(COUNTRIES.map((c) => [c.cc, c]))
 export const SIDES = [['AS', 'Asia'], ['EU', 'Europe'], ['AF', 'Africa'], ['NA', 'North America'], ['SA', 'South America'], ['OC', 'Oceania']]
-export const nameOf = (c) => (lang === 'si' ? c.si : lang === 'ta' ? c.ta : null) ?? c.name
+// Names in other languages come from the browser
+const names = (() => { try { return ['en', 'si', 'ta'].includes(lang) ? null : new Intl.DisplayNames([LOCALE], { type: 'region', fallback: 'none' }) } catch { return null } })()
+export const nameOf = (c) => (lang === 'si' ? c.si : lang === 'ta' ? c.ta : names?.of(c.cc)) ?? c.name
 export const countryUrl = (cc) => (cc === 'LK' ? '/places' : `/world/${cc.toLowerCase()}`)
 export const worldPlaceUrl = (p) => `/world/${p.cc.toLowerCase()}/${p.id}`
 export const placeKey = (p) => `${p.cc}.${p.id}`

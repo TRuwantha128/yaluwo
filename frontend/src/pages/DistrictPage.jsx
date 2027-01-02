@@ -63,7 +63,7 @@ export default function DistrictPage() {
                 style={{ backgroundColor: coverOf(p).c }}
               >
                 <Photo photo={coverOf(p)} alt="" large={n === 0} eager={n === 0} />
-                <span className="absolute bottom-3 left-3 rounded-full bg-black/45 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">{p.name}</span>
+                <span className="absolute bottom-3 start-3 rounded-full bg-black/45 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">{p.name}</span>
               </Link>
             ))}
           </div>

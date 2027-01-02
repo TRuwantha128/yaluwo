@@ -120,7 +120,7 @@ function LegalBody({ body }) {
       {body.split(/\n{2,}/).map((block, i) => {
         const h = block.match(/^(#{1,3})\s+(.*)/)
         if (h) return <h2 key={i} className={`${h[1].length === 1 ? 'text-2xl' : 'text-lg'} pt-2 font-bold`}>{h[2]}</h2>
-        if (/^[-*] /m.test(block)) return <ul key={i} className="list-disc space-y-1 pl-6">{block.split('\n').map((l) => <li key={l}>{l.replace(/^[-*]\s+/, '')}</li>)}</ul>
+        if (/^[-*] /m.test(block)) return <ul key={i} className="list-disc space-y-1 ps-6">{block.split('\n').map((l) => <li key={l}>{l.replace(/^[-*]\s+/, '')}</li>)}</ul>
         return <p key={i} className="whitespace-pre-line">{block}</p>
       })}
     </div>

@@ -44,7 +44,7 @@ export default function TastePage() {
       <section id="manners" className="mt-14 scroll-mt-24">
         <h2 className="text-3xl">In a holy place</h2>
         <div className="mt-6 grid gap-x-12 gap-y-9 md:grid-cols-2">{MANNERS.map(([place, rules]) => (
-          <div key={place}><h3 className="text-xl font-bold">{place}</h3><ul className="mt-2 list-disc space-y-2 pl-5">{rules.map((r) => <li key={r}>{r}</li>)}</ul></div>
+          <div key={place}><h3 className="text-xl font-bold">{place}</h3><ul className="mt-2 list-disc space-y-2 ps-5">{rules.map((r) => <li key={r}>{r}</li>)}</ul></div>
         ))}</div>
         <p className="mt-6 text-sm text-muted">Every place can have its own rules. Follow the signs and do what the people around you do.</p>
       </section>

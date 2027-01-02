@@ -70,7 +70,7 @@ export default function DatesPanel({ trip, reload }) {
                   <span className="sr-only">{`${long(x)}${FREE.get(x) ? `, ${tr(FREE.get(x))}` : ''}${n ? `, ${tr(`${n} free`)}` : ''}`}</span>
                   <span aria-hidden>{Number(x.slice(8))}</span>
                   {n > 0 && <span aria-hidden className="absolute bottom-0.5 text-[0.62rem] font-medium leading-none">{`${n}/${d.people}`}</span>}
-                  {FREE.has(x) && <span aria-hidden className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-accent" />}
+                  {FREE.has(x) && <span aria-hidden className="absolute end-1 top-1 h-1.5 w-1.5 rounded-full bg-accent" />}
                 </button>
               })}
             </div>

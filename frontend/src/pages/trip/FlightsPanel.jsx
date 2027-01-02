@@ -75,7 +75,7 @@ function FlightRow({ f, mine, open, act, busy, lead, late, a }) {
           {(me || f.mine || lead) && <button type="button" disabled={busy} onClick={() => setMoving(true)} className={`${btn.ghost} !px-4 !py-2 text-sm`}><Clock className="h-4 w-4" /> <span>It lands at another time</span></button>}
           {f.newLands && (me || f.mine || lead) && <button type="button" disabled={busy} onClick={() => move(null)} className="px-2 py-2 text-sm font-semibold text-brand underline underline-offset-4">It is on time again</button>}
           {me && !f.test && <button type="button" disabled={busy} onClick={() => act({ state: 'OFF' })} className="px-2 py-2 text-sm font-semibold text-muted underline underline-offset-4">Not my flight</button>}
-          {(f.mine || lead) && !f.people.some((p) => p.booked && !p.me) && <button type="button" disabled={busy} onClick={() => act(null, f.id)} className="ml-auto inline-flex items-center gap-1.5 px-2 py-2 text-sm font-semibold text-danger hover:underline"><Trash2 className="h-4 w-4" /> <span>Remove</span></button>}
+          {(f.mine || lead) && !f.people.some((p) => p.booked && !p.me) && <button type="button" disabled={busy} onClick={() => act(null, f.id)} className="ms-auto inline-flex items-center gap-1.5 px-2 py-2 text-sm font-semibold text-danger hover:underline"><Trash2 className="h-4 w-4" /> <span>Remove</span></button>}
         </div>
       )}
       {open && moving && <NewTime f={f} onSave={move} close={() => setMoving(false)} a={a} />}

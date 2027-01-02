@@ -38,7 +38,7 @@ function Feelings() {
       <div className="mt-8 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">{list.map((p) => <WorldCard key={`${p.cc}${p.id}`} place={p} info={data?.[p.title]} waiting={!data && !error} showCountry />)}</div>
       <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
         <button type="button" onClick={() => setTurn(turn + 1)} className={btn.ghost}><Shuffle className="h-4 w-4" /> Show others</button>
-        <p><span className="text-muted">{THEMES[theme].line}</span> {placesLike(theme, 2).map((p) => <Link key={p.id} to={placeUrl(p)} className="mr-4 font-semibold text-brand underline underline-offset-4">{p.name}</Link>)}</p>
+        <p><span className="text-muted">{THEMES[theme].line}</span> {placesLike(theme, 2).map((p) => <Link key={p.id} to={placeUrl(p)} className="me-4 font-semibold text-brand underline underline-offset-4">{p.name}</Link>)}</p>
       </div>
     </section>
   )

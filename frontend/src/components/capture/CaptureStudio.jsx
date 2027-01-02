@@ -373,7 +373,7 @@ export default function CaptureStudio({ shots, onDone, onCancel, onUseUploads })
                   </svg>
                 ) : (
                   <div className="absolute" style={{ left: box.left, top: box.top, width: box.width, height: box.height }} aria-hidden>
-                    {['left-0 top-0 border-l-4 border-t-4 rounded-tl-2xl', 'right-0 top-0 border-r-4 border-t-4 rounded-tr-2xl', 'left-0 bottom-0 border-l-4 border-b-4 rounded-bl-2xl', 'right-0 bottom-0 border-r-4 border-b-4 rounded-br-2xl'].map((c) => (
+                    {['start-0 top-0 border-s-4 border-t-4 rounded-ss-2xl', 'end-0 top-0 border-e-4 border-t-4 rounded-se-2xl', 'start-0 bottom-0 border-s-4 border-b-4 rounded-es-2xl', 'end-0 bottom-0 border-e-4 border-b-4 rounded-ee-2xl'].map((c) => (
                       <span key={c} className={`absolute h-9 w-9 transition-colors ${c} ${good ? 'border-marigold' : 'border-white'}`} />
                     ))}
                     <span className="absolute inset-x-3 bottom-0 h-1 overflow-hidden rounded-full bg-white/20"><span className="bg-sunset block h-full" style={{ width: `${hold * 100}%`, transition: 'width 0.14s linear' }} /></span>
@@ -423,7 +423,7 @@ export default function CaptureStudio({ shots, onDone, onCancel, onUseUploads })
               </>
             ) : (
               <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-                <p className="text-sm text-white/75 sm:mr-auto">{shot.kind === 'card' ? 'Can you read every word, with no glare?' : 'Is your whole face clear?'}</p>
+                <p className="text-sm text-white/75 sm:me-auto">{shot.kind === 'card' ? 'Can you read every word, with no glare?' : 'Is your whole face clear?'}</p>
                 <button onClick={retake} className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-white/10 px-5 py-3 font-semibold ring-1 ring-white/20 hover:bg-white/20 sm:w-auto"><RefreshCw className="h-4 w-4" /> Take it again</button>
                 <button onClick={accept} autoFocus className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-marigold px-6 py-3 font-bold text-night hover:brightness-95 sm:w-auto"><Check className="h-4 w-4" /> {index + 1 < shots.length ? 'Use this photo' : 'Use this photo and finish'}</button>
               </div>

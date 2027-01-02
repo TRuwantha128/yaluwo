@@ -77,13 +77,13 @@ function AccountMenu() {
 
   return (
     <div ref={box} className="relative">
-      <button onClick={() => setOpen(!open)} className="flex items-center gap-1 rounded-xl p-1 pr-2 hover:bg-surface-2" aria-label={`${initials(user.fullName)}, account menu`} aria-expanded={open}>
+      <button onClick={() => setOpen(!open)} className="flex items-center gap-1 rounded-xl p-1 pe-2 hover:bg-surface-2" aria-label={`${initials(user.fullName)}, account menu`} aria-expanded={open}>
         <Avatar name={user.fullName} size="h-8 w-8 text-xs" ring={false} />
         <ChevronDown className="h-4 w-4 text-muted @max-[21rem]:hidden" />
       </button>
       <AnimatePresence>
         {open && (
-          <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="nav-pop absolute right-0 top-12 w-64 rounded-3xl bg-surface p-2 shadow-[0_16px_48px_-12px_rgba(11,43,54,0.28)] ring-1 ring-line">
+          <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="nav-pop absolute end-0 top-12 w-64 rounded-3xl bg-surface p-2 shadow-[0_16px_48px_-12px_rgba(11,43,54,0.28)] ring-1 ring-line">
             <div className="px-3 py-2">
               <p className="truncate font-bold">{user.fullName}</p>
               <p className="truncate text-xs text-muted">{user.email}</p>
@@ -156,7 +156,7 @@ export default function Navbar() {
       <nav className="wrap @container" aria-label="Main">
         <div className="flex h-[var(--nav)] items-center gap-2 sm:gap-4">
         <Logo word={user ? '@max-[19rem]:hidden' : ''} />
-        <ul ref={row} className="relative ml-3 hidden h-12 min-w-0 flex-1 flex-wrap items-center gap-y-6 overflow-hidden p-1 text-[0.94rem] font-semibold lg:flex">
+        <ul ref={row} className="relative ms-3 hidden h-12 min-w-0 flex-1 flex-wrap items-center gap-y-6 overflow-hidden p-1 text-[0.94rem] font-semibold lg:flex">
           {links.map(([label, to], i) => (
             <li key={label} className={i < fit ? '' : 'invisible'}>
               {to.includes('#') ? (
@@ -167,7 +167,7 @@ export default function Navbar() {
             </li>
           ))}
         </ul>
-        <div className="ml-auto flex shrink-0 items-center gap-1">
+        <div className="ms-auto flex shrink-0 items-center gap-1">
           <button onClick={openSearch} className={`${icon} @max-[24rem]:!hidden`} aria-label="Search everything" title="Search (Ctrl K)"><Search className="h-5 w-5" /></button>
           <LanguageMenu />
           <DisplayMenu className="@max-[22rem]:hidden" />
@@ -180,13 +180,13 @@ export default function Navbar() {
           {user && (
             <>
               {mode !== 'partner' && (
-                <Link to="/trips/new" className={`${btn.primary} mr-1 !hidden !px-4 !py-2.5 text-[0.94rem] sm:!inline-flex`}>
+                <Link to="/trips/new" className={`${btn.primary} me-1 !hidden !px-4 !py-2.5 text-[0.94rem] sm:!inline-flex`}>
                   <Plus className="h-4 w-4" /> Create a trip
                 </Link>
               )}
               <Link to="/messages" className={`relative ${icon} !hidden md:!grid`} aria-label={`Messages${unread.messages ? `, ${unread.messages} unread` : ''}`}>
                 <MessageCircle className="h-5 w-5" />
-                {unread.messages > 0 && <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-on-accent">{unread.messages > 9 ? '9+' : unread.messages}</span>}
+                {unread.messages > 0 && <span className="absolute end-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-on-accent">{unread.messages > 9 ? '9+' : unread.messages}</span>}
               </Link>
               <Notifications />
               <AccountMenu />
@@ -207,7 +207,7 @@ export default function Navbar() {
               {user && mode !== 'partner' && <li><Link to="/trips/new" className="block py-3.5 text-brand">Create a trip</Link></li>}
               {!user && <li><Link to="/login" className="block py-3.5">Log in</Link></li>}
               {!user && <li><Link to="/signup" className="block py-3.5">Sign up</Link></li>}
-              <li><button onClick={() => { setOpen(false); openSearch() }} className="block w-full py-3.5 text-left">Search</button></li>
+              <li><button onClick={() => { setOpen(false); openSearch() }} className="block w-full py-3.5 text-start">Search</button></li>
             </ul>
           </motion.div>
         )}

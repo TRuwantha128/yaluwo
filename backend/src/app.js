@@ -8,6 +8,7 @@ import { requireAuth } from './middleware/auth.js'
 import authRoutes from './routes/auth.js'
 import passkeyRoutes from './routes/passkeys.js'
 import tipRoutes from './routes/tips.js'
+import languageRoutes, { adminLanguages } from './routes/languages.js'
 import circleRoutes from './routes/circles.js'
 import regularRoutes from './routes/regular.js'
 import reachRoutes, { driverDay } from './routes/day.js'
@@ -87,6 +88,7 @@ export function createApp() {
   api.use('/', pickupRoutes)
   api.use('/', togetherRoutes)
   api.use('/', tipRoutes)
+  api.use('/', languageRoutes) // /languages
   api.use('/', circleRoutes) // /circles
   api.use('/', regularRoutes) // /regular
   api.use('/', reachRoutes) // /trips/:code/reach
@@ -104,6 +106,7 @@ export function createApp() {
   api.use('/admin', requireAuth, adminCore)
   api.use('/admin', requireAuth, adminSettings)
   api.use('/admin', requireAuth, adminLaunch)
+  api.use('/admin', requireAuth, adminLanguages)
   api.use('/admin', requireAuth, adminTeam)
   api.use('/admin', requireAuth, adminMoney)
   api.use((req, res) => res.status(404).json({ error: { code: 'NOT_FOUND', message: `No API route ${req.method} ${req.path}` } }))

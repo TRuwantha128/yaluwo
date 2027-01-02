@@ -40,7 +40,7 @@ function Job({ j, reload }) {
     <article className="rounded-3xl bg-surface p-5 ring-1 ring-line sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0"><h2 className="text-2xl font-bold tracking-tight" translate="no">{j.title}</h2><p className="text-muted"><span>{`Day ${j.day} of ${j.days}`}</span>{j.vehicle && <>, <span translate="no">{j.vehicle} {j.plate}</span></>}</p></div>
-        <p className="sm:text-right"><span className="block text-sm text-muted">You keep for this trip</span><b className="text-2xl tracking-tight">{rs(j.net)}</b></p>
+        <p className="sm:text-end"><span className="block text-sm text-muted">You keep for this trip</span><b className="text-2xl tracking-tight">{rs(j.net)}</b></p>
       </div>
       {j.lead && <div className="mt-4 flex items-center gap-3 rounded-2xl bg-surface-2 px-4 py-3"><p className="min-w-0 flex-1"><span className="block text-sm text-muted">Organiser</span><b translate="no">{j.lead.name}</b></p><a href={`tel:${j.lead.phone}`} aria-label={tr(`Call ${j.lead.name}`)} className={`${round} bg-surface`}><Phone className="h-5 w-5" /></a><a href={waLink('', j.lead.phone)} target="_blank" rel="noreferrer" aria-label={tr(`Write to ${j.lead.name} on WhatsApp`)} className={`${round} bg-surface`}><MessageCircle className="h-5 w-5" /></a></div>}
       {j.meet && (
@@ -87,7 +87,7 @@ export default function DayPage() {
         <div className="space-y-6">{d.jobs.length ? d.jobs.map((j) => <Job key={j.id} j={j} reload={load} />) : <div className="rounded-3xl bg-surface-2 p-6 sm:p-8"><p className="text-xl font-bold">No trip on this day</p><p className="mt-1 text-muted">A good day to find the next one.</p><Link to="/partner/offers" className={`${btn.primary} mt-5`}>Find trips near you</Link></div>}</div>
         <div className="space-y-6">
           <div className="rounded-3xl bg-brand-soft p-6"><dl className="grid grid-cols-2 gap-4"><div><dt className="text-sm">This week</dt><dd className="text-2xl font-bold tracking-tight">{rs(d.money.week)}</dd></div><div><dt className="text-sm">This month</dt><dd className="text-2xl font-bold tracking-tight">{rs(d.money.month)}</dd></div></dl><p className="mt-4 text-sm">What you keep from trips that end in this time, after the Yaluwo fee.</p></div>
-          {d.next.length > 0 && <section className="rounded-3xl bg-surface p-6 ring-1 ring-line"><h2 className="text-lg font-bold">Coming next</h2><ul className="mt-2 divide-y divide-line">{d.next.map((n) => <li key={n.date + n.title}><button onClick={() => setDate(n.date)} className="w-full py-3 text-left hover:text-brand"><b className="block" translate="no">{n.title}</b><span className="text-sm text-muted"><span>{long(n.date)}</span>{n.time && <> {n.time}</>}</span></button></li>)}</ul></section>}
+          {d.next.length > 0 && <section className="rounded-3xl bg-surface p-6 ring-1 ring-line"><h2 className="text-lg font-bold">Coming next</h2><ul className="mt-2 divide-y divide-line">{d.next.map((n) => <li key={n.date + n.title}><button onClick={() => setDate(n.date)} className="w-full py-3 text-start hover:text-brand"><b className="block" translate="no">{n.title}</b><span className="text-sm text-muted"><span>{long(n.date)}</span>{n.time && <> {n.time}</>}</span></button></li>)}</ul></section>}
         </div>
       </div>
     </PartnerShell>

@@ -184,3 +184,10 @@ Say it clearly: the card and the fingerprint never leave the phone.
 - **A closed group for an office**: in the demo list. Show the secret link and say: nobody else can see these trips.
 - **WhatsApp**: in the demo list, "Send the meeting point by WhatsApp". WhatsApp opens with the text ready.
 - **Honest slide for real money**: `tharinduruwantha.dev/demo/team`, then "What is missing before real money".
+
+## New: every language (about 2 minutes)
+
+1. Press the language button at the top and choose **Deutsch**. The whole website changes. Say honestly: "A computer wrote the German, and people can make it better."
+2. Press the button again, then **Add your language** (in the language you use now). Show the list and **Add a language**: type "French" or "Arabic".
+3. Write one short text and save it. Say: "Another person checks it. Texts about safety and money need a person whom we trust."
+4. Good sentence: **"Yaluwo speaks four languages today, and its users can add any other language."**

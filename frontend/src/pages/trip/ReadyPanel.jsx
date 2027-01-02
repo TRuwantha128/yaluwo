@@ -39,7 +39,7 @@ export default function ReadyPanel({ trip }) {
         </form>
       ) : (
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          {d.mine?.answer === 'YES' ? <p className="mr-2 inline-flex items-center gap-2 font-bold text-success"><Check className="h-5 w-5" /> <span>You are ready</span></p> : <button disabled={a.busy} onClick={() => send({ answer: 'YES' })} className={`${btn.primary} !px-7 !py-4 text-lg`}><Check className="h-5 w-5" /> <span>I am ready</span></button>}
+          {d.mine?.answer === 'YES' ? <p className="me-2 inline-flex items-center gap-2 font-bold text-success"><Check className="h-5 w-5" /> <span>You are ready</span></p> : <button disabled={a.busy} onClick={() => send({ answer: 'YES' })} className={`${btn.primary} !px-7 !py-4 text-lg`}><Check className="h-5 w-5" /> <span>I am ready</span></button>}
           <button disabled={a.busy} onClick={() => setF(d.mine?.note ?? '')} className={btn.ghost}><TriangleAlert className="h-4 w-4" /> <span>{d.mine?.answer === 'PROBLEM' ? 'Change my message' : 'I have a problem'}</span></button>
           {d.mine?.answer === 'PROBLEM' && <p className="w-full text-sm text-muted">The organiser knows about your problem.</p>}
         </div>

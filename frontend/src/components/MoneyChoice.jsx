@@ -5,7 +5,7 @@ export default function MoneyChoice() {
   const { code, rates } = useCurrency()
   return (
     <div className="mt-1 border-t border-line px-3 pb-2 pt-3">
-      <label className="block text-sm font-semibold">Show prices also in
+      <label className="block text-sm font-semibold"><span>Show prices also in</span>
         <select value={code} onChange={(e) => setCurrency(e.target.value)} className="mt-1.5 h-11 w-full rounded-2xl bg-surface-2 px-3 text-sm font-medium outline-none focus:ring-2 focus:ring-brand">
           <option value="">Only rupees</option>
           {CURRENCIES.map(([c, label]) => <option key={c} value={c}>{label}</option>)}

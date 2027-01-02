@@ -74,6 +74,9 @@ const HelpNearPage = lazy(() => import('./pages/HelpNearPage'))
 const ReadyPage = lazy(() => import('./pages/ReadyPage'))
 const CardPage = lazy(() => import('./pages/CardPage'))
 const ImpactPage = lazy(() => import('./pages/ImpactPage'))
+const translate = () => import('./pages/TranslatePages')
+const TranslatePage = named(translate, 'TranslatePage')
+const TranslateLanguagePage = named(translate, 'TranslateLanguagePage')
 const RegularPage = lazy(() => import('./pages/RegularPage'))
 const DayPage = lazy(() => import('./pages/partner/DayPage'))
 const groups = () => import('./pages/GroupsPages')
@@ -150,7 +153,7 @@ export default function App() {
   const auth = (el, role) => <RequireAuth role={role}>{el}</RequireAuth>
   return (
     <>
-      <a href="#main" className="sr-only z-[90] rounded-2xl bg-brand px-5 py-3 font-semibold text-on-brand focus:not-sr-only focus:fixed focus:left-3 focus:top-3">Skip to the content</a>
+      <a href="#main" className="sr-only z-[90] rounded-2xl bg-brand px-5 py-3 font-semibold text-on-brand focus:not-sr-only focus:fixed focus:start-3 focus:top-3">Skip to the content</a>
       <ScrollManager />
       <ConsentGate />
       <Navbar />
@@ -168,6 +171,8 @@ export default function App() {
             <Route path="/demo/driver" element={<DemoStart side="driver" />} />
             <Route path="/trips" element={<TripsPage />} />
             <Route path="/vans" element={<VansPage />} />
+            <Route path="/translate" element={<TranslatePage />} />
+            <Route path="/translate/:code" element={<TranslateLanguagePage />} />
             <Route path="/regular" element={<RegularPage />} />
             <Route path="/groups" element={auth(<GroupsPage />)} />
             <Route path="/groups/join/:key" element={<GroupJoinPage />} />

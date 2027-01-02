@@ -79,7 +79,7 @@ export default function ServicesPanel({ trip, reload }) {
       {a.error && <Notice tone="danger" className="mb-3">{a.error}</Notice>}
       {choosing && d && (
         <>
-          <div className="scrollbar-none flex gap-2 overflow-x-auto pb-1">{d.stops.map((s) => <button key={s.position} onClick={() => { setAt(s.position); setOpen(null) }} className={`shrink-0 rounded-2xl px-4 py-2 text-left text-sm ring-1 ${at === s.position ? 'bg-ink text-bg ring-ink' : 'ring-line hover:ring-ink/40'}`}><b className="block">{s.name}</b><span className="opacity-75">{nice(s.from)}{s.nights ? ` · ${tr(nightsText(s.nights))}` : ''}</span></button>)}</div>
+          <div className="scrollbar-none flex gap-2 overflow-x-auto pb-1">{d.stops.map((s) => <button key={s.position} onClick={() => { setAt(s.position); setOpen(null) }} className={`shrink-0 rounded-2xl px-4 py-2 text-start text-sm ring-1 ${at === s.position ? 'bg-ink text-bg ring-ink' : 'ring-line hover:ring-ink/40'}`}><b className="block">{s.name}</b><span className="opacity-75">{nice(s.from)}{s.nights ? ` · ${tr(nightsText(s.nights))}` : ''}</span></button>)}</div>
           {kinds.length > 1 && <div className="mt-3 flex flex-wrap gap-2">{kinds.map((k) => <button key={k} onClick={() => setKind(kind === k ? null : k)} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${kind === k ? 'bg-brand text-on-brand' : 'bg-surface-2'}`}>{KIND[k][0]}</button>)}</div>}
           {shown.length === 0 ? <p className="mt-4 text-sm text-muted">No Yaluwo partners near {stop?.name} yet. Your group can arrange this stop itself.</p> : (
             <ul className="mt-4 space-y-3">{shown.map((l) => (

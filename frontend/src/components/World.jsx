@@ -48,7 +48,7 @@ export function WorldCard({ place, info, waiting, showCountry = false, eager = f
         {!showCountry && (info?.text || place.about) && <p translate="no" lang={info?.own ? undefined : 'en'} className="mt-1 line-clamp-3 text-muted max-sm:hidden">{info?.text || place.about}</p>}
       </Link>
       {info?.photo && <Credit photo={info.photo} className="mt-2 break-words text-muted" />}
-      {!place.more && <SaveButton place={place} className="absolute right-2 top-2 sm:right-3 sm:top-3" />}
+      {!place.more && <SaveButton place={place} className="absolute end-2 top-2 sm:end-3 sm:top-3" />}
     </article>
   )
 }
@@ -73,8 +73,8 @@ export function WorldSearch() {
   const go = (x) => (x.p ? worldPlaceUrl(x.p) : countryUrl(x.c.cc))
   return (
     <form role="search" className="relative z-10 max-w-2xl" onSubmit={(e) => { e.preventDefault(); if (found[0]) navigate(go(found[0])) }}>
-      <Search className="pointer-events-none absolute left-5 top-5 h-5 w-5 text-muted" />
-      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Find a country or a famous place" placeholder="Japan, Paris, Machu Picchu…" autoComplete="off" className="h-[3.75rem] w-full rounded-2xl bg-surface pl-13 pr-5 text-lg ring-1 ring-line outline-none placeholder:text-muted focus:ring-2 focus:ring-brand" />
+      <Search className="pointer-events-none absolute start-5 top-5 h-5 w-5 text-muted" />
+      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Find a country or a famous place" placeholder="Japan, Paris, Machu Picchu…" autoComplete="off" className="h-[3.75rem] w-full rounded-2xl bg-surface ps-13 pe-5 text-lg ring-1 ring-line outline-none placeholder:text-muted focus:ring-2 focus:ring-brand" />
       {q.trim().length > 1 && (
         <ul className="absolute inset-x-0 top-[4.25rem] max-h-[60vh] overflow-y-auto rounded-2xl bg-surface p-2 shadow-[0_24px_60px_-16px_rgba(11,43,54,0.35)] ring-1 ring-line" data-lenis-prevent>
           {found.map((x) => <li key={x.p ? placeKey(x.p) : x.c.cc}><Link to={go(x)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-surface-2 focus-visible:bg-surface-2"><Flag cc={x.c.cc} /><span className="min-w-0 flex-1 truncate font-semibold" translate="no">{x.p ? x.p.name : nameOf(x.c)}</span><span className="text-sm text-muted">{x.p ? <span translate="no">{nameOf(x.c)}</span> : SIDES.find(([s]) => s === x.c.side)[1]}</span></Link></li>)}
@@ -149,7 +149,7 @@ export function WorldMap({ side = null, hot = null, onHot, marked = [], classNam
           </>
         )}
       </svg>
-      <div ref={tip} aria-hidden="true" className={`pointer-events-none absolute left-0 top-0 z-10 flex items-center gap-2 rounded-xl bg-ink px-3 py-2 font-semibold text-bg ${over && c ? '' : 'hidden'}`}>{c && <><Flag cc={c.cc} className="w-6" /><span translate="no">{c.cc === 'LK' ? tr('Sri Lanka') : nameOf(c)}</span></>}</div>
+      <div ref={tip} aria-hidden="true" className={`pointer-events-none absolute start-0 top-0 z-10 flex items-center gap-2 rounded-xl bg-ink px-3 py-2 font-semibold text-bg ${over && c ? '' : 'hidden'}`}>{c && <><Flag cc={c.cc} className="w-6" /><span translate="no">{c.cc === 'LK' ? tr('Sri Lanka') : nameOf(c)}</span></>}</div>
       <div className="mt-3 flex min-h-14 items-center justify-between gap-3" aria-live="polite">
         {c ? (
           <Link to={countryUrl(c.cc)} className="flex items-center gap-3 rounded-2xl bg-surface px-3 py-2 ring-1 ring-line hover:ring-brand">

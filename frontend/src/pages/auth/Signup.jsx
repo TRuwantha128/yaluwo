@@ -193,8 +193,8 @@ export default function Signup() {
               </Field>
               <Field label="Password" hint={`at least ${min} characters`} error={a.fields.password}>
                 <div className="relative">
-                  <input type={show ? 'text' : 'password'} value={f.password} onChange={set('password')} className={`${input} pr-12`} autoComplete="new-password" />
-                  <button type="button" onClick={() => setShow(!show)} className="absolute right-1.5 top-1.5 grid h-9 w-9 place-items-center rounded-xl text-muted hover:bg-surface-2" aria-label={show ? 'Hide password' : 'Show password'}>{show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
+                  <input type={show ? 'text' : 'password'} value={f.password} onChange={set('password')} className={`${input} pe-12`} autoComplete="new-password" />
+                  <button type="button" onClick={() => setShow(!show)} className="absolute end-1.5 top-1.5 grid h-9 w-9 place-items-center rounded-xl text-muted hover:bg-surface-2" aria-label={show ? 'Hide password' : 'Show password'}>{show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
                 </div>
                 {f.password && (
                   <div className="mt-2 flex items-center gap-2" aria-live="polite">
@@ -218,7 +218,7 @@ export default function Signup() {
                   type="button"
                   aria-pressed={f.partnerRole === r.id}
                   onClick={() => set('partnerRole')(r.id)}
-                  className={`flex w-full items-center gap-4 rounded-2xl p-4 text-left ring-1 transition ${f.partnerRole === r.id ? 'bg-brand-soft ring-2 ring-brand' : 'bg-surface ring-line hover:ring-ink/40'}`}
+                  className={`flex w-full items-center gap-4 rounded-2xl p-4 text-start ring-1 transition ${f.partnerRole === r.id ? 'bg-brand-soft ring-2 ring-brand' : 'bg-surface ring-line hover:ring-ink/40'}`}
                 >
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-surface-2"><r.Icon className="h-5 w-5 text-brand" /></span>
                   <span className="min-w-0 flex-1">

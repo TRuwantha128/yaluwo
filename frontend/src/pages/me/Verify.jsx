@@ -85,11 +85,11 @@ function CheckForm({ type, autoOpen, faceOk, onDone }) {
           <>
             <div className={`mt-3 grid gap-3 ${{ 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-2 sm:grid-cols-4', 5: 'grid-cols-3 sm:grid-cols-5' }[t.need.length] ?? 'grid-cols-2'}`}>
               {t.need.map((k) => (
-                <button key={k} type="button" onClick={() => setStudio([k])} className={`group relative aspect-[4/3] overflow-hidden rounded-2xl text-left ring-1 transition ${files[k] ? 'ring-success' : a.fields[k] ? 'ring-2 ring-danger' : 'bg-surface-2 ring-line hover:ring-brand'}`} aria-label={`${SLOT_LABEL[k]}: ${files[k] ? 'taken, take it again' : 'not taken yet'}`}>
+                <button key={k} type="button" onClick={() => setStudio([k])} className={`group relative aspect-[4/3] overflow-hidden rounded-2xl text-start ring-1 transition ${files[k] ? 'ring-success' : a.fields[k] ? 'ring-2 ring-danger' : 'bg-surface-2 ring-line hover:ring-brand'}`} aria-label={`${SLOT_LABEL[k]}: ${files[k] ? 'taken, take it again' : 'not taken yet'}`}>
                   <Thumb file={files[k]} />
                   {files[k] ? (
                     <>
-                      <span className="absolute left-2 top-2 grid h-6 w-6 place-items-center rounded-full bg-success text-white"><Check className="h-3.5 w-3.5" /></span>
+                      <span className="absolute start-2 top-2 grid h-6 w-6 place-items-center rounded-full bg-success text-white"><Check className="h-3.5 w-3.5" /></span>
                       <span className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/70 to-transparent p-2 pt-6 text-xs font-semibold text-white">{SLOT_LABEL[k]} <RefreshCw className="h-3.5 w-3.5 opacity-0 transition group-hover:opacity-100" /></span>
                     </>
                   ) : (

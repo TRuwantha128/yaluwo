@@ -120,7 +120,7 @@ export function ExpensesPanel({ trip }) {
                 </span>
                 {x.bill ? <a href={x.bill} target="_blank" rel="noreferrer" aria-label={`See the bill: ${x.title}`} title="See the bill" className="shrink-0"><img src={x.bill} alt="" className="h-11 w-11 rounded-lg object-cover ring-1 ring-line" /></a>
                   : x.canRemove && book.open && x.kind === 'EXPENSE' && <label title="Add a photo of the bill" className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full text-muted focus-within:ring-2 focus-within:ring-brand hover:bg-surface-2"><Receipt className="h-4 w-4" /><input type="file" accept="image/*" aria-label={`Add a photo of the bill: ${x.title}`} className="sr-only" onChange={(e) => e.target.files?.[0] && addBill(x.id, e.target.files[0])} /></label>}
-                <span className="shrink-0 text-right tabular-nums"><b className="block font-semibold">{money(x.amount)}</b>{x.currency && <span translate="no" className="block text-sm text-muted">{paidIn(x.paid, x.currency)}</span>}</span>
+                <span className="shrink-0 text-end tabular-nums"><b className="block font-semibold">{money(x.amount)}</b>{x.currency && <span translate="no" className="block text-sm text-muted">{paidIn(x.paid, x.currency)}</span>}</span>
                 {x.canRemove && book.open && <button disabled={a.busy} onClick={() => a.run(async () => setBook(await del(`/expenses/${x.id}`)))} aria-label={`Remove ${x.title}`} className="grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-danger"><Trash2 className="h-4 w-4" /></button>}
               </li>
             ))}</ul>
@@ -209,7 +209,7 @@ export function GuidePanel({ trip, reload }) {
                 <p className="text-sm text-muted">{tr(GUIDE_TYPE[o.guide.details.guideType])}{o.guide.details.languages?.length ? ` · ${o.guide.details.languages.map(tr).join(', ')}` : ''}</p>
                 {o.note && <p className="mt-1.5">“{o.note}”</p>}
               </div>
-              <div className="text-right"><b className="text-xl">{rs(o.price)}</b><span className="block text-sm text-muted">{rs(Math.ceil(o.price / trip.members.length))} each</span><Countdown to={o.validUntil} className="text-xs" /></div>
+              <div className="text-end"><b className="text-xl">{rs(o.price)}</b><span className="block text-sm text-muted">{rs(Math.ceil(o.price / trip.members.length))} each</span><Countdown to={o.validUntil} className="text-xs" /></div>
               {organiser && <div className="w-full">{trip.status === 'BOOKING' ? <button disabled={a.busy} onClick={() => a.run(async () => { await post(`/guide-offers/${o.id}/accept`); reload() })} className={btn.primary}><Compass className="h-4 w-4" /> <span>Choose this guide</span></button> : <p className="text-sm text-muted">You can choose a guide after you lock the group.</p>}</div>}
             </li>
           ))}</ul>

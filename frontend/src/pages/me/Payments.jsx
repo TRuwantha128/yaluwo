@@ -18,7 +18,7 @@ export default function Payments() {
 
       <section className="mt-8 overflow-hidden rounded-3xl bg-surface ring-1 ring-line">
         <table className="w-full text-sm">
-          <thead className="bg-surface-2 text-left text-xs text-muted">
+          <thead className="bg-surface-2 text-start text-xs text-muted">
             <tr><th className="px-4 py-3">Trip</th><th className="px-4 py-3">Amount</th><th className="hidden px-4 py-3 sm:table-cell">Method</th><th className="px-4 py-3">Status</th><th className="px-4 py-3"><span className="sr-only">Actions</span></th></tr>
           </thead>
           <tbody>
@@ -32,7 +32,7 @@ export default function Payments() {
                 <td className="px-4 py-3 font-semibold">{rs(p.amount)}{Number(p.refunded) > 0 && <p className="text-xs font-normal text-muted">{rs(p.refunded)} refunded</p>}</td>
                 <td className="hidden px-4 py-3 sm:table-cell">{p.channel === 'PAYHERE' ? 'Card / wallet' : 'Bank transfer'}</td>
                 <td className="px-4 py-3"><StatusBadge status={p.status} /></td>
-                <td className="px-4 py-3 text-right">
+                <td className="px-4 py-3 text-end">
                   {p.receipt && (
                     <button onClick={() => openFile(`/payments/${p.id}/receipt.pdf`)} className="inline-flex items-center gap-1 font-semibold text-brand hover:underline">
                       <FileText className="h-4 w-4" /> Receipt
@@ -54,7 +54,7 @@ export default function Payments() {
               <p className="font-semibold">{rs(x.amount)}</p>
               <p className="text-sm text-muted">{x.reason}</p>
             </div>
-            <div className="text-right">
+            <div className="text-end">
               <StatusBadge status={x.status} />
               <p className="mt-1 text-xs text-muted">{x.method === 'PAYHERE' ? 'Card refunds take several working days' : 'Sent by bank transfer with the next batch'}</p>
             </div>

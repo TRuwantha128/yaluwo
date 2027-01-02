@@ -78,7 +78,7 @@ export async function readPlaces(list) {
     const to = backTo(query)
     const pages = Object.fromEntries(query.pages.map((p) => [p.title, p]))
     const own = {}
-    const local = lang === 'en' ? [] : query.pages.flatMap((p) => (p.langlinks?.[0] ? [p.langlinks[0].title] : []))
+    const local = lang === 'en' || lang.startsWith('x-') ? [] : query.pages.flatMap((p) => (p.langlinks?.[0] ? [p.langlinks[0].title] : []))
     if (local.length) {
       const r = await api(`${lang}.wikipedia.org`, { action: 'query', titles: local.join('|'), prop: 'extracts', exintro: '1', explaintext: '1', exsentences: '3', exlimit: '20' }).catch(() => null)
       for (const p of r?.query?.pages ?? []) if ((p.extract ?? '').length > 60) own[p.title] = p.extract
