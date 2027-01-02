@@ -54,9 +54,12 @@ export default function MeetPlanner({ start = ['BR', 'DE', 'JP'], as: H = 'h2', 
   }
   const field = 'h-12 w-full rounded-2xl bg-surface px-4 font-semibold text-ink outline-none ring-1 ring-inset ring-line focus:ring-2 focus:ring-brand'
   const name = best && countryName(best.c)
+  // Two columns on a large screen. On a phone everything is in one line: friends, map, list, answer.
+  const column = 'contents lg:flex lg:min-w-0 lg:flex-col lg:gap-8'
   return (
-    <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[23rem_1fr] xl:grid-cols-[26rem_1fr]">
-      <div>
+    <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[23rem_1fr] lg:gap-x-12 xl:grid-cols-[26rem_1fr]">
+      <div className={column}>
+      <div className="order-1">
         <H className={H === 'h1' ? 'text-[clamp(2.3rem,5vw,4.2rem)]' : 'text-[clamp(2.1rem,4.4vw,3.6rem)]'}>Where can we meet?</H>
         <p className="mt-4 text-lg text-muted">Your friends live far from each other. Say where, and see which countries are a fair journey for everyone.</p>
         <ul className="mt-7 flex flex-wrap gap-2" aria-label="Where your friends live">
@@ -67,19 +70,17 @@ export default function MeetPlanner({ start = ['BR', 'DE', 'JP'], as: H = 'h2', 
           <label className="text-sm font-semibold text-muted"><span>We want to see</span><select value={wish} onChange={(e) => { setWish(e.target.value); setPicked(null) }} className={`${field} mt-1.5`}><option value="">Everything</option>{WISHES.map((t) => <option key={t} value={t}>{THEMES[t].label}</option>)}</select></label>
         </div>
       </div>
-
-      <div className="min-w-0 max-lg:-mx-3"><FriendsMap from={from} to={best?.c.cc} results={results} onPick={setPicked} /></div>
-
-      {best ? (
-        <>
-          <ol className="grid content-start gap-2 self-start" aria-label="Fair countries to meet in">
+        {best && (<ol className="order-3 grid gap-2" aria-label="Fair countries to meet in">
             {results.map((x, i) => (
               <li key={x.c.cc}><button type="button" aria-pressed={x === best} onClick={() => setPicked(x.c.cc)} className={`flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-start ring-1 ring-inset transition ${x === best ? 'bg-surface-2 ring-2 ring-accent' : 'ring-line hover:bg-surface'}`}>
                 <b className="w-5 text-lg tabular-nums" translate="no">{i + 1}</b><Flag cc={x.c.cc} className="w-8" /><b className="min-w-0 flex-1" translate="no">{countryName(x.c)}</b><span className="text-end text-sm text-muted">{`up to ${x.longest} h`}</span>
               </button></li>
             ))}
-          </ol>
-          <div className="grid items-center gap-6 md:grid-cols-[1fr_1.15fr]" aria-live="polite">
+          </ol>)}
+      </div>
+      <div className={column}>
+      <div className="min-w-0 order-2 max-lg:-mx-3"><FriendsMap from={from} to={best?.c.cc} results={results} onPick={setPicked} /></div>
+        {best ? (<div className="order-4 grid items-center gap-6 md:grid-cols-[1fr_1.15fr]" aria-live="polite">
             <div>
               <Link to={urlOf(place)} className="group relative block aspect-[4/3] overflow-hidden rounded-3xl bg-surface-2">
                 {place.photos?.[0] ? <img src={place.photos[0].sm} alt="" className="h-full w-full object-cover" /> : info?.photo ? <WorldPhoto key={info.photo.file} photo={info.photo} /> : <span className="absolute inset-0 grid place-items-center"><Flag cc={best.c.cc} className="w-24" /></span>}
@@ -99,11 +100,8 @@ export default function MeetPlanner({ start = ['BR', 'DE', 'JP'], as: H = 'h2', 
                 <button type="button" onClick={share} className={btn.ghost}>{copied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />} <span>{copied ? 'Link copied' : 'Send to friends'}</span></button>
               </div>
             </div>
-          </div>
-        </>
-      ) : (
-        <p className="flex items-center gap-3 rounded-3xl bg-surface p-6 text-lg lg:col-span-2"><Plus className="h-6 w-6 shrink-0 text-brand" /> <span>{from.length < 2 ? 'Add at least two countries where friends live.' : 'No country fits this. Choose something else to see.'}</span></p>
-      )}
+          </div>) : <p className="order-4 flex items-center gap-3 rounded-3xl bg-surface p-6 text-lg"><Plus className="h-6 w-6 shrink-0 text-brand" /> <span>{from.length < 2 ? 'Add at least two countries where friends live.' : 'No country fits this. Choose something else to see.'}</span></p>}
+      </div>
     </div>
   )
 }
