@@ -84,7 +84,7 @@ async function paymentDeadlines() {
         if (credit > 0) await refundMember(m.id, credit, 'Removed for not paying in full: what you paid is refunded', trx)
         const thread = await tripThread(t.id, trx)
         await removeParticipant(thread.id, m.user_id, trx)
-        await notify(m.user_id, { type: 'REMOVED_UNPAID', title: `You were removed from ${t.title}`, body: 'The payment window closed before you paid.', link: '/me/trips', email: true }, trx)
+        await notify(m.user_id, { type: 'REMOVED_UNPAID', title: `You were removed from ${t.title}`, body: 'The payment window closed before you paid.', link: '/me', email: true }, trx)
         removed.push(m.full_name.split(' ')[0])
       }
       const organiser = (await activeMembers(t.id, trx)).find((m) => m.role === 'ORGANISER')

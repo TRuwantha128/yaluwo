@@ -1047,7 +1047,7 @@ r.post('/trips/:code/sos', requireAuth, async (req, res) => {
   const where = body.lat ? ` Location: https://maps.google.com/?q=${body.lat},${body.lng}` : ''
   const name = req.user.full_name.split(' ')[0]
   await notifyMembers(trip.id, { type: 'SOS', title: `SOS from ${name}`, body: `${name} pressed SOS.${where}`, link: `/trips/${trip.code}` }, { except: req.user.id })
-  await notify(await adminIds(), { type: 'SOS', title: `SOS: ${name} on ${trip.code}`, body: `${body.note ?? ''}${where}`, link: `/admin/today`, email: true, sms: true })
+  await notify(await adminIds(), { type: 'SOS', title: `SOS: ${name} on ${trip.code}`, body: `${body.note ?? ''}${where}`, link: `/admin`, email: true, sms: true })
   const second = await setting('safety.second_phone')
   if (second) {
     const { sendSms } = await import('../services/messages.js')

@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useRef } from 'react'
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Lenis from 'lenis'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
@@ -203,6 +203,8 @@ export default function App() {
             <Route path="/not-me/:token" element={<NotMe />} />
             <Route path="/verify" element={auth(<Verify />)} />
             <Route path="/me" element={auth(<MyTrips />)} />
+            {/* Older messages link here */}
+            <Route path="/me/trips" element={<Navigate to="/me" replace />} />
             <Route path="/me/profile" element={auth(<Profile />)} />
             <Route path="/me/stamps" element={auth(<StampsPage />)} />
             <Route path="/me/payments" element={auth(<Payments />)} />
