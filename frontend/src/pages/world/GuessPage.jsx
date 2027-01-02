@@ -52,7 +52,7 @@ export default function GuessPage() {
   const again = () => setParams({ game: String(fresh()) }, { replace: true })
   return (
     <div className="pb-20">
-      <PageHero photo="PE.machu-picchu" title="Guess the country" text="Eight photos. Where in the world is it?" />
+      <PageHero photo="TR.cappadocia" title="Guess the country" text="Eight photos. Where in the world is it?" />
       <div className="wrap mt-8">
         {beat !== null && !over && at === 0 && <p className="mb-5 rounded-2xl bg-brand-soft px-5 py-4 font-semibold">{`Your friend got ${beat} of ${ROUNDS}. These are the same photos.`}</p>}
         {error && <Notice tone="warning">The photos could not be loaded. <button type="button" onClick={retry} className="font-semibold underline">Try again</button></Notice>}

@@ -106,8 +106,8 @@ export default function CountryPage() {
   const pins = c.places.map((p) => data?.[p.title]).filter((x) => x?.lat != null)
   return (
     <div className="pb-20">
-      <header className="sky relative isolate overflow-hidden">
-        <div className={`absolute inset-0 -z-10 ${!data && !error ? 'animate-pulse bg-surface' : ''}`}>{big ? <WorldPhoto key={big.file} photo={big} banner eager alt={first.name} /> : null}</div>
+      <header className="sky sky-wait relative isolate overflow-hidden">
+        <div className={`absolute inset-0 -z-10 `}>{big ? <WorldPhoto key={big.file} photo={big} banner eager alt={first.name} /> : null}</div>
         <span aria-hidden="true" className="country-shade absolute inset-0 -z-10" />
         <div className="wrap flex min-h-[34rem] flex-col pb-10 pt-28 md:min-h-[min(44rem,88svh)] md:pb-14">
           <Breadcrumbs items={[['World', '/world'], [name]]} />

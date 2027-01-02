@@ -26,7 +26,7 @@ export default function SixSides() {
         {SIDES.map(([s, label], i) => {
           const photo = data?.[places[i].title]?.photo
           return (
-            <li key={s} className={`group relative isolate overflow-hidden rounded-4xl bg-night text-white ${SIZE[s]}`}>
+            <li key={s} className={`group relative isolate sky-wait overflow-hidden rounded-4xl text-white ${SIZE[s]}`}>
               {photo && <span className="absolute inset-0 -z-10"><WorldPhoto photo={photo} large={s === 'AS'} className="transition-transform duration-700 group-hover:scale-105 motion-reduce:transform-none" /></span>}
               <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/25 to-black/35" />
               <Link to={`/world?side=${s}`} className="absolute inset-0 flex items-end justify-between gap-4 p-5 pb-9 md:p-7 md:pb-10"><span><span className={`block font-bold tracking-tight group-hover:underline group-hover:underline-offset-8 ${s === 'AS' ? 'text-5xl md:text-6xl' : 'text-3xl'}`}>{label}</span><span className="mt-1 block">{`${count[s]} countries`}</span></span><ArrowRight className="h-7 w-7 shrink-0 transition-transform group-hover:translate-x-1 rtl:-scale-x-100" /></Link>

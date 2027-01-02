@@ -57,7 +57,7 @@ export default function MeetPlanner({ start = ['BR', 'DE', 'JP'], as: H = 'h2', 
     <div>
       <div className="grid items-center gap-x-12 gap-y-8 lg:grid-cols-[24rem_1fr] xl:grid-cols-[27rem_1fr]">
         <div>
-          <H className={H === 'h1' ? 'text-[clamp(2.3rem,5vw,4.2rem)]' : 'text-[clamp(2.1rem,4.4vw,3.6rem)]'}>Where can we meet?</H>
+          <H className={H === 'h1' ? 'text-[clamp(2.3rem,5vw,4.2rem)]' : 'text-[clamp(2.1rem,4.4vw,3.6rem)] [&:lang(ta)]:text-[clamp(1.9rem,2.9vw,2.6rem)]'}>Where can we meet?</H>
           <p className="mt-4 text-lg text-muted">Your friends live far from each other. Say where, and see which countries are a fair journey for everyone.</p>
           <ul className="mt-6 flex flex-wrap gap-2" aria-label="Where your friends live">
             {from.map((cc) => <li key={cc} className="flex items-center gap-2 rounded-full bg-surface py-1 ps-3 pe-1 font-semibold ring-1 ring-inset ring-line"><Flag cc={cc} className="w-6" /><span translate="no">{countryName(countryOf(cc))}</span><button type="button" onClick={() => change(from.filter((x) => x !== cc))} className="grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-surface-2"><X className="h-4 w-4" /><span className="sr-only">{`Take ${countryName(countryOf(cc))} away`}</span></button></li>)}

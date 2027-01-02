@@ -21,7 +21,7 @@ export default function PageHero({ title, text, children, photo, className = '',
   )
   if (!photo) return <section className={`mb-10 ${bleed ? 'hero-bleed' : ''} ${className}`}><div className={`wrap pt-[calc(var(--nav)+3rem)] md:pt-[calc(var(--nav)+4.5rem)] ${width}`}>{head}</div></section>
   return (
-    <section className={`sky relative isolate mb-10 ${bleed ? 'hero-bleed' : ''} ${className}`}>
+    <section className={`sky sky-wait relative isolate mb-10 ${bleed ? 'hero-bleed' : ''} ${className}`}>
       <div className="absolute inset-0 -z-10 overflow-hidden">{own ? <img src={own.src} alt="" className="h-full w-full object-cover" /> : shot && <WorldPhoto photo={shot} banner eager />}</div>
       <span aria-hidden="true" className="photo-shade absolute inset-0 -z-10" />
       <div className={`wrap flex min-h-[26rem] flex-col justify-end pb-9 pt-[calc(var(--nav)+5rem)] md:min-h-[32rem] md:pb-12 ${width}`}>{head}{shot && <Credit photo={shot} className="mt-5 text-white/90" />}</div>
