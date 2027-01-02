@@ -129,17 +129,19 @@ function useLinksThatFit(links) {
 }
 
 export default function Navbar() {
+  const { pathname } = useLocation()
   const [scrolled, setScrolled] = useState(false)
+  const [overFilm, setOverFilm] = useState(pathname === '/')
   const [open, setOpen] = useState(false)
-  const { pathname, hash } = useLocation()
+  const { hash } = useLocation()
   const { user, ready, mode, unread } = useAuth()
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8)
+    const onScroll = () => { setScrolled(window.scrollY > 8); const film = document.getElementById('film'); setOverFilm(Boolean(film) && film.getBoundingClientRect().bottom > 90) }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+  }, [pathname])
 
   useEffect(() => setOpen(false), [pathname, hash])
 
@@ -151,7 +153,7 @@ export default function Navbar() {
   const icon = 'grid h-10 w-10 place-items-center rounded-full text-ink hover:bg-surface-2'
 
   return (
-    <header className={`fixed inset-x-0 top-0 sky z-50 border-b transition-colors ${scrolled || open ? 'border-line' : 'border-transparent'}`}>
+    <header className={`fixed inset-x-0 top-0 z-50 border-b transition-colors ${overFilm ? 'sky border-transparent' : `bg-bg ${scrolled || open ? 'border-line' : 'border-transparent'}`}`}>
       <nav className="wrap @container" aria-label="Main">
         <div className="flex h-[var(--nav)] items-center gap-2 sm:gap-4">
         <Logo word={user ? '@max-[19rem]:hidden' : ''} />

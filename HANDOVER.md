@@ -287,8 +287,8 @@ Database change `025_tips_savings_makers.js` (three new tables, and reports may 
 
 ## The fresh look and the global home page (2 January 2027)
 
-- **The idea:** lines of light from far away meet in one place, as in the film. The same picture is at the top of each page (`components/PageHero.jsx`, `components/Rays.jsx`) and in the footer. The colours of the night are the class `.sky` in `index.css`; everything inside it changes its colours by itself. `.day` is a bright box on the night, for a search.
-- **The home page** is one day around the Earth: night (film), dawn (`MeetPlanner`), day (`TryTrip`, `SixSides`, `Trust`) and evening (footer).
+- **The look:** bright white pages, one colour for buttons, and real travel photos bring the rest of the colour. Only the film on the home page and the photos are dark. `components/PageHero.jsx` is the top of a page: give it `photo` ("sigiriya" for one of our places, "JP.mount-fuji" for one of the world), or nothing for a plain title. The class `.sky` in `index.css` gives light text on a dark photo; `.day` is a bright box on a photo, for a search.
+- **The home page:** the film, places, open trips, `MeetPlanner`, `TryTrip`, `SixSides`, `Trust`, a last photo and the footer.
 - **Where can we meet? (`/meet`)** People choose the countries where their friends live. `lib/meet.js` finds five countries where the longest flight is short for everyone. The hours are an estimate on a straight line. Countries where many governments advise against travel are in the list `NOT_NOW`; look at this list from time to time. A link (`/meet?from=BR,DE,JP`) opens the same friends.
 - **Sri Lanka** is not on the home page, in the menu or in the footer before login. `lib/where.js` decides: it shows for people whose country is Sri Lanka (their choice, else their mobile number), and on the pages that are about Sri Lanka.
 - **For partners** has its own page now: `/partners`. Old links to `/#partners` go there.

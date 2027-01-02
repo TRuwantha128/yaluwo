@@ -4,7 +4,6 @@ import { input } from '../components/form'
 import { btn } from '../components/ui'
 import { TrainList } from '../components/TrainInfo'
 import { CHECKED, LINE } from '../data/trains'
-import { PLACE_BY_ID } from '../lib/places'
 import { daysSinceCheck, minus, trainsOn } from '../lib/trains'
 import { formatDate } from '../i18n/dates.js'
 import { tr } from '../i18n/runtime.js'
@@ -22,8 +21,7 @@ export default function TrainPage() {
   const first = trainsOn(date, 'badulla')[0]
   return (
     <div className="wrap max-w-5xl pb-20 pt-28">
-        <PageHero bleed width="max-w-5xl" title="The hill train" text="Nanu Oya to Ella, through tea fields, tunnels and over the Nine Arch Bridge." />
-        <img src={PLACE_BY_ID['nine-arch'].photos[0].src} alt="" className="mb-12 aspect-[16/8] w-full rounded-3xl object-cover" />
+        <PageHero photo="nine-arch" bleed width="max-w-5xl" title="The hill train" text="Nanu Oya to Ella, through tea fields, tunnels and over the Nine Arch Bridge." />
         <section>
           <h2 className="text-2xl">Which part is running</h2>
           <ul className="mt-4 divide-y divide-line">{LINE.map(([part, open, text]) => (

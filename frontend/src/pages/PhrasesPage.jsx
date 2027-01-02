@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Maximize2, Volume2, X } from 'lucide-react'
 import { PHRASES } from '../data/phrases'
-import { btn } from '../components/ui'
 import { lang, tr } from '../i18n/runtime.js'
 import PageHero from '../components/PageHero'
 
@@ -31,7 +30,7 @@ export default function PhrasesPage() {
   const say = (p) => (to === 'si' ? p[3] : p[5])
   return (
     <div className="wrap max-w-5xl pb-20 pt-28">
-      <PageHero bleed width="max-w-5xl" title="Say it in Sinhala or Tamil" text="Listen, say it, or show the big letters to someone. After the first visit this page also works without signal." />
+      <PageHero photo="galle" bleed width="max-w-5xl" title="Say it in Sinhala or Tamil" text="Listen, say it, or show the big letters to someone. After the first visit this page also works without signal." />
       <div role="group" aria-label={tr('Language')} className="sticky top-20 z-10 mt-7 inline-flex rounded-2xl bg-surface-2 p-1 ring-1 ring-line">{[['si', 'සිංහල'], ['ta', 'தமிழ்']].map(([id, name]) => <button key={id} lang={id} translate="no" aria-pressed={to === id} onClick={() => setTo(id)} className={`rounded-xl px-5 py-2.5 font-semibold ${to === id ? 'bg-brand text-on-brand' : ''}`}>{name}</button>)}</div>
       {PHRASES.map(([group, list]) => (
         <section key={group} className="mt-10">

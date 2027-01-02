@@ -57,7 +57,7 @@ export default function WorldPage() {
   const sides = SIDES.filter(([s]) => !side || s === side).map(([s, label]) => [label, everyCountry().filter((c) => c.side === s)])
   return (
     <div className="pb-20">
-      <PageHero title="Look around the whole world" text="Every country, with its regions, famous places and photos. Choose one and make a group trip.">
+      <PageHero photo="NZ.milford-sound" title="Look around the whole world" text="Every country, with its regions, famous places and photos. Choose one and make a group trip.">
         <WorldSearch />
       </PageHero>
       <section className="wrap mt-8">
@@ -65,7 +65,7 @@ export default function WorldPage() {
           <Chip on={!side} onClick={() => setSide(null)}>Whole world</Chip>
           {SIDES.map(([s, label]) => <Chip key={s} on={side === s} onClick={() => { setSide(s); setHot(null) }}>{label}</Chip>)}
         </div>
-        <div className="sky mt-4 rounded-4xl p-3 md:p-6"><WorldMap side={side} hot={hot} onHot={setHot} marked={marked} className="[&>svg]:aspect-[19/10] md:[&>svg]:aspect-[19/9]" /></div>
+        <div className="mt-4 rounded-4xl bg-surface-2 p-3 md:p-6"><WorldMap side={side} hot={hot} onHot={setHot} marked={marked} className="[&>svg]:aspect-[19/10] md:[&>svg]:aspect-[19/9]" /></div>
         <div className="mt-6 flex flex-wrap items-center gap-4">
           <OnlyHere className="flex-1 basis-80" />
           <Link to="/world/guess" className={btn.ghost}><Gamepad2 className="h-4 w-4" /> <span>Guess the country</span></Link>

@@ -51,7 +51,7 @@ export function GuidesPage() {
   const field = 'h-12 w-full bg-transparent text-sm font-medium outline-none placeholder:text-muted'
   return (
     <div className="pb-20">
-      <PageHero title="Find a guide" text="Every guide here has shown a government licence and their own ID to a person at Yaluwo.">
+      <PageHero photo="adams" title="Find a guide" text="Every guide here has shown a government licence and their own ID to a person at Yaluwo.">
         <div className="day grid gap-2 rounded-3xl bg-surface-2 p-2 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <label className={box}><Search className="h-5 w-5 shrink-0 text-muted" /><input value={f.q} onChange={set('q')} aria-label="Name or town" placeholder="Name or town" className={field} /></label>
           <label className={box}><select value={f.language} onChange={set('language')} aria-label="Language" className={field}><option value="">Any language</option>{GUIDE_LANGUAGES.map((l) => <option key={l} value={l}>{l}</option>)}</select></label>
@@ -68,11 +68,11 @@ export function GuidesPage() {
         {!guides ? <PageLoader /> : shown.length ? (
           <div className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">{shown.map((g) => <GuideCard key={g.id} g={g} />)}</div>
         ) : (
-          <div className="mt-8 grid overflow-hidden rounded-4xl bg-brand-soft md:grid-cols-2"><div className="self-center p-8 sm:p-12">
+          <div className="mt-8 max-w-2xl py-6">
             <h3 className="text-3xl font-bold tracking-tight md:text-4xl">{guides.length ? 'No guide fits all of that' : 'The first guides are joining now'}</h3>
             <p className="mt-2 max-w-lg text-muted">{guides.length ? 'Try other dates or another language.' : 'Are you a licensed guide? You can be the first one people see.'}</p>
             {guides.length ? <button onClick={() => setF({ q: '', language: '', skill: '', type: '', from: '', to: '' })} className={`${btn.ghost} mt-6`}>Show all guides</button> : <Link to="/guides/join" className={`${btn.primary} mt-6`}>Guide with Yaluwo</Link>}
-          </div><img src={(PLACE_BY_ID['adams'] ?? PLACE_BY_ID.sigiriya).photos[0].src} alt="" loading="lazy" className="h-64 w-full object-cover md:h-full md:max-h-[26rem]" /></div>
+          </div>
         )}
         {guides?.length > 0 && <p className="mt-14 text-muted">Are you a licensed guide? <Link to="/guides/join" className="font-semibold text-brand underline-offset-4 hover:underline">Guide with Yaluwo</Link></p>}
       </div>

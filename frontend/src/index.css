@@ -70,7 +70,7 @@
   --on-accent: #1d2327;
   --bg: #ffffff;
   --surface: #ffffff;
-  --surface-2: color-mix(in oklab, var(--c) 5%, #f4f6f6);
+  --surface-2: #f5f7f8;
   --ink: color-mix(in oklab, var(--c) 18%, #0d171b);
   --muted: color-mix(in oklab, var(--c) 14%, #55646a);
   --line: color-mix(in oklab, var(--c) 12%, #e2e8ea);
@@ -98,25 +98,23 @@
 }
 
 /*
-  Night, in every colour and in light and dark: the menu, the top of each page, the footer and the map of friends.
-  It is the sky of the film on the home page. Everything inside uses these colours by itself.
+  On dark pictures: the film on the home page and the photos at the top of the pages. The dark is neutral in every
+  colour set, so the photos keep their own colours. Everything inside uses these colours by itself.
 */
 .sky {
-  --sky: color-mix(in oklab, var(--c) 15%, #040810);
-  --ray: color-mix(in oklab, var(--accent) 88%, white);
-  --ray-2: color-mix(in oklab, var(--c-dark) 82%, white);
+  --sky: #070c14;
   --brand: color-mix(in oklab, var(--c-dark) 82%, white);
   --brand-strong: #ffffff;
   --brand-ui: color-mix(in oklab, var(--c-dark) 82%, white);
-  --brand-soft: color-mix(in oklab, var(--c-dark) 18%, var(--sky));
+  --brand-soft: #1c2530;
   --on-brand: #06131a;
   --accent-text: color-mix(in oklab, var(--accent) 80%, white);
   --bg: var(--sky);
-  --surface: color-mix(in oklab, var(--c-dark) 11%, var(--sky));
-  --surface-2: color-mix(in oklab, var(--c-dark) 19%, var(--sky));
-  --ink: #f4f9fb;
-  --muted: color-mix(in oklab, var(--c-dark) 16%, #c0cdd3);
-  --line: color-mix(in oklab, white 19%, var(--sky));
+  --surface: #151d28;
+  --surface-2: #212b38;
+  --ink: #ffffff;
+  --muted: #d5dbe2;
+  --line: #39434f;
   --success: #46cf9b;
   --danger: #ff8091;
   color-scheme: dark;
@@ -126,10 +124,9 @@
 .sky a[aria-label="Yaluwo home"] > span:has(> img) { background: #fff; border-radius: 0.5rem; padding: 0.2rem 0.35rem; }
 /* A bright box on the night: the search on the home page */
 .day { --bg: #ffffff; --surface: #ffffff; --surface-2: #eef3f5; --ink: #0f2129; --muted: #4d5d64; --line: #dfe6e9; --brand: var(--c); --brand-strong: color-mix(in oklab, var(--c) 76%, black); --on-brand: #ffffff; --accent-text: #8a4a00; color-scheme: light; color: var(--ink); }
-/* The night ends: between the map of friends and the day */
-.dawn { background: linear-gradient(180deg, color-mix(in oklab, var(--c) 15%, #040810), color-mix(in oklab, var(--c) 62%, #0b2340) 34%, color-mix(in oklab, var(--accent) 52%, var(--c)) 62%, color-mix(in oklab, var(--accent) 46%, var(--bg)) 78%, var(--bg)); }
 .country-shade { background: linear-gradient(180deg, rgb(4 8 16 / 0.62), rgb(4 8 16 / 0.3) 30%, rgb(4 8 16 / 0.9) 88%); }
-@media (min-width: 768px) { .country-shade { background: linear-gradient(90deg, var(--sky) 30%, color-mix(in oklab, var(--sky) 62%, transparent) 52%, transparent 78%), linear-gradient(0deg, rgb(4 8 16 / 0.6), transparent 40%); } [dir="rtl"] .country-shade { transform: scaleX(-1); } }
+@media (min-width: 768px) { .country-shade { background: linear-gradient(0deg, rgb(4 8 16 / 0.86), rgb(4 8 16 / 0.35) 55%, rgb(4 8 16 / 0.28)); } [dir="rtl"] .country-shade { transform: scaleX(-1); } }
+.photo-shade { background: linear-gradient(180deg, rgb(4 8 14 / 0.3), rgb(4 8 14 / 0.12) 30%, rgb(4 8 14 / 0.62) 68%, rgb(4 8 14 / 0.84)); }
 /* A page that sits in a narrow frame still has its top from edge to edge */
 main { overflow-x: clip; }
 .hero-bleed { margin-inline: calc(50% - 50vw); margin-top: -7rem; }

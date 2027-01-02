@@ -23,7 +23,7 @@ export default function TastePage() {
   const here = AREAS.find((a) => a.id === area)
   return (
     <div className="wrap max-w-5xl pb-20 pt-28">
-      <PageHero bleed width="max-w-5xl" title="Food and temples" text="What to eat in each part of the island, and how to visit a holy place with respect." />
+      <PageHero photo="kandy" bleed width="max-w-5xl" title="Food and temples" text="What to eat in each part of the island, and how to visit a holy place with respect." />
 
       <section className="mt-10">
         <h2 className="text-2xl">Good everywhere</h2>

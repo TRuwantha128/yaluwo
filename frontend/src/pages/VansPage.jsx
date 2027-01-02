@@ -80,7 +80,7 @@ export default function VansPage() {
   const driver = user?.roles?.some((r) => ['DRIVER', 'FLEET'].includes(r))
   return (
     <div className="wrap max-w-5xl pb-20 pt-28">
-      <PageHero bleed width="max-w-5xl" title="Empty vans going home" text="A driver brings a group to Ella and drives back alone. Take the empty seats: you pay less, he earns more, and one car less is on the road." />
+      <PageHero photo="nuwara" bleed width="max-w-5xl" title="Empty vans going home" text="A driver brings a group to Ella and drives back alone. Take the empty seats: you pay less, he earns more, and one car less is on the road." />
       {driver && <Link to="/partner/empty" className={`${btn.ghost} mt-5`}>Sell my empty way home</Link>}
       {!deals ? <PageLoader /> : deals.length ? <ul className="mt-10 space-y-5">{deals.map((d) => <Deal key={d.id} d={d} />)}</ul> : failed ? <Notice tone="warning" className="mt-10">The list cannot be loaded now. Try again in a minute.</Notice> : (
         <div className="mt-10 rounded-3xl bg-brand-soft p-6 sm:p-8">

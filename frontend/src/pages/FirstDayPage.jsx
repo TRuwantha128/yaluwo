@@ -17,7 +17,7 @@ const PARTS = [
 export default function FirstDayPage() {
   return (
     <div className="pb-20">
-      <PageHero title="My first day in Sri Lanka" text="Eight things that make the first day easy, for people who come for the first time." />
+      <PageHero photo="colombo" title="My first day in Sri Lanka" text="Eight things that make the first day easy, for people who come for the first time." />
       <div className="wrap mt-12 grid gap-x-12 gap-y-12 md:grid-cols-2">
         {PARTS.map(({ Icon, title, text, links = [], own = [] }) => (
           <section key={title}>

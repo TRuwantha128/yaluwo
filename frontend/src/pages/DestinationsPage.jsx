@@ -53,7 +53,7 @@ export default function DestinationsPage() {
 
   return (
     <>
-    <PageHero title="Explore Sri Lanka, district by district" text={`Tap a district to see its places. Select the ones you like, then plan a trip with them. ${PLACES.length} places, ${photoCount} photos.`}>
+    <PageHero photo="sigiriya" title="Explore Sri Lanka, district by district" text={`Tap a district to see its places. Select the ones you like, then plan a trip with them. ${PLACES.length} places, ${photoCount} photos.`}>
           <div className="day flex max-w-2xl items-center gap-3 rounded-2xl bg-surface px-4 ring-1 ring-line transition focus-within:ring-2 focus-within:ring-brand">
             <Search className="h-5 w-5 text-muted" />
             <input

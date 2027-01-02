@@ -25,8 +25,8 @@ export default function GlobeHero() {
   const submit = (e) => { e.preventDefault(); if (found[0]) navigate(found[0].to); else if (text.trim()) helper.open(text) }
 
   return (
-    <section className="sky pb-16 pt-[var(--nav)] md:pb-20">
-      <div className="relative z-10">
+    <section>
+      <div id="film" className="sky relative z-10 pt-[var(--nav)]">
         <WorldFilm />
         <div className="wrap pointer-events-none relative z-20 flex min-h-[min(38rem,calc(100svh-var(--nav)-2.5rem))] flex-col pb-52 pt-8 md:min-h-[clamp(30rem,calc(100svh-var(--nav)-9rem),46rem)] md:justify-center md:py-12">
           <h1 className="max-w-[13ch] text-[clamp(2.4rem,5.6vw,4.9rem)] !leading-[1.02] text-white [&:lang(ta)]:max-w-none [&:lang(ta)]:text-[clamp(1.8rem,3.5vw,3.2rem)] [&:lang(ta)]:!leading-[1.3] md:[&:lang(ta)]:max-w-[50vw]">Where do you want to go?</h1>
