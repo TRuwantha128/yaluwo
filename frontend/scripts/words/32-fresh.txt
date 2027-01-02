@@ -1,0 +1,93 @@
+# The fresh look: home page, where to meet, partners, footer
+Where can we meet?|අපි හමුවෙන්නේ කොහේද?|நாம் எங்கே சந்திக்கலாம்?
+Where to meet|හමුවන තැන|சந்திக்கும் இடம்
+The world|ලෝකය|உலகம்
+Work with Yaluwo|Yaluwo සමඟ වැඩ කරන්න|Yaluwo உடன் பணியாற்றுங்கள்
+Partner login|හවුල්කරුවන්ගේ පිවිසුම|கூட்டாளர் உள்நுழைவு
+See you somewhere in the world|ලෝකයේ කොහේ හරි හමුවෙමු|உலகில் எங்காவது சந்திப்போம்
+Emergency number: {0}|හදිසි අංකය: {0}|அவசர எண்: {0}
+Before you go|යාමට පෙර|புறப்படும் முன்
+Make an emergency card|හදිසි කාඩ්පතක් සාදන්න|அவசரகால அட்டை உருவாக்குங்கள்
+People share the trip|මිනිස්සු ගමන බෙදාගන්නවා|மக்கள் பயணத்தைப் பகிர்கிறார்கள்
+Yaluwo brings people together for one trip. Everyone has shown who they are, and everyone pays a part.|Yaluwo එක ගමනකට මිනිසුන් එක් කරයි. හැමෝම තමන් කවුදැයි පෙන්වා ඇත, හැමෝම කොටසක් ගෙවයි.|Yaluwo ஒரே பயணத்திற்காக மக்களை இணைக்கிறது. அனைவரும் தாங்கள் யார் என்று காட்டியுள்ளனர், அனைவரும் ஒரு பங்கைச் செலுத்துகின்றனர்.
+Find a fair place|සාධාරණ තැනක් සොයන්න|நியாயமான இடத்தைக் கண்டறியுங்கள்
+Friends in different countries choose where they live. Yaluwo finds countries that are fair for everyone.|විවිධ රටවල යහළුවන් තමන් ජීවත් වන තැන තෝරයි. Yaluwo හැමෝටම සාධාරණ රටවල් සොයා දෙයි.|வெவ்வேறு நாடுகளில் உள்ள நண்பர்கள் தாங்கள் வாழும் இடத்தைத் தேர்ந்தெடுக்கிறார்கள். அனைவருக்கும் நியாயமான நாடுகளை Yaluwo கண்டறியும்.
+The same feeling|එම හැඟීමම|அதே உணர்வு
+You like the Matterhorn? We show you places with the same feeling in other countries.|ඔබ Matterhorn වලට කැමතිද? එම හැඟීමම දෙන වෙනත් රටවල ස්ථාන අපි පෙන්වමු.|Matterhorn பிடிக்குமா? அதே உணர்வைத் தரும் மற்ற நாடுகளின் இடங்களைக் காட்டுவோம்.
+A game for the way|ගමනට ක්‍රීඩාවක්|பயணத்திற்கு ஒரு விளையாட்டு
+Eight photos. Who knows the world best? Send the same photos to a friend.|ඡායාරූප අටයි. ලෝකය හොඳින්ම දන්නේ කවුද? එම ඡායාරූපම යහළුවෙකුට යවන්න.|எட்டு படங்கள். உலகை நன்றாக அறிந்தவர் யார்? அதே படங்களை ஒரு நண்பருக்கு அனுப்புங்கள்.
+An emergency card for your phone. In a trip there is also a live map, a safety check and an SOS button.|ඔබේ දුරකථනයට හදිසි කාඩ්පතක්. ගමනකදී සජීවී සිතියමක්, ආරක්ෂා පරීක්ෂාවක් සහ SOS බොත්තමක් ද ඇත.|உங்கள் தொலைபேசிக்கு ஓர் அவசரகால அட்டை. பயணத்தில் நேரடி வரைபடம், பாதுகாப்புச் சரிபார்ப்பு, SOS பொத்தானும் உள்ளன.
+Good for the world|ලෝකයට හොඳයි|உலகிற்கு நல்லது
+The group plans together, and everyone books and pays their own ticket. Yaluwo does not sell the trip.|කණ්ඩායම එකට සැලසුම් කරයි, හැමෝම තමන්ගේ ටිකට් පත වෙන් කර ගෙවයි. Yaluwo ගමන විකුණන්නේ නැත.|குழு சேர்ந்து திட்டமிடும், ஒவ்வொருவரும் தங்கள் பயணச்சீட்டைப் பதிவு செய்து செலுத்துவர். Yaluwo பயணத்தை விற்பதில்லை.
+How we choose|අපි තෝරන ආකාරය|நாங்கள் எப்படித் தேர்ந்தெடுக்கிறோம்
+We look for the country where the longest flight of the group is as short as possible. So one friend does not travel all day while another is there in an hour.|කණ්ඩායමේ දිගම ගුවන් ගමන හැකි තරම් කෙටි වන රට අපි සොයමු. එවිට එක් අයෙක් පැයකින් එද්දී තවත් අයෙක් මුළු දවසම ගමන් කරන්නේ නැත.|குழுவின் மிக நீண்ட விமானப் பயணம் முடிந்தவரை குறைவாக உள்ள நாட்டைத் தேடுகிறோம். ஒருவர் ஒரு மணி நேரத்தில் வர, இன்னொருவர் நாள் முழுவதும் பயணிக்க வேண்டியதில்லை.
+What is not in it|මෙහි නැති දේ|இதில் இல்லாதவை
+We do not know ticket prices or visa rules. Look at both before you decide, and check them with the official page of the country.|ටිකට් මිල සහ වීසා නීති අපි නොදනිමු. තීරණය කිරීමට පෙර දෙකම බලන්න, රටේ නිල පිටුවෙන් තහවුරු කරගන්න.|பயணச்சீட்டு விலையும் விசா விதிகளும் எங்களுக்குத் தெரியாது. முடிவு செய்யும் முன் இரண்டையும் பாருங்கள், நாட்டின் அதிகாரப்பூர்வப் பக்கத்தில் உறுதிசெய்யுங்கள்.
+Safe countries first|ආරක්ෂිත රටවල් මුලින්|பாதுகாப்பான நாடுகள் முதலில்
+Countries where many governments advise against travel are not suggested here. Read the advice of your own government too.|බොහෝ රජයන් නොයන ලෙස උපදෙස් දෙන රටවල් මෙහි යෝජනා නොකෙරේ. ඔබේ රජයේ උපදෙස් ද කියවන්න.|பல அரசுகள் செல்ல வேண்டாம் என்று அறிவுறுத்தும் நாடுகள் இங்கே பரிந்துரைக்கப்படுவதில்லை. உங்கள் அரசின் அறிவுரையையும் படியுங்கள்.
+Drive|රිය පදවන්න|வாகனம் ஓட்டுங்கள்
+Take groups on the road, and sell the empty seats on your way home.|කණ්ඩායම් රැගෙන යන්න, ආපසු එන ගමනේ හිස් ආසන විකුණන්න.|குழுக்களை அழைத்துச் செல்லுங்கள், திரும்பும் வழியில் காலி இருக்கைகளை விற்பனை செய்யுங்கள்.
+Host|සත්කාරක වන්න|விருந்தோம்புங்கள்
+Rooms and set menus for a whole group, booked and paid in one go.|මුළු කණ්ඩායමටම කාමර සහ ආහාර වේල්, එකවර වෙන් කර ගෙවා ඇත.|முழுக் குழுவிற்கும் அறைகளும் உணவுகளும், ஒரே முறையில் பதிவு செய்து செலுத்தப்படும்.
+Show your licence once. Then choose your trips and your own price.|ඔබේ බලපත්‍රය එක් වරක් පෙන්වන්න. ඉන්පසු ඔබේ ගමන් සහ ඔබේම මිල තෝරන්න.|உங்கள் உரிமத்தை ஒருமுறை காட்டுங்கள். பிறகு உங்கள் பயணங்களையும் உங்கள் விலையையும் தேர்ந்தெடுங்கள்.
+Groups look for people who know the road, the kitchen and the stories. We check every partner and hold the money safely until the trip is done.|කණ්ඩායම් සොයන්නේ පාර, කුස්සිය සහ කතා දන්නා අයයි. අපි සෑම හවුල්කරුවෙකුම පරීක්ෂා කර, ගමන අවසන් වන තුරු මුදල් ආරක්ෂිතව තබාගනිමු.|பாதை, சமையல், கதைகள் தெரிந்தவர்களைக் குழுக்கள் தேடுகின்றன. ஒவ்வொரு கூட்டாளரையும் சரிபார்த்து, பயணம் முடியும் வரை பணத்தைப் பாதுகாப்பாக வைத்திருப்போம்.
+Partners can start in Sri Lanka today. Other countries open one after another, and travellers vote for the next one.|හවුල්කරුවන්ට අදම ශ්‍රී ලංකාවේ ආරම්භ කළ හැක. අනෙක් රටවල් එකින් එක විවෘත වේ, ඊළඟ රට සංචාරකයෝ ඡන්දයෙන් තෝරති.|கூட்டாளர்கள் இன்றே இலங்கையில் தொடங்கலாம். மற்ற நாடுகள் ஒவ்வொன்றாகத் திறக்கும், அடுத்த நாட்டிற்குப் பயணிகள் வாக்களிப்பர்.
+Kyoto, Cusco, Ella…|Kyoto, Cusco, Ella…|Kyoto, Cusco, Ella…
+Friends in different countries find a fair place for everyone.|විවිධ රටවල යහළුවන් හැමෝටම සාධාරණ තැනක් සොයාගනිති.|வெவ்வேறு நாடுகளில் உள்ள நண்பர்கள் அனைவருக்கும் நியாயமான இடத்தைக் கண்டறிகிறார்கள்.
+Map with a line from each friend to the country where you meet|සෑම යහළුවෙකුගේ සිටම හමුවන රටට රේඛාවක් ඇති සිතියම|ஒவ்வொரு நண்பரிடமிருந்தும் சந்திக்கும் நாட்டிற்குக் கோடு உள்ள வரைபடம்
+Your friends live far from each other. Say where, and see which countries are a fair journey for everyone.|ඔබේ යහළුවන් ජීවත් වන්නේ එකිනෙකාගෙන් ඈතද? කොහේදැයි කියන්න, හැමෝටම සාධාරණ ගමනක් වන රටවල් බලන්න.|உங்கள் நண்பர்கள் ஒருவருக்கொருவர் தொலைவில் வாழ்கிறார்களா? எங்கே என்று சொல்லுங்கள், அனைவருக்கும் நியாயமான பயணமாக அமையும் நாடுகளைப் பாருங்கள்.
+Where your friends live|ඔබේ යහළුවන් ජීවත් වන තැන්|உங்கள் நண்பர்கள் வாழும் இடங்கள்
+Take {0} away|{0} ඉවත් කරන්න|{0} ஐ நீக்கு
+Add a friend from|යහළුවෙක් එක් කරන්න|நண்பரைச் சேர்க்கவும்
+We want to see|අපට බලන්න ඕනේ|நாங்கள் பார்க்க விரும்புவது
+Everything|ඔක්කොම|எல்லாம்
+Fair countries to meet in|හමුවීමට සාධාරණ රටවල්|சந்திக்க நியாயமான நாடுகள்
+up to {0} h|පැය {0} දක්වා|{0} மணி வரை
+{0} h|පැය {0}|{0} மணி
+Meet in {0}|හමුවන රට: {0}|சந்திக்கும் நாடு: {0}
+At home|ගෙදරමයි|வீட்டிலேயே
+Hours in the air on a straight line, about. With a change of plane it is longer.|සෘජු මාර්ගයක අහසේ ගතවන පැය ගණන, දළ වශයෙන්. ගුවන් යානා මාරු කළොත් වැඩි කාලයක් යයි.|நேர்கோட்டில் வானில் செல்லும் தோராய மணிநேரம். விமானம் மாறினால் கூடுதல் நேரமாகும்.
+See the country|රට බලන්න|நாட்டைப் பாருங்கள்
+Send to friends|යහළුවන්ට යවන්න|நண்பர்களுக்கு அனுப்பு
+Add at least two countries where friends live.|යහළුවන් ජීවත් වන රටවල් දෙකක්වත් එක් කරන්න.|நண்பர்கள் வாழும் இரண்டு நாடுகளையாவது சேருங்கள்.
+No country fits this. Choose something else to see.|මෙයට ගැළපෙන රටක් නැත. බලන්න වෙන දෙයක් තෝරන්න.|இதற்குப் பொருந்தும் நாடு இல்லை. பார்க்க வேறொன்றைத் தேர்ந்தெடுங்கள்.
+Your trip could be the next one here|මෙතන ඊළඟට තියෙන්නේ ඔබේ ගමන වෙන්න පුළුවන්|அடுத்து இங்கே இருப்பது உங்கள் பயணமாக இருக்கலாம்
+Choose a country and a date. It is free, and you decide who comes.|රටක් සහ දිනයක් තෝරන්න. එය නොමිලේ, එන්නේ කවුදැයි තීරණය කරන්නේ ඔබයි.|ஒரு நாட்டையும் தேதியையும் தேர்ந்தெடுங்கள். இது இலவசம், யார் வருவது என்பதை நீங்களே முடிவு செய்யுங்கள்.
+Who are you taking with you?|ඔබ එක්ක යන්නේ කවුද?|யாரை உடன் அழைத்துச் செல்கிறீர்கள்?
+Every country is open|සෑම රටක්ම විවෘතයි|எல்லா நாடுகளும் திறந்துள்ளன
+197 countries with their regions, places and photos. You can make a group trip in every one.|ප්‍රදේශ, ස්ථාන සහ ඡායාරූප සමඟ රටවල් 197ක්. සෑම රටකම කණ්ඩායම් ගමනක් සෑදිය හැක.|பகுதிகள், இடங்கள், படங்களுடன் 197 நாடுகள். ஒவ்வொன்றிலும் குழுப் பயணம் உருவாக்கலாம்.
+See the map|සිතියම බලන්න|வரைபடத்தைப் பாருங்கள்
+Everyone who joins shows an ID and takes a live selfie in the app. The face is compared with the ID, and our team looks at every check that is not certain.|එකතු වන හැමෝම හැඳුනුම්පතක් පෙන්වා යෙදුමේදී සජීවී සෙල්ෆියක් ගනී. මුහුණ හැඳුනුම්පත සමඟ සසඳන අතර, සැක සහිත සෑම පරීක්ෂාවක්ම අපේ කණ්ඩායම බලයි.|சேரும் ஒவ்வொருவரும் அடையாள அட்டையைக் காட்டி, செயலியில் நேரடி செல்ஃபி எடுக்கிறார்கள். முகம் அட்டையுடன் ஒப்பிடப்படும்; உறுதியில்லாத ஒவ்வொன்றையும் எங்கள் குழு பார்க்கும்.
+You choose who comes|එන්නේ කවුදැයි ඔබ තෝරයි|யார் வருவது என்பதை நீங்கள் தேர்ந்தெடுக்கிறீர்கள்
+People ask to join your trip. You see who they are and what others wrote about them, and you say yes or no.|මිනිස්සු ඔබේ ගමනට එකතු වීමට අසති. ඔවුන් කවුද, අනෙක් අය ඔවුන් ගැන ලියූ දේ බලා ඔබ ඔව් හෝ නැහැ කියයි.|உங்கள் பயணத்தில் சேர மக்கள் கேட்பார்கள். அவர்கள் யார், மற்றவர்கள் அவர்களைப் பற்றி எழுதியது என்ன என்று பார்த்து ஆம் அல்லது இல்லை என்று சொல்லுங்கள்.
+Your family can follow|ඔබේ පවුලට බලාගෙන ඉන්න පුළුවන්|உங்கள் குடும்பம் பின்தொடரலாம்
+Send a link home. They see where the group is, without an account, and only while you want it.|ගෙදරට සබැඳියක් යවන්න. ගිණුමක් නැතිව, ඔබ කැමති තාක් කල් පමණක් කණ්ඩායම ඉන්න තැන ඔවුන්ට පෙනේ.|வீட்டிற்கு ஒரு இணைப்பை அனுப்புங்கள். கணக்கு இல்லாமல், நீங்கள் விரும்பும் வரை மட்டும் குழு எங்கே இருக்கிறது என்று அவர்கள் பார்ப்பார்கள்.
+New friends, not strangers|නාඳුනන අය නොව, අලුත් යහළුවන්|அந்நியர்கள் அல்ல, புதிய நண்பர்கள்
+More friends, lower price|යහළුවන් වැඩියි, මිල අඩුයි|நண்பர்கள் அதிகம், விலை குறைவு
+People ask to join and you decide. The van and the rooms cost the same, so everyone pays less.|මිනිස්සු එකතු වීමට අසති, තීරණය ඔබේ. වෑන් එකේ සහ කාමරවල මිල එකමයි, ඒ නිසා හැමෝම ගෙවන්නේ අඩුවෙන්.|சேர மக்கள் கேட்பார்கள், முடிவு உங்களுடையது. வேனுக்கும் அறைகளுக்கும் செலவு ஒன்றே, எனவே அனைவரும் குறைவாகச் செலுத்துவர்.
+Free seat|හිස් ආසනයක්|காலி இருக்கை
+Let {0} in|{0} එකතු කරගන්න|{0} ஐ சேர்த்துக்கொள்
+for each person|එක් අයෙකුට|ஒருவருக்கு
+Nobody has to be the boss. Everyone gives a vote.|කවුරුත් ලොක්කා වෙන්න ඕනේ නැහැ. හැමෝම ඡන්දයක් දෙයි.|யாரும் தலைவராக இருக்க வேண்டியதில்லை. அனைவரும் வாக்களிக்கிறார்கள்.
+Where do we go first?|අපි මුලින්ම යන්නේ කොහේද?|முதலில் எங்கே போகிறோம்?
+Nobody counts money|කවුරුත් සල්ලි ගණන් කරන්නේ නැහැ|யாரும் பணம் எண்ண வேண்டாம்
+Dinner was $96 and Kenji paid. Who was there?|රාත්‍රී ආහාරය $96යි, Kenji ගෙව්වා. හිටියේ කවුද?|இரவு உணவு $96, Kenji செலுத்தினார். யார் இருந்தார்கள்?
+Who was there?|හිටියේ කවුද?|யார் இருந்தார்கள்?
+{0} gives Kenji|{0} Kenji ට දෙයි|{0} Kenji க்கு தருவது
+You give Kenji|ඔබ Kenji ට දෙයි|நீங்கள் Kenji க்கு தருவது
+Everyone comes home|හැමෝම ආරක්ෂිතව ගෙදර එනවා|அனைவரும் பாதுகாப்பாக வீடு திரும்புவர்
+In the trip there is a live map, a safety check and an SOS button. Someone at home can follow the trip with a link.|ගමනේදී සජීවී සිතියමක්, ආරක්ෂා පරීක්ෂාවක් සහ SOS බොත්තමක් ඇත. ගෙදර කෙනෙකුට සබැඳියකින් ගමන බලාගත හැක.|பயணத்தில் நேரடி வரைபடம், பாதுகாப்புச் சரிபார்ப்பு, SOS பொத்தான் உள்ளன. வீட்டில் இருப்பவர் ஒரு இணைப்பின் மூலம் பயணத்தைப் பின்தொடரலாம்.
+Safe|ආරක්ෂිතයි|பாதுகாப்பு
+Everyone has answered.|හැමෝම පිළිතුරු දී ඇත.|அனைவரும் பதிலளித்துவிட்டனர்.
+The group waits for your answer.|කණ්ඩායම ඔබේ පිළිතුර එනතුරු සිටී.|குழு உங்கள் பதிலுக்காகக் காத்திருக்கிறது.
+Try a trip right here|මෙතැනම ගමනක් අත්හදා බලන්න|இங்கேயே ஒரு பயணத்தை முயன்று பாருங்கள்
+Press the buttons. These are sample people, but every part works like this in Yaluwo.|බොත්තම් ඔබන්න. මේ නියැදි පුද්ගලයන්, නමුත් Yaluwo හි සෑම කොටසක්ම මෙසේ වැඩ කරයි.|பொத்தான்களை அழுத்துங்கள். இவர்கள் மாதிரி நபர்கள், ஆனால் Yaluwo இல் ஒவ்வொரு பகுதியும் இப்படித்தான் வேலை செய்யும்.
+Open a whole practice trip|සම්පූර්ණ පුහුණු ගමනක් විවෘත කරන්න|முழுப் பயிற்சிப் பயணத்தைத் திறக்கவும்
+Close to {0}|{0} අසල|{0} அருகில்
+Put two countries in one journey, or meet friends who live next door.|එක ගමනකට රටවල් දෙකක් එක් කරන්න, නැත්නම් අසල ජීවත් වන යහළුවන් හමුවන්න.|ஒரே பயணத்தில் இரண்டு நாடுகளைச் சேருங்கள், அல்லது அருகில் வாழும் நண்பர்களைச் சந்தியுங்கள்.
+They drive on the left|ඔවුන් රිය පදවන්නේ වම් පැත්තේ|இடதுபுறம் வாகனம் ஓட்டுகிறார்கள்
+They drive on the right|ඔවුන් රිය පදවන්නේ දකුණු පැත්තේ|வலதுபுறம் வாகனம் ஓட்டுகிறார்கள்
+Your list is empty. Press the heart on a place that you dream about. Then send the list to your friends.|ඔබේ ලැයිස්තුව හිස්ය. ඔබ සිහින දකින තැනක හදවත ඔබන්න. ඉන්පසු ලැයිස්තුව යහළුවන්ට යවන්න.|உங்கள் பட்டியல் காலியாக உள்ளது. நீங்கள் கனவு காணும் இடத்தில் இதயத்தை அழுத்துங்கள். பிறகு பட்டியலை நண்பர்களுக்கு அனுப்புங்கள்.
+Each country needs its own drivers, guides, checks and prices. So we open one country at a time, where most people ask. A vote is a wish, not a promise.|සෑම රටකටම තමන්ගේම රියදුරන්, මඟපෙන්වන්නන්, පරීක්ෂා සහ මිල ගණන් අවශ්‍යයි. ඒ නිසා වැඩිදෙනෙක් ඉල්ලන තැනින් එක රටක් බැගින් අපි විවෘත කරමු. ඡන්දයක් යනු පැතුමක් මිස පොරොන්දුවක් නොවේ.|ஒவ்வொரு நாட்டிற்கும் சொந்த ஓட்டுநர்கள், வழிகாட்டிகள், சரிபார்ப்புகள், விலைகள் தேவை. எனவே அதிகமானோர் கேட்கும் இடத்தில் ஒரு நேரத்தில் ஒரு நாட்டைத் திறக்கிறோம். வாக்கு என்பது விருப்பம், வாக்குறுதி அல்ல.
+Choose a feeling and see where in the world you find it.|හැඟීමක් තෝරා, එය ලෝකයේ කොහේ තිබේදැයි බලන්න.|ஒரு உணர்வைத் தேர்ந்தெடுத்து, உலகில் அது எங்கே கிடைக்கும் என்று பாருங்கள்.
+The same feeling in other countries|වෙනත් රටවල එම හැඟීමම|மற்ற நாடுகளில் அதே உணர்வு

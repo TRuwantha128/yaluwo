@@ -9,6 +9,7 @@ import { lang } from '../i18n/runtime.js'
 import { HELP_KINDS, directionsTo, helpName, keepHelp, lastHelp, mapsSearch, readPhone } from '../lib/help'
 import LiveMap from '../maps/Map'
 import PlaceSearch from '../maps/PlaceSearch'
+import PageHero from '../components/PageHero'
 
 const near = (x) => Math.round(x * 1000) / 1000 // about 100 metres: enough to find a hospital
 
@@ -74,8 +75,7 @@ export default function HelpNearPage() {
   const pins = [...rows.map((p, i) => ({ id: p.id, name: String(i + 1), lat: p.lat, lng: p.lng, warn: kind === 'HOSPITAL' })), ...(at ? [{ id: 'me', name: 'You', lat: at.lat, lng: at.lng }] : [])]
   return (
     <div className="wrap max-w-6xl pb-20 pt-28">
-      <h1 className="text-[clamp(2.2rem,5vw,3.6rem)]">Help near me</h1>
-      <p className="mt-3 max-w-2xl text-lg text-muted">The nearest hospital, police station and pharmacy. In danger, call first.</p>
+      <PageHero bleed width="max-w-6xl" title="Help near me" text="The nearest hospital, police station and pharmacy. In danger, call first." />
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         <a href="tel:1990" className="flex items-center gap-3 rounded-2xl bg-danger px-5 py-4 text-lg font-bold text-white dark:text-black"><Phone className="h-5 w-5 shrink-0" /> <span>Ambulance 1990 (free)</span></a>
         <a href="tel:119" className="flex items-center gap-3 rounded-2xl bg-danger px-5 py-4 text-lg font-bold text-white dark:text-black"><Phone className="h-5 w-5 shrink-0" /> <span>Police 119</span></a>

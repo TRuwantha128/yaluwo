@@ -7,6 +7,7 @@ import DistrictMap from '../components/DistrictMap'
 import { PlaceCard, Photo } from '../components/places'
 import { Cover } from '../components/ui'
 import { DISTRICTS, PLACES, coverOf, districtUrl, placesIn, searchPlaces } from '../lib/places'
+import PageHero from '../components/PageHero'
 
 const PROVINCES = ['All', ...[...new Set(DISTRICTS.map((d) => d.province))].sort()]
 
@@ -52,22 +53,8 @@ export default function DestinationsPage() {
 
   return (
     <>
-    <div className="wrap pb-16 pt-28">
-      <div className="grid gap-10 lg:grid-cols-[minmax(320px,0.85fr)_1.15fr] lg:gap-14">
-        {/* Map: sticky next to the list on large screens */}
-        <div className="min-w-0 lg:sticky lg:top-24 lg:h-[calc(100vh-7rem)] lg:self-start">
-          <div className="flex h-full flex-col">
-            <h1 className="text-[clamp(2.4rem,4.6vw,3.8rem)] font-bold leading-[1]">Explore Sri Lanka, district by district</h1>
-            <p className="mt-3 max-w-md text-muted">
-              Tap a district to see its places. Select the ones you like, then plan a trip with them. {PLACES.length} places, {photoCount} photos.
-            </p>
-            <DistrictMap active={hover} onHover={setHover} onSelect={(id) => navigate(districtUrl(id))} className="mx-auto mt-6 aspect-[274/477] max-h-[62vh] w-full max-w-[380px] lg:mt-8 lg:max-h-none lg:min-h-0 lg:flex-1" />
-          </div>
-        </div>
-
-        <div className="min-w-0">
-          {/* Search across every place */}
-          <div className="flex items-center gap-3 rounded-2xl bg-surface px-4 ring-1 ring-line transition focus-within:ring-2 focus-within:ring-brand">
+    <PageHero title="Explore Sri Lanka, district by district" text={`Tap a district to see its places. Select the ones you like, then plan a trip with them. ${PLACES.length} places, ${photoCount} photos.`}>
+          <div className="day flex max-w-2xl items-center gap-3 rounded-2xl bg-surface px-4 ring-1 ring-line transition focus-within:ring-2 focus-within:ring-brand">
             <Search className="h-5 w-5 text-muted" />
             <input
               value={query}
@@ -82,6 +69,18 @@ export default function DestinationsPage() {
               </button>
             )}
           </div>
+    </PageHero>
+    <div className="wrap pb-16">
+      <div className="grid gap-10 lg:grid-cols-[minmax(320px,0.85fr)_1.15fr] lg:gap-14">
+        {/* Map: sticky next to the list on large screens */}
+        <div className="min-w-0 lg:sticky lg:top-24 lg:h-[calc(100vh-7rem)] lg:self-start">
+          <div className="flex h-full flex-col">
+            <DistrictMap active={hover} onHover={setHover} onSelect={(id) => navigate(districtUrl(id))} className="mx-auto mt-6 aspect-[274/477] max-h-[62vh] w-full max-w-[380px] lg:mt-8 lg:max-h-none lg:min-h-0 lg:flex-1" />
+          </div>
+        </div>
+
+        <div className="min-w-0">
+          
 
           {query.trim() ? (
             <section className="mt-8">

@@ -5,15 +5,15 @@ import { btn } from './ui'
 
 // Two minutes through the best parts. The person presses Next; nothing moves by itself.
 const STEPS = [
-  ['/', null, 'People share the road', 'Yaluwo brings people together for one trip: one van, one checked driver, and everyone pays a part.'],
+  ['/', null, 'People share the trip', 'Yaluwo brings people together for one trip. Everyone has shown who they are, and everyone pays a part.'],
+  ['/meet', null, 'Find a fair place', 'Friends in different countries choose where they live. Yaluwo finds countries that are fair for everyone.'],
   ['/trips', null, 'Find a trip', 'Every trip shows the price for one person. The more people join, the less each one pays.'],
-  ['/places/badulla/ella', null, 'Know the place', 'Photos, the best months, the sun, the price of a ticket and the food of the area.'],
   ['/world', null, 'The whole world', 'Press a country. Every one has its regions, places and photos.'],
   ['/world/jp', 'regions', 'Region by region', 'In every country you choose a region and see its places. A group can plan a trip there, with flights together.'],
-  ['/world/ch/matterhorn', 'same', 'The same feeling here', 'You like the Matterhorn? We show you the mountains of Sri Lanka.'],
-  ['/airport-van', null, 'From the plane to the van', 'People who land at the same time and go the same way share one van.'],
-  ['/help-near', null, 'Safe on the way', 'Hospital, police and pharmacy near you. In a trip there is also a live map, a safety check and an SOS button.'],
-  ['/impact', null, 'Good for the country', 'Fewer cars on the road, and work for local drivers and guides.'],
+  ['/world/ch/matterhorn', 'same', 'The same feeling', 'You like the Matterhorn? We show you places with the same feeling in other countries.'],
+  ['/world/guess', null, 'A game for the way', 'Eight photos. Who knows the world best? Send the same photos to a friend.'],
+  ['/card', null, 'Safe on the way', 'An emergency card for your phone. In a trip there is also a live map, a safety check and an SOS button.'],
+  ['/impact', null, 'Good for the world', 'Fewer cars on the road, and work for local drivers and guides.'],
 ]
 const KEY = 'yaluwo.tour'
 const read = () => { try { const n = sessionStorage.getItem(KEY); return n === null ? null : Number(n) } catch { return null } }

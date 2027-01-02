@@ -8,6 +8,8 @@ import { btn } from '../components/ui'
 import { rs } from '../lib/format'
 import { tr } from '../i18n/runtime.js'
 import NotFound from './NotFound'
+import PageHero from '../components/PageHero'
+import { PLACE_BY_ID } from '../lib/places'
 
 export const KIND = { STAY: ['Stay', BedDouble], FOOD: ['Food', Utensils], GUIDE: ['Guide', Compass], ACTIVITY: ['Activity', Waves], MAKER: ['Village and craft', HandHeart] }
 export const PER = { NIGHT: 'a night', PERSON: 'per person', GROUP: 'per group', DAY: 'a day' }
@@ -32,9 +34,9 @@ export function ListingCard({ l }) {
 }
 
 const PAGES = {
-  stays: { kinds: 'STAY,FOOD', title: 'Stays and food', text: 'Rooms and set menus near the places on your route. Book them from your trip once the group is locked.', role: 'SUPPLIER', call: 'List your hotel or restaurant' },
-  experiences: { kinds: 'GUIDE,ACTIVITY', title: 'Guides and activities', text: 'Licensed guides, safaris, surf lessons and classes. Every licence is checked by a person.', role: 'GUIDE', call: 'Become a guide or host' },
-  makers: { kinds: 'MAKER', title: 'Village and craft visits', text: 'Cook with a family, carve a mask, see how clay, cloth or cinnamon is made. Your visit pays the people who do the work.', role: 'SUPPLIER', call: 'Host visitors in my village' },
+  stays: { photo: 'unawatuna', kinds: 'STAY,FOOD', title: 'Stays and food', text: 'Rooms and set menus near the places on your route. Book them from your trip once the group is locked.', role: 'SUPPLIER', call: 'List your hotel or restaurant' },
+  experiences: { photo: 'yala', kinds: 'GUIDE,ACTIVITY', title: 'Guides and activities', text: 'Licensed guides, safaris, surf lessons and classes. Every licence is checked by a person.', role: 'GUIDE', call: 'Become a guide or host' },
+  makers: { photo: 'kandy', kinds: 'MAKER', title: 'Village and craft visits', text: 'Cook with a family, carve a mask, see how clay, cloth or cinnamon is made. Your visit pays the people who do the work.', role: 'SUPPLIER', call: 'Host visitors in my village' },
 }
 export function ServicesPage({ page }) {
   const p = PAGES[page]
@@ -48,12 +50,10 @@ export function ServicesPage({ page }) {
   }, [page, place])
   return (
     <div className="wrap pb-20 pt-28">
-      <h1 className="text-[clamp(2.2rem,5vw,3.8rem)]">{p.title}</h1>
-      <p className="mt-3 max-w-2xl text-lg text-muted">{p.text}</p>
-      <label className="mt-7 flex max-w-md items-center gap-3 rounded-2xl bg-surface px-4 ring-1 ring-line focus-within:ring-2 focus-within:ring-brand"><Search className="h-5 w-5 text-muted" /><input value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Place or name, for example Ella" className="h-12 w-full bg-transparent font-medium outline-none" aria-label="Search" /></label>
+      <PageHero bleed title={p.title} text={p.text}><label className="day flex max-w-md items-center gap-3 rounded-2xl bg-surface px-4 ring-1 ring-line focus-within:ring-2 focus-within:ring-brand"><Search className="h-5 w-5 text-muted" /><input value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Place or name, for example Ella" className="h-12 w-full bg-transparent font-medium outline-none" aria-label="Search" /></label></PageHero>
       {error && <Notice tone="danger" className="mt-6">{error}</Notice>}
       {!rows ? <PageLoader /> : rows.length ? <><h2 className="sr-only">Results</h2><div className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">{rows.map((l) => <ListingCard key={l.id} l={l} />)}</div></> : (
-        <div className="mt-10 rounded-3xl bg-surface p-8 ring-1 ring-line sm:p-12"><h2 className="text-2xl font-bold">{place ? `Nothing in "${place}" yet` : 'The first partners are joining now'}</h2><p className="mt-2 max-w-lg text-muted">Do you run one? Listing is free. You pay a commission only when a group books.</p><Link to={`/signup?role=${p.role}`} className={`${btn.accent} mt-6`}>{p.call}</Link></div>
+        <div className="mt-10 grid overflow-hidden rounded-4xl bg-brand-soft md:grid-cols-2"><div className="self-center p-8 sm:p-12"><h2 className="text-3xl font-bold tracking-tight md:text-4xl">{place ? `Nothing in "${place}" yet` : 'The first partners are joining now'}</h2><p className="mt-2 max-w-lg text-muted">Do you run one? Listing is free. You pay a commission only when a group books.</p><Link to={`/signup?role=${p.role}`} className={`${btn.accent} mt-6`}>{p.call}</Link></div><img src={PLACE_BY_ID[p.photo].photos[0].src} alt="" loading="lazy" className="h-64 w-full object-cover md:h-full md:max-h-[28rem]" /></div>
       )}
     </div>
   )

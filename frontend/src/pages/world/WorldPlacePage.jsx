@@ -4,7 +4,7 @@ import { Expand, MapPinned, Plane, Share2 } from 'lucide-react'
 import NotFound from '../NotFound'
 import Listen from '../../components/Listen'
 import { Breadcrumbs } from '../../components/places'
-import { Credit, Flag, OnlyHere, PhotoView, PinMap, SameHere, SaveButton, WorldCard, WorldPhoto, placesLike } from '../../components/World'
+import { SameFeeling, Credit, Flag, OnlyHere, PhotoView, PinMap, SameHere, SaveButton, WorldCard, WorldPhoto, placesLike } from '../../components/World'
 import { Notice, PageLoader } from '../../components/form'
 import { btn } from '../../components/ui'
 import { THEMES } from '../../data/worldThemes'
@@ -12,6 +12,7 @@ import { describeWeather, useLiveWeather } from '../../hooks/useLiveWeather'
 import { gallery, useWiki } from '../../lib/wiki'
 import { useMore } from '../../lib/regions'
 import { COUNTRY, countryUrl, nameOf, pinAt, worldPlaceUrl } from '../../lib/world'
+import { useIsland } from '../../lib/where'
 
 function WeatherNow({ at }) {
   const { data } = useLiveWeather(at)
@@ -35,6 +36,7 @@ export default function WorldPlacePage() {
   const [photos, setPhotos] = useState([])
   const [at, setAt] = useState(null)
   const [copied, setCopied] = useState(false)
+  const island = useIsland()
   useEffect(() => {
     let on = true
     setPhotos([]); setAt(null); setCopied(false)
@@ -84,10 +86,10 @@ export default function WorldPlacePage() {
           </div>
         </div>
         <section id="same" className="mt-16 scroll-mt-24">
-          <h2 className="text-3xl font-bold tracking-tight">You can feel this in Sri Lanka too</h2>
+          <h2 className="text-3xl font-bold tracking-tight">{island ? 'You can feel this in Sri Lanka too' : 'The same feeling in other countries'}</h2>
           <p className="mt-2 text-lg text-muted">{THEMES[place.theme].line}</p>
-          <div className="mt-7 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-4">{placesLike(place.theme).map((p) => <SameHere key={p.id} place={p} theme={place.theme} line={p.about.split('. ')[0]} />)}</div>
-          <Link to={`/trips/new?place=${placesLike(place.theme)[0].id}`} className={`${btn.primary} mt-8`}>Plan a trip in Sri Lanka</Link>
+          {!island ? <SameFeeling theme={place.theme} not={c.cc} /> : <><div className="mt-7 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-4">{placesLike(place.theme).map((p) => <SameHere key={p.id} place={p} theme={place.theme} line={p.about.split('. ')[0]} />)}</div>
+          <Link to={`/trips/new?place=${placesLike(place.theme)[0].id}`} className={`${btn.primary} mt-8`}>Plan a trip in Sri Lanka</Link></>}
         </section>
         {others.length > 0 && <section className="mt-16"><h2 className="text-3xl font-bold tracking-tight"><span>{`More from ${nameOf(c)}`}</span></h2><div className="mt-7 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-4">{others.map((p) => <WorldCard key={p.id} place={p} info={data?.[p.title]} waiting={waiting} />)}</div></section>}
         <OnlyHere className="mt-14" />

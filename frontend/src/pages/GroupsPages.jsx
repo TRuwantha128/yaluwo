@@ -10,6 +10,7 @@ import { Field, Notice, PageLoader, input, useAction } from '../components/form'
 import { btn } from '../components/ui'
 import { tr } from '../i18n/runtime.js'
 import NotFound from './NotFound'
+import PageHero from '../components/PageHero'
 
 const peopleText = (n) => (n === 1 ? '1 person' : `${n} people`)
 
@@ -34,8 +35,7 @@ export function GroupsPage() {
   useEffect(() => { get('/circles').then((r) => setList(r.circles)).catch(() => setList([])) }, [])
   return (
     <div className="wrap max-w-4xl pb-20 pt-28">
-      <h1 className="text-[clamp(2.2rem,5vw,3.6rem)]">Groups</h1>
-      <p className="mt-3 max-w-2xl text-lg text-muted">For your office, class, club or family. The trips of a group are seen only by its own people.</p>
+      <PageHero bleed width="max-w-4xl" title="Groups" text="For your office, class, club or family. The trips of a group are seen only by its own people." />
       <div className="mt-8">{form ? <GroupForm save="Make the group" onClose={() => setForm(false)} onSave={async (f) => navigate(`/groups/${(await post('/circles', f)).code}`)} /> : <button onClick={() => setForm(true)} className={btn.primary}><Plus className="h-4 w-4" /> <span>Make a group</span></button>}</div>
       {!list ? <PageLoader /> : list.length > 0 && (
         <ul className="mt-8 divide-y divide-line rounded-3xl bg-surface px-5 ring-1 ring-line sm:px-6">{list.map((g) => (

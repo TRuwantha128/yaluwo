@@ -3,17 +3,26 @@ import { Link } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
 import { LanguageLinks } from '../i18n/LanguageMenu'
 import { Logo } from './ui'
+import { COUNTRY, nameOf } from '../lib/world'
+import { useIsland, useMyCountry } from '../lib/where'
 
 // Six links in a group at most. Everything else is in the search and on the pages themselves.
-const GROUPS = [
-  ['Travel', [
-    ['Find trips', '/trips'],
-    ['Create a trip', '/trips/new'],
-    ['Destinations', '/world'],
-    ['My world list', '/world/list'],
-    ['Regular trips', '/regular'],
-    ['Emergency card', '/card'],
-  ]],
+const TRAVEL = ['Travel', [
+  ['Find trips', '/trips'],
+  ['Create a trip', '/trips/new'],
+  ['Where can we meet?', '/meet'],
+  ['Regular trips', '/regular'],
+  ['Groups for offices and clubs', '/groups'],
+  ['Emergency card', '/card'],
+]]
+const WORLD = ['The world', [
+  ['All countries', '/world'],
+  ['My world list', '/world/list'],
+  ['Guess the country', '/world/guess'],
+  ['Vote for your country', '/world#vote'],
+]]
+// Only for people from Sri Lanka, and on the pages about it
+const ISLAND = [
   ['Sri Lanka', [
     ['All places', '/places'],
     ['Ready-made trips', '/ready'],
@@ -30,21 +39,19 @@ const GROUPS = [
     ['Poya days and festivals', '/calendar'],
     ['Roads today', '/roads'],
   ]],
-  ['Yaluwo', [
-    ['How it works', '/#how'],
-    ['Safety', '/#safety'],
-    ['Get the app', '/app'],
-    ['Groups for offices and clubs', '/groups'],
-    ['What sharing saves', '/impact'],
-    ['Help centre', '/help'],
-  ]],
-  ['For partners', [
-    ['Drive with Yaluwo', '/signup?role=DRIVER'],
-    ['List your hotel or restaurant', '/signup?role=SUPPLIER'],
-    ['Become a guide', '/guides/join'],
-    ['Guide login', '/login?as=guide'],
-  ]],
 ]
+const YALUWO = ['Yaluwo', [
+  ['How it works', '/#how'],
+  ['Safety', '/#safety'],
+  ['Get the app', '/app'],
+  ['What sharing saves', '/impact'],
+  ['Translate Yaluwo', '/translate'],
+  ['Help centre', '/help'],
+]]
+const PARTNERS = ['For partners', [
+  ['Work with Yaluwo', '/partners'],
+  ['Partner login', '/login?as=guide'],
+]]
 const LEGAL = [
   ['Terms of use', '/legal/terms'],
   ['Privacy notice', '/legal/privacy'],
@@ -52,23 +59,17 @@ const LEGAL = [
   ['Community guidelines', '/legal/community'],
 ]
 
-// The hill country in the evening: nine arches and a small train. The colours follow the chosen theme.
-const ARCHES = Array.from({ length: 9 }, (_, i) => 648 + i * 34)
-function Hills() {
+// The Earth in the evening. Lines from far away meet on its edge, as in the film on the home page.
+const RAYS = ['M-20 214C150 40 470 -30 720 96', 'M300 128C420 30 590 18 720 96', 'M1140 128C1030 20 850 10 720 96', 'M1460 214C1290 30 960 -40 720 96']
+function Horizon() {
   return (
-    <svg viewBox="0 0 1440 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true" className="block h-28 w-full sm:h-40 lg:h-48">
-      <circle cx="560" cy="104" r="34" fill="var(--accent)" />
-      <path fill="var(--hill-1)" d="M0 128C120 84 210 78 320 112s170 20 260-16 170-54 268-16 150 58 250 24 220-52 342-8v104H0Z" />
-      <path fill="var(--hill-2)" d="M0 152c90-26 190-34 300-10s190 30 300 4c40-9 70-9 110 6h180c50-30 110-52 190-38 120 20 220 6 360-20v106H0Z" />
-      <path fill="var(--foot)" fillRule="evenodd" d={`M630 104h350v96H630Z${ARCHES.map((x) => `M${x} 200v-66a13 13 0 0 1 26 0v66Z`).join('')}`} />
-      {[0, 1, 2, 3].map((i) => (
-        <g key={i} transform={`translate(${716 + i * 50} 84)`}>
-          <rect width="47" height="17" rx={i === 3 ? 6 : 3} fill="var(--train)" />
-          {[6, 17, 28].map((x) => <rect key={x} x={x} y="4" width="8" height="6" rx="1.5" fill="var(--foot)" />)}
-          <path d="M6 18.5h10M31 18.5h10" stroke="var(--foot)" strokeWidth="3" strokeLinecap="round" />
-        </g>
-      ))}
-      <path fill="var(--foot)" d="M0 176c110-20 210-52 330-58 130-6 220-16 318-14v52c40 26 90 36 150 34s120-14 164-40v-46c90-4 150 18 240 22s160-22 238-18v92H0Z" />
+    <svg viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true" className="sky !bg-transparent block h-44 w-full sm:h-60 lg:h-72">
+      <defs><linearGradient id="foot-edge" x1="0" x2="1"><stop stopColor="var(--ray-2)" stopOpacity="0" /><stop offset="0.5" stopColor="var(--ray-2)" /><stop offset="1" stopColor="var(--ray-2)" stopOpacity="0" /></linearGradient><linearGradient id="foot-air" x1="0" y1="0" x2="0" y2="1"><stop stopColor="var(--c)" /><stop offset="0.55" stopColor="var(--sky)" /></linearGradient></defs>
+      <path d="M0 232Q720 -40 1440 232V300H0Z" fill="url(#foot-air)" />
+      <path d="M0 232Q720 -40 1440 232" fill="none" stroke="url(#foot-edge)" strokeWidth="3" />
+      {RAYS.map((d, i) => <path key={d} d={d} fill="none" stroke={i % 2 ? 'var(--accent)' : 'var(--c)'} strokeWidth="2.5" strokeLinecap="round" />)}
+      <circle cx="720" cy="96" r="34" fill="none" stroke="var(--accent)" strokeWidth="2" className="ping" />
+      <circle cx="720" cy="96" r="11" fill="var(--accent)" /><circle cx="720" cy="96" r="4" fill="#fff" />
     </svg>
   )
 }
@@ -90,28 +91,33 @@ const call = 'group block'
 const big = 'block text-2xl font-bold tracking-tight group-hover:underline group-hover:underline-offset-4'
 
 export default function Footer() {
+  const island = useIsland()
+  const c = COUNTRY[useMyCountry()]
+  const groups = island ? [TRAVEL, ...ISLAND, YALUWO, PARTNERS] : [TRAVEL, WORLD, YALUWO, PARTNERS]
   return (
-    <footer className="foot mt-auto pt-16 print:hidden">
-      <Hills />
-      <div className="bg-[var(--foot)] pb-16 text-ink md:pb-0">
+    <footer className="mt-auto pt-10 print:hidden">
+      <Horizon />
+      <div className="sky pb-16 md:pb-0">
         <div className="wrap">
-          <div className="flex flex-col gap-10 pb-10 pt-6 lg:flex-row lg:items-end lg:justify-between lg:pb-14">
-            <div>
-              <Logo />
-              <p className="mt-5 max-w-lg text-xl font-medium leading-snug sm:text-2xl">Travel together anywhere, with people who have shown who they are.</p>
-            </div>
+          <div className="flex flex-col gap-10 pb-12 lg:flex-row lg:items-end lg:justify-between lg:pb-16">
+            <p className="display max-w-[15ch] text-[clamp(2.1rem,5vw,4.2rem)]">See you somewhere in the world</p>
             <ul className="flex flex-wrap gap-x-9 gap-y-5">
-              <li><a href="tel:119" className={call}><span className="text-sm text-muted">Police in Sri Lanka</span> <b className={big}>119</b></a></li>
-              <li><a href="tel:1990" className={call}><span className="text-sm text-muted">Ambulance in Sri Lanka</span> <b className={big}>1990</b></a></li>
-              <li><Link to="/help-near" className={call}><span className="text-sm text-muted">If you need help</span> <b className={big}>Help near me</b></Link></li>
+              {island ? <>
+                <li><a href="tel:119" className={call}><span className="text-sm text-muted">Police in Sri Lanka</span> <b className={big}>119</b></a></li>
+                <li><a href="tel:1990" className={call}><span className="text-sm text-muted">Ambulance in Sri Lanka</span> <b className={big}>1990</b></a></li>
+                <li><Link to="/help-near" className={call}><span className="text-sm text-muted">If you need help</span> <b className={big}>Help near me</b></Link></li>
+              </> : <>
+                {c?.sos && <li className="block"><span className="text-sm text-muted">{`Emergency number: ${nameOf(c)}`}</span> <b className="block text-2xl font-bold tracking-tight" translate="no">{c.sos}</b></li>}
+                <li><Link to="/card" className={call}><span className="text-sm text-muted">Before you go</span> <b className={big}>Make an emergency card</b></Link></li>
+              </>}
             </ul>
           </div>
-          <div className="grid border-t border-line md:grid-cols-3 md:gap-x-8 md:gap-y-12 md:py-12 lg:grid-cols-5">{GROUPS.map(([title, links]) => <Group key={title} title={title} links={links} />)}</div>
+          <div className={`grid border-t border-line md:gap-x-8 md:gap-y-12 md:py-12 ${island ? 'md:grid-cols-3 lg:grid-cols-5' : 'md:grid-cols-4'}`}>{groups.map(([title, links]) => <Group key={title} title={title} links={links} />)}</div>
           <div className="flex flex-col gap-8 py-8 md:border-t md:border-line lg:flex-row lg:items-start lg:justify-between">
-            <div><LanguageLinks /></div>
+            <div className="flex flex-wrap items-center gap-x-10 gap-y-5"><Logo /><LanguageLinks /></div>
             <div className="text-sm text-muted lg:me-28 lg:text-end">
               <ul className="flex flex-wrap gap-x-5 gap-y-2 lg:justify-end">{LEGAL.map(([label, to]) => <li key={label}><Link to={to} className="hover:text-ink hover:underline hover:underline-offset-4">{label}</Link></li>)}</ul>
-              <p className="mt-3">© {new Date().getFullYear()} Yaluwo. Made in Sri Lanka.</p>
+              <p className="mt-3" translate="no">© {new Date().getFullYear()} Yaluwo</p>
             </div>
           </div>
         </div>

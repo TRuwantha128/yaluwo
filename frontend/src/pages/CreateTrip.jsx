@@ -29,6 +29,7 @@ import { PLACE_BY_ID } from '../lib/places'
 import { picksToStops, tripPicks, useTripPicks } from '../hooks/useTripPicks'
 import { dateRange, rs, stopDates, totalNights, tripDays, nightsText } from '../lib/format'
 import { DepositPanel } from './trip/TripMoney'
+import { useMyCountry } from '../lib/where'
 
 const QUICK = ['colombo', 'kandy', 'ella', 'sigiriya', 'mirissa', 'galle', 'arugam', 'nuwara']
 const NAMES = [...COUNTRIES].sort((a, b) => nameOf(a).localeCompare(nameOf(b)))
@@ -175,7 +176,8 @@ export default function CreateTrip() {
   const [campus] = useCampus()
   const groups = useGroups()
   const fromPicks = params.get('from') === 'picks'
-  const [cc, setCc] = useState(() => { const x = params.get('country')?.toUpperCase(); return COUNTRY[x] ? x : 'LK' })
+  const mine = useMyCountry()
+  const [cc, setCc] = useState(() => { const x = params.get('country')?.toUpperCase(); if (x || code || params.size) return COUNTRY[x] ? x : 'LK'; return COUNTRY[mine] ? mine : 'LK' })
   const country = COUNTRY[cc] ?? null // null: Sri Lanka
   const [loaded, setLoaded] = useState(!code)
   const [step, setStep] = useState(0)
@@ -366,7 +368,7 @@ export default function CreateTrip() {
             <legend className="text-xl font-bold">Which country?</legend>
             <div className="mt-4 grid gap-3 md:grid-cols-2">
               <button type="button" aria-pressed={!country} onClick={() => choose('LK')} className={`flex items-start gap-4 rounded-3xl p-5 text-start ring-1 ${!country ? 'bg-brand-soft ring-2 ring-brand' : 'bg-surface ring-line hover:ring-brand'}`}><Flag cc="LK" className="mt-1 w-10" /><span><b className="block text-lg">Sri Lanka</b><span className="text-muted">With our vans, checked drivers, guides and one shared payment.</span></span></button>
-              <div className={`rounded-3xl p-5 ring-1 ${country ? 'bg-brand-soft ring-2 ring-brand' : 'bg-surface ring-line'}`}>
+              <div className={`rounded-3xl p-5 ring-1 ${mine === 'LK' ? '' : 'order-first'} ${country ? 'bg-brand-soft ring-2 ring-brand' : 'bg-surface ring-line'}`}>
                 <label className="flex items-start gap-4"><Plane className="mt-1 h-7 w-7 shrink-0 text-brand" /><span className="min-w-0 flex-1"><b className="block text-lg">Another country</b><span className="block text-muted">The group chooses flights together and plans the days. Everyone pays their own airline and hotel.</span><select value={country ? cc : ''} onChange={(e) => choose(e.target.value || 'LK')} className={`${input} mt-3`} aria-label="Country" translate="no"><option value="">{tr('Choose a country')}</option>{NAMES.map((x) => <option key={x.cc} value={x.cc}>{nameOf(x)}</option>)}</select></span></label>
               </div>
             </div>

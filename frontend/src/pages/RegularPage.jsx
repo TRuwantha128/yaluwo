@@ -8,6 +8,7 @@ import { Notice, PageLoader, useAction } from '../components/form'
 import { btn } from '../components/ui'
 import { formatDate } from '../i18n/dates.js'
 import { rs } from '../lib/format'
+import PageHero from '../components/PageHero'
 
 const EVERY = { WEEK: 'Every week', TWO_WEEKS: 'Every two weeks', MONTH: 'Every month' }
 const noon = (d) => new Date(`${d}T12:00:00`)
@@ -49,8 +50,7 @@ export default function RegularPage() {
   const fan = (id) => (on) => setD((o) => ({ ...o, trips: o.trips.map((t) => (t.id === id ? { ...t, fan: on } : t)) }))
   return (
     <div className="wrap max-w-5xl pb-20 pt-28">
-      <h1 className="text-[clamp(2.2rem,5vw,3.6rem)]">Regular trips</h1>
-      <p className="mt-3 max-w-2xl text-lg text-muted">The same trip, again and again. Choose the date that fits you, or wait for the next one.</p>
+      <PageHero bleed width="max-w-5xl" title="Regular trips" text="The same trip, again and again. Choose the date that fits you, or wait for the next one." />
       {!d ? <PageLoader /> : (
         <>
           {d.failed && <Notice tone="warning" className="mt-10">The list cannot be loaded now. Try again in a minute.</Notice>}

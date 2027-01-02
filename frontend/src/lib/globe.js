@@ -26,6 +26,7 @@ export function searchGlobe(q, most = 8) {
 
 export const placeAt = (key) => { const [cc, id] = key.split('.'); return countryOf(cc)?.places.find((p) => p.id === id) }
 const STARS = ['FR.eiffel-tower', 'JP.mount-fuji', 'LK.sigiriya', 'PE.machu-picchu', 'KE.maasai-mara', 'IN.taj-mahal', 'US.grand-canyon', 'EG.great-pyramid-of-giza', 'NO.geirangerfjord', 'AU.sydney-opera-house', 'JO.petra', 'GR.santorini', 'BR.christ-the-redeemer', 'KH.angkor-wat', 'NZ.milford-sound', 'TR.cappadocia', 'NP.mount-everest', 'DE.neuschwanstein-castle', 'ZA.table-mountain', 'CN.great-wall-of-china', 'IT.venice', 'ID.borobudur', 'TH.phi-phi-islands', 'ES.alhambra'].map(placeAt).filter(Boolean)
+export const starCountries = new Set(STARS.map(ccOf))
 const day = () => Math.floor(Date.now() / 864e5)
 const turnAround = (list, start, n) => Array.from({ length: Math.min(n, list.length) }, (_, i) => list[(start + i) % list.length])
 // One place from each country. Another country is first every day, so no country is always first.
@@ -53,5 +54,7 @@ export function countryOfPhone(phone, zone = Intl.DateTimeFormat().resolvedOptio
   return best.find((c) => c.tz === zone)?.cc ?? ALSO[best[0].dial] ?? best[0].cc
 }
 export const chosenCountry = () => { try { const x = localStorage.getItem(KEY); return countryOf(x) ? x : null } catch { return null } }
-export const keepCountry = (cc) => { try { localStorage.setItem(KEY, cc) } catch { /* only for this visit */ } }
+const CHANGED = 'yaluwo:country'
+export const keepCountry = (cc) => { try { localStorage.setItem(KEY, cc) } catch { /* only for this visit */ } window.dispatchEvent(new Event(CHANGED)) }
+export const onCountry = (f) => { window.addEventListener(CHANGED, f); return () => window.removeEventListener(CHANGED, f) }
 export { SIDES }

@@ -8,6 +8,7 @@ import { btn } from '../components/ui'
 import { MACHINE, lang as here, setLanguage } from '../i18n/runtime.js'
 import { allLanguages, ownCode } from '../lib/languageList'
 import NotFound from './NotFound'
+import PageHero from '../components/PageHero'
 
 const percent = (l) => (l.done >= l.total ? 100 : Math.min(99, Math.floor((l.done / l.total) * 100)))
 function Bar({ l }) {
@@ -59,8 +60,7 @@ export function TranslatePage() {
   useEffect(() => { get('/languages').then(setD).catch(() => setD({ failed: true, total: 1, languages: [] })) }, [])
   return (
     <div className="wrap max-w-4xl pb-20 pt-28">
-      <h1 className="text-[clamp(2.2rem,5vw,3.8rem)]">Translate Yaluwo</h1>
-      <p className="mt-3 max-w-2xl text-lg text-muted">Do you speak another language? Write a few sentences for the people who travel after you. Another person checks them, and then they are on the website.</p>
+      <PageHero bleed width="max-w-4xl" title="Translate Yaluwo" text="Do you speak another language? Write a few sentences for the people who travel after you. Another person checks them, and then they are on the website." />
       <div className="mt-7">{add ? <AddLanguage have={(d?.languages ?? []).map((l) => l.code)} onClose={() => setAdd(false)} />
         : !user ? <Link to="/login?next=/translate" className={btn.primary}>Log in to add a language</Link>
           : user.verified ? <button onClick={() => setAdd(true)} className={btn.primary}><Plus className="h-4 w-4" /> <span>Add a language</span></button>
