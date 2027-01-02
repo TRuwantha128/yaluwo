@@ -97,12 +97,26 @@
   color-scheme: dark;
 }
 
+/* The footer is always evening, in every colour and in light and dark */
+.foot {
+  --foot: color-mix(in oklab, var(--c) 40%, #06151b);
+  --hill-1: color-mix(in oklab, var(--c) 24%, var(--bg));
+  --hill-2: color-mix(in oklab, var(--c) 58%, var(--bg));
+  --train: var(--c-dark);
+  --brand: color-mix(in oklab, var(--c-dark) 82%, white);
+  --ink: #f3f8fa;
+  --muted: color-mix(in oklab, var(--c-dark) 16%, #c2cfd4);
+  --line: color-mix(in oklab, white 17%, var(--foot));
+}
+.foot a > span:has(> img) { background: #fff; border-radius: 0.5rem; padding: 0.2rem 0.35rem; }
+
 /* Reading options */
 [data-size="large"] { font-size: 112.5%; }
 [data-size="larger"] { font-size: 128%; }
 [data-contrast] { --muted: var(--ink); --line: color-mix(in oklab, var(--ink) 55%, var(--surface)); --brand: color-mix(in oklab, var(--c) 82%, black); }
 [data-contrast][data-mode="dark"] { --brand: color-mix(in oklab, var(--c-dark) 70%, white); --bg: #000; }
 [data-contrast] :is(p, li) > a:not([class*="rounded"]) { text-decoration: underline; }
+[data-contrast] .foot { --muted: var(--ink); }
 [data-calm] *, [data-calm] *::before, [data-calm] *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 
 /* Columns may always shrink to the screen, however large the text is */
