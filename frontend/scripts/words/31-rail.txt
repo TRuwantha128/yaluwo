@@ -1,0 +1,3 @@
+# Arrows beside a row of places
+Places before|පෙර ස්ථාන|முந்தைய இடங்கள்
+More places|තවත් ස්ථාන|மேலும் இடங்கள்

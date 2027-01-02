@@ -11,6 +11,7 @@ import { useVoice } from '../../helper/useVoice'
 import { SIDES, around, countryName, searchGlobe } from '../../lib/globe'
 import { useWiki } from '../../lib/wiki'
 import PlaceTile from './PlaceTile'
+import Rail from '../Rail'
 import WorldFilm from './WorldFilm'
 
 const FEELINGS = ['beach', 'mountain', 'wildlife', 'ruins', 'temple', 'island', 'city', 'train', 'falls']
@@ -55,11 +56,11 @@ export default function GlobeHero() {
         </div>
       </div>
 
-      <ul key={theme ?? 'all'} className="scrollbar-none mt-7 flex snap-x scroll-pl-[var(--edge)] gap-4 overflow-x-auto px-[var(--edge)] pb-2 sm:gap-5" aria-label="Places around the world" tabIndex={0}>
+      <div className="mt-7"><Rail key={theme ?? 'all'} label="Places around the world" className="gap-4 pb-2 sm:gap-5">
         {places.map((p, i) => (
           <li key={p.id} className="w-[min(74vw,20rem)] shrink-0 snap-start">{p.cc ? <WorldCard place={p} info={data?.[p.title]} waiting={!data && !error} showCountry eager={i < 4} as="h2" /> : <PlaceTile place={p} eager={i < 4} />}</li>
         ))}
-      </ul>
+      </Rail></div>
       <p className="wrap mt-7 flex flex-wrap items-center gap-x-4 gap-y-2"><TryDemo /><TourButton /> <InstallButton /> <span className="text-muted">See a whole trip with sample people. No account needed.</span></p>
     </section>
   )
