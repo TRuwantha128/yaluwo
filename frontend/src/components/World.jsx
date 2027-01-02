@@ -4,7 +4,8 @@ import { animate, useReducedMotion } from 'motion/react'
 import { ArrowRight, Heart, Info, Search, X } from 'lucide-react'
 import { tr } from '../i18n/runtime.js'
 import { THEMES } from '../data/worldThemes'
-import { COUNTRY, SIDES, countryUrl, nameOf, placeKey, searchWorld, worldPlaceUrl } from '../lib/world'
+import { COUNTRY, countryUrl, nameOf, placeKey, worldPlaceUrl } from '../lib/world'
+import { LK, SIDES, countryName, searchGlobe } from '../lib/globe'
 import { myWorld, useMyWorld } from '../lib/myWorld'
 import { PlaceCover } from './places'
 import { PLACE_BY_ID, placeUrl } from '../lib/places'
@@ -35,7 +36,7 @@ export function SaveButton({ place, full = false, className = '' }) {
 }
 
 // One place in the world. info comes from Wikipedia and may still be on its way.
-export function WorldCard({ place, info, waiting, showCountry = false, eager = false }) {
+export function WorldCard({ place, info, waiting, showCountry = false, eager = false, as: H = 'h3' }) {
   const c = COUNTRY[place.cc]
   return (
     <article className="group relative">
@@ -43,7 +44,7 @@ export function WorldCard({ place, info, waiting, showCountry = false, eager = f
         <div className={`relative aspect-[4/3] overflow-hidden rounded-3xl bg-surface-2 ${waiting ? 'animate-pulse' : ''}`}>
           {info?.photo ? <WorldPhoto photo={info.photo} eager={eager} className="group-hover:scale-[1.03] motion-reduce:transform-none" /> : !waiting && <span className="absolute inset-0 grid place-items-center"><Flag cc={place.cc} className="w-20" /></span>}
         </div>
-        <h3 className="mt-3 font-bold sm:mt-3.5 sm:text-lg leading-snug group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4"><span translate="no">{info?.name ?? place.name}</span></h3>
+        <H className="mt-3 font-bold sm:mt-3.5 sm:text-lg leading-snug group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4"><span translate="no">{info?.name ?? place.name}</span></H>
         {showCountry ? <p className="mt-1 flex items-center gap-2 text-muted"><Flag cc={c.cc} className="w-5" /> <span translate="no">{nameOf(c)}</span></p> : <p className="text-muted">{THEMES[place.theme].label}</p>}
         {!showCountry && (info?.text || place.about) && <p translate="no" lang={info?.own ? undefined : 'en'} className="mt-1 line-clamp-3 text-muted max-sm:hidden">{info?.text || place.about}</p>}
       </Link>
@@ -68,16 +69,15 @@ export const placesLike = (theme, n = 4) => THEMES[theme].like.map((id) => PLACE
 // One box for 196 countries and a thousand places
 export function WorldSearch() {
   const [q, setQ] = useState('')
-  const found = useMemo(() => searchWorld(q), [q])
+  const found = useMemo(() => searchGlobe(q), [q])
   const navigate = useNavigate()
-  const go = (x) => (x.p ? worldPlaceUrl(x.p) : countryUrl(x.c.cc))
   return (
-    <form role="search" className="relative z-10 max-w-2xl" onSubmit={(e) => { e.preventDefault(); if (found[0]) navigate(go(found[0])) }}>
+    <form role="search" className="relative z-10 max-w-2xl" onSubmit={(e) => { e.preventDefault(); if (found[0]) navigate(found[0].to) }}>
       <Search className="pointer-events-none absolute start-5 top-5 h-5 w-5 text-muted" />
       <input type="search" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Find a country or a famous place" placeholder="Japan, Paris, Machu Picchu…" autoComplete="off" className="h-[3.75rem] w-full rounded-2xl bg-surface ps-13 pe-5 text-lg ring-1 ring-line outline-none placeholder:text-muted focus:ring-2 focus:ring-brand" />
       {q.trim().length > 1 && (
         <ul className="absolute inset-x-0 top-[4.25rem] max-h-[60vh] overflow-y-auto rounded-2xl bg-surface p-2 shadow-[0_24px_60px_-16px_rgba(11,43,54,0.35)] ring-1 ring-line" data-lenis-prevent>
-          {found.map((x) => <li key={x.p ? placeKey(x.p) : x.c.cc}><Link to={go(x)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-surface-2 focus-visible:bg-surface-2"><Flag cc={x.c.cc} /><span className="min-w-0 flex-1 truncate font-semibold" translate="no">{x.p ? x.p.name : nameOf(x.c)}</span><span className="text-sm text-muted">{x.p ? <span translate="no">{nameOf(x.c)}</span> : SIDES.find(([s]) => s === x.c.side)[1]}</span></Link></li>)}
+          {found.map((x) => <li key={x.to}><Link to={x.to} className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-surface-2 focus-visible:bg-surface-2"><Flag cc={x.c.cc} /><span className="min-w-0 flex-1 truncate font-semibold" translate="no">{x.name}</span><span className="text-sm text-muted">{x.p ? <span translate="no">{countryName(x.c)}</span> : SIDES.find(([s]) => s === x.c.side)[1]}</span></Link></li>)}
           {!found.length && <li className="px-3 py-3 text-muted">Nothing with this name. Try the country.</li>}
         </ul>
       )}
@@ -129,8 +129,8 @@ export function WorldMap({ side = null, hot = null, onHot, marked = [], classNam
     onHot?.(cc)
   }
   const shown = touched ?? hot
-  const c = shown === 'LK' ? { cc: 'LK', name: 'Sri Lanka' } : COUNTRY[shown]
-  const fill = (cc) => (cc === shown ? 'var(--accent)' : cc === 'LK' ? 'var(--accent)' : marked.includes(cc) ? 'var(--brand)' : 'var(--brand-ui)')
+  const c = shown === 'LK' ? LK : COUNTRY[shown]
+  const fill = (cc) => (cc === shown ? 'var(--accent)' : marked.includes(cc) ? 'var(--brand)' : 'var(--brand-ui)')
   const on = (cc) => ({ onPointerEnter: (e) => { if (e.pointerType === 'mouse') { setTouched(null); onHot?.(cc) } }, onClick: () => press(cc) })
   return (
     <div className={`relative ${className}`} onPointerDown={(e) => { finger.current = e.pointerType !== 'mouse' }} onPointerLeave={(e) => e.pointerType === 'mouse' && onHot?.(null)} onPointerMove={follow}>
@@ -138,22 +138,22 @@ export function WorldMap({ side = null, hot = null, onHot, marked = [], classNam
         {map && (
           <>
             <path d={map.plain} fill="var(--line)" />
-            {Object.entries(map.map).map(([cc, { d }]) => <path key={cc} d={d} {...on(cc)} fill={fill(cc)} fillOpacity={cc === shown || cc === 'LK' || marked.includes(cc) ? 1 : 0.3} stroke="var(--bg)" strokeWidth={0.5 * unit} strokeLinejoin="round" className="cursor-pointer transition-[fill,fill-opacity] duration-150" />)}
+            {Object.entries(map.map).map(([cc, { d }]) => <path key={cc} d={d} {...on(cc)} fill={fill(cc)} fillOpacity={cc === shown || marked.includes(cc) ? 1 : 0.3} stroke="var(--bg)" strokeWidth={0.5 * unit} strokeLinejoin="round" className="cursor-pointer transition-[fill,fill-opacity] duration-150" />)}
             {/* Small countries get a dot, or nobody could touch them */}
             {Object.entries(map.dots).filter(([cc]) => { const b = map.map[cc]?.b; return !b || Math.max(b[2] - b[0], b[3] - b[1]) < 11 * unit || ['MV', 'SC', 'TO', 'WS', 'MH', 'FM', 'PW', 'KI', 'TV', 'NR', 'FJ', 'MU', 'KM', 'CV', 'ST'].includes(cc) }).map(([cc, [x, y]]) => (
               <g key={cc} {...on(cc)} className="cursor-pointer">
                 <circle cx={x} cy={y} r={6.5 * unit} fill="transparent" />
-                <circle cx={x} cy={y} r={(cc === 'LK' ? 3.6 : 2.3) * unit} fill={fill(cc)} stroke="var(--bg)" strokeWidth={0.7 * unit} />
+                <circle cx={x} cy={y} r={2.3 * unit} fill={fill(cc)} stroke="var(--bg)" strokeWidth={0.7 * unit} />
               </g>
             ))}
           </>
         )}
       </svg>
-      <div ref={tip} aria-hidden="true" className={`pointer-events-none absolute start-0 top-0 z-10 flex items-center gap-2 rounded-xl bg-ink px-3 py-2 font-semibold text-bg ${over && c ? '' : 'hidden'}`}>{c && <><Flag cc={c.cc} className="w-6" /><span translate="no">{c.cc === 'LK' ? tr('Sri Lanka') : nameOf(c)}</span></>}</div>
+      <div ref={tip} aria-hidden="true" className={`pointer-events-none absolute start-0 top-0 z-10 flex items-center gap-2 rounded-xl bg-ink px-3 py-2 font-semibold text-bg ${over && c ? '' : 'hidden'}`}>{c && <><Flag cc={c.cc} className="w-6" /><span translate="no">{countryName(c)}</span></>}</div>
       <div className="mt-3 flex min-h-14 items-center justify-between gap-3" aria-live="polite">
         {c ? (
           <Link to={countryUrl(c.cc)} className="flex items-center gap-3 rounded-2xl bg-surface px-3 py-2 ring-1 ring-line hover:ring-brand">
-            <Flag cc={c.cc} /><span><b className="block" translate="no">{c.cc === 'LK' ? tr('Sri Lanka') : nameOf(c)}</b><span className="block text-sm text-muted" translate="no">{c.cc === 'LK' ? tr('Our home: trips are here') : c.places.slice(0, 2).map((p) => p.name).join(', ')}</span></span><ArrowRight className="h-4 w-4" />
+            <Flag cc={c.cc} /><span><b className="block" translate="no">{countryName(c)}</b><span className="block text-sm text-muted" translate="no">{c.cc === 'LK' ? ['Sigiriya', 'Ella'].map(tr).join(', ') : c.places.slice(0, 2).map((p) => p.name).join(', ')}</span></span><ArrowRight className="h-4 w-4" />
           </Link>
         ) : <p className="text-sm text-muted">Point at a country, or tap it.</p>}
       </div>

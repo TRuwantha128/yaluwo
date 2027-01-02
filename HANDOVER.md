@@ -270,3 +270,10 @@ Database change `025_tips_savings_makers.js` (three new tables, and reports may 
 - **German is a computer translation.** No German speaker has read it. The website says so in the language menu and the footer. Ask a German speaker to read the money, safety and cancellation texts first.
 - **New English texts** need Sinhala and Tamil in `scripts/words/`, and German in `src/i18n/de.json`. `node scripts/i18n-build.mjs de` prints what German misses.
 - Staff pages, emails, SMS and legal pages stay English.
+
+## A home page for the whole world (2 January 2027)
+
+- **Home** (`pages/Home.jsx`, `components/home/`) asks "Where do you want to go?" and searches every country and place (`lib/globe.js`, Sri Lanka is one of them). The famous places turn every day, so no country is always first. Photos come from Wikipedia with the name of the photographer; without them the flag is shown.
+- **After login** people see places in their own country: the one they chose, else the one of their mobile number. We do not ask for a location. The choice stays in the browser.
+- **Sri Lanka** moved to `/places`, with the route planner at `/places#plan` (old links to `/#plan` still work). Drivers, vans, rooms and payments through Yaluwo work only there, and the page says so.
+- The name for search engines and shared links is now "Yaluwo: travel together, anywhere".

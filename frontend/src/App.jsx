@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect } from 'react'
+import { Suspense, lazy, useEffect, useRef } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import Lenis from 'lenis'
 import Navbar from './components/Navbar'
@@ -108,16 +108,24 @@ let lenis
 // Go to the top on page change, or to the #section in the link
 function ScrollManager() {
   const { pathname, hash } = useLocation()
+  const seen = useRef(null)
   useEffect(() => {
-    if (hash) {
-      const el = document.querySelector(hash)
-      if (el) {
-        setTimeout(() => lenis?.scrollTo(el, { offset: -80 }) ?? el.scrollIntoView(), 50)
-        return
-      }
+    if (!hash || seen.current !== pathname) {
+      window.scrollTo(0, 0)
+      lenis?.scrollTo(0, { immediate: true, force: true })
     }
-    window.scrollTo(0, 0)
-    lenis?.scrollTo(0, { immediate: true, force: true })
+    seen.current = pathname
+    if (!hash) return
+    // A page that loads later has its section a moment after the link was pressed
+    let tries = 0
+    let later
+    const look = setInterval(() => {
+      const el = document.getElementById(decodeURIComponent(hash.slice(1)))
+      if (!el && ++tries < 40) return
+      clearInterval(look)
+      if (el) later = setTimeout(() => { lenis?.resize(); window.scrollTo(0, document.getElementById(el.id).getBoundingClientRect().top + window.scrollY - 80) }, 250)
+    }, 100)
+    return () => { clearInterval(look); clearTimeout(later) }
   }, [pathname, hash])
   return null
 }

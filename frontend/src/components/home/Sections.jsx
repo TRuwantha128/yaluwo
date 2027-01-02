@@ -1,24 +1,23 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { BadgeCheck, CalendarDays, Handshake, Landmark, MapPin, ScanFace, Search } from 'lucide-react'
+import { BadgeCheck, CalendarDays, CarFront, Handshake, Landmark, MapPin, Plus, ScanFace, Search } from 'lucide-react'
 import { SectionTitle, btn } from '../ui'
 import TripCard from '../TripCard'
-import EmptyTrips from '../EmptyTrips'
 import { NEXT_MONTHS } from '../../lib/format'
-import { PLACES } from '../../lib/places'
+import { countryName, everyCountry } from '../../lib/globe'
+import { PLACE_BY_ID } from '../../lib/places'
 import { settingOf, useConfig } from '../../config/useConfig'
-
-const SORTED_PLACES = [...PLACES].sort((a, b) => a.name.localeCompare(b.name))
 
 // ---------- Open trips, with the search that used to sit in the hero ----------
 function TripSearch() {
   const navigate = useNavigate()
-  const [place, setPlace] = useState('')
+  const [country, setCountry] = useState('')
+  const list = useMemo(everyCountry, [])
   const [month, setMonth] = useState('')
   const submit = (e) => {
     e.preventDefault()
     const params = new URLSearchParams()
-    if (place) params.set('place', place)
+    if (country) params.set('country', country)
     if (month) params.set('month', month)
     navigate(`/trips?${params}`)
   }
@@ -29,9 +28,9 @@ function TripSearch() {
         <MapPin className="h-5 w-5 shrink-0 text-brand" />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="text-xs font-medium text-muted">Where to</span>
-          <select value={place} onChange={(e) => setPlace(e.target.value)} className={field}>
-            <option value="">Anywhere in Sri Lanka</option>
-            {SORTED_PLACES.map((p) => <option key={p.id} value={p.name}>{p.name}</option>)}
+          <select value={country} onChange={(e) => setCountry(e.target.value)} className={field}>
+            <option value="">Any country</option>
+            {list.map((c) => <option key={c.cc} value={c.cc} translate="no">{countryName(c)}</option>)}
           </select>
         </span>
       </label>
@@ -61,7 +60,10 @@ export function OpenTrips({ trips, loading, error }) {
         {error ? (
           <p className="rounded-3xl bg-surface p-6 text-muted ring-1 ring-line">Trips can't be loaded right now. {error}</p>
         ) : !loading && trips.length === 0 ? (
-          <EmptyTrips />
+          <div className="flex flex-wrap items-center justify-between gap-5 rounded-3xl bg-surface-2 p-6 sm:p-8">
+            <div><h3 className="text-2xl font-bold">No open trips yet</h3><p className="mt-1 text-muted">Be the first: choose a country, make a group trip and invite people.</p></div>
+            <Link to="/trips/new" className={btn.primary}><Plus className="h-4 w-4" /> <span>Create a trip</span></Link>
+          </div>
         ) : (
           <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {trips.slice(0, 6).map((t) => <TripCard key={t.id} trip={t} />)}
@@ -75,21 +77,20 @@ export function OpenTrips({ trips, loading, error }) {
 
 // ---------- How a trip works, for someone who has never used Yaluwo ----------
 export function HowItWorks() {
-  const config = useConfig()
   const steps = [
-    { title: 'Draw your route', text: 'Add the places and the nights on the map. The road distance and a fair price appear straight away.' },
+    { title: 'Choose a country and your places', text: 'Add the places in order, and the nights in each. You see the distance and the days straight away.' },
     { title: 'Fill the seats', text: 'Publish the trip. Travellers who like the route ask to join, and you choose. Everyone has passed an ID and live selfie check.' },
-    { title: 'Book a driver', text: `Registered drivers send offers for your exact route, within ${settingOf(config, 'rates.band_min_pct', 70)}% to ${settingOf(config, 'rates.band_max_pct', 130)}% of the suggested price. Nothing is booked until you accept.` },
-    { title: 'Pay only your share', text: `Each person pays their own share to Yaluwo. The driver is paid ${settingOf(config, 'money.payout_ready_hours', 24)} hours after the trip ends.` },
+    { title: 'Agree how you travel', text: 'In Sri Lanka you book one of our checked drivers. In every other country the group agrees on the same flight and hotel, and takes the trains and buses there.' },
+    { title: 'Pay only your share', text: 'In Sri Lanka everyone pays their share to Yaluwo. In other countries everyone buys their own ticket, and Yaluwo counts who owes whom for dinners and taxis.' },
   ]
   return (
-    <section id="how" className="scroll-mt-20 bg-surface-2 py-20 md:py-28">
+    <section id="how" className="scroll-mt-20 py-20 md:py-28">
       <div className="wrap grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <SectionTitle title="How a trip works" text="From an idea to the road, in four steps." />
           <div className="mt-7 flex flex-wrap gap-3">
             <Link to="/signup" className={btn.primary}>Create a free account</Link>
-            <Link to="/#plan" className={btn.ghost}>Start with the map</Link>
+            <Link to="/trips/new" className={btn.ghost}>Create a trip</Link>
           </div>
         </div>
         <ol className="divide-y divide-line border-y border-line">
@@ -105,12 +106,34 @@ export function HowItWorks() {
   )
 }
 
+// ---------- The country where Yaluwo has its own vans and drivers ----------
+export function OwnVans() {
+  const photo = PLACE_BY_ID['nine-arch'].photos[0]
+  return (
+    <section id="own-vans" className="wrap scroll-mt-20">
+      <div className="grid overflow-hidden rounded-4xl bg-brand-soft lg:grid-cols-2">
+        <img src={photo.src} alt="" loading="lazy" className="h-64 w-full object-cover lg:h-full" />
+        <div className="p-6 sm:p-10 lg:py-14">
+          <CarFront className="h-9 w-9 text-brand" strokeWidth={1.6} />
+          <h2 className="mt-4 text-[clamp(1.75rem,3.2vw,2.6rem)]">Sri Lanka has Yaluwo vans</h2>
+          <p className="mt-3 max-w-xl text-lg leading-relaxed">We start with our own drivers, guides, rooms and shared payment in one country. Tell us which country should be next.</p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link to="/places" className={btn.primary}>Look at Sri Lanka</Link>
+            <Link to="/places#plan" className={btn.ghost}>Plan a route on the map</Link>
+            <Link to="/world#vote" className={btn.ghost}>Vote for your country</Link>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 // ---------- What Yaluwo never skips ----------
 export function Promises() {
   const config = useConfig()
   const items = [
     { Icon: ScanFace, title: 'A real person behind every seat', text: `Joining, hosting and driving need an ID and a live selfie taken in the app. Your face is compared with your ID photo, and our team looks at every check that is not certain.` },
-    { Icon: Landmark, title: 'Your money waits with Yaluwo', text: `You pay Yaluwo, not a stranger. Drivers are paid ${settingOf(config, 'money.payout_ready_hours', 24)} hours after the trip ends, once nobody has opened a dispute.` },
+    { Icon: Landmark, title: 'Your money waits with Yaluwo', text: `When you book one of our drivers, you pay Yaluwo, not a stranger. Drivers are paid ${settingOf(config, 'money.payout_ready_hours', 24)} hours after the trip ends, once nobody has opened a dispute.` },
     { Icon: Handshake, title: 'Nothing is booked until it is accepted', text: `A driver must accept your request within ${settingOf(config, 'partners.reply_hours', 24)} hours. If someone drops out, the seat reopens and every share is worked out again.` },
   ]
   return (
@@ -138,7 +161,7 @@ export function ForDrivers() {
       <div className="wrap grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
         <div>
           <h2 className="text-[clamp(1.75rem,3.2vw,2.6rem)]">Drive with Yaluwo and earn on the way home too</h2>
-          <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted">Register your vehicle once, then send offers on trips near you. The group has already paid Yaluwo before you start the engine.</p>
+          <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted">For drivers in Sri Lanka. Register your vehicle once, then send offers on trips near you. The group has already paid Yaluwo before you start the engine.</p>
           <Link to="/signup?role=DRIVER" className={`${btn.primary} mt-8`}>Drive with Yaluwo</Link>
         </div>
         <ul className="divide-y divide-line rounded-3xl bg-surface">

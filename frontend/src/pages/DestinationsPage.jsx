@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { Search, X } from 'lucide-react'
+import Planner from '../components/home/Planner'
 import DistrictMap from '../components/DistrictMap'
 import { PlaceCard, Photo } from '../components/places'
 import { Cover } from '../components/ui'
@@ -50,6 +51,7 @@ export default function DestinationsPage() {
   const photoCount = PLACES.reduce((n, p) => n + p.photos.length, 0)
 
   return (
+    <>
     <div className="wrap pb-16 pt-28">
       <div className="grid gap-10 lg:grid-cols-[minmax(320px,0.85fr)_1.15fr] lg:gap-14">
         {/* Map: sticky next to the list on large screens */}
@@ -119,5 +121,7 @@ export default function DestinationsPage() {
         </div>
       </div>
     </div>
+    <Planner />
+    </>
   )
 }

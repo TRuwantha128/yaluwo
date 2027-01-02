@@ -7,7 +7,8 @@ import VoteBox from './VoteBox'
 import { Notice } from '../../components/form'
 import { btn } from '../../components/ui'
 import { THEMES } from '../../data/worldThemes'
-import { COUNTRIES, SIDES, countryUrl, nameOf } from '../../lib/world'
+import { COUNTRIES, SIDES, countryUrl } from '../../lib/world'
+import { countryName, everyCountry } from '../../lib/globe'
 import { useMyWorld } from '../../lib/myWorld'
 import { placeUrl } from '../../lib/places'
 import { useSeen, useWiki } from '../../lib/wiki'
@@ -50,10 +51,10 @@ export default function WorldPage() {
   const [wide] = useState(() => window.matchMedia('(min-width: 768px)').matches)
   const mine = useMyWorld()
   const marked = useMemo(() => [...new Set(mine.map((k) => k.slice(0, 2)))], [mine])
-  const sides = SIDES.filter(([s]) => !side || s === side).map(([s, label]) => [label, COUNTRIES.filter((c) => c.side === s).sort((a, b) => nameOf(a).localeCompare(nameOf(b)))])
+  const sides = SIDES.filter(([s]) => !side || s === side).map(([s, label]) => [label, everyCountry().filter((c) => c.side === s)])
   return (
     <div className="pb-20">
-      <PageHero title="Look around the whole world" text="Every country, with its famous places and photos. Find what you love, then find it in Sri Lanka.">
+      <PageHero title="Look around the whole world" text="Every country, with its regions, famous places and photos. Choose one and make a group trip.">
         <WorldSearch />
       </PageHero>
       <section className="wrap mt-8">
@@ -74,12 +75,12 @@ export default function WorldPage() {
         {sides.map(([label, list]) => (
           <details key={`${label}${side}`} open={wide || Boolean(side)} className="group/side mt-4 border-b border-line pb-4 md:mt-8 md:border-0 md:pb-0">
             <summary className="flex cursor-pointer list-none items-center justify-between rounded-xl py-1 [&::-webkit-details-marker]:hidden"><h3 className="text-xl font-bold">{label}</h3><span className="flex items-center gap-2 text-muted"><span>{`${list.length} countries`}</span><ChevronDown className="h-5 w-5 transition group-open/side:rotate-180" /></span></summary>
-            <ul className="mt-4 grid gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-4">{list.map((c) => <li key={c.cc}><Link to={countryUrl(c.cc)} onMouseEnter={() => setHot(c.cc)} className="group flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-surface-2"><Flag cc={c.cc} /><span className="min-w-0 flex-1 font-semibold" translate="no">{nameOf(c)}</span><ArrowRight className="h-4 w-4 text-muted opacity-0 group-hover:opacity-100" /></Link></li>)}</ul>
+            <ul className="mt-4 grid gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-4">{list.map((c) => <li key={c.cc}><Link to={countryUrl(c.cc)} onMouseEnter={() => setHot(c.cc)} className="group flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-surface-2"><Flag cc={c.cc} /><span className="min-w-0 flex-1 font-semibold" translate="no">{countryName(c)}</span><ArrowRight className="h-4 w-4 text-muted opacity-0 group-hover:opacity-100" /></Link></li>)}</ul>
           </details>
         ))}
         <p className="mt-8 max-w-[75ch] text-sm text-muted">This page has the members of the United Nations and four more places that people look for. The map only helps to find a country. It is not a statement about borders. Photos and texts come from Wikipedia and Wikimedia Commons.</p>
       </section>
-      <section className="wrap mt-20"><VoteBox /></section>
+      <section id="vote" className="wrap mt-20 scroll-mt-24"><VoteBox /></section>
     </div>
   )
 }

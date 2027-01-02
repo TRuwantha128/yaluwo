@@ -50,7 +50,7 @@ writeFileSync(new URL('../src/i18n/ta.json', import.meta.url), `${JSON.stringify
 const CAREFUL = /\b(SOS|emergenc\w*|police|ambulance|119|1990|hospital\w*|doctor\w*|medicine\w*|allerg\w*|blood|illness\w*|insurance|insured|danger\w*|unsafe|safety|injur\w*|refund\w*|cancel\w*|pay|pays|paid|payment\w*|payout\w*|fee|fees|commission|deposit\w*|bank|card|money|price\w*|password\w*|passport\w*|visa|licence\w*|law\w*|legal|terms|privacy|delete\w*|agree\w*|consent|strike\w*)\b/i
 // People write the menu, the home page and the trip list first: these are the texts that everybody sees.
 const src = new URL('../src/', import.meta.url)
-const first = ['components/Navbar.jsx', 'components/BottomTabs.jsx', 'pages/Home.jsx', ...readdirSync(new URL('components/home/', src)).filter((f) => f.endsWith('.jsx')).map((f) => `components/home/${f}`), 'components/Footer.jsx', 'pages/TripsPage.jsx', 'components/TripCard.jsx', 'pages/trip/TripPage.jsx', 'pages/CreateTrip.jsx'].map((f) => readFileSync(new URL(f, src), 'utf8'))
+const first = ['components/Navbar.jsx', 'components/BottomTabs.jsx', ...readdirSync(new URL('components/home/', src)).filter((f) => f.endsWith('.jsx')).map((f) => `components/home/${f}`), 'components/Footer.jsx', 'pages/TripsPage.jsx', 'components/TripCard.jsx', 'pages/trip/TripPage.jsx', 'pages/CreateTrip.jsx'].map((f) => readFileSync(new URL(f, src), 'utf8'))
 const place = (k) => { const n = first.findIndex((s) => [`>${k}<`, `'${k}'`, `"${k}"`].some((x) => s.includes(x))); return n < 0 || !/^\p{Lu}/u.test(k) ? first.length : n }
 const order = Object.keys(si).map((k) => [place(k), k]).sort((a, b) => a[0] - b[0]).map((x) => x[1])
 const list = order.map((k) => [createHash('sha1').update(k).digest('hex').slice(0, 10), k, ...(CAREFUL.test(k) ? [1] : [])])

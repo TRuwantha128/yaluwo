@@ -42,7 +42,7 @@ function RouteBlock({ stops }) {
   const navigate = useNavigate()
   const use = (to) => {
     tripPicks.set(stops.map((s) => ({ ...s.place, nights: s.nights })))
-    if (window.innerWidth < 768 || to !== '/#plan') helper.close()
+    if (window.innerWidth < 768 || to !== '/places#plan') helper.close()
     navigate(to)
   }
   return (
@@ -57,7 +57,7 @@ function RouteBlock({ stops }) {
         ))}
       </ol>
       <div className="mt-4 flex flex-wrap gap-2">
-        <button onClick={() => use('/#plan')} className={`${btn.primary} !px-4 !py-2 text-sm`}>Show on the map</button>
+        <button onClick={() => use('/places#plan')} className={`${btn.primary} !px-4 !py-2 text-sm`}>Show on the map</button>
         <button onClick={() => use('/trips/new?from=picks')} className={`${btn.ghost} !px-4 !py-2 text-sm`}>Create this trip</button>
       </div>
     </div>

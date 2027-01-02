@@ -1,21 +1,25 @@
-import AskHero from '../components/home/AskHero'
-import Planner from '../components/home/Planner'
-import ExploreMap from '../components/ExploreMap'
+import { Navigate, useLocation } from 'react-router-dom'
+import GlobeHero from '../components/home/GlobeHero'
+import YourCountry from '../components/home/YourCountry'
+import ChooseCountry from '../components/home/ChooseCountry'
 import FirstSteps from '../components/FirstSteps'
-import { ForDrivers, HowItWorks, OpenTrips, Promises } from '../components/home/Sections'
+import { ForDrivers, HowItWorks, OpenTrips, OwnVans, Promises } from '../components/home/Sections'
 import { useTrips } from '../hooks/useTrips'
 
-// The home page: ask, see places, draw the route on a real map, then join or start a trip
+// The home page is for the whole world. Sri Lanka, where Yaluwo has its own vans, has its page at /places.
 export default function Home() {
   const { trips, loading, error } = useTrips()
+  const { hash } = useLocation()
+  if (hash === '#plan') return <Navigate to="/places#plan" replace /> // old links to the route planner
   return (
     <>
-      <AskHero />
+      <GlobeHero />
       <div className="wrap"><FirstSteps className="mt-10" /></div>
-      <Planner />
+      <YourCountry />
       <OpenTrips trips={trips} loading={loading} error={error} />
+      <ChooseCountry />
       <HowItWorks />
-      <ExploreMap />
+      <OwnVans />
       <Promises />
       <ForDrivers />
     </>
