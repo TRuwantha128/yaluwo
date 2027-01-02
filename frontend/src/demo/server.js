@@ -1,6 +1,7 @@
 import { PLACE_BY_ID, distanceKm } from '../lib/places'
 import { DEMO_USER, DemoRefusal, LIVE_TRIP, OPEN_TRIP, demoTeam, emitDemo } from './flag'
 import config from './config.json'
+const API_ORIGIN = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 
 // Answers for demo mode, in the same shapes as the Yaluwo API. The people, phone numbers and money are
 // made up. It follows the real steps of a trip: accept people, book a driver, pay, travel together.
@@ -471,14 +472,28 @@ async function realRoad(body) {
   return null
 }
 
+// A test ticket in the demo: the offers come from the real server, the ticket stays in this tab
+const tickets = []
+async function demoTicket(body) {
+  const read = (t) => JSON.parse(atob(t.split('.')[0].replace(/-/g, '+').replace(/_/g, '/')))
+  const flights = [body.out, body.home].filter(Boolean).map(read)
+  const air = async (c) => ({ code: c, city: c, ...(await fetch(`${API_ORIGIN}/api/v1/airports?q=${c}`).then((r) => r.json()).then((r) => r.airports.find((a) => a.code === c)).catch(() => null)) })
+  const shown = await Promise.all(flights.map(async (f) => ({ ...f, from: await air(f.from), to: await air(f.to), via: f.via && await air(f.via) })))
+  const t = { ref: `T${Math.random().toString(36).slice(2, 7).toUpperCase().replace(/[01IO]/g, 'X')}`, test: true, airline: 'Test Air', flights: shown, passengers: body.passengers, bags: body.bags, total: flights.reduce((s, f) => s + f.price, 0) * body.passengers.length + 9500 * body.bags * flights.length, status: 'BOOKED', at: new Date().toISOString(), trip: null }
+  tickets.unshift(t)
+  return copy(t)
+}
+
 // undefined: this request may go to the real server
 export async function answer(method, path, body = {}, query = {}) {
   if (path === '/routes/compute') return (await realRoad(body)) ?? estimate(body.stops, Number(body.seats) || 4)
   if (path === '/rates') return undefined // today's real rates
   if (path === '/way-stops') return undefined // real places on the real road
   if (method === 'GET' && path === '/world/votes') return undefined // real votes; a vote needs an account
-  if (method === 'GET' && (path === '/airports' || path.startsWith('/world/places/') || path === '/places/search')) return undefined // public lists
+  if (method === 'GET' && (path === '/airports' || path === '/tickets/offers' || path.startsWith('/world/places/') || path === '/places/search')) return undefined // public lists
   if (path === '/help-near') return undefined // real hospitals, from the real server
+  if (path === '/tickets' && method === 'POST') return demoTicket(body)
+  if (/^\/tickets\/T/.test(path)) { const t = tickets.find((x) => x.ref === code(path)); if (!t) return sorry('This ticket was only in the demo.'); if (method === 'DELETE') t.status = 'CANCELLED'; return copy(t) }
   const team = demoTeam() && (await import('./team')).TEAM
   const hit = (team || []).find(([m, re]) => m === method && re.test(path)) ?? TABLE.find(([m, re]) => m === method && re.test(path))
   if (!hit) {

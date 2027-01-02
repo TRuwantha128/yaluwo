@@ -2,7 +2,7 @@
 import { expect, test } from 'vitest'
 import { readFileSync } from 'node:fs'
 import FILES from '../src/data/regionFiles.json'
-import { dayGap, flightTimes, isAway, plusDays, searchLinks } from '../src/lib/abroad'
+import { dayGap, flightTimes, hotelLinks, isAway, nightsOf, plusDays, searchLinks } from '../src/lib/abroad'
 import { buildDays } from '../src/lib/dayplan'
 import { allPlaces, regionAt } from '../src/lib/regions'
 import { COUNTRIES, COUNTRY } from '../src/lib/world'
@@ -63,3 +63,25 @@ test('two friends get the same photos, and the right country is always there', (
   }
 })
 test('the flights are in the plan tab', () => { expect(tabOf('flights')).toBe('plan') })
+test('a long way in another country is not a day in a van, and the night comes last', () => {
+  const stops = [{ name: 'Tokyo', lat: 35.6762, lng: 139.6503, nights: 1 }, { name: 'Kyoto', lat: 35.0116, lng: 135.7681, nights: 1 }]
+  const days = buildDays({ stops, legs: [{ km: 468, minutes: 738 }] })
+  const items = days[1].items
+  expect(items.find((x) => x.kind === 'drive').text).toBe('468 km. By train or plane often about 4 hours. Check the real time.')
+  for (const d of days.slice(0, -1)) expect(d.items.at(-1).kind).toBe('sleep')
+})
+test('hotel search gets the right nights', () => {
+  const n = nightsOf({ startDate: '2027-02-27', stops: [{ name: 'Tokyo', nights: 2, lat: 1, lng: 2 }, { name: 'Nara', nights: 0 }, { name: 'Kyoto', nights: 1, lat: 1, lng: 2 }] })
+  expect(n.map((x) => [x.name, x.from, x.to])).toEqual([['Tokyo', '2027-02-27', '2027-03-01'], ['Kyoto', '2027-03-01', '2027-03-02']])
+  const u = new URL(hotelLinks(n[1], 3)[0][1])
+  expect([u.hostname, u.searchParams.get('checkin'), u.searchParams.get('no_rooms')]).toEqual(['www.booking.com', '2027-03-01', '2'])
+})
+test('the saved trip keeps my flights when a later save knows less', async () => {
+  const store = {}
+  globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v }, removeItem: (k) => { delete store[k] } }
+  const { readPass, savePass } = await import('../src/lib/pass')
+  const trip = { code: 'YLW-1', title: 'x', status: 'BOOKING', startDate: '2027-02-27', stops: [], members: [], country: 'JP' }
+  savePass(trip, 'Asha', { flights: [{ numbers: 'UL 454' }], hotels: [], sos: '110 / 119' })
+  savePass(trip, 'Asha')
+  expect([readPass('ylw-1').flights[0].numbers, readPass('YLW-1').sos]).toEqual(['UL 454', '110 / 119'])
+})

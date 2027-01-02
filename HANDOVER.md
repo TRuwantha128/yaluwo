@@ -75,7 +75,7 @@ Switches in *Admin, Settings*: `accounts.auto_approve_match` (0 = staff decide e
 
 ## Tests
 
-`cd backend && npm test`: 117 tests. `cd frontend && npm test`: 54 tests. GitHub runs both, and builds the website, on every pull request (`.github/workflows/test.yml`). An automatic accessibility check (axe, WCAG 2.2 AA rules) finds no problems on more than 30 pages. The main pages were checked in six colour sets, light and dark. Automatic checks find only part of what a person with a screen reader would. The full sign-up was also run in a real browser with a simulated camera.
+`cd backend && npm test`: 125 tests. `cd frontend && npm test`: 57 tests. GitHub runs both, and builds the website, on every pull request (`.github/workflows/test.yml`). An automatic accessibility check (axe, WCAG 2.2 AA rules) finds no problems on more than 30 pages. The main pages were checked in six colour sets, light and dark. Automatic checks find only part of what a person with a screen reader would. The full sign-up was also run in a real browser with a simulated camera.
 
 ## Rain plan, trip story, train, phrases, food and temples (January 2027)
 
@@ -207,3 +207,16 @@ Database change `021_abroad_flights_places.js`. Server: `backend/src/routes/flig
 - **First day in Sri Lanka** (`/first-day`). The facts were read in January 2027 on eta.gov.lk, immigration.gov.lk, airport.lk and dialog.lk. Read them again every few months.
 - **Languages.** People write in their profile what they speak; trips show the languages of the group and can be filtered by them.
 - **Safety abroad.** SOS shows the emergency number of that country, if we know it well. The team cannot send help there.
+
+## Test tickets, late flights, ready to fly, hotels, costs, trips without internet (2 January 2027)
+
+Database change `022_tickets_ready_hotels.js`. Server: `backend/src/routes/tickets.js`, `away.js`, `flights.js` and `backend/src/services/testair.js`. Website: `frontend/src/pages/FlightTicketsPage.jsx`, `FlightTicketPage.jsx`, `frontend/src/pages/trip/HotelsPanel.jsx`, `CostPanel.jsx`, `AbroadPanel.jsx`, `frontend/src/lib/pass.js`, `frontend/src/components/OfflineBar.jsx`. Tests: `backend/test/fly.test.js`.
+
+- **Test tickets** (`/flights`, or from the flights of a trip). The seller is "Test Air", an airline that does not exist. Times and prices are made up by a formula. No card is asked for and no money moves. Every ticket says "Test ticket. Not valid for travel." A test ticket shows in the trip, but never counts as a real ticket: it does not confirm the trip and does not tick "ticket" in Ready to fly.
+- **To sell real tickets later.** Write a service with the same `search()` and `book()` as `testair.js` for the seller (for example Duffel), use it in `tickets.js`, and take a real payment before `book()`. You need first: a seller who accepts a company from Sri Lanka (ask them, we have not checked), live payments, rules for refunds and changes, the details that airlines want (birth date, sometimes passport), and advice from a lawyer about travel agency rules. Keep the seller's key only on the server.
+- **The price a person saw.** Each offer goes to the page signed and comes back with the order, so nobody can change the price. It is good for 40 minutes.
+- **The flight lands at another time.** People on the flight, the person who added it, or the organiser can write the new time. The group and a booked driver get a message. The organiser can move the start with one press, also on the first day. Yaluwo does not read airline systems: somebody has to write the time.
+- **Ready to fly.** Ticks for passport, visa and insurance; the ticket comes from the flights. Only the organiser sees what is open. Reminders go 30, 14, 7 and 3 days before. We never ask for a passport number or a photo of it here.
+- **Hotels.** Links, likes and "I booked this one", for each place with a night. Only `https` links.
+- **Costs.** For one person: my flight or the lowest real price in the list, my hotel or the one most people like, and daily amounts the group writes. Test flights are not used.
+- **Without internet.** When people on a trip open it, the plan, their flights and hotels and the emergency number are saved on that phone. Without internet the trip page opens this copy. Logging out removes it.

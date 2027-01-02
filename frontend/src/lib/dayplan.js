@@ -68,9 +68,12 @@ export function buildDays({ stops, legs = [], plan, startTime = null, pool = isA
     if (drives) {
       do {
         const leg = legs[at]
-        const minutes = leg?.minutes ?? round(distanceKm(stops[at], stops[at + 1]) * 1.35 / 35 * 60)
+        const road = leg?.minutes ?? round(distanceKm(stops[at], stops[at + 1]) * 1.35 / 35 * 60)
+        // Far away in another country people take a train or a plane, not a van: with the way to the station or airport
+        const far = away && leg?.km > 200
+        const minutes = far ? Math.min(road, round(leg.km > 600 ? 210 + (leg.km / 750) * 60 : 90 + (leg.km / 170) * 60)) : road
         const to = stops[at + 1]
-        day.items.push({ time: t, kind: 'drive', title: away ? `Go to ${to.name}` : `Drive to ${to.name}`, text: `${leg ? `${Math.round(leg.km)} km, ` : ''}about ${Math.floor(minutes / 60) ? `${Math.floor(minutes / 60)} h ` : ''}${Math.round(minutes % 60)} min` })
+        day.items.push({ time: t, kind: 'drive', title: away ? `Go to ${to.name}` : `Drive to ${to.name}`, text: far ? `${Math.round(leg.km)} km. By train or plane often about ${Math.round(minutes / 60)} hours. Check the real time.` : `${leg ? `${Math.round(leg.km)} km, ` : ''}about ${Math.floor(minutes / 60) ? `${Math.floor(minutes / 60)} h ` : ''}${Math.round(minutes % 60)} min` })
         const noon = 12 * 60 + 30
         if (!lunch && t < noon - 30 && t + minutes > noon + 30) {
           // Where on the road is the group at 12:30?
@@ -118,7 +121,7 @@ export function buildDays({ stops, legs = [], plan, startTime = null, pool = isA
     else if (last) day.items.push({ time: Math.max(round(t), 16 * 60), kind: 'end', title: 'The trip ends', text: place.name })
     else {
       if (meals.dinner) day.items.push({ time: Math.max(19 * 60 + 15, round(t + 30)), kind: 'meal', title: 'Dinner', text: place.name })
-      day.items.push({ time: 21 * 60 + 30, kind: 'sleep', title: `Night in ${place.name}`, text: '' })
+      day.items.push({ time: Math.max(21 * 60 + 30, Math.min(23 * 60 + 45, Math.max(...day.items.map((x) => x.time)) + 45)), kind: 'sleep', title: `Night in ${place.name}`, text: '' })
       nightsHere--
     }
     day.items.sort((a, b) => a.time - b.time)

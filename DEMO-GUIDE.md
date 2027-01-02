@@ -133,6 +133,17 @@ Do this once before the talk, so the lists of the country are already loaded.
 6. For visitors who come here: `/first-day`, then `/airport-van`.
 7. To end with a smile: `/world/guess`. Eight photos, four countries, and a link to beat a friend.
 
-**If a judge asks "Can I buy the ticket here?"** No. Each person buys at the airline and marks it. To sell tickets Yaluwo needs a contract with a ticket seller and real payments.
+**If a judge asks "Can I buy the ticket here?"** The whole way is built and works as a test: search, choose, names, ticket. For real tickets Yaluwo needs a contract with a ticket seller and live payments. Until then people buy at the airline and mark it.
 
 **If a judge asks "Is this real?"** The trip, the group, the flights, the time checks and the airport vans are real and saved. Flight prices are not: they come from the search website, and the group writes the price in by hand.
+
+## New: buy a test ticket, late flights, and more (about 4 minutes)
+
+1. In the Japan trip open **Plan**, then **Try it: buy a ticket inside Yaluwo**. Search, choose both flights, write the names, pay with test money. Say clearly: "This is a test airline."
+2. Press **See it in your trip**. Then press **It lands at another time** and write a later time. Show **Start the trip at ...**. Open the same trip on a second phone: the message is there.
+3. Show **Hotels**: add one, and like it from the second phone.
+4. Show **Ready to fly?** and tick two things. The organiser sees who is not ready.
+5. Open **Money**: the cost for one person, in rupees and in yen.
+6. The best moment: turn on airplane mode on the phone and open the trip again. The plan, the flights and the emergency number are still there. Open the trip once before, and wait ten seconds.
+
+`/flights` also works without a trip, and in the demo mode of the home page.

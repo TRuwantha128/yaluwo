@@ -9,6 +9,7 @@ import BottomTabs from './components/BottomTabs'
 import PicksTray from './components/PicksTray'
 import QuickSearch from './components/QuickSearch'
 import HelperPanel from './helper/HelperPanel'
+import OfflineBar from './components/OfflineBar'
 import Tour from './components/Tour'
 import DemoBar, { DemoStart } from './demo/Demo'
 import { SharingPill } from './pages/trip/LivePanel'
@@ -77,6 +78,8 @@ const BudgetPage = lazy(() => import('./pages/BudgetPage'))
 const team = () => import('./pages/admin/AdminTeam')
 const StaffJoin = named(team, 'StaffJoin')
 const OwnerSetup = named(team, 'OwnerSetup')
+const FlightTicketsPage = lazy(() => import('./pages/FlightTicketsPage'))
+const FlightTicketPage = lazy(() => import('./pages/FlightTicketPage'))
 const PassPage = lazy(() => import('./pages/trip/PassPage'))
 const FollowPage = lazy(() => import('./pages/FollowPage'))
 const NoSafetyEmails = lazy(() => import('./pages/NoSafetyEmails'))
@@ -144,6 +147,7 @@ export default function App() {
       <Navbar />
       <SharingPill />
       <Tour />
+      <OfflineBar />
       <DemoBar />
       <main id="main" tabIndex={-1} className="outline-none">
         <Suspense fallback={<div className="min-h-screen" />}>
@@ -209,6 +213,8 @@ export default function App() {
             <Route path="/world/list" element={<MyWorldPage />} />
             <Route path="/world/guess" element={<GuessPage />} />
             <Route path="/first-day" element={<FirstDayPage />} />
+            <Route path="/flights" element={<FlightTicketsPage />} />
+            <Route path="/flights/ticket/:ref" element={<FlightTicketPage />} />
             <Route path="/airport-van" element={<AirportVanPage />} />
             <Route path="/world/:cc" element={<CountryPage />} />
             <Route path="/world/:cc/:place" element={<WorldPlacePage />} />

@@ -32,3 +32,14 @@ export function flightTimes(trip, t) {
 
 // The name of a country without the large country file
 export const countryLabel = (cc) => { try { return new Intl.DisplayNames([lang], { type: 'region' }).of(cc) } catch { return cc } }
+
+// The nights at each stop, with the day you come and the day you leave
+export function nightsOf(trip) {
+  let at = String(trip.startDate).slice(0, 10)
+  return trip.stops.flatMap((s) => { const n = Number(s.nights) || 0; if (!n) return []; const from = at; at = plusDays(at, n); return [{ name: s.name, lat: s.lat, lng: s.lng, nights: n, from, to: at }] })
+}
+// Hotel search, filled in. Yaluwo gets nothing for these links.
+export const hotelLinks = (s, people = 1) => [
+  ['Booking.com', `https://www.booking.com/searchresults.html?${new URLSearchParams({ ss: s.name, checkin: s.from, checkout: s.to, group_adults: String(people), no_rooms: String(Math.ceil(people / 2)), group_children: '0' })}`],
+  ['Google Maps', `https://www.google.com/maps/search/hotels/@${s.lat},${s.lng},14z`],
+]

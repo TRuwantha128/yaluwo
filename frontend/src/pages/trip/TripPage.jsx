@@ -1,7 +1,7 @@
 import { tr, trServer } from '../../i18n/runtime.js'
 import { formatDate } from '../../i18n/dates.js'
-import { useMemo, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { Accessibility, CalendarDays, Car, Check, Clock, ArrowRight, Flag as FlagIcon, GraduationCap, Lock, MapPinned, MessageCircle, Pencil, Route } from 'lucide-react'
 import { get, post } from '../../api/client'
 import { useAuth } from '../../auth/AuthProvider'
@@ -19,6 +19,8 @@ import { Flag } from '../../components/Flag'
 import { AwayCover } from '../../components/WorldPhoto'
 import FlightsPanel from './FlightsPanel'
 import AbroadPanel from './AbroadPanel'
+import HotelsPanel from './HotelsPanel'
+import CostPanel from './CostPanel'
 import NotFound from '../NotFound'
 import TripTabs, { NextStep, useTripTab } from './TripTabs'
 import DayPlanner from '../../components/DayPlan'
@@ -36,6 +38,7 @@ import WayStopsPanel from './WayStopsPanel'
 import { TicketList } from '../../components/Tickets'
 import { ticketFor } from '../../lib/tickets'
 import { buildDays } from '../../lib/dayplan'
+import { keepPass, readPass } from '../../lib/pass'
 import GatherPanel from './GatherPanel'
 import MealsPanel from './MealsPanel'
 import RoomsPanel from './RoomsPanel'
@@ -183,7 +186,14 @@ export default function TripPage() {
   const flights = useMemo(() => flightTimes(trip, times), [trip, times])
   const shift = land && trip ? hoursFrom(land.tz, new Date(`${trip.startDate}T06:00:00Z`)) : 0
   const [tab, setTab, opened] = useTripTab(id, Boolean(trip))
+  // People on the trip always have it on the phone, without pressing anything
+  useEffect(() => {
+    if (!trip || !user || !['ORGANISER', 'MEMBER'].includes(trip.viewer.role) || !['BOOKING', 'PAYMENT_DUE', 'CONFIRMED', 'ONGOING'].includes(trip.status)) return
+    const t = setTimeout(() => keepPass(trip, user.fullName), 2500)
+    return () => clearTimeout(t)
+  }, [trip, user, tab])
   if (loading) return <PageLoader />
+  if (!trip && error !== 'NOT_FOUND' && readPass(id)) return <Navigate to={`/trips/${id}/pass`} replace />
   if (error === 'NOT_FOUND' || !trip) return <NotFound />
 
   if (trip.campusOnly) return <CampusGate campus={trip.campusOnly} code={id} />
@@ -249,6 +259,7 @@ export default function TripPage() {
         {!away && booked && <ServicesPanel trip={trip} reload={reload} />}
         {!away && <GuidePanel trip={trip} reload={reload} />}
         <FlightsPanel trip={trip} reload={reload} onTimes={setTimes} />
+        {away && <HotelsPanel trip={trip} />}
         {away && !over && <AbroadPanel trip={trip} />}
         {!away && <RainPanel trip={trip} reload={reload} />}
         {routeCard}
@@ -271,6 +282,7 @@ export default function TripPage() {
       <>
         {!away && trip.myMoney && ['PAYMENT_DUE', 'CONFIRMED', 'ONGOING'].includes(trip.status) && <PayPanel trip={trip} />}
         {mine && !away && <PaymentStatusPanel trip={trip} reload={reload} />}
+        {away && !over && tab === 'money' && <CostPanel trip={trip} />}
         <ExpensesPanel trip={trip} />
         {!away && <TicketsPanel trip={trip} />}
         <DisputePanel trip={trip} />

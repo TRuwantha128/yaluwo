@@ -7,7 +7,8 @@ import { bad, conflict, forbidden, notFound } from '../lib/errors.js'
 import { countryZone, isAbroad } from '../lib/countries.js'
 import { addDays, now } from '../lib/time.js'
 import { airport, clockAt, findAirports, momentAt, shapeAirport } from '../services/airports.js'
-import { history, notifyMembers, setStatus, tripByCode } from '../services/trips.js'
+import { history, notifyMembers, setStatus, tripByCode, tripToday } from '../services/trips.js'
+import { notify } from '../services/notify.js'
 import { insider } from './together.js'
 
 // Flights of a trip. Yaluwo sells no tickets: the group agrees here, and everybody buys at the airline.
@@ -18,6 +19,9 @@ const BEFORE_FLIGHT = 180 // be at the airport this long before a flight to anot
 const OPEN = ['OPEN', 'FULL', 'BOOKING', 'PAYMENT_DUE', 'CONFIRMED', 'ONGOING']
 const same = (a, b) => String(a) === String(b)
 const zoneOf = (trip) => countryZone(trip.country)
+// When it really lands: the new time, if the plane is late
+const landsAt = (x) => new Date(x.new_lands_at ?? x.lands_at)
+const landsLocal = (x) => x.new_lands_local ?? x.lands_local
 const startLocal = (trip) => `${String(trip.start_date).slice(0, 10)}T${trip.start_time ?? '09:00'}`
 
 r.get('/airports', limiter(240), (req, res) => {
@@ -38,10 +42,10 @@ export function checkTimes({ trip, flights, flyers, members }) {
     const x = flights.find((y) => same(y.id, f.flight_id))
     if (!x || !nameOf(f.user_id)) continue
     if (f.way === 'OUT') {
-      const at = new Date(new Date(x.lands_at).getTime() + AFTER_LANDING * 60000)
+      const at = new Date(landsAt(x).getTime() + AFTER_LANDING * 60000)
       if (!ready || at > ready) ready = at
-      if (at > start) notes.push({ kind: 'LATE', name: nameOf(f.user_id), lands: x.lands_local })
-      else if (start - new Date(x.lands_at) > 24 * 36e5) notes.push({ kind: 'EARLY', name: nameOf(f.user_id), lands: x.lands_local })
+      if (at > start) notes.push({ kind: 'LATE', name: nameOf(f.user_id), lands: landsLocal(x) })
+      else if (start - landsAt(x) > 24 * 36e5) notes.push({ kind: 'EARLY', name: nameOf(f.user_id), lands: landsLocal(x) })
     } else {
       const at = new Date(new Date(x.leaves_at).getTime() - BEFORE_FLIGHT * 60000)
       if (!leave || at < leave) leave = at
@@ -57,13 +61,13 @@ export function checkTimes({ trip, flights, flyers, members }) {
 }
 
 const shape = (x, people, me) => ({
-  id: x.id, way: x.way, numbers: x.numbers, from: shapeAirport(x.from_air), to: shapeAirport(x.to_air), leaves: x.leaves_local, lands: x.lands_local, minutes: Math.round((new Date(x.lands_at) - new Date(x.leaves_at)) / 60000), price: x.price,
-  mine: same(x.added_by, me), people: people.filter((p) => same(p.flight_id, x.id)).map((p) => ({ name: p.name, booked: p.state === 'BOOKED', me: same(p.user_id, me) })),
+  id: x.id, way: x.way, numbers: x.numbers, from: shapeAirport(x.from_air), to: shapeAirport(x.to_air), leaves: x.leaves_local, lands: x.lands_local, minutes: Math.round((new Date(x.lands_at) - new Date(x.leaves_at)) / 60000), price: x.price, test: Boolean(x.test), newLands: x.new_lands_local,
+  mine: same(x.added_by, me), people: people.filter((p) => same(p.flight_id, x.id)).map((p) => ({ name: p.name, booked: p.state === 'BOOKED', test: p.state === 'TEST', me: same(p.user_id, me) })),
 })
 async function view(trip, members, me) {
   const flights = await db('trip_flights').where({ trip_id: trip.id }).orderBy('leaves_at')
   const flyers = (await db('trip_flyers').where({ trip_id: trip.id })).filter((f) => members.some((m) => same(m.user_id, f.user_id))).map((f) => ({ ...f, name: members.find((m) => same(m.user_id, f.user_id)).full_name.split(' ')[0] }))
-  const need = (way) => members.filter((m) => !flyers.some((f) => f.way === way && same(f.user_id, m.user_id) && f.state !== 'WANT')).map((m) => m.full_name.split(' ')[0])
+  const need = (way) => members.filter((m) => !flyers.some((f) => f.way === way && same(f.user_id, m.user_id) && !['WANT', 'TEST'].includes(f.state))).map((m) => m.full_name.split(' ')[0])
   const mine = (way) => { const f = flyers.find((x) => x.way === way && same(x.user_id, me)); return f ? { flightId: f.flight_id, state: f.state } : null }
   return {
     abroad: isAbroad(trip), open: OPEN.includes(trip.status), lead: same(trip.organiser_id, me), status: trip.status,
@@ -117,7 +121,7 @@ r.put('/trips/:code/flights/mine', requireAuth, requireActive, limiter(120, 60),
   const key = { trip_id: trip.id, user_id: req.user.id, way: b.way }
   if (b.state === 'OFF') await db('trip_flyers').where(key).del()
   else {
-    if (b.state !== 'NONE' && !(b.flightId && await db('trip_flights').where({ id: b.flightId, trip_id: trip.id, way: b.way }).first())) throw notFound('This flight')
+    if (b.state !== 'NONE' && !(b.flightId && await db('trip_flights').where({ id: b.flightId, trip_id: trip.id, way: b.way, test: false }).first())) throw notFound('This flight')
     await db('trip_flyers').insert({ ...key, flight_id: b.state === 'NONE' ? null : b.flightId, state: b.state, created_at: now() }).onConflict(['trip_id', 'user_id', 'way']).merge()
   }
   await maybeReady(trip.code)
@@ -139,11 +143,47 @@ r.delete('/trips/:code/flights/:id', requireAuth, async (req, res) => {
   await reply(trip.code, req.user, res)
 })
 
+// The plane is late, or the airline changed the time. Everybody hears it, and the driver too.
+r.put('/trips/:code/flights/:id/late', requireAuth, requireActive, limiter(40, 60), async (req, res) => {
+  const b = parse(z.object({ lands: local.nullable() }), req.body)
+  const { trip, members } = await insider(req.params.code, req.user)
+  open(trip)
+  const id = parse(z.object({ id: z.coerce.number().int().positive() }), req.params).id
+  const f = await db('trip_flights').where({ id, trip_id: trip.id }).first()
+  if (!f) throw notFound('This flight')
+  const on = await db('trip_flyers').where({ flight_id: id, user_id: req.user.id }).first()
+  if (!on && !same(f.added_by, req.user.id) && !same(trip.organiser_id, req.user.id)) throw forbidden('Only people on this flight can change its time.')
+  const to = airport(f.to_air)
+  const lands = b.lands && momentAt(b.lands, to.tz)
+  if (lands) {
+    if (lands - new Date(f.leaves_at) < 20 * 60000) throw bad('The plane lands before it leaves. Check the dates: each time is the clock of its own airport.', { fields: { lands: 'Check the date' } })
+    if (Math.abs(lands - new Date(f.lands_at)) > 3 * 864e5) throw bad('This is more than three days from the old time. Add it as a new flight.', { fields: { lands: 'Check the date' } })
+  }
+  const back = !lands || lands.getTime() === new Date(f.lands_at).getTime()
+  if (back ? !f.new_lands_at : landsLocal(f) === b.lands) return reply(trip.code, req.user, res)
+  await db('trip_flights').where({ id }).update({ new_lands_local: back ? null : b.lands, new_lands_at: back ? null : lands, late_by: back ? null : req.user.id })
+  const { times } = await view(trip, members, req.user.id)
+  const when = (back ? f.lands_local : b.lands).slice(11)
+  const late = !back && lands > new Date(f.lands_at)
+  const title = back ? `${f.numbers} is on time again: it lands at ${when}` : late ? `${f.numbers} is late: it lands at ${when}` : `${f.numbers} has a new time: it lands at ${when}`
+  // For the way home nobody waits at an airport
+  const body = f.way === 'OUT' && times.suggest ? `Everyone is out of the airport at about ${times.suggest.slice(11)}. Wait for the organiser to change the start.` : trip.title
+  await history(trip.id, req.user.id, 'FLIGHT_TIME', title)
+  await notifyMembers(trip.id, { type: 'FLIGHT', title, body, link: `/trips/${trip.code}#flights` }, { except: req.user.id })
+  if (f.way === 'OUT') {
+    const drivers = await db('bookings').where({ trip_id: trip.id, status: 'ACCEPTED', kind: 'TRANSPORT' }).pluck('partner_id')
+    if (drivers.length) await notify(drivers, { type: 'FLIGHT', title, body: trip.title, link: `/trips/${trip.code}` })
+  }
+  await reply(trip.code, req.user, res)
+})
+
 // The organiser moves the start to after the last landing, with one press
 r.post('/trips/:code/flights/start', requireAuth, requireActive, async (req, res) => {
   const { trip, members } = await insider(req.params.code, req.user)
   if (!same(trip.organiser_id, req.user.id)) throw forbidden('Only the organiser can do this.')
-  if (!['OPEN', 'FULL', 'BOOKING', 'PAYMENT_DUE', 'CONFIRMED'].includes(trip.status)) throw conflict('The trip has started already.')
+  // On the first day the status is On the trip from midnight; the meeting can still move until it is over
+  const firstDay = trip.status === 'ONGOING' && String(trip.start_date).slice(0, 10) === tripToday(trip)
+  if (!firstDay && !['OPEN', 'FULL', 'BOOKING', 'PAYMENT_DUE', 'CONFIRMED'].includes(trip.status)) throw conflict('The trip has started already.')
   const { times } = await view(trip, members, req.user.id)
   if (!times.suggest) throw conflict('The start is already after every landing.')
   const [day, time] = times.suggest.split('T')
@@ -151,6 +191,8 @@ r.post('/trips/:code/flights/start', requireAuth, requireActive, async (req, res
   await db('trips').where({ id: trip.id }).update({ start_time: time, meet_place: trip.meet_place ?? 'Airport, arrivals hall', updated_at: now() })
   await history(trip.id, req.user.id, 'START_TIME', `The trip starts at ${time}, after everyone has landed`)
   await notifyMembers(trip.id, { type: 'MEETING', title: `${trip.title} starts at ${time}`, body: 'This is after everyone has landed.', link: `/trips/${trip.code}#meeting` }, { except: req.user.id })
+  const drivers = await db('bookings').where({ trip_id: trip.id, status: 'ACCEPTED', kind: 'TRANSPORT' }).pluck('partner_id')
+  if (drivers.length) await notify(drivers, { type: 'MEETING', title: `${trip.title} starts at ${time}`, body: 'This is after everyone has landed.', link: `/trips/${trip.code}` })
   await reply(trip.code, req.user, res)
 })
 
