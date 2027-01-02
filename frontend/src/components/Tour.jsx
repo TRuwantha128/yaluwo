@@ -50,7 +50,7 @@ export default function Tour() {
       </div>
       <div className="mt-4 flex items-center justify-between gap-3">
         <span className="text-sm" translate="no">{at + 1} / {STEPS.length}</span>
-        <span className="flex gap-2">{at > 0 && <button type="button" onClick={() => go(at - 1)} className="rounded-2xl px-4 py-2.5 font-semibold ring-1 ring-inset ring-bg/50 hover:bg-bg/15">Back</button>}{last ? <button type="button" onClick={() => { go(null); navigate('/demo') }} className="rounded-2xl bg-bg px-5 py-2.5 font-semibold text-ink">Open the practice trip</button> : <button type="button" onClick={() => go(at + 1)} className="rounded-2xl bg-bg px-5 py-2.5 font-semibold text-ink">Next</button>}</span>
+        <span className="flex gap-2">{at > 0 && <button type="button" onClick={() => go(at - 1)} className="rounded-2xl px-4 py-2.5 font-semibold ring-1 ring-inset ring-bg/50 hover:bg-bg/15">Back</button>}{last ? <button type="button" onClick={() => { go(null); navigate('/trips') }} className="rounded-2xl bg-bg px-5 py-2.5 font-semibold text-ink">Find a trip</button> : <button type="button" onClick={() => go(at + 1)} className="rounded-2xl bg-bg px-5 py-2.5 font-semibold text-ink">Next</button>}</span>
       </div>
     </aside>
   )

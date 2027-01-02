@@ -1,7 +1,7 @@
 import { Navigate, useLocation } from 'react-router-dom'
 import GlobeHero from '../components/home/GlobeHero'
 import MeetPlanner from '../components/home/MeetPlanner'
-import TryTrip from '../components/home/TryTrip'
+import HowItWorks from '../components/home/HowItWorks'
 import YourCountry from '../components/home/YourCountry'
 import SixSides from '../components/home/SixSides'
 import Trust from '../components/home/Trust'
@@ -23,9 +23,9 @@ export default function Home() {
       <GlobeHero />
       <div className="wrap"><FirstSteps className="mt-10" /></div>
       <YourCountry />
+      <div className="pt-20 md:pt-28"><HowItWorks /></div>
       <OpenTrips trips={trips} loading={loading} error={error} />
       <section id="meet" className="wrap scroll-mt-20 pb-20 md:pb-28"><MeetPlanner /></section>
-      <TryTrip />
       <SixSides />
       {mine === 'LK' && <OwnVans />}
       <Trust />

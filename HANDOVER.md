@@ -129,7 +129,7 @@ These are real features for real accounts. The whole way (deal, group, booking, 
 
 ## Demo mode, live map, planning by talking (January 2027)
 
-- **Demo**: `/demo` (also a button on the home page). Sample people and a whole trip, no account. The answers come from `frontend/src/demo/server.js` in the visitor's own tab, so the demo works even while the free server is asleep. Nothing is saved; only the road line and public pages (help, guides) may ask the server. To change the story, edit that file.
+- **Demo**: `/demo` (also a button in the help centre; the home page shows only real things). Sample people and a whole trip, no account. The answers come from `frontend/src/demo/server.js` in the visitor's own tab, so the demo works even while the free server is asleep. Nothing is saved; only the road line and public pages (help, guides) may ask the server. To change the story, edit that file.
 - **Live map**: on the days of the trip, in the trip page. A member presses "For 1, 4 or 8 hours". Only members of that trip see it (not staff, not the driver). `backend/src/routes/live.js` keeps places in memory only, never in the database, so a server restart empties the map until the phones send again (within a minute). With more than one server process this would need a shared memory such as Redis. A website can only share while it is open on the screen; a phone app would be needed for the background.
 - **Say your trip**: on "Create a trip". It uses the browser's own speech recognition (Chrome, Edge, Safari), and the sentence is read by rules in `frontend/src/helper/talk.js`, not by a paid AI. Typing always works. The browser maker may process the voice on its servers.
 
@@ -292,3 +292,9 @@ Database change `025_tips_savings_makers.js` (three new tables, and reports may 
 - **Where can we meet? (`/meet`)** People choose the countries where their friends live. `lib/meet.js` finds five countries where the longest flight is short for everyone. The hours are an estimate on a straight line. Countries where many governments advise against travel are in the list `NOT_NOW`; look at this list from time to time. A link (`/meet?from=BR,DE,JP`) opens the same friends.
 - **Sri Lanka** is not on the home page, in the menu or in the footer before login. `lib/where.js` decides: it shows for people whose country is Sri Lanka (their choice, else their mobile number), and on the pages that are about Sri Lanka.
 - **For partners** has its own page now: `/partners`. Old links to `/#partners` go there.
+
+## Only real things on the home page (2 January 2027)
+
+- `HowItWorks.jsx` explains a trip in four steps. It took the place of the sample trip (`TryTrip.jsx`), because visitors thought the sample people and prices were real.
+- "Where can we meet?" starts empty and asks where the visitor lives. Logged-in people start with their own country.
+- The demo (`/demo`) opens from the help centre only. `/flights` shows the real search first and the test booking below it.

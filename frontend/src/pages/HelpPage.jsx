@@ -64,6 +64,9 @@ export default function HelpPage() {
         <div>
           <h2 className="mb-4 text-xl font-bold">Talk to a person</h2>
           {user ? <Tickets /> : <Notice><Link to="/login?next=/help" className="font-semibold text-brand underline">Log in</Link> to write to the team. If you cannot log in, use <Link to="/forgot-password" className="font-semibold text-brand underline">Forgot password</Link>.</Notice>}
+          <h2 className="mb-2 mt-10 text-xl font-bold">See a whole trip first</h2>
+          <p className="text-muted">This demo opens a trip with sample people. Nothing in it is real, and nothing is saved.</p>
+          <Link to="/demo" className={`${btn.ghost} mt-4`}>Open the demo</Link>
         </div>
       </div>
     </div>

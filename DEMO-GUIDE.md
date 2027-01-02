@@ -146,7 +146,7 @@ Do this once before the talk, so the lists of the country are already loaded.
 5. Open **Money**: the cost for one person, in rupees and in yen.
 6. The best moment: turn on airplane mode on the phone and open the trip again. The plan, the flights and the emergency number are still there. Open the trip once before, and wait ten seconds.
 
-`/flights` also works without a trip, and in the demo mode of the home page.
+`/flights` also works without a trip, and in the demo mode.
 
 ## New: Japan without an account (about 3 minutes)
 
