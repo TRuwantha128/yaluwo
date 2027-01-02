@@ -371,7 +371,7 @@ export default function TripPage() {
             </div>
             {inside && role !== 'ADMIN' && <TakeAlongPanel trip={trip} />}
             <MembersPanel trip={trip} reload={reload} />
-            {inside && trip.threadId && (
+            {inside && role !== 'ADMIN' && trip.threadId && (
               <div>
                 <p className="mb-2 flex items-center gap-2 text-sm font-bold"><MessageCircle className="h-4 w-4" /> Group chat</p>
                 <Chat threadId={trip.threadId} compact className="h-[480px]" />

@@ -118,7 +118,7 @@ export async function askBalance(proofId, adminId, trx = db) {
   if (balance <= 0) throw conflict('Nothing is missing: approve the slip instead.')
   await trx('payment_proofs').where({ id: proof.id }).update({ status: 'BALANCE_DUE', reviewed_by: adminId, reviewed_at: now(), balance_due: balance })
   await markPaid(payment.id, { method: 'BANK_TRANSFER', settledOn: line.date, paidAmount: Number(line.amount) }, trx)
-  await notify(payment.user_id, { type: 'BALANCE_DUE', title: `Please pay the balance: ${fmt(balance)}`, body: `We received ${fmt(line.amount)} of ${fmt(payment.amount)}.`, link: '/me/trips', email: true }, trx)
+  await notify(payment.user_id, { type: 'BALANCE_DUE', title: `Please pay the balance: ${fmt(balance)}`, body: `We received ${fmt(line.amount)} of ${fmt(payment.amount)}.`, link: '/me', email: true }, trx)
   await audit({ actorId: adminId, action: 'SLIP_BALANCE_ASKED', targetType: 'PAYMENT', targetId: payment.id, amount: balance }, trx)
 }
 
