@@ -21,6 +21,8 @@ import beforeRoutes from './routes/before.js'
 import lifeRoutes from './routes/grouplife.js'
 import nextRoutes from './routes/next.js'
 import flightRoutes from './routes/flights.js'
+import ticketRoutes from './routes/tickets.js'
+import awayRoutes from './routes/away.js'
 import airportRoutes from './routes/airportvan.js'
 import worldRoutes from './routes/world.js'
 import afterRoutes from './routes/afterwards.js'
@@ -57,6 +59,8 @@ export function createApp() {
   api.use('/', lifeRoutes) // /trips/:code/gather, /meals, /rooms, /summary, /rates
   api.use('/', nextRoutes) // /me/first-steps, /me/campus, /help-near, /trips/:code/repeat
   api.use('/', flightRoutes) // /airports, /trips/:code/flights
+  api.use('/', ticketRoutes) // /tickets, /tickets/offers
+  api.use('/', awayRoutes) // /trips/:code/fly-ready, /hotels, /costs
   api.use('/', airportRoutes) // /airport-van
   api.use('/', worldRoutes) // /world/votes
   api.use('/', storyRoutes) // before the signed files, which also live under /files

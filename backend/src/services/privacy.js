@@ -26,6 +26,10 @@ export async function exportFor(userId) {
     freeDays: pick(await mine('trip_free_days'), ['days']),
     readyAnswers: pick(await mine('trip_ready'), ['answer', 'note']),
     flights: pick(await mine('trip_flyers'), ['trip_id', 'way', 'state', 'flight_id']),
+    tickets: pick(await mine('tickets'), ['ref', 'seller', 'flights', 'passengers', 'bags', 'total', 'status', 'created_at']),
+    readyToFly: pick(await mine('trip_fly_ready'), ['trip_id', 'passport', 'visa', 'insurance']),
+    hotelsAdded: pick(await mine('trip_hotels', 'added_by'), ['stop', 'name', 'url', 'price']),
+    hotelChoices: pick(await mine('trip_hotel_people'), ['hotel_id', 'state']),
     flightsAdded: pick(await mine('trip_flights', 'added_by'), ['numbers', 'from_air', 'to_air', 'leaves_local', 'lands_local', 'price']),
     airportArrivals: pick(await mine('airport_arrivals'), ['airport', 'lands_at', 'flight_no', 'place_name', 'people']),
     countryVote: pick(await mine('country_votes'), ['country', 'role', 'created_at'])[0] ?? null,
@@ -92,7 +96,7 @@ export async function closeAccount(userId) {
       date_of_birth: null, status: 'BANNED', status_reason: 'CLOSED_BY_USER', id_verified_at: null, last_login_ip: null, updated_at: now(),
     })
     await trx('profiles').where({ user_id: userId }).update({ photo_key: null, bio: null, languages: null })
-    for (const t of ['preferences', 'emergency_contacts', 'backup_codes', 'password_history', 'security_tokens', 'notifications', 'trip_photos', 'trip_waitlist', 'push_devices', 'safety_checks', 'road_reports', 'trip_alerts', 'trip_pickups', 'follows', 'campus_members', 'trip_meals', 'trip_free_days', 'trip_ready', 'country_votes', 'trip_flyers', 'airport_arrivals', 'trip_seats', 'trip_front_asks', 'trip_room_people', 'trip_gather_here', 'trip_repeats', 'lost_items', 'lost_answers', 'invite_codes', 'invites_used']) await trx(t).where({ user_id: userId }).del()
+    for (const t of ['preferences', 'emergency_contacts', 'backup_codes', 'password_history', 'security_tokens', 'notifications', 'trip_photos', 'trip_waitlist', 'push_devices', 'safety_checks', 'road_reports', 'trip_alerts', 'trip_pickups', 'follows', 'campus_members', 'trip_meals', 'trip_free_days', 'trip_ready', 'country_votes', 'trip_flyers', 'tickets', 'trip_fly_ready', 'trip_hotel_people', 'airport_arrivals', 'trip_seats', 'trip_front_asks', 'trip_room_people', 'trip_gather_here', 'trip_repeats', 'lost_items', 'lost_answers', 'invite_codes', 'invites_used']) await trx(t).where({ user_id: userId }).del()
     await trx('follows').where({ followed_id: userId }).del()
     await trx('voice_notes').whereIn('message_id', trx('messages').where({ sender_id: userId, kind: 'VOICE' }).select('id')).del()
     await trx('vehicles').where({ owner_id: userId }).update({ status: 'SUSPENDED' })

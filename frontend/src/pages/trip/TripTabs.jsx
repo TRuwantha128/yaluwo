@@ -9,9 +9,9 @@ const EMPTY = { today: 'Nothing to do right now.', group: 'Nothing to decide rig
 // Links in messages point at a part of the page, like #pay. This says which tab holds it.
 const PARTS = {
   today: ['ready', 'requests', 'private', 'meeting', 'gather', 'checkin', 'safe', 'live', 'roads', 'lost', 'review', 'again', 'repeat'],
-  plan: ['flights', 'before', 'booking', 'services', 'guide', 'rain', 'way'],
+  plan: ['flights', 'hotels', 'before', 'booking', 'services', 'guide', 'rain', 'way'],
   group: ['dates', 'polls', 'seats', 'rooms', 'meals', 'packing'],
-  money: ['pay', 'banks', 'expenses', 'tickets'],
+  money: ['costs', 'pay', 'banks', 'expenses', 'tickets'],
   photos: ['story'],
 }
 export const tabOf = (part) => Object.keys(PARTS).find((t) => PARTS[t].includes(part)) ?? null

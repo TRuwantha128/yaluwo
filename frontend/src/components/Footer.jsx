@@ -10,6 +10,7 @@ const COLUMNS = {
     ['Destinations', '/places'],
     ['Look around the world', '/world'],
     ['Guess the country', '/world/guess'],
+    ['Book a flight (test)', '/flights'],
     ['Share a van from the airport', '/airport-van'],
     ['My first day in Sri Lanka', '/first-day'],
     ['Plan a route', '/#plan'],

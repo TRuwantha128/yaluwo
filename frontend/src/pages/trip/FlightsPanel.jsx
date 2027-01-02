@@ -1,15 +1,15 @@
 import { useEffect, useId, useMemo, useState } from 'react'
-import { Check, ExternalLink, Loader2, Plane, PlaneLanding, PlaneTakeoff, Plus, Trash2, TriangleAlert } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Check, Clock, ExternalLink, FlaskConical, Loader2, Plane, PlaneLanding, PlaneTakeoff, Plus, Trash2, TriangleAlert } from 'lucide-react'
 import { del, get, post, put } from '../../api/client'
 import { useLive } from '../../auth/AuthProvider'
 import { Field, Notice, input, useAction } from '../../components/form'
 import { btn } from '../../components/ui'
-import { formatDate } from '../../i18n/dates.js'
-import { abroadTrip, dayGap, plusDays, searchLinks, splitLocal } from '../../lib/abroad'
+import FlightLine, { flightDay as day } from '../../components/FlightLine'
+import { abroadTrip, plusDays, searchLinks, splitLocal } from '../../lib/abroad'
 import { rs } from '../../lib/format'
 import { Section } from './TripPanels'
 
-const day = (ymd) => formatDate(new Date(`${ymd}T00:00:00`), { weekday: 'short', day: 'numeric', month: 'short' })
 const WAYS = [['OUT', 'Way there', PlaneTakeoff], ['HOME', 'Way home', PlaneLanding]]
 
 // An airport by city, name or code
@@ -45,31 +45,40 @@ export function AirportPick({ label, value, onChange, error }) {
   )
 }
 
-function FlightRow({ f, mine, open, act, busy, lead }) {
-  const out = splitLocal(f.leaves)
-  const inn = splitLocal(f.lands)
-  const gap = dayGap(out.date, inn.date)
-  const took = `${Math.floor(f.minutes / 60)} h ${f.minutes % 60} min`
+// The plane is late, or the airline moved the flight
+function NewTime({ f, onSave, close, a }) {
+  const now = splitLocal(f.newLands ?? f.lands)
+  const [date, setDate] = useState(now.date)
+  const [time, setTime] = useState(now.time)
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); onSave(`${date}T${time}`) }} className="mt-4 rounded-2xl bg-surface-2 p-4">
+      <Field label="When does it land now?" hint={`time in ${f.to.city}`} error={a.fields.lands}><span className="grid grid-cols-[1.4fr_1fr] gap-2"><input type="date" aria-label="Day it lands" value={date} onChange={(e) => setDate(e.target.value)} className={input} /><input type="time" aria-label="Time it lands" value={time} onChange={(e) => setTime(e.target.value)} className={input} /></span></Field>
+      <p className="mt-2 text-sm text-muted">The whole group gets a message. The organiser can then move the start with one press.</p>
+      <div className="mt-3 flex flex-wrap gap-2"><button disabled={!date || !time || a.busy} className={btn.primary}>Tell everyone</button><button type="button" onClick={close} className={btn.ghost}>Back</button></div>
+    </form>
+  )
+}
+
+function FlightRow({ f, mine, open, act, busy, lead, late, a }) {
+  const [moving, setMoving] = useState(false)
   const me = mine?.flightId === f.id ? mine.state : null
+  const move = async (x) => { if (await late(f.id, x)) setMoving(false) }
   return (
     <li className={`rounded-3xl p-4 ring-1 sm:p-5 ${me ? 'bg-brand-soft ring-brand/30' : 'bg-surface ring-line'}`}>
-      <div className="flex flex-wrap items-baseline justify-between gap-2"><b translate="no">{f.numbers}</b>{f.price > 0 && <span className="text-muted">{`about ${rs(f.price)}`}</span>}</div>
-      <div className="mt-3 grid grid-cols-[auto_1fr_auto] items-center gap-3">
-        <div><b className="block text-2xl tabular-nums" translate="no">{out.time}</b><span className="text-sm text-muted"><span translate="no">{f.from.code}</span>, {day(out.date)}</span></div>
-        <div className="min-w-6 text-center text-sm text-muted"><span className="max-sm:hidden">{took}</span><span aria-hidden="true" className="relative mt-1 block h-0.5 bg-line"><Plane className="absolute -top-2 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 bg-inherit text-brand" /></span></div>
-        <div className="text-right"><b className="block text-2xl tabular-nums" translate="no">{inn.time}{gap !== 0 && <sup className="ml-1 text-sm font-semibold text-brand">{gap > 0 ? `+${gap}` : gap}</sup>}</b><span className="text-sm text-muted"><span translate="no">{f.to.code}</span>, {day(inn.date)}</span></div>
-      </div>
-      <p className="mt-1 text-sm text-muted"><span translate="no">{f.from.city}, {f.to.city}</span></p>
-      <p className="text-sm text-muted sm:hidden">{took}</p>
-      {f.people.length > 0 && <ul className="mt-3 flex flex-wrap gap-2">{f.people.map((p, i) => <li key={p.name + i} className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1 text-sm font-semibold">{p.booked && <Check className="h-4 w-4 text-success" />}<span translate="no">{p.name}</span>{p.booked ? <span className="sr-only">has the ticket</span> : <span className="font-normal text-muted">wants it</span>}</li>)}</ul>}
-      {open && (
+      <div className="flex flex-wrap items-baseline justify-between gap-2"><span className="flex flex-wrap items-center gap-2"><b translate="no">{f.numbers}</b>{f.test && <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-sm font-semibold">Test ticket, not real</span>}{f.newLands && <span className="inline-flex items-center gap-1 rounded-full bg-danger px-2.5 py-0.5 text-sm font-semibold text-white dark:text-black"><Clock className="h-3.5 w-3.5" /> <span>{f.newLands > f.lands ? 'Late' : 'New time'}</span></span>}</span>{f.price > 0 && <span className="text-muted">{`about ${rs(f.price)}`}</span>}</div>
+      <FlightLine f={f} />
+      {f.people.length > 0 && <ul className="mt-3 flex flex-wrap gap-2">{f.people.map((p, i) => <li key={p.name + i} className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1 text-sm font-semibold">{p.booked && <Check className="h-4 w-4 text-success" />}<span translate="no">{p.name}</span>{p.booked ? <span className="sr-only">has the ticket</span> : p.test ? <span className="font-normal text-muted">only a test</span> : <span className="font-normal text-muted">wants it</span>}</li>)}</ul>}
+      {open && !moving && (
         <div className="mt-4 flex flex-wrap gap-2">
-          {me !== 'BOOKED' && <button type="button" disabled={busy} onClick={() => act({ state: 'BOOKED', flightId: f.id })} className={`${me ? btn.primary : btn.ghost} !px-4 !py-2 text-sm`}><Check className="h-4 w-4" /> <span>I have the ticket</span></button>}
-          {!me && <button type="button" disabled={busy} onClick={() => act({ state: 'WANT', flightId: f.id })} className={`${btn.ghost} !px-4 !py-2 text-sm`}>I take this one too</button>}
-          {me && <button type="button" disabled={busy} onClick={() => act({ state: 'OFF' })} className="px-2 py-2 text-sm font-semibold text-muted underline underline-offset-4">Not my flight</button>}
+          {!f.test && me !== 'BOOKED' && <button type="button" disabled={busy} onClick={() => act({ state: 'BOOKED', flightId: f.id })} className={`${me ? btn.primary : btn.ghost} !px-4 !py-2 text-sm`}><Check className="h-4 w-4" /> <span>I have the ticket</span></button>}
+          {!f.test && !me && <button type="button" disabled={busy} onClick={() => act({ state: 'WANT', flightId: f.id })} className={`${btn.ghost} !px-4 !py-2 text-sm`}>I take this one too</button>}
+          {(me || f.mine || lead) && <button type="button" disabled={busy} onClick={() => setMoving(true)} className={`${btn.ghost} !px-4 !py-2 text-sm`}><Clock className="h-4 w-4" /> <span>It lands at another time</span></button>}
+          {f.newLands && (me || f.mine || lead) && <button type="button" disabled={busy} onClick={() => move(null)} className="px-2 py-2 text-sm font-semibold text-brand underline underline-offset-4">It is on time again</button>}
+          {me && !f.test && <button type="button" disabled={busy} onClick={() => act({ state: 'OFF' })} className="px-2 py-2 text-sm font-semibold text-muted underline underline-offset-4">Not my flight</button>}
           {(f.mine || lead) && !f.people.some((p) => p.booked && !p.me) && <button type="button" disabled={busy} onClick={() => act(null, f.id)} className="ml-auto inline-flex items-center gap-1.5 px-2 py-2 text-sm font-semibold text-danger hover:underline"><Trash2 className="h-4 w-4" /> <span>Remove</span></button>}
         </div>
       )}
+      {open && moving && <NewTime f={f} onSave={move} close={() => setMoving(false)} a={a} />}
     </li>
   )
 }
@@ -89,7 +98,7 @@ export default function FlightsPanel({ trip, reload, onTimes }) {
   const [adding, setAdding] = useState(false)
   const [use, setUse] = useState(away)
   const a = useAction()
-  const take = (x) => { setD(x); onTimes?.(x.times); if (x.status !== trip.status) reload() }
+  const take = (x) => { setD(x); onTimes?.(x.times); if (x.status !== trip.status) reload(); window.dispatchEvent(new Event('yaluwo:flights')) }
   const load = () => get(`/trips/${trip.code}/flights`).then(take).catch(() => null)
   useEffect(() => { load() }, [trip.code, trip.startDate, trip.startTime, trip.status, trip.members.length]) // eslint-disable-line react-hooks/exhaustive-deps
   useLive((type, x) => { if (type === 'notification' && x.type === 'FLIGHT' && String(x.link ?? '').startsWith(`/trips/${trip.code}`)) load() })
@@ -115,6 +124,7 @@ export default function FlightsPanel({ trip, reload, onTimes }) {
     e.preventDefault()
     a.run(async () => { take(await post(`/trips/${trip.code}/flights`, { way, numbers: f.numbers, from: f.from.code, to: f.to.code, leaves: `${f.date1}T${f.time1}`, lands: `${f.date2}T${f.time2}`, price: f.price || null, booked: f.booked })); setAdding(false) })
   }
+  const late = (id, lands) => a.run(async () => { take(await put(`/trips/${trip.code}/flights/${id}/late`, { lands })); return true })
   const list = d.flights.filter((x) => x.way === way)
   const mine = d.mine[way]
   const links = f.from && f.to && f.date1 ? searchLinks({ from: f.from.code, to: f.to.code, out: f.date1, back: null }) : []
@@ -124,7 +134,7 @@ export default function FlightsPanel({ trip, reload, onTimes }) {
   return (
     <Section id="flights" title="Flights" text={away ? 'Choose a flight together. Everyone buys their own ticket at the airline and marks it here. Yaluwo sells no tickets and takes no money.' : 'For everyone who flies in. Each person buys their own ticket.'}>
       <div role="group" aria-label="Which way" className="flex gap-2">{WAYS.map(([w, label, Icon]) => <button key={w} type="button" aria-pressed={w === way} onClick={() => { setWay(w); setAdding(false) }} className={`inline-flex flex-1 items-center justify-center gap-2 rounded-2xl px-4 py-3 font-semibold ring-1 ring-inset ${w === way ? 'bg-brand text-on-brand ring-brand' : 'bg-surface ring-line hover:ring-brand'}`}><Icon className="h-5 w-5" /> <span>{label}</span></button>)}</div>
-      {list.length > 0 ? <ul className="mt-4 space-y-3">{list.map((x) => <FlightRow key={x.id} f={x} mine={mine} open={d.open} act={act} busy={a.busy} lead={d.lead} />)}</ul> : <p className="mt-5 text-muted">No flight yet. Look for one below, then add it here so the others can take the same.</p>}
+      {list.length > 0 ? <ul className="mt-4 space-y-3">{list.map((x) => <FlightRow key={x.id} f={x} mine={mine} open={d.open} act={act} busy={a.busy} lead={d.lead} late={late} a={a} />)}</ul> : <p className="mt-5 text-muted">No flight yet. Look for one below, then add it here so the others can take the same.</p>}
       {d.none.filter((x) => x.way === way).length > 0 && <p className="mt-3 text-sm text-muted"><span>No flight needed:</span> <span translate="no">{d.none.filter((x) => x.way === way).map((x) => x.name).join(', ')}</span></p>}
 
       {d.open && (
@@ -152,6 +162,7 @@ export default function FlightsPanel({ trip, reload, onTimes }) {
           {mine?.state === 'NONE' && <p className="mt-3 text-sm"><span>You need no flight for this way.</span> <button type="button" onClick={() => act({ state: 'OFF' })} className="font-semibold text-brand underline underline-offset-4">Change</button></p>}
         </div>
       )}
+      {d.open && ['OPEN', 'FULL', 'BOOKING', 'PAYMENT_DUE', 'CONFIRMED'].includes(d.status) && <Link to={`/flights?trip=${trip.code}`} className="mt-4 flex items-center gap-4 rounded-3xl bg-accent-soft p-4 hover:ring-1 hover:ring-brand sm:p-5"><FlaskConical className="h-6 w-6 shrink-0" /><span><b className="block">Try it: buy a ticket inside Yaluwo</b><span className="text-sm">A test with made-up flights. No money moves, and it is not a real ticket.</span></span></Link>}
       {a.error && <Notice tone="danger" className="mt-4">{a.error}</Notice>}
 
       {(t.notes.length > 0 || t.readyLocal || t.airportBy) && (
@@ -164,7 +175,7 @@ export default function FlightsPanel({ trip, reload, onTimes }) {
           </dl>
           {t.notes.length > 0 && <ul className="mt-3 space-y-2">{t.notes.map((n, i) => <li key={i} className={`flex gap-3 rounded-2xl px-4 py-3 ${['LATE', 'MISSES_END'].includes(n.kind) ? 'bg-accent-soft' : 'bg-surface-2'}`}><TriangleAlert className="mt-0.5 h-5 w-5 shrink-0" /><span>{noteText(n)}</span></li>)}</ul>}
           {!t.notes.length && <p className="mt-3 flex items-center gap-2 font-semibold text-success"><Check className="h-5 w-5" /> <span>All times fit.</span></p>}
-          {t.suggest && d.lead && t.suggest.slice(0, 10) === t.start.slice(0, 10) && d.status !== 'ONGOING' && <button type="button" disabled={a.busy} onClick={() => a.run(async () => { take(await post(`/trips/${trip.code}/flights/start`)); reload() })} className={`${btn.primary} mt-4`}><span>{`Start the trip at ${t.suggest.slice(11)}`}</span></button>}
+          {t.suggest && d.lead && t.suggest.slice(0, 10) === t.start.slice(0, 10) && (d.status !== 'ONGOING' || trip.startDate === t.start.slice(0, 10)) && <button type="button" disabled={a.busy} onClick={() => a.run(async () => { take(await post(`/trips/${trip.code}/flights/start`)); reload() })} className={`${btn.primary} mt-4`}><span>{`Start the trip at ${t.suggest.slice(11)}`}</span></button>}
         </div>
       )}
       {d.open && waiting.length > 0 && (away || d.flights.length > 0) && ['BOOKING', 'CONFIRMED', 'OPEN', 'FULL'].includes(d.status) && <p className="mt-5"><b>{way === 'OUT' ? 'No ticket yet for the way there:' : 'No ticket yet for the way home:'}</b> <span translate="no">{waiting.join(', ')}</span></p>}
