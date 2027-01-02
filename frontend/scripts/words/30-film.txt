@@ -1,0 +1,4 @@
+# The film of the Earth on the home page
+Earth pictures: NASA|පෘථිවි පින්තූර: NASA|பூமி படங்கள்: NASA
+Stop the film|වීඩියෝව නවත්වන්න|காணொளியை நிறுத்து
+Play the film|වීඩියෝව ධාවනය කරන්න|காணொளியை இயக்கு
