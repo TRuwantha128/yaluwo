@@ -10,7 +10,7 @@ export default function InviteCard() {
   const [copied, setCopied] = useState(false)
   useEffect(() => { get('/me/invite').then(setMine).catch(() => null) }, [])
   if (!mine) return null
-  const text = `${tr('Travel Sri Lanka with me on Yaluwo:')} ${mine.link}`
+  const text = `${tr('Travel with me on Yaluwo:')} ${mine.link}`
   return (
     <section id="invite" className="scroll-mt-24 rounded-3xl bg-brand-soft p-6">
       <h2 className="text-lg font-bold">Invite a friend</h2>

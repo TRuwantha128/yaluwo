@@ -9,26 +9,26 @@ const GROUPS = [
   ['Travel', [
     ['Find trips', '/trips'],
     ['Create a trip', '/trips/new'],
-    ['Ready-made trips', '/ready'],
+    ['Destinations', '/world'],
+    ['My world list', '/world/list'],
     ['Regular trips', '/regular'],
-    ['Empty vans going home', '/vans'],
-    ['Share a van from the airport', '/airport-van'],
+    ['Emergency card', '/card'],
   ]],
-  ['Plan', [
-    ['Destinations', '/places'],
+  ['Sri Lanka', [
+    ['All places', '/places'],
+    ['Ready-made trips', '/ready'],
     ['Plan for a budget', '/budget'],
     ['Find a guide', '/guides'],
-    ['The hill train', '/train'],
-    ['Village and craft visits', '/makers'],
-    ['Look around the world', '/world'],
+    ['Empty vans going home', '/vans'],
+    ['Share a van from the airport', '/airport-van'],
   ]],
   ['Good to know', [
     ['My first day in Sri Lanka', '/first-day'],
     ['Food and temples', '/taste'],
+    ['The hill train', '/train'],
     ['Phrases with sound', '/phrases'],
     ['Poya days and festivals', '/calendar'],
     ['Roads today', '/roads'],
-    ['Emergency card', '/card'],
   ]],
   ['Yaluwo', [
     ['How it works', '/#how'],
@@ -98,11 +98,11 @@ export default function Footer() {
           <div className="flex flex-col gap-10 pb-10 pt-6 lg:flex-row lg:items-end lg:justify-between lg:pb-14">
             <div>
               <Logo />
-              <p className="mt-5 max-w-lg text-xl font-medium leading-snug sm:text-2xl">Group travel across Sri Lanka, with people who have shown who they are.</p>
+              <p className="mt-5 max-w-lg text-xl font-medium leading-snug sm:text-2xl">Travel together anywhere, with people who have shown who they are.</p>
             </div>
             <ul className="flex flex-wrap gap-x-9 gap-y-5">
-              <li><a href="tel:119" className={call}><span className="text-sm text-muted">Police</span> <b className={big}>119</b></a></li>
-              <li><a href="tel:1990" className={call}><span className="text-sm text-muted">Ambulance</span> <b className={big}>1990</b></a></li>
+              <li><a href="tel:119" className={call}><span className="text-sm text-muted">Police in Sri Lanka</span> <b className={big}>119</b></a></li>
+              <li><a href="tel:1990" className={call}><span className="text-sm text-muted">Ambulance in Sri Lanka</span> <b className={big}>1990</b></a></li>
               <li><Link to="/help-near" className={call}><span className="text-sm text-muted">If you need help</span> <b className={big}>Help near me</b></Link></li>
             </ul>
           </div>
