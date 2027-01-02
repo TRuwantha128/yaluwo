@@ -3,12 +3,12 @@ import { Copy, Download, MessageCircle, Share2 } from 'lucide-react'
 import { btn } from '../../components/ui'
 import { dateRange, rs, tripDays } from '../../lib/format'
 import { PLACES, distanceKm } from '../../lib/places'
+import { loadImage, saveFile, wrapText } from '../../lib/canvas'
 import { tripUrl } from '../../lib/private'
 import { lang, tr } from '../../i18n/runtime.js'
 
 const W = 1080
 const H = 1350
-const load = (src) => new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = no; i.src = src })
 // The best photo near the route, for a trip without its own cover
 function photoFor(trip) {
   for (const s of [...trip.stops.slice(1), trip.stops[0]]) {
@@ -17,17 +17,6 @@ function photoFor(trip) {
   }
   return PLACES.find((p) => p.id === 'nine-arch').photos[0].src
 }
-function wrapText(g, text, width, max) {
-  const lines = ['']
-  for (const w of text.split(' ')) {
-    const next = lines.at(-1) ? `${lines.at(-1)} ${w}` : w
-    if (g.measureText(next).width <= width || !lines.at(-1)) lines[lines.length - 1] = next
-    else lines.push(w)
-  }
-  if (lines.length > max) { lines.length = max; lines[max - 1] = `${lines[max - 1].replace(/[\s,]+\S*$/, '')}…` }
-  return lines
-}
-
 async function draw(canvas, trip) {
   await document.fonts.ready
   const g = canvas.getContext('2d')
@@ -35,7 +24,7 @@ async function draw(canvas, trip) {
   const family = css.getPropertyValue('--font-sans') || 'sans-serif'
   const brand = css.getPropertyValue('--brand').trim() || '#00627a'
   const font = (size, weight = 700) => { g.font = `${weight} ${size}px ${family}` }
-  const img = await (trip.cover ? load(trip.cover).catch(() => load(photoFor(trip))) : load(photoFor(trip)))
+  const img = await (trip.cover ? loadImage(trip.cover).catch(() => loadImage(photoFor(trip))) : loadImage(photoFor(trip)))
   const cut = 800
   const k = Math.max(W / img.width, cut / img.height)
   g.fillStyle = '#ffffff'
@@ -94,7 +83,7 @@ export default function ShareCard({ trip }) {
   }, [open])
   const text = `${trip.title}\n${trip.stops.map((s) => tr(s.name)).join(' › ')}\n${dateRange(trip.startDate, trip.stops)}\n${url}`
   const canSend = file && navigator.canShare?.({ files: [file] })
-  const save = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000) }
+  const save = () => saveFile(file)
   return (
     <>
       <button onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand"><Share2 className="h-4 w-4" /> <span>Share</span></button>

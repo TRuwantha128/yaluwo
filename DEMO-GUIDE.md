@@ -147,3 +147,16 @@ Do this once before the talk, so the lists of the country are already loaded.
 6. The best moment: turn on airplane mode on the phone and open the trip again. The plan, the flights and the emergency number are still there. Open the trip once before, and wait ten seconds.
 
 `/flights` also works without a trip, and in the demo mode of the home page.
+
+## New: Japan without an account (about 3 minutes)
+
+The safest way to show a trip abroad. It needs no account and no second person.
+
+1. Open `/demo`, then the black **Demo** box, then **Fly to Japan with the group**. You are Asha, the organiser.
+2. At the first flight press **It lands at another time**, write 12:10 and press **Tell everyone**. The page says who is late. Press **Start the trip at 13:45**.
+3. Press **I have the ticket**. Look at **Ready to fly?** below: one thing less is missing.
+4. Open **Money**. You see what the trip costs for one person in rupees and in yen. Press **Add**, write 8000 JPY for a dinner: everyone's part is in rupees.
+5. In the black box press **Make a postcard**. Write a few words and save the picture.
+6. Open any place and press **Listen**. Check the voice on your own phone or laptop before the day: not every device has a Sinhala or Tamil voice.
+
+Say it clearly: in the demo the people, flights and prices are samples, and nothing is saved. With a real account the same pages save everything.

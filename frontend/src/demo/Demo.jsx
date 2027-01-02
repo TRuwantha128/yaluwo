@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Check, ChevronDown, ChevronUp, FlaskConical, LogOut, Repeat } from 'lucide-react'
 import { btn } from '../components/ui'
-import { LIVE_TRIP, OPEN_TRIP, demoOn, demoTeam, startDemo, stopDemo } from './flag'
+import { JAPAN_TRIP, LIVE_TRIP, OPEN_TRIP, demoOn, demoTeam, startDemo, stopDemo } from './flag'
 
 // /demo: the address for a slide or a QR code. It opens the demo at once.
 export function DemoStart({ team = false }) {
@@ -23,6 +23,9 @@ const THINGS = [
   ['polls', 'Vote on the plan for tomorrow', `/trips/${LIVE_TRIP}`, 'polls'],
   ['expenses', 'Split the cost of a lunch', `/trips/${LIVE_TRIP}`, 'expenses'],
   ['join', 'Accept a new person, book a driver and pay', `/trips/${OPEN_TRIP}`, 'requests'],
+  ['japan', 'Fly to Japan with the group', `/trips/${JAPAN_TRIP}`, 'flights'],
+  ['yen', 'Split a dinner that was paid in yen', `/trips/${JAPAN_TRIP}`, 'expenses'],
+  ['card', 'Make a postcard', `/trips/${LIVE_TRIP}`, 'story'],
   ['talk', 'Plan a trip by talking', '/trips/new', 'talk'],
   ['seats', 'Give the front seat to Kavya', `/trips/${LIVE_TRIP}`, 'seats'],
   ['replay', 'Watch the trip again', `/trips/${LIVE_TRIP}/summary`, 'replay'],
@@ -69,7 +72,7 @@ export default function DemoBar() {
       const el = document.getElementById(part)
       if (el?.getClientRects().length) {
         clearInterval(look)
-        setTimeout(() => window.scrollTo({ top: document.getElementById(part).getBoundingClientRect().top + window.scrollY - 100, behavior: 'auto' }), 350)
+        setTimeout(() => window.scrollTo({ top: document.getElementById(part).getBoundingClientRect().top + window.scrollY - 160, behavior: 'auto' }), 350)
       } else if (++tries > 30) clearInterval(look)
     }, 150)
   }

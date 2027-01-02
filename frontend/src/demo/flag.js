@@ -27,6 +27,7 @@ const TRAVELLER = {
 export const DEMO_USER = demoTeam() ? TEAM_USER : TRAVELLER
 export const LIVE_TRIP = 'DEMO-HILLS'
 export const OPEN_TRIP = 'DEMO-SOUTH'
+export const JAPAN_TRIP = 'DEMO-JAPAN'
 
 // The page is loaded again on the way in and out, so no real account data stays in memory
 export function startDemo(team = false) {

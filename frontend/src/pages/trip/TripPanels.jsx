@@ -29,7 +29,7 @@ export function PersonChip({ p, sub }) {
       {p.photo ? <img src={p.photo} alt="" className="h-10 w-10 rounded-full object-cover" /> : <Avatar name={p.firstName ?? p.name} size="h-10 w-10 text-sm" ring={false} />}
       <span className="min-w-0">
         <span className="flex items-center gap-1 font-semibold">{p.firstName ?? p.name}{p.verified && <BadgeCheck className="h-4 w-4 text-brand" aria-label="Verified" />}</span>
-        <span className="block text-xs text-muted">{sub ?? (p.rating ? <><Star className="inline h-3 w-3 fill-accent text-accent" /> {Number(p.rating).toFixed(1)} · {p.reviews} reviews</> : `${p.tripsCompleted ?? 0} trips`)}{p.badges?.length ? ` · ${p.badges.join(', ')}` : ''}</span>
+        <span className="block text-xs text-muted">{sub ?? (p.rating ? <><Star className="inline h-3 w-3 fill-accent text-accent" /> {Number(p.rating).toFixed(1)} · <span>{p.reviews === 1 ? '1 review' : `${p.reviews} reviews`}</span></> : `${p.tripsCompleted ?? 0} trips`)}{p.badges?.map((b) => <span key={b}> · <span>{b}</span></span>)}</span>
       </span>
     </span>
   )

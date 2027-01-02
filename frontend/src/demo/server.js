@@ -1,5 +1,6 @@
 import { PLACE_BY_ID, distanceKm } from '../lib/places'
-import { DEMO_USER, DemoRefusal, LIVE_TRIP, OPEN_TRIP, demoTeam, emitDemo } from './flag'
+import { makeAbroad } from './abroad'
+import { DEMO_USER, DemoRefusal, JAPAN_TRIP, LIVE_TRIP, OPEN_TRIP, demoTeam, emitDemo } from './flag'
 import config from './config.json'
 const API_ORIGIN = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 
@@ -86,6 +87,12 @@ trips['DEMO-WOMEN'] = makeTrip({
   code: 'DEMO-WOMEN', title: 'Surf and yoga in Arugam Bay', status: 'OPEN', start: 48, seats: 6, organiser: KAVYA, stops: [stop('colombo', 0), stop('arugam', 4)], members: [member(KAVYA, 'ORGANISER'), member(THARUSHI)],
   extra: { description: 'Beginners are welcome. Mornings in the water, slow evenings.', genderRule: 'WOMEN', womenOnly: true, match: 90, matchWhy: { good: ['pace', 'wake_time'], talk: ['budget'] }, viewer: { role: 'VISITOR', memberStatus: null, requestExpiresAt: null, waitPlace: null } },
 })
+// A trip to another country: nobody sells a seat here, so there is no price and no driver
+const far = (name, lat, lng, nights) => ({ name, lat, lng, nights, placeId: null, placeRef: null })
+trips[JAPAN_TRIP] = makeTrip({
+  code: JAPAN_TRIP, title: 'Japan: temples and night trains', status: 'CONFIRMED', start: 12, seats: 4, stops: [far('Tokyo', 35.6762, 139.6503, 2), far('Kyoto', 35.0116, 135.7681, 3), far('Osaka', 34.6937, 135.5023, 0)], members: hillPeople.map((p, i) => member(p, i ? 'MEMBER' : 'ORGANISER')),
+  extra: { country: 'JP', price: null, startTime: '10:00', meetPlace: 'Narita airport, arrivals hall', threadId: 503, tags: ['Culture', 'Food'], description: 'Two days in Tokyo, three in Kyoto, and a last dinner in Osaka. Everyone buys their own flight and hotel; here we agree on the same ones.', history: [{ event: 'DEMO', text: 'The organiser confirmed the trip.', at: at(-70) }] },
+})
 let contact = { name: 'Malini Fernando', phone: null, relationship: 'Mother', email: 'm•••@example.lk', stopped: false }
 let check = null
 let roads = [
@@ -108,11 +115,16 @@ const spent = {
     { id: 93, kind: 'EXPENSE', category: 'FOOD', title: 'Tea and cake at the factory', amount: 2400, paidBy: '3', sharedWith: ['1', '2', '3', '4'], at: at(-3), canRemove: true },
   ],
 }
+spent[JAPAN_TRIP] = [
+  { id: 94, kind: 'EXPENSE', category: 'TICKETS', title: 'Train from Tokyo to Kyoto', amount: 112000, currency: 'JPY', paid: 56000, paidBy: '2', sharedWith: ['1', '2', '3', '4'], at: at(-30), canRemove: true },
+  { id: 95, kind: 'EXPENSE', category: 'TICKETS', title: 'Tea ceremony in Kyoto', amount: 24000, currency: 'JPY', paid: 12000, paidBy: '1', sharedWith: ['1', '2', '3', '4'], at: at(-26), canRemove: true },
+]
 const photo = (id, place, d, caption, by) => ({ id, url: PLACE_BY_ID[place].photos[0].sm, w: 800, h: 600, day: d, caption, by, mine: by === 'Asha', inStory: true, keptOut: false, canRemove: true })
 let album = { open: true, canShare: false, days: 5, left: 0, story: null, photos: [photo(1, 'kandy', 1, 'The lake at six in the morning', 'Asha'), photo(2, 'temple-of-the-tooth', 1, 'Before the evening drums', 'Nimal'), photo(3, 'nuwara', 2, 'Cold enough for two jumpers', 'Kavya')] }
 const say = (id, threadId, p, content, h) => ({ id, threadId, senderId: p?.id ?? null, senderName: p?.firstName ?? null, kind: p ? 'TEXT' : 'SYSTEM', content, hiddenContact: false, ownHasContact: null, photos: [], lat: null, lng: null, createdAt: at(h) })
 const chats = {
   501: [say(1, 501, null, 'The trip has started. Have a good one!', -32), say(2, 501, NIMAL, 'I am at Fort station, near the big clock.', -31), say(3, 501, KAVYA, 'Two minutes away. Bringing malu paan for everyone', -30.9), say(4, 501, ASHA, 'The van is here. White, hazard lights on.', -30.8), say(8, 501, KAVYA, 'நான் எல்லோருக்கும் தேநீர் வாங்குகிறேன்', -3), say(5, 501, ISHAN, 'I went ahead on the train. See you all in Ella! Look for me on the live map.', -2)],
+  503: [say(9, 503, NIMAL, 'I have our train seats. Window side, so we can see Mount Fuji.', -30), say(10, 503, ISHAN, 'I fly from Singapore and wait for you at arrivals.', -28)],
   502: [say(6, 502, null, 'Nimal joined the trip.', -40), say(7, 502, NIMAL, 'Can we leave before the Friday traffic?', -39)],
 }
 let notes = [
@@ -286,7 +298,15 @@ const ROUTES = [
   }],
   ['POST', '/polls/:id/close', (p) => { const list = Object.values(polls).find((l) => l.some((x) => String(x.id) === code(p))); list.find((x) => String(x.id) === code(p)).open = false; return { polls: list } }],
   ['GET', '/trips/:c/expenses', (p) => book(code(p))],
-  ['POST', '/trips/:c/expenses', (p, b) => { const c = code(p); spent[c] = [...(spent[c] ?? []), { id: ++next, kind: 'EXPENSE', category: b.category, title: b.title, amount: Number(b.amount), paidBy: b.paidBy, sharedWith: b.sharedWith, at: at(0), canRemove: true }]; return book(c) }],
+  ['POST', '/trips/:c/expenses', async (p, b) => {
+    const c = code(p)
+    const other = b.currency && b.currency !== 'LKR'
+    // Today's real rate; the amount itself stays in this tab
+    const rate = other && !b.rupees ? Number((await api('/rates').catch(() => null))?.rates?.[b.currency]) : 1
+    if (!rate) sorry('There is no exchange rate today. Write the rupees too.')
+    spent[c] = [...(spent[c] ?? []), { id: ++next, kind: 'EXPENSE', category: b.category, title: b.title, amount: Math.round((b.rupees ?? b.amount / rate) * 100) / 100, ...(other && { currency: b.currency, paid: Number(b.amount) }), paidBy: b.paidBy, sharedWith: b.sharedWith, at: at(0), canRemove: true }]
+    return book(c)
+  }],
   ['POST', '/trips/:c/paybacks', (p, b) => { const c = code(p); spent[c] = [...spent[c], { id: ++next, kind: 'PAYBACK', category: 'OTHER', title: '', amount: b.amount, paidBy: b.from, sharedWith: [ME], at: at(0), canRemove: true }]; return book(c) }],
   ['DELETE', '/expenses/:id', (p) => { const c = Object.keys(spent).find((k) => spent[k].some((x) => String(x.id) === code(p))); spent[c] = spent[c].filter((x) => String(x.id) !== code(p)); return book(c) }],
   ['GET', '/trips/:c/items', (p) => ({ items: items[code(p)] ?? [] })],
@@ -450,10 +470,13 @@ function saveTrip(c, b, status) {
   const old = trips[c]
   const start = b.startDate ? Math.round((new Date(b.startDate) - new Date(day(0))) / 864e5) : 30
   const thread = old?.threadId ?? ++next
-  trips[c] = makeTrip({ code: c, title: b.title, status, start, stops: b.stops, seats: b.seats, members: old?.members ?? [member(ASHA, 'ORGANISER')], extra: { description: b.description, genderRule: b.genderRule, womenOnly: b.genderRule === 'WOMEN', flexible: b.flexible, childrenWelcome: b.childrenWelcome, tags: b.tags, vehicle: b.vehiclePref, threadId: thread, startDate: b.startDate, history: old?.history ?? [] } })
+  trips[c] = makeTrip({ code: c, title: b.title, status, start, stops: b.stops, seats: b.seats, members: old?.members ?? [member(ASHA, 'ORGANISER')], extra: { description: b.description, genderRule: b.genderRule, womenOnly: b.genderRule === 'WOMEN', flexible: b.flexible, country: b.country ?? old?.country ?? 'LK', ...((b.country ?? old?.country ?? 'LK') !== 'LK' && { price: null }), childrenWelcome: b.childrenWelcome, tags: b.tags, vehicle: b.vehiclePref, threadId: thread, startDate: b.startDate, history: old?.history ?? [] } })
   chats[thread] ??= []
 }
-const TABLE = ROUTES.map(([method, path, fn]) => [method, new RegExp(`^${path.replace(/:\w+/g, '[^/]+')}$`), fn])
+const api = (path) => fetch(`${API_ORIGIN}/api/v1${path}`, { signal: AbortSignal.timeout(8000) }).then((r) => r.json())
+const abroad = makeAbroad({ trip, me: ME, day, notify, log, emit: emitDemo, sorry, api, nextId: () => ++next })
+abroad.sample(JAPAN_TRIP, 12, 17)
+const TABLE = [...ROUTES, ...abroad.ROUTES].map(([method, path, fn]) => [method, new RegExp(`^${path.replace(/:\w+/g, '[^/]+')}$`), fn])
 // Public pages that hold nothing personal may still ask the real server
 const PUBLIC = [/^\/(guides|listings|help|legal|places|story|drivers|people)(\/|$)/]
 
@@ -501,5 +524,5 @@ export async function answer(method, path, body = {}, query = {}) {
     sorry()
   }
   await new Promise((done) => later(method === 'GET' ? 60 : 250, done))
-  return copy(hit[2](path, body, query ?? {}))
+  return copy(await hit[2](path, body, query ?? {}))
 }

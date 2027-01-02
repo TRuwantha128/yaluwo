@@ -6,6 +6,7 @@ import { Field, Notice, input, useAction } from '../../components/form'
 import { btn } from '../../components/ui'
 import { compressImage } from '../../lib/image'
 import { tr } from '../../i18n/runtime.js'
+import Postcard from './Postcard'
 import { Section } from './TripPanels'
 
 // Smaller before sending, so it also works on slow mobile data
@@ -111,6 +112,7 @@ export default function StoryPanel({ trip }) {
         {a.error && <Notice tone="danger" className="mb-4">{a.error}</Notice>}
         {trip.viewer.role !== 'ADMIN' && (album.left > 0 ? <AddPhotos trip={trip} album={album} onSaved={setAlbum} /> : <p className="text-sm text-muted">You have added all the photos you can. Remove one to add another.</p>)}
         {album.photos.length > 0 && <p className="mt-3 text-sm text-muted">Are you in a photo you do not want to share? Press the crossed-out eye and it stays out of the story. You do not have to say why.</p>}
+        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2"><Postcard trip={trip} photos={album.photos} /><p className="text-sm text-muted">A photo with the place, the date and your words, to send home.</p></div>
         {album.canShare && <Publish key={album.story?.intro} trip={trip} album={album} onSaved={setAlbum} />}
       </Section>
     </div>
