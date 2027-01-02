@@ -23,6 +23,7 @@ export default function TripCard({ trip: t, preview = false }) {
         {away && !t.cover ? <AwayCover trip={t} small /> : <Cover src={t.cover} kind={t.stops[1]?.kind ?? t.stops[0]?.kind} alt={t.title} />}
         {away && <span className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm font-semibold text-night"><Flag cc={t.country} className="w-5" /> <span translate="no">{countryLabel(t.country)}</span></span>}
         {t.match != null && !preview && <span className="absolute right-3 top-3 rounded-full bg-white px-3 py-1 text-sm font-bold text-night">{t.match}% match</span>}
+        {t.circle && !t.deal && <span translate="no" className="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-full bg-white px-3 py-1 text-sm font-semibold text-night">{t.circle.name}</span>}
         {t.campus && !t.deal && <span className="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-full bg-white px-3 py-1 text-sm font-semibold text-night">{t.campus.name}</span>}
         {t.deal && <span className="absolute bottom-3 left-3 rounded-full bg-accent px-3 py-1 text-sm font-bold text-on-accent">{`Empty van, ${t.deal.saves}% less`}</span>}
         {t.womenOnly && <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-sm font-semibold text-night">Women only</span>}

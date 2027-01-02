@@ -4,6 +4,8 @@ import { notify } from './notify.js'
 import { setting } from './settings.js'
 import { setStatus } from './trips.js'
 import { campusOf } from './campus.js'
+import { inCircle } from './circles.js'
+import { mayHear } from './regular.js'
 import { copyTrip } from '../routes/trips.js'
 
 export const AHEAD = 28 // a trip opens four weeks before it starts: time to fill the seats, book and pay
@@ -24,6 +26,7 @@ async function problem(user, trip, trx) {
   if (!user.id_verified_at || (trip.gender_rule !== 'MIXED' && !user.gender_verified)) return 'the ID is not verified'
   if (trip.hidden) return 'Yaluwo took the trip off the Trip Board'
   if (trip.campus && (await campusOf(user.id, trx)) !== trip.campus) return 'the university email must be confirmed again'
+  if (trip.circle_id && !(await inCircle(trip.circle_id, user.id, trx))) return 'you are not in the group any more'
   return null
 }
 
@@ -51,6 +54,7 @@ export async function runRepeat(id) {
       const fresh = await trx('trips').where({ code }).first()
       await setStatus(fresh, 'OPEN', { actorId: user.id, trx, text: fresh.private ? 'The private trip is open. Send its link to your group.' : 'The trip is live on the Trip Board.', extra: { submitted_at: now(), published_at: now() } })
       await notify(r.user_id, { type: 'REPEAT', title: `Your next trip is open: ${trip.title}`, body: `It starts on ${date}. You can change or cancel it like every trip.`, link: `/trips/${code}` }, trx)
+      await notify(await mayHear(r, fresh, trx), { type: 'REPEAT', title: `New date: ${trip.title}`, body: `It starts on ${date}. Ask for your seat.`, link: `/trips/${code}` }, trx)
       opened++
     }
     await trx('trip_repeats').where({ id }).update({ made, active: made < r.times })

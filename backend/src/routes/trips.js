@@ -18,7 +18,8 @@ import { saveUpload, signedUrl } from '../services/files.js'
 import { waitPlace } from '../services/waitlist.js'
 import { notify, adminIds, pingAdmins } from '../services/notify.js'
 import { keyFits } from '../services/private.js'
-import { campusName, campusOf, fitsCampus } from '../services/campus.js'
+import { campusName, campusOf, fitsCampus, onlyFor } from '../services/campus.js'
+import { circlesOf } from '../services/circles.js'
 import { dealOf, dropOpenDeals, promised } from '../services/deals.js'
 import { TRIP_ACCESS, pickupsOf } from './pickups.js'
 import { addParticipant, createThread, removeParticipant, systemMessage, tripThread } from '../services/chat.js'
@@ -62,6 +63,7 @@ const tripSchema = z.object({
   access: z.array(z.enum(TRIP_ACCESS)).max(TRIP_ACCESS.length).default([]),
   private: z.boolean().default(false),
   campusOnly: z.boolean().default(false),
+  circle: z.string().max(20).nullable().optional(), // the code of a closed group
   stops: z.array(stopSchema).min(1, 'Add at least one stop').max(20),
 }).refine(rightPlace, WRONG)
 
@@ -131,12 +133,14 @@ r.get('/trips', optionalAuth, async (req, res) => {
     place: z.string().max(80).optional(), month: z.string().regex(/^\d{4}-\d{2}$/).optional(), tag: z.string().max(30).optional(),
     gender: z.enum(['MIXED', 'WOMEN', 'MEN']).optional(), flexible: z.enum(['1', '0']).optional(), maxPrice: z.coerce.number().optional(),
     country: z.string().length(2).toUpperCase().optional(), language: z.string().max(40).optional(),
-    sort: z.enum(['soonest', 'newest', 'cheapest']).default('soonest'), women: z.enum(['1']).optional(),
+    sort: z.enum(['soonest', 'newest', 'cheapest']).default('soonest'), women: z.enum(['1']).optional(), circle: z.string().max(20).toUpperCase().optional(),
   }), req.query)
   const campus = await campusOf(req.user?.id)
   const query = db('trips as t').whereIn('t.status', ['OPEN', 'FULL']).where({ 't.hidden': false, 't.private': false }).where('t.start_date', '>=', colomboDate())
   // Trips of a university are for its own people
-  if (!req.user?.isAdmin) query.where((w) => { w.whereNull('t.campus'); if (campus) w.orWhere('t.campus', campus) })
+  const mine = await circlesOf(req.user?.id)
+  if (!req.user?.isAdmin) query.where((w) => { w.whereNull('t.campus'); if (campus) w.orWhere('t.campus', campus) }).where((w) => { w.whereNull('t.circle_id'); if (mine.length) w.orWhereIn('t.circle_id', mine) })
+  if (q.circle) query.whereIn('t.circle_id', db('circles').where({ code: q.circle }).select('id'))
   if (q.place) query.where((w) => w.where('t.title', 'ilike', `%${q.place}%`).orWhereExists(db('trip_stops as s').whereRaw('s.trip_id = t.id').where('s.name', 'ilike', `%${q.place}%`)))
   if (q.country) query.where('t.country', q.country)
   if (q.language) query.whereExists(db('trip_members as lm').join('profiles as lp', 'lp.user_id', 'lm.user_id').whereRaw('lm.trip_id = t.id').where('lm.status', 'APPROVED').whereRaw('lp.languages::jsonb @> ?::jsonb', [JSON.stringify([q.language])]))
@@ -203,7 +207,7 @@ async function languagesOf(ids) {
   return Object.entries(count).sort((a, b) => b[1] - a[1]).map(([l]) => l).slice(0, 6)
 }
 
-async function tripCard(t, { myPrefs = null, viewer = null } = {}) {
+export async function tripCard(t, { myPrefs = null, viewer = null } = {}) {
   const stops = await db('trip_stops').where({ trip_id: t.id }).orderBy('position')
   const members = await activeMembers(t.id)
   const { match, likes } = withLikes(await matchFor(myPrefs, t.organiser_id, members.map((m) => m.user_id)), parseJson(myPrefs?.interests, []), parseJson(t.tags, []))
@@ -228,6 +232,7 @@ async function tripCard(t, { myPrefs = null, viewer = null } = {}) {
     access: parseJson(t.access, []),
     private: Boolean(t.private),
     campus: t.campus ? { id: t.campus, name: campusName(t.campus) } : null,
+    circle: t.circle_id ? await db('circles').where({ id: t.circle_id }).first('code', 'name') : null,
     startTime: t.start_time,
     deal: deal ? { price: deal.price, normal: deal.normal_price, saves: Math.round((1 - deal.price / deal.normal_price) * 100) } : null,
     createdAt: t.created_at,
@@ -267,7 +272,7 @@ r.get('/trips/:code', optionalAuth, async (req, res) => {
   // A private trip: the group, its partners, people who already asked, and everyone with the link
   if (!inside && v.role !== 'PARTNER' && !['REQUESTED', 'APPROVED'].includes(v.member?.status) && !keyFits(trip, String(req.query.key ?? ''))) throw notFound('This trip')
   // A trip of a university: others learn only whose it is
-  if (!inside && v.role !== 'PARTNER' && !['REQUESTED', 'APPROVED'].includes(v.member?.status) && !(await fitsCampus(trip, req.user))) return res.json({ trip: null, campus: { id: trip.campus, name: campusName(trip.campus) } })
+  if (!inside && v.role !== 'PARTNER' && !['REQUESTED', 'APPROVED'].includes(v.member?.status) && !(await fitsCampus(trip, req.user))) return res.json({ trip: null, ...(trip.circle_id ? { circle: true } : { campus: { id: trip.campus, name: campusName(trip.campus) } }) })
 
   const myPrefs = req.user ? await db('preferences').where({ user_id: req.user.id }).first() : null
   const card = await tripCard(trip, { myPrefs, viewer: inside || v.role === 'PARTNER' ? { isAdmin: true } : req.user })
@@ -345,6 +350,13 @@ async function bookingsFor(trip) {
 }
 
 // ---------- Create and edit (Draft) ----------
+// The group of a trip, only if the organiser is in it
+async function circleFor(body, userId, trx = db) {
+  if (!body.circle) return null
+  const c = await trx('circles as c').join('circle_members as m', 'm.circle_id', 'c.id').where({ 'c.code': body.circle.toUpperCase(), 'm.user_id': userId }).first('c.id')
+  if (!c) throw bad('You are not in this group any more.', { fields: { circle: 'Choose another group' } })
+  return c.id
+}
 async function validateTrip(body, user, { submitting }) {
   const { minGroup, maxGroup } = await settings({ minGroup: 'trips.min_group', maxGroup: 'trips.max_group' })
   if (body.seats < minGroup || body.seats > maxGroup) throw bad(`Group size must be ${minGroup} to ${maxGroup} people, including you.`, { fields: { seats: `${minGroup}–${maxGroup}` } })
@@ -355,6 +367,7 @@ async function validateTrip(body, user, { submitting }) {
     if (submitting && !user.gender_verified && !(await db('verifications').where({ user_id: user.id, type: 'NIC', status: 'PENDING' }).first())) throw bad('Single-gender trips need your verified ID first.')
   }
   if (body.campusOnly && !(await campusOf(user.id))) throw bad('Confirm your university email first.', { fields: { campusOnly: 'Confirm your university email first.' } })
+  if (body.circle) await circleFor(body, user.id)
   if (submitting) await checkStartDate(body.startDate)
   if (submitting && isAbroad(body)) {
     if (!user.id_verified_at) throw conflict('A trip to another country needs your checked ID first. Open "Verify your ID" in the menu.')
@@ -381,11 +394,12 @@ async function estimatePerPerson(stops, km, seats, flexible, vehiclePref) {
 // A new draft with its route, its organiser and its chat
 export async function createDraft(trx, user, body, extra = {}) {
     const tripCode = await newTripCode(trx)
+    const circle = await circleFor(body, user.id, trx)
     const days = tripDays(body.stops)
     const [id] = await trx('trips').insert({
       code: tripCode, country: body.country ?? HOME, organiser_id: user.id, title: body.title, description: body.description, start_date: body.startDate ?? null,
       end_date: body.startDate ? addDays(body.startDate, days - 1) : null, seats: body.seats, gender_rule: body.genderRule, flexible: body.flexible,
-      children_welcome: body.childrenWelcome, tags: JSON.stringify(body.tags), vehicle_pref: body.vehiclePref ?? null, status: 'DRAFT', access: JSON.stringify(body.access), private: body.private, join_key: body.private ? randomToken(12) : null, campus: body.campusOnly ? await campusOf(user.id, trx) : null, ...extra,
+      children_welcome: body.childrenWelcome, tags: JSON.stringify(body.tags), vehicle_pref: body.vehiclePref ?? null, status: 'DRAFT', access: JSON.stringify(body.access), private: body.private, join_key: body.private ? randomToken(12) : null, circle_id: circle, campus: body.campusOnly && !circle ? await campusOf(user.id, trx) : null, ...extra,
     })
     const route = await saveRoute(trx, id, body.stops, body.startDate)
     const estimate = isAbroad(body) ? null : await estimatePerPerson(body.stops, route.totalKm, body.seats, body.flexible, body.vehiclePref)
@@ -396,6 +410,14 @@ export async function createDraft(trx, user, body, extra = {}) {
     return tripCode
 }
 
+// A trip of a group stays one. Somebody who left the group cannot copy it.
+async function circleAgain(old, userId, trx) {
+  if (!old.circle_id) return null
+  const c = await trx('circles').where({ id: old.circle_id }).first('code')
+  await circleFor({ circle: c.code }, userId, trx)
+  return c.code
+}
+
 // The same trip on a new date, for "trip again" and for trips that repeat
 export async function copyTrip(trx, user, old, startDate, extra = {}) {
   const stops = (await trx('trip_stops').where({ trip_id: old.id }).orderBy('position')).map((s) => ({ name: s.name, lat: Number(s.lat), lng: Number(s.lng), nights: s.nights, placeId: s.google_place_id, placeRef: s.place_ref }))
@@ -404,7 +426,7 @@ export async function copyTrip(trx, user, old, startDate, extra = {}) {
   const plan = parseJson(old.day_plan, null)
   return createDraft(trx, user, {
     country: old.country, title: old.title, description: old.description ?? '', startDate, seats: old.seats, genderRule: own && own !== user.gender ? 'MIXED' : old.gender_rule, flexible: Boolean(old.flexible), childrenWelcome: Boolean(old.children_welcome),
-    tags: parseJson(old.tags, []), vehiclePref: old.vehicle_pref, access: parseJson(old.access, []), private: Boolean(old.private), campusOnly: Boolean(old.campus) && (await campusOf(user.id, trx)) === old.campus, stops,
+    tags: parseJson(old.tags, []), vehiclePref: old.vehicle_pref, access: parseJson(old.access, []), private: Boolean(old.private), campusOnly: Boolean(old.campus) && (await campusOf(user.id, trx)) === old.campus, circle: await circleAgain(old, user.id, trx), stops,
   }, { day_plan: plan && JSON.stringify(plan), start_time: old.deal_id ? null : old.start_time, meet_place: old.deal_id ? null : old.meet_place, ...extra })
 }
 
@@ -427,13 +449,14 @@ r.put('/trips/:code', requireAuth, requireActive, async (req, res) => {
     const body = parse(tripSchema, req.body)
     await validateTrip(body, req.user, { submitting: false })
     await db.transaction(async (trx) => {
+      const circle = await circleFor(body, trip.organiser_id, trx)
       const days = tripDays(body.stops)
       const route = await saveRoute(trx, trip.id, body.stops, body.startDate)
       const estimate = isAbroad(body) ? null : await estimatePerPerson(body.stops, route.totalKm, body.seats, body.flexible, body.vehiclePref)
       await trx('trips').where({ id: trip.id }).update({
         country: body.country, title: body.title, description: body.description, start_date: body.startDate ?? null, end_date: body.startDate ? addDays(body.startDate, days - 1) : null,
         seats: body.seats, gender_rule: body.genderRule, flexible: body.flexible, children_welcome: body.childrenWelcome, tags: JSON.stringify(body.tags),
-        vehicle_pref: body.vehiclePref ?? null, access: JSON.stringify(body.access), private: body.private, join_key: body.private ? trip.join_key ?? randomToken(12) : null, campus: body.campusOnly ? await campusOf(trip.organiser_id, trx) : null, total_km: route.totalKm, total_minutes: route.totalMinutes, route_source: route.source, price_estimate: estimate, updated_at: now(),
+        vehicle_pref: body.vehiclePref ?? null, access: JSON.stringify(body.access), private: body.private, join_key: body.private ? trip.join_key ?? randomToken(12) : null, circle_id: circle, campus: body.campusOnly && !circle ? await campusOf(trip.organiser_id, trx) : null, total_km: route.totalKm, total_minutes: route.totalMinutes, route_source: route.source, price_estimate: estimate, updated_at: now(),
       })
     })
   } else if (['OPEN', 'FULL'].includes(trip.status)) {
@@ -470,7 +493,7 @@ r.post('/trips/:code/submit', requireAuth, requireActive, async (req, res) => {
     const trip = await organiserOnly(req, { lock: true, trx })
     if (trip.status !== 'DRAFT') throw conflict('Only a draft can be submitted.')
     const stops = await trx('trip_stops').where({ trip_id: trip.id }).orderBy('position')
-    await validateTrip({ country: trip.country, seats: trip.seats, title: trip.title, description: trip.description ?? '', genderRule: trip.gender_rule, startDate: trip.start_date, campusOnly: Boolean(trip.campus) }, req.user, { submitting: true })
+    await validateTrip({ country: trip.country, seats: trip.seats, title: trip.title, description: trip.description ?? '', genderRule: trip.gender_rule, startDate: trip.start_date, campusOnly: Boolean(trip.campus), circle: trip.circle_id ? (await db('circles').where({ id: trip.circle_id }).first('code')).code : null }, req.user, { submitting: true })
     if (!stops.length) throw bad('Add at least one stop.')
     if (req.user.id_verified_at) {
       await setStatus(trip, 'OPEN', { actorId: req.user.id, trx, text: trip.private ? 'The private trip is open. Send its link to your group.' : 'The trip is live on the Trip Board.', extra: { submitted_at: now(), published_at: now(), rejected_reason: null } })
@@ -525,7 +548,7 @@ r.post('/trips/:code/join-requests', requireAuth, requireActive, async (req, res
   const result = await db.transaction(async (trx) => {
     const trip = await tripByCode(req.params.code, trx, { lock: true })
     if (!keyFits(trip, key)) throw notFound('This trip')
-    if (!(await fitsCampus(trip, req.user, trx))) throw forbidden(`This trip is only for ${campusName(trip.campus)}. Confirm your university email first.`)
+    if (!(await fitsCampus(trip, req.user, trx))) throw forbidden(onlyFor(trip))
     const reopened = trip.status === 'PAYMENT_DUE' && trip.seat_open_until && new Date(trip.seat_open_until) > now()
     if (trip.status !== 'OPEN' && !reopened) throw conflict(trip.status === 'FULL' ? 'This trip is full.' : 'This trip is not taking join requests.')
     if (trip.organiser_id === req.user.id) throw conflict('You are the organiser.')
@@ -984,8 +1007,8 @@ r.post('/trips/:code/checkin', requireAuth, async (req, res) => {
 })
 
 // The organiser scans the pass of each person, or ticks them off when a phone is empty
-async function checkInFor(req, trx, memberId, how) {
-  const trip = await organiserOnly(req, { lock: true, trx })
+const checkInFor = async (req, trx, memberId, how) => checkMemberIn(req, await organiserOnly(req, { lock: true, trx }), memberId, how, trx)
+export async function checkMemberIn(req, trip, memberId, how, trx) {
   if (!['CONFIRMED', 'ONGOING'].includes(trip.status) || colomboDate() < trip.start_date) throw conflict('Check-in opens on the start day.')
   const m = await trx('trip_members as m').join('users as u', 'u.id', 'm.user_id').where({ 'm.id': memberId, 'm.trip_id': trip.id, 'm.status': 'APPROVED' }).first('m.id', 'm.user_id', 'm.checked_in_at', 'u.full_name')
   if (!m) throw notFound('This person')

@@ -16,6 +16,17 @@ export const demoTeam = () => {
     return false
   }
 }
+export const demoDriver = () => {
+  try {
+    return sessionStorage.getItem(KEY) === 'driver'
+  } catch {
+    return false
+  }
+}
+const DRIVER_USER = {
+  id: 21, email: 'sunil@example.lk', phone: null, phoneVerified: true, fullName: 'Sunil Perera', firstName: 'Sunil', gender: 'MALE', genderVerified: true, dateOfBirth: '1984-02-03',
+  nationality: 'LK', status: 'ACTIVE', verified: true, twoStep: true, roles: ['TRAVELLER', 'DRIVER'], permissions: [], isAdmin: false, isOwner: false,
+}
 const TEAM_USER = {
   id: 90, email: 'owner@example.lk', phone: null, phoneVerified: true, fullName: 'Demo Owner', firstName: 'Demo', gender: null, genderVerified: false, dateOfBirth: null,
   nationality: 'LK', status: 'ACTIVE', verified: true, twoStep: true, roles: ['ADMIN'], permissions: ['OWNER'], isAdmin: true, isOwner: true,
@@ -24,19 +35,20 @@ const TRAVELLER = {
   id: 1, email: 'asha@example.lk', phone: null, phoneVerified: true, fullName: 'Asha Fernando', firstName: 'Asha', gender: 'FEMALE', genderVerified: true, dateOfBirth: '1999-04-12',
   nationality: 'LK', status: 'ACTIVE', verified: true, twoStep: false, roles: ['TRAVELLER'], permissions: [], isAdmin: false, isOwner: false,
 }
-export const DEMO_USER = demoTeam() ? TEAM_USER : TRAVELLER
+export const DEMO_USER = demoTeam() ? TEAM_USER : demoDriver() ? DRIVER_USER : TRAVELLER
 export const LIVE_TRIP = 'DEMO-HILLS'
 export const OPEN_TRIP = 'DEMO-SOUTH'
 export const JAPAN_TRIP = 'DEMO-JAPAN'
 
 // The page is loaded again on the way in and out, so no real account data stays in memory
-export function startDemo(team = false) {
+// side: nothing for the traveller, 'team' or 'driver'
+export function startDemo(side = null) {
   try {
-    sessionStorage.setItem(KEY, team ? 'team' : '1')
+    sessionStorage.setItem(KEY, side || '1')
   } catch {
     return false
   }
-  window.location.replace(team ? '/admin' : `/trips/${LIVE_TRIP}`)
+  window.location.replace(side === 'team' ? '/admin' : side === 'driver' ? '/partner/today' : `/trips/${LIVE_TRIP}`)
   return true
 }
 export function stopDemo(to = '/') {

@@ -45,6 +45,7 @@ import MealsPanel from './MealsPanel'
 import RoomsPanel from './RoomsPanel'
 import About from '../../components/About'
 import { CampusGate } from '../../components/Campus'
+import { GroupGate } from '../../components/Groups'
 import { AgainPanel, PrivatePanel, RepeatPanel } from './LinkPanels'
 import MeetingPanel from './MeetingPanel'
 import PriceMeter from '../../components/PriceMeter'
@@ -184,12 +185,12 @@ export default function TripPage() {
   const land = COUNTRY[trip?.country]
   const { list: pool } = useCountryPlaces(land)
   const sights = useMemo(() => (land ? pool.filter((p) => p.lat != null && p.theme !== 'town') : undefined), [land, pool])
-  const flights = useMemo(() => flightTimes(trip, times), [trip, times])
+  const flights = useMemo(() => flightTimes(trip?.stops ? trip : null, times), [trip, times])
   const shift = land && trip ? hoursFrom(land.tz, new Date(`${trip.startDate}T06:00:00Z`)) : 0
-  const [tab, setTab, opened] = useTripTab(id, Boolean(trip))
+  const [tab, setTab, opened] = useTripTab(id, Boolean(trip?.viewer))
   // People on the trip always have it on the phone, without pressing anything
   useEffect(() => {
-    if (!trip || !user || !['ORGANISER', 'MEMBER'].includes(trip.viewer.role) || !['BOOKING', 'PAYMENT_DUE', 'CONFIRMED', 'ONGOING'].includes(trip.status)) return
+    if (!trip?.viewer || !user || !['ORGANISER', 'MEMBER'].includes(trip.viewer.role) || !['BOOKING', 'PAYMENT_DUE', 'CONFIRMED', 'ONGOING'].includes(trip.status)) return
     const t = setTimeout(() => keepPass(trip, user.fullName), 2500)
     return () => clearTimeout(t)
   }, [trip, user, tab])
@@ -197,6 +198,7 @@ export default function TripPage() {
   if (!trip && error !== 'NOT_FOUND' && readPass(id)) return <Navigate to={`/trips/${id}/pass`} replace />
   if (error === 'NOT_FOUND' || !trip) return <NotFound />
 
+  if (trip.groupOnly) return <GroupGate code={id} />
   if (trip.campusOnly) return <CampusGate campus={trip.campusOnly} code={id} />
 
   const role = trip.viewer.role
@@ -304,6 +306,7 @@ export default function TripPage() {
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={trip.status} />
             {trip.private && <span className="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-bg"><Lock className="h-3.5 w-3.5" /> <span>Private trip</span></span>}
+            {trip.circle && <Link to={`/groups/${trip.circle.code}`} className="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-bg"><Lock className="h-3.5 w-3.5" /> <span translate="no">{trip.circle.name}</span></Link>}
             {trip.campus && <span className="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-bg"><GraduationCap className="h-3.5 w-3.5" /> <span>{trip.campus.name}</span></span>}
             {trip.womenOnly && <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-on-accent">Women only</span>}
             {trip.genderRule === 'MEN' && <span className="rounded-full bg-brand px-2.5 py-1 text-xs font-semibold text-on-brand">Men only</span>}

@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { Compass, HandCoins, Home, Inbox, LayoutList, Map, MessageCircle, Plus, User } from 'lucide-react'
+import { Compass, HandCoins, Home, Inbox, LayoutList, Map, MessageCircle, Plus, Sun, User } from 'lucide-react'
 import { isGuide } from '../lib/guides'
 import { useAuth } from '../auth/AuthProvider'
 
@@ -10,7 +10,7 @@ export default function BottomTabs() {
   const guide = isGuide(user)
   const drives = user.roles.some((r) => ['DRIVER', 'FLEET'].includes(r))
   const tabs = mode === 'partner'
-    ? [['/partner', 'Home', Home, true], ['/partner/requests', 'Requests', Inbox], drives ? ['/partner/vehicles', 'Vehicles', LayoutList] : guide ? ['/partner/guide-trips', 'Trips', Compass] : ['/partner/listings', 'Listings', LayoutList], ['/messages', 'Messages', MessageCircle], ['/partner/earnings', 'Earnings', HandCoins]]
+    ? [['/partner', 'Home', Home, true], ['/partner/requests', 'Requests', Inbox], drives ? ['/partner/today', 'My day', Sun] : guide ? ['/partner/guide-trips', 'Trips', Compass] : ['/partner/listings', 'Listings', LayoutList], ['/messages', 'Messages', MessageCircle], ['/partner/earnings', 'Earnings', HandCoins]]
     : [['/trips', 'Explore', Compass, true], ['/me', 'My trips', Map, true], ['/trips/new', 'Create', Plus], ['/messages', 'Messages', MessageCircle], ['/me/profile', 'Profile', User]]
   return (
     <nav aria-label="Main tabs" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">

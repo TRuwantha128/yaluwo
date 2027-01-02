@@ -4,6 +4,7 @@ import { del, post, put } from '../../api/client'
 import { Field, Notice, input, useAction } from '../../components/form'
 import { btn } from '../../components/ui'
 import PlaceSearch from '../../maps/PlaceSearch'
+import ReachBox from './ReachBox'
 import { Section } from './TripPanels'
 
 const STATE = { ASKED: 'The organiser has not answered yet', NO: 'The organiser said no. Please come to the meeting point.' }
@@ -57,6 +58,7 @@ export default function MeetingPanel({ trip, reload }) {
         </div>
       ) : <button onClick={() => setPick(true)} className={`${btn.ghost} mt-5`}><MapPinPlus className="h-4 w-4" /> <span>I want to get in on the way</span></button>)}
       {a.error && <Notice tone="danger" className="mt-4">{a.error}</Notice>}
+      {inGroup && trip.meetPlace && !edit && <ReachBox trip={trip} />}
     </Section>
   )
 }

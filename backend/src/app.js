@@ -8,6 +8,10 @@ import { requireAuth } from './middleware/auth.js'
 import authRoutes from './routes/auth.js'
 import passkeyRoutes from './routes/passkeys.js'
 import tipRoutes from './routes/tips.js'
+import circleRoutes from './routes/circles.js'
+import regularRoutes from './routes/regular.js'
+import reachRoutes, { driverDay } from './routes/day.js'
+import adminLaunch from './routes/admin/launch.js'
 import publicRoutes from './routes/public.js'
 import meRoutes from './routes/me.js'
 import tripRoutes from './routes/trips.js'
@@ -83,18 +87,23 @@ export function createApp() {
   api.use('/', pickupRoutes)
   api.use('/', togetherRoutes)
   api.use('/', tipRoutes)
+  api.use('/', circleRoutes) // /circles
+  api.use('/', regularRoutes) // /regular
+  api.use('/', reachRoutes) // /trips/:code/reach
   api.use('/', publicGuides)
   api.use('/', trustRoutes)
   api.use('/', serviceRoutes)
   api.use('/', supportRoutes)
   api.use('/', chatRoutes)
   api.use('/partner/guide', guideDesk)
+  api.use('/partner', driverDay) // /partner/day
   api.use('/partner', driverDeals)
   api.use('/partner', vanAccess)
   api.use('/partner', listingRoutes)
   api.use('/partner', partnerRoutes)
   api.use('/admin', requireAuth, adminCore)
   api.use('/admin', requireAuth, adminSettings)
+  api.use('/admin', requireAuth, adminLaunch)
   api.use('/admin', requireAuth, adminTeam)
   api.use('/admin', requireAuth, adminMoney)
   api.use((req, res) => res.status(404).json({ error: { code: 'NOT_FOUND', message: `No API route ${req.method} ${req.path}` } }))

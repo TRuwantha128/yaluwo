@@ -31,7 +31,10 @@ function unseal(token) {
 }
 const show = (f) => ({ ...f, from: shapeAirport(f.from), to: shapeAirport(f.to), via: f.via && shapeAirport(f.via) })
 
+// A website that takes real money must not show an airline that does not exist
+const testIsOver = () => { if (INFO.test && env.payhere.mode === 'live') throw conflict('Test tickets are switched off, because this website takes real money.') }
 r.get('/tickets/offers', limiter(120), async (req, res) => {
+  testIsOver()
   const q = parse(z.object({ from: z.string().length(3).toUpperCase(), to: z.string().length(3).toUpperCase(), date: ymd }), req.query)
   if (!airport(q.from) || !airport(q.to) || q.from === q.to) throw bad('Choose the two airports from the list.')
   const today = now().toISOString().slice(0, 10)
@@ -49,6 +52,7 @@ r.get('/tickets/:ref', requireAuth, async (req, res) => { const t = await find(r
 // As in the passport: Latin letters, because airlines print nothing else
 const name = (text) => z.string().trim().min(1, text).max(40).regex(/^[A-Za-z][A-Za-z' -]*$/, 'Use the letters of the passport: A to Z')
 r.post('/tickets', requireAuth, requireActive, limiter(30, 60), async (req, res) => {
+  testIsOver()
   const b = parse(z.object({ out: z.string().max(2000), home: z.string().max(2000).nullish(), passengers: z.array(z.object({ first: name('Write the first name'), last: name('Write the family name') })).min(1).max(9), bags: z.coerce.number().int().min(0).max(18).default(0), trip: z.string().max(20).nullish() }), req.body)
   const flights = [unseal(b.out), ...(b.home ? [unseal(b.home)] : [])]
   const at = (f, k) => momentAt(f[k], airport(k === 'leaves' ? f.from : f.to).tz)

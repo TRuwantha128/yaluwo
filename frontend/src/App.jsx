@@ -74,6 +74,12 @@ const HelpNearPage = lazy(() => import('./pages/HelpNearPage'))
 const ReadyPage = lazy(() => import('./pages/ReadyPage'))
 const CardPage = lazy(() => import('./pages/CardPage'))
 const ImpactPage = lazy(() => import('./pages/ImpactPage'))
+const RegularPage = lazy(() => import('./pages/RegularPage'))
+const DayPage = lazy(() => import('./pages/partner/DayPage'))
+const groups = () => import('./pages/GroupsPages')
+const GroupsPage = named(groups, 'GroupsPage')
+const GroupPage = named(groups, 'GroupPage')
+const GroupJoinPage = named(groups, 'GroupJoinPage')
 const VansPage = lazy(() => import('./pages/VansPage'))
 const EmptyVans = lazy(() => import('./pages/partner/EmptyVans'))
 const TastePage = lazy(() => import('./pages/TastePage'))
@@ -158,9 +164,14 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/demo" element={<DemoStart />} />
-            <Route path="/demo/team" element={<DemoStart team />} />
+            <Route path="/demo/team" element={<DemoStart side="team" />} />
+            <Route path="/demo/driver" element={<DemoStart side="driver" />} />
             <Route path="/trips" element={<TripsPage />} />
             <Route path="/vans" element={<VansPage />} />
+            <Route path="/regular" element={<RegularPage />} />
+            <Route path="/groups" element={auth(<GroupsPage />)} />
+            <Route path="/groups/join/:key" element={<GroupJoinPage />} />
+            <Route path="/groups/:code" element={auth(<GroupPage />)} />
             <Route path="/trips/new" element={auth(<CreateTrip />)} />
             <Route path="/trips/:code/edit" element={auth(<CreateTrip />)} />
             <Route path="/trips/:id/summary" element={auth(<SummaryPage />)} />
@@ -184,6 +195,7 @@ export default function App() {
             <Route path="/pay/return" element={auth(<PaymentReturnPage />)} />
             <Route path="/pay/cancelled" element={auth(<PaymentReturnPage cancelled />)} />
             <Route path="/partner" element={auth(<PartnerDashboard />, PARTNER)} />
+            <Route path="/partner/today" element={auth(<DayPage />, DRIVERS)} />
             <Route path="/partner/requests" element={auth(<PartnerRequests />, PARTNER)} />
             <Route path="/partner/offers" element={auth(<PartnerOffers />, DRIVERS)} />
             <Route path="/partner/empty" element={auth(<EmptyVans />, DRIVERS)} />
