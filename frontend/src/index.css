@@ -126,6 +126,8 @@
 .day { --bg: #ffffff; --surface: #ffffff; --surface-2: #eef3f5; --ink: #0f2129; --muted: #4d5d64; --line: #dfe6e9; --brand: var(--c); --brand-strong: color-mix(in oklab, var(--c) 76%, black); --on-brand: #ffffff; --accent-text: #8a4a00; color-scheme: light; color: var(--ink); }
 .country-shade { background: linear-gradient(180deg, rgb(4 8 16 / 0.62), rgb(4 8 16 / 0.3) 30%, rgb(4 8 16 / 0.9) 88%); }
 @media (min-width: 768px) { .country-shade { background: linear-gradient(0deg, rgb(4 8 16 / 0.86), rgb(4 8 16 / 0.35) 55%, rgb(4 8 16 / 0.28)); } [dir="rtl"] .country-shade { transform: scaleX(-1); } }
+/* Until a photo is there: sky and sea, not a black box */
+.sky-wait { background: linear-gradient(180deg, #8db7d3, #5d8ca9 45%, #35586c 46%, #2a4757); }
 .photo-shade { background: linear-gradient(180deg, rgb(4 8 14 / 0.3), rgb(4 8 14 / 0.12) 30%, rgb(4 8 14 / 0.62) 68%, rgb(4 8 14 / 0.84)); }
 /* A page that sits in a narrow frame still has its top from edge to edge */
 main { overflow-x: clip; }

@@ -56,7 +56,7 @@ function TripSearch() {
 }
 
 const white = 'inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-3 font-semibold text-night hover:bg-[#eef2f4]'
-const NEXT = [placeAt('GR.santorini')]
+const NEXT = [placeAt('TR.cappadocia')]
 export function OpenTrips({ trips, loading, error }) {
   const [ref, seen] = useSeen('600px')
   const { data } = useWiki(seen ? NEXT : NONE)
@@ -71,7 +71,7 @@ export function OpenTrips({ trips, loading, error }) {
         {error ? (
           <p className="rounded-3xl bg-surface p-6 text-muted ring-1 ring-line">Trips can't be loaded right now. {error}</p>
         ) : !loading && trips.length === 0 ? (
-          <div className="sky relative isolate flex min-h-80 flex-col justify-end overflow-hidden rounded-4xl p-6 md:min-h-[26rem] md:p-10">
+          <div className="sky sky-wait relative isolate flex min-h-80 flex-col justify-end overflow-hidden rounded-4xl p-6 md:min-h-[26rem] md:p-10">
             {photo && <span className="absolute inset-0 -z-10"><WorldPhoto photo={photo} banner /></span>}
             <span aria-hidden="true" className="photo-shade absolute inset-0 -z-10" />
             <h3 className="text-3xl font-bold tracking-tight md:text-5xl">No open trips yet</h3><p className="mt-2 max-w-[46ch] text-lg">Be the first: choose a country, make a group trip and invite people.</p>
@@ -81,7 +81,7 @@ export function OpenTrips({ trips, loading, error }) {
           <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {trips.slice(0, 6).map((t) => <TripCard key={t.id} trip={t} />)}
             {!loading && trips.length % 3 > 0 && trips.length < 6 && (
-              <div className={`sky relative isolate flex min-h-72 flex-col justify-end overflow-hidden rounded-3xl p-6 md:p-8 ${trips.length % 3 === 1 ? 'lg:col-span-2' : ''}`}>
+              <div className={`sky sky-wait relative isolate flex min-h-72 flex-col justify-end overflow-hidden rounded-3xl p-6 md:p-8 ${trips.length % 3 === 1 ? 'lg:col-span-2' : ''}`}>
                 {photo && <span className="absolute inset-0 -z-10"><WorldPhoto photo={photo} large /></span>}
                 <span aria-hidden="true" className="photo-shade absolute inset-0 -z-10" />
                 <h3 className="max-w-[18ch] text-3xl font-bold tracking-tight md:text-4xl">Your trip could be the next one here</h3>
@@ -150,14 +150,14 @@ export function ForDrivers() {
 }
 
 // ---------- The last question of the page, on a wide photo ----------
-const LAST = [placeAt('NO.geirangerfjord')]
+const LAST = [placeAt('PE.machu-picchu')]
 export function Closing() {
   const [ref, seen] = useSeen('600px')
   const { data } = useWiki(seen ? LAST : NONE)
   const photo = data?.[LAST[0].title]?.photo
   return (
     <section ref={ref} className="wrap">
-      <div className="sky relative isolate flex min-h-[30rem] flex-col items-center justify-center overflow-hidden rounded-4xl px-6 py-16 text-center md:min-h-[38rem]">
+      <div className="sky sky-wait relative isolate flex min-h-[30rem] flex-col items-center justify-center overflow-hidden rounded-4xl px-6 py-16 text-center md:min-h-[38rem]">
         {photo && <span className="absolute inset-0 -z-10"><WorldPhoto photo={photo} banner /></span>}
         <span aria-hidden="true" className="absolute inset-0 -z-10 bg-black/45" />
         <h2 className="max-w-[12ch] text-[clamp(2.6rem,7vw,6rem)] !leading-[1]">Who are you taking with you?</h2>
