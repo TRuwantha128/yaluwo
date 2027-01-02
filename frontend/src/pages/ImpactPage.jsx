@@ -5,6 +5,7 @@ import { Field, PageLoader } from '../components/form'
 import { btn } from '../components/ui'
 import { demoOn } from '../demo/flag'
 import { carbonSaved } from '../lib/green'
+import PageHero from '../components/PageHero'
 
 const big = (n) => Math.round(n).toLocaleString('en-LK')
 
@@ -21,8 +22,7 @@ export default function ImpactPage() {
   const mine = carbonSaved({ km, people })
   return (
     <div className="wrap max-w-5xl pb-20 pt-28">
-      <h1 className="max-w-[18ch] text-[clamp(2.2rem,5vw,3.6rem)]">One van instead of many cars</h1>
-      <p className="mt-3 max-w-2xl text-lg text-muted">When people share the road, there is less traffic, less smoke and a lower price for everyone.</p>
+      <PageHero bleed width="max-w-5xl" title="One van instead of many cars" text="When people share the road, there is less traffic, less smoke and a lower price for everyone." />
       {demoOn() && <p className="mt-5 inline-block rounded-full bg-accent-soft px-4 py-1.5 text-sm font-semibold">Sample numbers for the demo</p>}
       {d.trips.length > 0 ? (
         <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">{numbers.map(([n, label]) => <div key={label} className="flex flex-col-reverse justify-end border-t-2 border-brand pt-3"><dt className="text-muted">{label}</dt><dd className="text-5xl font-bold tracking-tight tabular-nums">{big(n)}</dd></div>)}</dl>

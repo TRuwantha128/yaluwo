@@ -1,7 +1,10 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { BadgeCheck, CalendarDays, CarFront, Handshake, Landmark, MapPin, Plus, ScanFace, Search } from 'lucide-react'
-import { SectionTitle, btn } from '../ui'
+import { BadgeCheck, CalendarDays, CarFront, MapPin, Plus, Search } from 'lucide-react'
+import { btn } from '../ui'
+import InstallButton from '../InstallButton'
+import { TourButton } from '../Tour'
+import { TryDemo } from '../../demo/Demo'
 import TripCard from '../TripCard'
 import { NEXT_MONTHS } from '../../lib/format'
 import { countryName, everyCountry } from '../../lib/globe'
@@ -53,7 +56,7 @@ export function OpenTrips({ trips, loading, error }) {
   return (
     <section className="wrap py-20 md:py-28">
       <div className="grid items-end gap-8 lg:grid-cols-[1fr_1.1fr]">
-        <SectionTitle title="Join a group that is already going" />
+        <h2 className="max-w-[14ch] text-[clamp(2.1rem,4.4vw,3.6rem)]">Join a group that is already going</h2>
         <TripSearch />
       </div>
       <div className="mt-12">
@@ -67,41 +70,16 @@ export function OpenTrips({ trips, loading, error }) {
         ) : (
           <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {trips.slice(0, 6).map((t) => <TripCard key={t.id} trip={t} />)}
+            {!loading && trips.length % 3 > 0 && trips.length < 6 && (
+              <div className={`flex min-h-64 flex-col justify-between rounded-3xl bg-brand-soft p-7 md:p-9 ${trips.length % 3 === 1 ? 'lg:col-span-2' : ''}`}>
+                <h3 className="max-w-[16ch] text-3xl font-bold tracking-tight md:text-4xl">Your trip could be the next one here</h3>
+                <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-4"><Link to="/trips/new" className={btn.primary}><Plus className="h-4 w-4" /> <span>Create a trip</span></Link><p className="max-w-[36ch] text-muted">Choose a country and a date. It is free, and you decide who comes.</p></div>
+              </div>
+            )}
           </div>
         )}
       </div>
       {trips.length > 6 && <Link to="/trips" className={`${btn.ghost} mt-10`}>See all {trips.length} trips</Link>}
-    </section>
-  )
-}
-
-// ---------- How a trip works, for someone who has never used Yaluwo ----------
-export function HowItWorks() {
-  const steps = [
-    { title: 'Choose a country and your places', text: 'Add the places in order, and the nights in each. You see the distance and the days straight away.' },
-    { title: 'Fill the seats', text: 'Publish the trip. Travellers who like the route ask to join, and you choose. Everyone has passed an ID and live selfie check.' },
-    { title: 'Agree how you travel', text: 'In Sri Lanka you book one of our checked drivers. In every other country the group agrees on the same flight and hotel, and takes the trains and buses there.' },
-    { title: 'Pay only your share', text: 'In Sri Lanka everyone pays their share to Yaluwo. In other countries everyone buys their own ticket, and Yaluwo counts who owes whom for dinners and taxis.' },
-  ]
-  return (
-    <section id="how" className="scroll-mt-20 py-20 md:py-28">
-      <div className="wrap grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
-        <div className="lg:sticky lg:top-28 lg:self-start">
-          <SectionTitle title="How a trip works" text="From an idea to the road, in four steps." />
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link to="/signup" className={btn.primary}>Create a free account</Link>
-            <Link to="/trips/new" className={btn.ghost}>Create a trip</Link>
-          </div>
-        </div>
-        <ol className="divide-y divide-line border-y border-line">
-          {steps.map((s, i) => (
-            <li key={s.title} className="grid grid-cols-[2.5rem_1fr] gap-4 py-7 sm:grid-cols-[4rem_1fr]">
-              <span className="text-3xl font-bold leading-none text-brand">{i + 1}</span>
-              <div><h3 className="text-xl font-bold">{s.title}</h3><p className="mt-2 max-w-[56ch] leading-relaxed text-muted">{s.text}</p></div>
-            </li>
-          ))}
-        </ol>
-      </div>
     </section>
   )
 }
@@ -123,30 +101,6 @@ export function OwnVans() {
             <Link to="/world#vote" className={btn.ghost}>Vote for your country</Link>
           </div>
         </div>
-      </div>
-    </section>
-  )
-}
-
-// ---------- What Yaluwo never skips ----------
-export function Promises() {
-  const config = useConfig()
-  const items = [
-    { Icon: ScanFace, title: 'A real person behind every seat', text: `Joining, hosting and driving need an ID and a live selfie taken in the app. Your face is compared with your ID photo, and our team looks at every check that is not certain.` },
-    { Icon: Landmark, title: 'Your money waits with Yaluwo', text: `When you book one of our drivers, you pay Yaluwo, not a stranger. Drivers are paid ${settingOf(config, 'money.payout_ready_hours', 24)} hours after the trip ends, once nobody has opened a dispute.` },
-    { Icon: Handshake, title: 'Nothing is booked until it is accepted', text: `A driver must accept your request within ${settingOf(config, 'partners.reply_hours', 24)} hours. If someone drops out, the seat reopens and every share is worked out again.` },
-  ]
-  return (
-    <section id="safety" className="wrap scroll-mt-20 py-20 md:py-28">
-      <SectionTitle title="Three things Yaluwo never skips" />
-      <div className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
-        {items.map(({ Icon, title, text }) => (
-          <div key={title}>
-            <Icon className="h-9 w-9 text-brand" strokeWidth={1.6} />
-            <h3 className="mt-4 text-xl font-bold">{title}</h3>
-            <p className="mt-2 leading-relaxed text-muted">{text}</p>
-          </div>
-        ))}
       </div>
     </section>
   )
@@ -179,5 +133,18 @@ export function ForDrivers() {
         </ul>
       </div>
     </section>
+  )
+}
+
+// ---------- The evening: the last question of the page ----------
+export function Closing() {
+  return (
+    <>
+      <section className="wrap pb-10 pt-24 text-center md:pt-36">
+        <h2 className="mx-auto max-w-[12ch] text-[clamp(2.8rem,8vw,7rem)] !leading-[0.98]">Who are you taking with you?</h2>
+        <div className="mt-10 flex flex-wrap justify-center gap-3"><Link to="/trips/new" className={`${btn.primary} !px-7 !py-4 text-lg`}><Plus className="h-5 w-5" /> <span>Create a trip</span></Link><Link to="/trips" className={`${btn.ghost} !px-7 !py-4 text-lg`}>Find trips</Link></div>
+        <p className="mt-10 flex flex-wrap items-center justify-center gap-3"><TryDemo /> <TourButton /> <InstallButton /></p>
+      </section>
+    </>
   )
 }

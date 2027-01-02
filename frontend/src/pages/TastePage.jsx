@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { Flame } from 'lucide-react'
 import { AREAS, EVERYWHERE, HOT, MANNERS } from '../data/taste'
 import { tr } from '../i18n/runtime.js'
+import PageHero from '../components/PageHero'
 
 function Dish({ dish: [name, text, hot] }) {
   return (
@@ -22,8 +23,7 @@ export default function TastePage() {
   const here = AREAS.find((a) => a.id === area)
   return (
     <div className="wrap max-w-5xl pb-20 pt-28">
-      <h1 className="text-[clamp(2.2rem,5vw,3.6rem)]">Food and temples</h1>
-      <p className="mt-3 max-w-2xl text-lg text-muted">What to eat in each part of the island, and how to visit a holy place with respect.</p>
+      <PageHero bleed width="max-w-5xl" title="Food and temples" text="What to eat in each part of the island, and how to visit a holy place with respect." />
 
       <section className="mt-10">
         <h2 className="text-2xl">Good everywhere</h2>

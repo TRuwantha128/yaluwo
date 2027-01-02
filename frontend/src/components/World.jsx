@@ -5,7 +5,9 @@ import { ArrowRight, Heart, Info, Search, X } from 'lucide-react'
 import { tr } from '../i18n/runtime.js'
 import { THEMES } from '../data/worldThemes'
 import { COUNTRY, countryUrl, nameOf, placeKey, worldPlaceUrl } from '../lib/world'
-import { LK, SIDES, countryName, searchGlobe } from '../lib/globe'
+import { LK, SIDES, around, countryName, searchGlobe } from '../lib/globe'
+import { useIsland } from '../lib/where'
+import { useSeen, useWiki } from '../lib/wiki'
 import { myWorld, useMyWorld } from '../lib/myWorld'
 import { PlaceCover } from './places'
 import { PLACE_BY_ID, placeUrl } from '../lib/places'
@@ -15,14 +17,23 @@ import { Credit, WorldPhoto } from './WorldPhoto'
 
 export { Chip, Flag, Credit, WorldPhoto }
 
-// Where trips really happen: said on every page of the world part
+// What Yaluwo does in this country: said on every page of the world part
 export function OnlyHere({ className = '' }) {
+  const island = useIsland()
   return (
     <p className={`flex gap-3 rounded-3xl bg-brand-soft px-5 py-4 ${className}`}>
       <Info className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
-      <span><b>You can make a group trip to every country.</b> <span>Our checked drivers, vans, guides, rooms and payments are only in Sri Lanka. In other countries the group plans, flies and pays by itself.</span></span>
+      <span><b>You can make a group trip to every country.</b> <span>{island ? 'Our checked drivers, vans, guides, rooms and payments are only in Sri Lanka. In other countries the group plans, flies and pays by itself.' : 'The group plans together, and everyone books and pays their own ticket. Yaluwo does not sell the trip.'}</span></span>
     </p>
   )
+}
+
+// The same feeling in other countries
+export function SameFeeling({ theme, not }) {
+  const [ref, seen] = useSeen()
+  const list = useMemo(() => around(theme, 12).filter((p) => p.cc && p.cc !== not).slice(0, 4), [theme, not])
+  const { data, error } = useWiki(useMemo(() => (seen ? list : []), [seen, list]))
+  return <div ref={ref} className="mt-7 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-4">{list.map((p) => <WorldCard key={`${p.cc}${p.id}`} place={p} info={data?.[p.title]} waiting={!data && !error} showCountry />)}</div>
 }
 
 export function SaveButton({ place, full = false, className = '' }) {
@@ -72,7 +83,7 @@ export function WorldSearch() {
   const found = useMemo(() => searchGlobe(q), [q])
   const navigate = useNavigate()
   return (
-    <form role="search" className="relative z-10 max-w-2xl" onSubmit={(e) => { e.preventDefault(); if (found[0]) navigate(found[0].to) }}>
+    <form role="search" className="day relative z-10 max-w-2xl" onSubmit={(e) => { e.preventDefault(); if (found[0]) navigate(found[0].to) }}>
       <Search className="pointer-events-none absolute start-5 top-5 h-5 w-5 text-muted" />
       <input type="search" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Find a country or a famous place" placeholder="Japan, Paris, Machu Picchu…" autoComplete="off" className="h-[3.75rem] w-full rounded-2xl bg-surface ps-13 pe-5 text-lg ring-1 ring-line outline-none placeholder:text-muted focus:ring-2 focus:ring-brand" />
       {q.trim().length > 1 && (

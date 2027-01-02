@@ -63,7 +63,7 @@ export default function BudgetPage() {
   return (
     <div className="pb-20">
       <PageHero title="What can we do for our budget?" text="Say what each person can spend. You get routes that fit, with the vehicle, rooms and food counted.">
-        <form onSubmit={find} className="grid gap-4 rounded-3xl bg-surface-2 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-4">
+        <form onSubmit={find} className="day grid gap-4 rounded-3xl bg-surface-2 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-4">
           <label className="text-sm font-semibold">Each person can spend (Rs)<input type="number" min={3000} step={1000} value={f.budget} onChange={(e) => set('budget')(Number(e.target.value))} className={`${input} mt-1.5`} /></label>
           <Stepper label="Days" value={f.days} set={set('days')} min={2} max={14} />
           <Stepper label="People" value={f.people} set={set('people')} min={2} max={20} />

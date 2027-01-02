@@ -55,6 +55,8 @@ const Signup = lazy(() => import('./pages/auth/Signup'))
 const TripsPage = lazy(() => import('./pages/TripsPage'))
 const CreateTrip = lazy(() => import('./pages/CreateTrip'))
 const TripPage = lazy(() => import('./pages/trip/TripPage'))
+const MeetPage = lazy(() => import('./pages/MeetPage'))
+const PartnersPage = lazy(() => import('./pages/PartnersPage'))
 const WorldPage = lazy(() => import('./pages/world/WorldPage'))
 const CountryPage = lazy(() => import('./pages/world/CountryPage'))
 const WorldPlacePage = lazy(() => import('./pages/world/WorldPlacePage'))
@@ -178,6 +180,8 @@ export default function App() {
             <Route path="/demo/team" element={<DemoStart side="team" />} />
             <Route path="/demo/driver" element={<DemoStart side="driver" />} />
             <Route path="/trips" element={<TripsPage />} />
+            <Route path="/meet" element={<MeetPage />} />
+            <Route path="/partners" element={<PartnersPage />} />
             <Route path="/vans" element={<VansPage />} />
             <Route path="/translate" element={<TranslatePage />} />
             <Route path="/translate/:code" element={<TranslateLanguagePage />} />

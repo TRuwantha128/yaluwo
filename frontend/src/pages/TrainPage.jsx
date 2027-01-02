@@ -8,6 +8,7 @@ import { PLACE_BY_ID } from '../lib/places'
 import { daysSinceCheck, minus, trainsOn } from '../lib/trains'
 import { formatDate } from '../i18n/dates.js'
 import { tr } from '../i18n/runtime.js'
+import PageHero from '../components/PageHero'
 
 const today = () => new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10)
 
@@ -21,8 +22,7 @@ export default function TrainPage() {
   const first = trainsOn(date, 'badulla')[0]
   return (
     <div className="wrap max-w-5xl pb-20 pt-28">
-        <h1 className="text-[clamp(2.2rem,5vw,3.6rem)]">The hill train</h1>
-        <p className="mb-8 mt-3 max-w-2xl text-lg text-muted">Nanu Oya to Ella, through tea fields, tunnels and over the Nine Arch Bridge.</p>
+        <PageHero bleed width="max-w-5xl" title="The hill train" text="Nanu Oya to Ella, through tea fields, tunnels and over the Nine Arch Bridge." />
         <img src={PLACE_BY_ID['nine-arch'].photos[0].src} alt="" className="mb-12 aspect-[16/8] w-full rounded-3xl object-cover" />
         <section>
           <h2 className="text-2xl">Which part is running</h2>

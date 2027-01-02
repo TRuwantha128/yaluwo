@@ -284,3 +284,11 @@ Database change `025_tips_savings_makers.js` (three new tables, and reports may 
 - It has no words and no sound, so one film works in every language. The card with the place, its country and its photo is part of the page (`components/home/WorldFilm.jsx`) and turns at the right second. Each card opens the page of that place.
 - Computers get `public/media/film/world-wide.mp4`, phones get `world-tall.mp4`. The film is fetched after the rest of the page, and it stops when nobody sees it. Visitors can stop it with the button.
 - With "Use less data" or "Less movement", only a still picture is shown.
+
+## The fresh look and the global home page (2 January 2027)
+
+- **The idea:** lines of light from far away meet in one place, as in the film. The same picture is at the top of each page (`components/PageHero.jsx`, `components/Rays.jsx`) and in the footer. The colours of the night are the class `.sky` in `index.css`; everything inside it changes its colours by itself. `.day` is a bright box on the night, for a search.
+- **The home page** is one day around the Earth: night (film), dawn (`MeetPlanner`), day (`TryTrip`, `SixSides`, `Trust`) and evening (footer).
+- **Where can we meet? (`/meet`)** People choose the countries where their friends live. `lib/meet.js` finds five countries where the longest flight is short for everyone. The hours are an estimate on a straight line. Countries where many governments advise against travel are in the list `NOT_NOW`; look at this list from time to time. A link (`/meet?from=BR,DE,JP`) opens the same friends.
+- **Sri Lanka** is not on the home page, in the menu or in the footer before login. `lib/where.js` decides: it shows for people whose country is Sri Lanka (their choice, else their mobile number), and on the pages that are about Sri Lanka.
+- **For partners** has its own page now: `/partners`. Old links to `/#partners` go there.

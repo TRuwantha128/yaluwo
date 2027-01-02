@@ -31,7 +31,7 @@ export default function VoteBox({ country = null }) {
     <div ref={ref} className="grid gap-8 rounded-4xl bg-surface-2 p-6 md:grid-cols-[1.3fr_1fr] md:p-10">
       <div>
         <h2 className="text-3xl font-bold tracking-tight">{c ? <span>{`Do you want Yaluwo in ${nameOf(c)}?`}</span> : 'Where should Yaluwo go next?'}</h2>
-        <p className="mt-3 max-w-[58ch] text-muted">A driver from Sri Lanka cannot drive for you in another country. Each country needs its own drivers, guides, checks and prices. So we want to open one country at a time, where most people ask. A vote is a wish, not a promise.</p>
+        <p className="mt-3 max-w-[58ch] text-muted">Each country needs its own drivers, guides, checks and prices. So we open one country at a time, where most people ask. A vote is a wish, not a promise.</p>
         {!country && <label className="mt-6 block max-w-sm"><span className="mb-2 block text-sm font-semibold">Country</span><select value={pick} onChange={(e) => setPick(e.target.value)} className={input} translate="no"><option value="">…</option>{[...COUNTRIES].sort((x, y) => nameOf(x).localeCompare(nameOf(y))).map((x) => <option key={x.cc} value={x.cc}>{nameOf(x)}</option>)}</select></label>}
         <div role="group" aria-label="What would you do there?" className="mt-5 flex flex-wrap gap-2">{AS.map(([id, label]) => <Chip key={id} on={as === id} onClick={() => setAs(id)}>{label}</Chip>)}</div>
         <div className="mt-6 flex flex-wrap items-center gap-4">

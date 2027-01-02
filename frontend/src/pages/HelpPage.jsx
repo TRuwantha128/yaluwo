@@ -5,6 +5,7 @@ import { get, post } from '../api/client'
 import { useAuth } from '../auth/AuthProvider'
 import { Badge, Field, Notice, input, useAction } from '../components/form'
 import { btn } from '../components/ui'
+import PageHero from '../components/PageHero'
 
 const CATEGORY = { PAYMENT: 'Payment or refund', BOOKING: 'A booking', ACCOUNT: 'My account or ID check', SAFETY: 'Safety', PARTNER: 'A problem with a partner', OTHER: 'Something else' }
 const STATUS = { OPEN: ['We are on it', 'accent'], WAITING: ['Waiting for you', 'brand'], RESOLVED: ['Resolved', 'success'] }
@@ -50,8 +51,7 @@ export default function HelpPage() {
   const shown = useMemo(() => (articles || []).filter((x) => `${x.title} ${x.body}`.toLowerCase().includes(q.toLowerCase())), [articles, q])
   return (
     <div className="wrap pb-20 pt-28">
-      <h1 className="text-[clamp(1.8rem,4vw,3rem)]">How can we help?</h1>
-      <label className="mt-6 flex max-w-xl items-center gap-3 rounded-2xl bg-surface px-4 ring-1 ring-line focus-within:ring-2 focus-within:ring-brand"><Search className="h-5 w-5 text-muted" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search: code, refund, ID check" className="h-14 w-full bg-transparent font-medium outline-none" aria-label="Search the help articles" /></label>
+      <PageHero bleed title="How can we help?"><label className="day flex max-w-xl items-center gap-3 rounded-2xl bg-surface px-4 ring-1 ring-line focus-within:ring-2 focus-within:ring-brand"><Search className="h-5 w-5 text-muted" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search: code, refund, ID check" className="h-14 w-full bg-transparent font-medium outline-none" aria-label="Search the help articles" /></label></PageHero>
       <div className="mt-10 grid items-start gap-10 lg:grid-cols-[1.4fr_1fr]">
         <div className="divide-y divide-line rounded-3xl bg-surface px-6 ring-1 ring-line">
           {articles === null && <p role="status" className="py-6 text-muted">One moment…</p>}

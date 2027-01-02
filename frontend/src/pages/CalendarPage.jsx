@@ -4,6 +4,7 @@ import { EVENTS, HOLIDAYS, YEAR } from '../data/holidays'
 import { formatDate } from '../i18n/dates.js'
 import { longWeekend } from '../lib/holidays'
 import { btn } from '../components/ui'
+import PageHero from '../components/PageHero'
 
 const nice = (d, o = { weekday: 'long', day: 'numeric', month: 'long' }) => formatDate(new Date(`${d}T00:00:00`), o)
 const short = (d) => nice(d, { day: 'numeric', month: 'short' })
@@ -16,8 +17,7 @@ export default function CalendarPage() {
   const long = HOLIDAYS.map(([d, name]) => ({ name, ...longWeekend(d) })).filter((w) => w.from && !seen.has(w.from) && seen.add(w.from))
   return (
     <div className="wrap max-w-5xl pb-20 pt-28">
-      <h1 className="text-[clamp(2.2rem,5vw,3.6rem)]">{`Poya days and festivals ${YEAR}`}</h1>
-      <p className="mt-3 max-w-2xl text-lg text-muted">When the island celebrates, when shops close, and when to book early.</p>
+      <PageHero bleed width="max-w-5xl" title={`Poya days and festivals ${YEAR}`} text="When the island celebrates, when shops close, and when to book early." />
       {next && <p className="mt-6 inline-flex flex-wrap items-center gap-2 rounded-2xl bg-brand-soft px-4 py-3 font-semibold"><Moon className="h-5 w-5 text-brand" /> <span>Next:</span> <span>{next[1]}</span> <span>{nice(next[0])}</span></p>}
 
       <section className="mt-12"><h2 className="text-2xl">Big festivals</h2>

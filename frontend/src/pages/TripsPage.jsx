@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router-dom'
 import { Link } from 'react-router-dom'
-import { Accessibility, ArrowRight, CalendarDays, CarFront, GraduationCap, PlaneLanding, Plus, Route, Search, ShieldCheck, X } from 'lucide-react'
+import { Globe, Accessibility, ArrowRight, CalendarDays, CarFront, GraduationCap, PlaneLanding, Plus, Route, Search, ShieldCheck, X } from 'lucide-react'
 import { useAuth } from '../auth/AuthProvider'
 import { btn } from '../components/ui'
 import TripCard from '../components/TripCard'
@@ -14,6 +14,7 @@ import { useConfig } from '../config/useConfig'
 import { NEXT_MONTHS } from '../lib/format'
 import TripAlerts from '../components/TripAlerts'
 import { TRIP_ACCESS } from '../lib/access'
+import { useIsland } from '../lib/where'
 
 const SORTS = {
   match: (a, b) => (b.match ?? -1) - (a.match ?? -1),
@@ -61,6 +62,7 @@ export default function TripsPage() {
     setParams(next, { replace: true })
   }
 
+  const island = useIsland()
   const q = place.trim().toLowerCase()
   const results = trips
     .filter((t) => !q || t.title.toLowerCase().includes(q) || t.stops.some((s) => s.name.toLowerCase().includes(q)))
@@ -78,10 +80,10 @@ export default function TripsPage() {
   return (
     <div className="pb-20">
       <PageHero title="Find a trip" text="Search by any place on the route, not just where it ends.">
-      <div className="grid gap-2 rounded-3xl bg-surface-2 p-2 md:grid-cols-[1.5fr_1fr_auto]">
+      <div className="day grid gap-2 rounded-3xl bg-surface-2 p-2 md:grid-cols-[1.5fr_1fr_auto]">
         <label className="flex items-center gap-3 rounded-2xl bg-surface px-4">
           <Search className="h-5 w-5 text-muted" />
-          <input aria-label="Place on the route" value={place} onChange={(e) => set('place', e.target.value)} placeholder="Ella, Kandy, Mirissa…" className="h-12 w-full bg-transparent text-sm font-medium outline-none placeholder:text-muted" />
+          <input aria-label="Place on the route" value={place} onChange={(e) => set('place', e.target.value)} placeholder={island ? 'Ella, Kandy, Mirissa…' : 'Kyoto, Cusco, Ella…'} className="h-12 w-full bg-transparent text-sm font-medium outline-none placeholder:text-muted" />
           {place && (
             <button onClick={() => set('place', '')} aria-label="Clear">
               <X className="h-4 w-4 text-muted" />
@@ -110,14 +112,17 @@ export default function TripsPage() {
 
       <div className="wrap">
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <div role="group" aria-label="Country of the trip" className="flex flex-wrap gap-2">{[['', 'All trips'], ['LK', 'In Sri Lanka'], ['AWAY', 'Other countries']].map(([id, label]) => <Chip key={id} on={country === id} onClick={() => set('country', id)}>{label}</Chip>)}</div>
-        {(countries.length > 2 || (country && !['LK', 'AWAY'].includes(country))) && <select aria-label="Country" value={COUNTRY[country] ? country : ''} onChange={(e) => set('country', e.target.value)} className="h-11 rounded-full bg-surface px-4 text-sm font-semibold ring-1 ring-inset ring-line" translate="no"><option value="">{tr('Choose a country')}</option>{[...new Set([...countries, country])].filter((c) => COUNTRY[c]).map((c) => <option key={c} value={c}>{nameOf(COUNTRY[c])}</option>)}</select>}
+        <div role="group" aria-label="Country of the trip" className="flex flex-wrap gap-2">{[['', 'All trips'], ...(island ? [['LK', 'In Sri Lanka'], ['AWAY', 'Other countries']] : [])].map(([id, label]) => <Chip key={id} on={country === id} onClick={() => set('country', id)}>{label}</Chip>)}</div>
+        {(countries.length > (island ? 2 : 1) || (country && !['LK', 'AWAY'].includes(country))) && <select aria-label="Country" value={COUNTRY[country] ? country : ''} onChange={(e) => set('country', e.target.value)} className="h-11 rounded-full bg-surface px-4 text-sm font-semibold ring-1 ring-inset ring-line" translate="no"><option value="">{tr('Choose a country')}</option>{[...new Set([...countries, country])].filter((c) => COUNTRY[c]).map((c) => <option key={c} value={c}>{nameOf(COUNTRY[c])}</option>)}</select>}
         {spoken.length > 0 && <select aria-label="Language of the group" value={language} onChange={(e) => set('language', e.target.value)} className="h-11 rounded-full bg-surface px-4 text-sm font-semibold ring-1 ring-inset ring-line"><option value="">Any language</option>{spoken.map((l) => <option key={l} value={l}>{l}</option>)}</select>}
         <Link to={`/trips/new${COUNTRY[country] ? `?country=${country}` : ''}`} className={`${btn.ghost} !py-2.5 md:ms-auto`}><Plus className="h-4 w-4" /> <span>Create a trip</span></Link>
       </div>
+      {island && <div>
       <Link to="/airport-van" className="mt-4 flex items-center gap-3 rounded-3xl bg-brand-soft px-5 py-4 hover:underline"><PlaneLanding className="h-6 w-6 shrink-0 text-brand" /><span className="flex-1"><b>Share a van from the airport</b> <span className="text-muted">Find people who land when you do and go the same way.</span></span><ArrowRight className="h-5 w-5 shrink-0" /></Link>
       <Link to="/ready" className="mt-3 flex items-center gap-3 rounded-3xl bg-surface-2 px-5 py-4 hover:underline"><Route className="h-6 w-6 shrink-0 text-brand" /><span className="flex-1"><b>Ready-made trips</b> <span className="text-muted">Good routes. Choose a date and invite people.</span></span><ArrowRight className="h-5 w-5 shrink-0" /></Link>
       <Link to="/vans" className="mt-3 flex items-center gap-3 rounded-3xl bg-accent-soft px-5 py-4 hover:underline"><CarFront className="h-6 w-6 shrink-0 text-accent" /><span className="flex-1"><b>Empty vans going home</b> <span className="text-muted">The whole van for less, when a driver goes back alone.</span></span><ArrowRight className="h-5 w-5 shrink-0" /></Link>
+      </div>}
+      {!island && <Link to="/meet" className="mt-4 flex items-center gap-3 rounded-3xl bg-brand-soft px-5 py-4 hover:underline"><Globe className="h-6 w-6 shrink-0 text-brand" /><span className="flex-1"><b>Where can we meet?</b> <span className="text-muted">Friends in different countries find a fair place for everyone.</span></span><ArrowRight className="h-5 w-5 shrink-0 rtl:-scale-x-100" /></Link>}
       <div className="scrollbar-none mt-4 flex gap-2 overflow-x-auto pb-1">
         <button onClick={() => set('women', women ? '' : '1')} className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition ${women ? 'bg-ink text-bg' : 'bg-surface ring-1 ring-inset ring-line hover:bg-surface-2'}`}>
           <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4" /> <span>Women only</span></span>

@@ -9,27 +9,26 @@ import Notifications from './Notifications'
 import { lang } from '../i18n/runtime.js'
 import LanguageMenu from '../i18n/LanguageMenu'
 import DisplayMenu from '../theme/DisplayMenu'
+import { useIsland } from '../lib/where'
 import { isGuide } from '../lib/guides'
 import { openSearch } from './QuickSearch'
 
-const PUBLIC_LINKS = [
+// Before login the menu is the same for the whole world. Sri Lanka comes with a person from there, or on its own pages.
+const WORLD_LINKS = [
   ['Find trips', '/trips'],
   ['Destinations', '/world'],
+  ['Where to meet', '/meet'],
+]
+const ISLAND_LINKS = [
   ['Sri Lanka', '/places'],
   ['Guides', '/guides'],
   ['Stays & food', '/stays'],
   ['Experiences', '/experiences'],
-  ['For partners', '/#partners'],
 ]
-const TRAVELLER_LINKS = [
-  ['Find trips', '/trips'],
-  ['Destinations', '/world'],
-  ['Sri Lanka', '/places'],
-  ['Guides', '/guides'],
-  ['Stays & food', '/stays'],
-  ['Experiences', '/experiences'],
-  ['My trips', '/me'],
-]
+const PUBLIC_LINKS = [...WORLD_LINKS, ['How it works', '/#how'], ['For partners', '/partners']]
+const PUBLIC_ISLAND = [...WORLD_LINKS, ...ISLAND_LINKS, ['For partners', '/partners']]
+const TRAVELLER_LINKS = [...WORLD_LINKS, ['My world list', '/world/list'], ['My trips', '/me']]
+const TRAVELLER_ISLAND = [...WORLD_LINKS, ...ISLAND_LINKS, ['My trips', '/me']]
 const PARTNER_LINKS = [
   ['Dashboard', '/partner'],
   ['Requests', '/partner/requests'],
@@ -144,14 +143,15 @@ export default function Navbar() {
 
   useEffect(() => setOpen(false), [pathname, hash])
 
-  const links = !user ? PUBLIC_LINKS : mode === 'partner' ? (drives(user) ? PARTNER_LINKS : isGuide(user) ? GUIDE_LINKS : HOST_LINKS) : TRAVELLER_LINKS
+  const island = useIsland()
+  const links = !user ? (island ? PUBLIC_ISLAND : PUBLIC_LINKS) : mode === 'partner' ? (drives(user) ? PARTNER_LINKS : isGuide(user) ? GUIDE_LINKS : HOST_LINKS) : island ? TRAVELLER_ISLAND : TRAVELLER_LINKS
   const [row, fit] = useLinksThatFit(links)
   const allFit = fit >= links.length
   const linkClass = ({ isActive }) => `block whitespace-nowrap rounded-lg px-3 py-2 transition-colors ${isActive && !hash ? 'text-brand' : 'text-ink hover:bg-surface-2'}`
   const icon = 'grid h-10 w-10 place-items-center rounded-full text-ink hover:bg-surface-2'
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 border-b bg-bg transition-colors ${scrolled || open ? 'border-line' : 'border-transparent'}`}>
+    <header className={`fixed inset-x-0 top-0 sky z-50 border-b transition-colors ${scrolled || open ? 'border-line' : 'border-transparent'}`}>
       <nav className="wrap @container" aria-label="Main">
         <div className="flex h-[var(--nav)] items-center gap-2 sm:gap-4">
         <Logo word={user ? '@max-[19rem]:hidden' : ''} />

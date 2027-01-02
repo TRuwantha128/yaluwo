@@ -1,9 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowUp, MessageCircleQuestion, Mic, Search } from 'lucide-react'
-import InstallButton from '../InstallButton'
-import { TourButton } from '../Tour'
-import { TryDemo } from '../../demo/Demo'
 import { Chip, Flag, WorldCard } from '../World'
 import { THEMES } from '../../data/worldThemes'
 import { helper } from '../../helper/store'
@@ -28,13 +25,13 @@ export default function GlobeHero() {
   const submit = (e) => { e.preventDefault(); if (found[0]) navigate(found[0].to); else if (text.trim()) helper.open(text) }
 
   return (
-    <section className="pt-[var(--nav)]">
+    <section className="sky pb-16 pt-[var(--nav)] md:pb-20">
       <div className="relative z-10">
         <WorldFilm />
         <div className="wrap pointer-events-none relative z-20 flex min-h-[min(38rem,calc(100svh-var(--nav)-2.5rem))] flex-col pb-52 pt-8 md:min-h-[clamp(30rem,calc(100svh-var(--nav)-9rem),46rem)] md:justify-center md:py-12">
           <h1 className="max-w-[13ch] text-[clamp(2.4rem,5.6vw,4.9rem)] !leading-[1.02] text-white [&:lang(ta)]:max-w-none [&:lang(ta)]:text-[clamp(1.8rem,3.5vw,3.2rem)] [&:lang(ta)]:!leading-[1.3] md:[&:lang(ta)]:max-w-[50vw]">Where do you want to go?</h1>
-          <form role="search" onSubmit={submit} className="pointer-events-auto relative mt-6 max-w-xl md:mt-8 md:w-[min(36rem,48vw)]">
-            <div className="flex items-center gap-2 rounded-3xl bg-surface p-2 ps-4 focus-within:ring-4 focus-within:ring-accent sm:ps-5">
+          <form role="search" onSubmit={submit} className="day pointer-events-auto relative mt-6 max-w-xl md:mt-8 md:w-[min(36rem,48vw)]">
+            <div className="flex items-center gap-2 rounded-3xl bg-surface p-2 ps-4 ring-1 ring-white/25 focus-within:ring-4 focus-within:ring-accent sm:ps-5">
               <Search className="h-6 w-6 shrink-0" />
               <input value={text} onChange={(e) => setText(e.target.value)} maxLength={300} autoComplete="off" aria-label="Find a country or a place" placeholder="A country or a place" className="h-12 min-w-0 flex-1 bg-transparent text-lg outline-none placeholder:text-muted" />
               {voice.can && <button type="button" onClick={voice.toggle} aria-pressed={voice.listening} aria-label="Speak" className={`hidden h-12 w-12 shrink-0 place-items-center rounded-2xl sm:grid ${voice.listening ? 'bg-accent text-on-accent' : 'hover:bg-surface-2'}`}><Mic className="h-5 w-5" /></button>}
@@ -61,7 +58,6 @@ export default function GlobeHero() {
           <li key={p.id} className="w-[min(74vw,20rem)] shrink-0 snap-start">{p.cc ? <WorldCard place={p} info={data?.[p.title]} waiting={!data && !error} showCountry eager={i < 4} as="h2" /> : <PlaceTile place={p} eager={i < 4} />}</li>
         ))}
       </Rail></div>
-      <p className="wrap mt-7 flex flex-wrap items-center gap-x-4 gap-y-2"><TryDemo /><TourButton /> <InstallButton /> <span className="text-muted">See a whole trip with sample people. No account needed.</span></p>
     </section>
   )
 }

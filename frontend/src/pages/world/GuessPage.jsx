@@ -8,6 +8,7 @@ import { btn } from '../../components/ui'
 import { THEMES } from '../../data/worldThemes'
 import { COUNTRIES, COUNTRY, nameOf, worldPlaceUrl } from '../../lib/world'
 import { useWiki } from '../../lib/wiki'
+import { useIsland } from '../../lib/where'
 
 const ROUNDS = 8
 // The same number gives the same game, so a friend who gets the link plays the same photos
@@ -26,6 +27,7 @@ export function makeGame(seed) {
 const fresh = () => 1 + Math.floor(Math.random() * 99999)
 
 export default function GuessPage() {
+  const island = useIsland()
   const [params, setParams] = useSearchParams()
   const [mine] = useState(fresh)
   const seed = Number(params.get('game')) || mine
@@ -72,7 +74,7 @@ export default function GuessPage() {
                 <div className="mt-5">
                   <p className="text-xl font-bold">{pick === g.place.cc ? 'Right!' : 'Not this time.'}</p>
                   <p className="mt-1"><Link to={worldPlaceUrl(g.place)} className="font-semibold text-brand underline underline-offset-4" translate="no">{info?.name ?? g.place.name}</Link><span translate="no">, {nameOf(COUNTRY[g.place.cc])}</span></p>
-                  <p className="mt-2 text-muted"><span>In Sri Lanka:</span> <span>{placesLike(g.place.theme, 1)[0].name}</span>. <span>{THEMES[g.place.theme].line}</span></p>
+                  {island && <p className="mt-2 text-muted"><span>In Sri Lanka:</span> <span>{placesLike(g.place.theme, 1)[0].name}</span>. <span>{THEMES[g.place.theme].line}</span></p>}
                   <button type="button" autoFocus onClick={() => { setAnswers([...answers, pick]); setPick(null) }} className={`${btn.primary} mt-5`}><span>{at + 1 === ROUNDS ? 'See my result' : 'Next photo'}</span> <ArrowRight className="h-4 w-4" /></button>
                 </div>
               )}</div>
@@ -85,8 +87,8 @@ export default function GuessPage() {
             <p className="mt-3 text-lg text-muted">{right === ROUNDS ? 'Perfect. You know the whole world.' : right >= 5 ? 'Very good. You have seen a lot.' : 'Now you know some new places.'}{beat !== null && <> <span>{right > beat ? 'You beat your friend!' : right === beat ? 'The same as your friend.' : 'Your friend was better.'}</span></>}</p>
             <div className="mt-6 flex flex-wrap gap-3"><button type="button" onClick={share} className={btn.primary}><Share2 className="h-4 w-4" /> <span>{copied ? 'Link copied' : 'Send these photos to a friend'}</span></button><button type="button" onClick={again} className={btn.ghost}><RotateCcw className="h-4 w-4" /> <span>New photos</span></button></div>
             <ol className="mt-10 grid gap-x-8 gap-y-2 sm:grid-cols-2">{game.map((x, i) => <li key={x.place.cc} className="flex items-center gap-3 py-1.5">{answers[i] === x.place.cc ? <Check className="h-5 w-5 shrink-0 text-success" /> : <X className="h-5 w-5 shrink-0 text-danger" />}<Flag cc={x.place.cc} /><Link to={worldPlaceUrl(x.place)} className="font-semibold hover:underline" translate="no">{x.place.name}</Link></li>)}</ol>
-            <h2 className="mt-14 text-3xl font-bold tracking-tight">See the same feelings in Sri Lanka</h2>
-            <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">{[...new Set(game.map((x) => x.place.theme))].map((t) => [t, placesLike(t, 1)[0]]).filter(([, p], i, all) => all.findIndex(([, y]) => y.id === p.id) === i).slice(0, 4).map(([t, p]) => <SameHere key={p.id} place={p} theme={t} />)}</div>
+            {island && <><h2 className="mt-14 text-3xl font-bold tracking-tight">See the same feelings in Sri Lanka</h2>
+            <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">{[...new Set(game.map((x) => x.place.theme))].map((t) => [t, placesLike(t, 1)[0]]).filter(([, p], i, all) => all.findIndex(([, y]) => y.id === p.id) === i).slice(0, 4).map(([t, p]) => <SameHere key={p.id} place={p} theme={t} />)}</div></>}
           </div>
         )}
       </div>
