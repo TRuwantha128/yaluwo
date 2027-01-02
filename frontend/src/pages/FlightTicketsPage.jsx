@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Check, FlaskConical, Loader2, Luggage, Minus, Plane, Plus, Ticket } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, ExternalLink, FlaskConical, Loader2, Luggage, Minus, Plane, Plus, Ticket } from 'lucide-react'
 import { get, post } from '../api/client'
 import { getTrip } from '../api/trips'
 import { useAuth } from '../auth/AuthProvider'
@@ -108,8 +108,10 @@ export default function FlightTicketsPage() {
   const here = `/flights?${params.toString()}`
   return (
     <div className="pb-20">
-      <PageHero photo="NP.mount-everest" title="Book a flight" text="Search, choose, write the names and get a ticket, without leaving Yaluwo."><TestNote className="max-w-3xl" /></PageHero>
-      <div id="buy" className="wrap mt-10 scroll-mt-28">
+      <PageHero photo="NP.mount-everest" title="Flights" text="Yaluwo does not sell real flight tickets yet. Buy a real one at the airline, then add it to your trip."><a href="https://www.google.com/travel/flights" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-3 font-semibold text-night hover:bg-[#eef2f4]"><span>Search real flights</span> <ExternalLink className="h-4 w-4" /><span className="sr-only">Google Flights</span></a></PageHero>
+      <div id="buy" className="wrap mt-12 scroll-mt-28">
+        <h2 className="text-3xl font-bold tracking-tight md:text-4xl">See how booking will work here</h2>
+        <TestNote className="mb-6 mt-4 max-w-3xl" />
         <ol className="flex flex-wrap gap-2" aria-label="Steps">{STEPS.map((s, i) => <li key={s} aria-current={i === at ? 'step' : undefined} className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold ${i === at ? 'bg-brand text-on-brand' : i < at ? 'bg-brand-soft text-brand' : 'bg-surface-2 text-muted'}`}>{i < at && <Check className="h-4 w-4" />}<span>{s}</span></li>)}</ol>
         {trip && <p className="mt-4"><span>For your trip</span> <Link to={`/trips/${code}#flights`} className="font-semibold text-brand underline underline-offset-4" translate="no">{trip.title}</Link></p>}
         {at > 0 && <button type="button" onClick={back} className="mt-4 inline-flex items-center gap-1.5 font-semibold text-brand hover:underline"><ArrowLeft className="h-4 w-4" /> <span>Back</span></button>}
@@ -163,7 +165,6 @@ export default function FlightTicketsPage() {
           </div>
         )}
         {a.error && <Notice tone="danger" className="mt-5">{a.error}</Notice>}
-        {at === 0 && <p className="mt-6 max-w-[70ch] text-sm text-muted">For a real ticket today, compare prices on Google Flights and buy at the airline. In a trip you find the links under Flights.</p>}
       </div>
     </div>
   )

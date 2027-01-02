@@ -9,13 +9,16 @@ import { countryName, countryOf, everyCountry } from '../../lib/globe'
 import { countryUrl, pinAt } from '../../lib/world'
 import { useWiki } from '../../lib/wiki'
 import { MOST, flight, meetIn, spotOf } from '../../lib/meet'
+import { useMyCountry } from '../../lib/where'
 import { tr } from '../../i18n/runtime.js'
 
 const WISHES = ['beach', 'mountain', 'city', 'ruins', 'wildlife', 'island', 'temple', 'falls']
+const NOBODY = []
+const ASK = ['Where do you live?', 'Where does your friend live?']
 const RAY = (i) => (i % 2 ? 'var(--accent)' : 'var(--brand)')
 
 // The map of the whole world with one line for each friend. The list beside it says the same in words.
-function FriendsMap({ from, to, onPick, results }) {
+function FriendsMap({ from, to, onPick, onAdd, results }) {
   const map = useMap()
   const pin = (cc) => pinAt(map, ...spotOf(cc))
   return (
@@ -23,7 +26,7 @@ function FriendsMap({ from, to, onPick, results }) {
       {map && (
         <>
           <path d={map.plain} fill="var(--line)" />
-          {Object.entries(map.map).map(([cc, { d }]) => <path key={cc} d={d} fill="var(--brand)" fillOpacity={cc === to ? 1 : from.includes(cc) ? 0.5 : 0.14} stroke="var(--surface-2)" strokeWidth="0.6" strokeLinejoin="round" className="transition-[fill,fill-opacity] duration-300" />)}
+          {Object.entries(map.map).map(([cc, { d }]) => <path key={cc} d={d} fill="var(--brand)" fillOpacity={cc === to ? 1 : from.includes(cc) ? 0.5 : 0.14} stroke="var(--surface-2)" strokeWidth="0.6" strokeLinejoin="round" onClick={onAdd && !from.includes(cc) ? () => onAdd(cc) : undefined} className={`transition-[fill,fill-opacity] duration-300 ${onAdd ? 'cursor-pointer hover:[fill-opacity:0.35]' : ''}`} />)}
           {results.filter((x) => x.c.cc !== to).map(({ c }) => { const [x, y] = pin(c.cc); return <circle key={c.cc} cx={x} cy={y} r="4" fill="var(--surface)" stroke="var(--accent)" strokeWidth="1.6" className="cursor-pointer" onClick={() => onPick(c.cc)} /> })}
           {to && from.map((cc, i) => { const d = flight(cc, to, (a, b) => pinAt(map, a, b)); return <g key={`${cc}${to}`} fill="none" strokeLinecap="round" stroke={RAY(i)}><path d={d} strokeWidth="6" opacity="0.16" /><path d={d} pathLength="1" className="fly" style={{ animationDelay: `${i * 0.12}s` }} strokeWidth="1.9" /></g> })}
           {from.map((cc, i) => { const [x, y] = pin(cc); return <g key={cc}><circle cx={x} cy={y} r="5" fill="var(--surface)" stroke={RAY(i)} strokeWidth="2" /><circle cx={x} cy={y} r="1.8" fill="#fff" /></g> })}
@@ -35,8 +38,11 @@ function FriendsMap({ from, to, onPick, results }) {
 }
 
 // Friends live in different countries. Which country is a fair journey for everyone?
-export default function MeetPlanner({ start = ['BR', 'DE', 'JP'], as: H = 'h2', onChange }) {
-  const [from, setFrom] = useState(start)
+export default function MeetPlanner({ start = null, as: H = 'h2', onChange }) {
+  const home = useMyCountry()
+  const [list, setList] = useState(start)
+  // Somebody who is logged in does not have to say where they live
+  const from = useMemo(() => list ?? (home ? [home] : NOBODY), [list, home])
   const [wish, setWish] = useState('')
   const [picked, setPicked] = useState(null)
   const [copied, setCopied] = useState(false)
@@ -45,7 +51,7 @@ export default function MeetPlanner({ start = ['BR', 'DE', 'JP'], as: H = 'h2', 
   const best = results.find((x) => x.c.cc === picked) ?? results[0]
   const placeOf = (c) => c.places.find((p) => wish && p.theme === wish) ?? c.places[0]
   const { data } = useWiki(useMemo(() => results.map((x) => placeOf(x.c)).filter((p) => p.cc), [results])) // eslint-disable-line react-hooks/exhaustive-deps
-  const change = (list) => { setFrom(list); setPicked(null); setCopied(false); onChange?.(list) }
+  const change = (next) => { setList(next); setPicked(null); setCopied(false); onChange?.(next) }
   const share = async () => {
     const url = `${window.location.origin}/meet?from=${from.join(',')}`
     if (navigator.share) return navigator.share({ url }).catch(() => null)
@@ -59,15 +65,15 @@ export default function MeetPlanner({ start = ['BR', 'DE', 'JP'], as: H = 'h2', 
         <div>
           <H className={H === 'h1' ? 'text-[clamp(2.3rem,5vw,4.2rem)]' : 'text-[clamp(2.1rem,4.4vw,3.6rem)] [&:lang(ta)]:text-[clamp(1.9rem,2.9vw,2.6rem)]'}>Where can we meet?</H>
           <p className="mt-4 text-lg text-muted">Your friends live far from each other. Say where, and see which countries are a fair journey for everyone.</p>
-          <ul className="mt-6 flex flex-wrap gap-2" aria-label="Where your friends live">
+          {from.length > 0 && <ul className="mt-6 flex flex-wrap gap-2" aria-label="Where your friends live">
             {from.map((cc) => <li key={cc} className="flex items-center gap-2 rounded-full bg-surface py-1 ps-3 pe-1 font-semibold ring-1 ring-inset ring-line"><Flag cc={cc} className="w-6" /><span translate="no">{countryName(countryOf(cc))}</span><button type="button" onClick={() => change(from.filter((x) => x !== cc))} className="grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-surface-2"><X className="h-4 w-4" /><span className="sr-only">{`Take ${countryName(countryOf(cc))} away`}</span></button></li>)}
-          </ul>
+          </ul>}
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            {from.length < MOST && <label className="text-sm font-semibold"><span>Add a friend from</span><select value="" onChange={(e) => e.target.value && change([...from, e.target.value])} className={`${field} mt-1.5`} translate="no"><option value="">{tr('Choose a country')}</option>{all.filter((c) => !from.includes(c.cc)).map((c) => <option key={c.cc} value={c.cc}>{countryName(c)}</option>)}</select></label>}
-            <label className="text-sm font-semibold"><span>We want to see</span><select value={wish} onChange={(e) => { setWish(e.target.value); setPicked(null) }} className={`${field} mt-1.5`}><option value="">Everything</option>{WISHES.map((t) => <option key={t} value={t}>{THEMES[t].label}</option>)}</select></label>
+            {from.length < MOST && <label className="text-sm font-semibold"><span>{ASK[from.length] ?? 'Add one more friend'}</span><select value="" onChange={(e) => e.target.value && change([...from, e.target.value])} className={`${field} mt-1.5`} translate="no"><option value="">{tr('Choose a country')}</option>{all.filter((c) => !from.includes(c.cc)).map((c) => <option key={c.cc} value={c.cc}>{countryName(c)}</option>)}</select></label>}
+            {from.length > 1 && <label className="text-sm font-semibold"><span>We want to see</span><select value={wish} onChange={(e) => { setWish(e.target.value); setPicked(null) }} className={`${field} mt-1.5`}><option value="">Everything</option>{WISHES.map((t) => <option key={t} value={t}>{THEMES[t].label}</option>)}</select></label>}
           </div>
         </div>
-        <div className="min-w-0 overflow-hidden rounded-4xl bg-surface-2 p-3 md:p-6"><FriendsMap from={from} to={best?.c.cc} results={results} onPick={setPicked} /></div>
+        <div className="min-w-0 overflow-hidden rounded-4xl bg-surface-2 p-3 md:p-6"><FriendsMap from={from} to={best?.c.cc} results={results} onPick={setPicked} onAdd={from.length < 2 ? (cc) => countryOf(cc) && change([...from, cc]) : null} />{from.length < 2 && <p className="px-3 pb-2 pt-3 text-muted">{from.length ? 'Now add a friend. Then you see where to meet.' : 'Choose your country in the list, or press it on the map.'}</p>}</div>
       </div>
 
       {best ? (
@@ -106,9 +112,7 @@ export default function MeetPlanner({ start = ['BR', 'DE', 'JP'], as: H = 'h2', 
             </div>
           </div>
         </>
-      ) : (
-        <p className="mt-10 flex flex-wrap items-center gap-4 rounded-4xl bg-surface-2 p-6 text-lg md:p-9"><span>{from.length < 2 ? 'Add at least two countries where friends live.' : 'No country fits this. Choose something else to see.'}</span> {from.length < 2 && <button type="button" onClick={() => change(['BR', 'DE', 'JP'])} className={btn.ghost}>Show an example</button>}</p>
-      )}
+      ) : from.length > 1 && <p className="mt-10 rounded-4xl bg-surface-2 p-6 text-lg md:p-9">No country fits this. Choose something else to see.</p>}
     </div>
   )
 }

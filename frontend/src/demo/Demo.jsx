@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Check, ChevronDown, ChevronUp, FlaskConical, LogOut, Repeat } from 'lucide-react'
-import { btn } from '../components/ui'
 import { JAPAN_TRIP, LIVE_TRIP, OPEN_TRIP, demoDriver, demoOn, demoTeam, startDemo, stopDemo } from './flag'
 
 // /demo: the address for a slide or a QR code. It opens the demo at once.
@@ -91,7 +90,7 @@ export default function DemoBar() {
     <aside aria-label="Demo" className={`fixed bottom-[5.25rem] start-4 z-[55] rounded-3xl bg-ink text-bg shadow-[0_16px_48px_-12px_rgba(11,43,54,0.5)] md:bottom-6 md:start-6 print:hidden ${open ? 'w-[min(20rem,calc(100vw-2rem))]' : ''} ${team && pathname.startsWith('/admin') ? '!bottom-4 lg:!bottom-6 lg:!start-auto lg:!end-6' : ''}`}>
       <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center gap-3 rounded-3xl px-4 py-3 text-start">
         <FlaskConical className="h-5 w-5 shrink-0" />
-        <span className="min-w-0 flex-1"><b className="block">{team && open ? 'Demo: the Yaluwo team' : driver && open ? 'Demo: the driver' : 'Demo'}</b>{open && <span className="block text-sm">Sample people, no real money. Nothing is saved.</span>}</span>
+        <span className="min-w-0 flex-1"><b className="block">{team && open ? 'Demo: the Yaluwo team' : driver && open ? 'Demo: the driver' : open ? 'Demo' : 'Demo with sample people'}</b>{open && <span className="block text-sm">Sample people, no real money. Nothing is saved.</span>}</span>
         {open ? <ChevronDown className="h-5 w-5" /> : <ChevronUp className="h-5 w-5" />}
       </button>
       {open && (
@@ -109,9 +108,4 @@ export default function DemoBar() {
       )}
     </aside>
   )
-}
-
-export function TryDemo({ className = '' }) {
-  if (demoOn()) return null
-  return <Link to="/demo" className={`${btn.ghost} ${className}`}><FlaskConical className="h-4 w-4" /> <span>Try the demo</span></Link>
 }

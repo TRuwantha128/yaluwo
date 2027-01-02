@@ -8,7 +8,7 @@ export default function MeetPage() {
   const sent = readFrom(params.get('from'))
   return (
     <>
-      <div className="pb-16 pt-28 md:pt-32"><div className="wrap"><MeetPlanner as="h1" start={sent.length ? sent : undefined} onChange={(list) => setParams(list.length ? { from: list.join(',') } : {}, { replace: true, preventScrollReset: true })} /></div></div>
+      <div className="pb-16 pt-28 md:pt-32"><div className="wrap"><MeetPlanner as="h1" start={sent.length ? sent : null} onChange={(list) => setParams(list.length ? { from: list.join(',') } : {}, { replace: true, preventScrollReset: true })} /></div></div>
       <div className="wrap grid gap-x-12 gap-y-8 border-t border-line py-14 md:grid-cols-3">
         {[['How we choose', 'We look for the country where the longest flight of the group is as short as possible. So one friend does not travel all day while another is there in an hour.'],
           ['What is not in it', 'We do not know ticket prices or visa rules. Look at both before you decide, and check them with the official page of the country.'],

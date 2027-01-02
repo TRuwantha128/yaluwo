@@ -162,7 +162,7 @@ export default function FlightsPanel({ trip, reload, onTimes }) {
           {mine?.state === 'NONE' && <p className="mt-3 text-sm"><span>You need no flight for this way.</span> <button type="button" onClick={() => act({ state: 'OFF' })} className="font-semibold text-brand underline underline-offset-4">Change</button></p>}
         </div>
       )}
-      {d.open && ['OPEN', 'FULL', 'BOOKING', 'PAYMENT_DUE', 'CONFIRMED'].includes(d.status) && <Link to={`/flights?trip=${trip.code}`} className="mt-4 flex items-center gap-4 rounded-3xl bg-accent-soft p-4 hover:ring-1 hover:ring-brand sm:p-5"><FlaskConical className="h-6 w-6 shrink-0" /><span><b className="block">Try it: buy a ticket inside Yaluwo</b><span className="text-sm">A test with made-up flights. No money moves, and it is not a real ticket.</span></span></Link>}
+      {d.open && ['OPEN', 'FULL', 'BOOKING', 'PAYMENT_DUE', 'CONFIRMED'].includes(d.status) && <Link to={`/flights?trip=${trip.code}`} className="mt-4 flex items-center gap-4 rounded-3xl bg-accent-soft p-4 hover:ring-1 hover:ring-brand sm:p-5"><FlaskConical className="h-6 w-6 shrink-0" /><span><b className="block">A test: how buying a ticket here will work</b><span className="text-sm">The flights are made up. No money moves, and it is not a real ticket.</span></span></Link>}
       {a.error && <Notice tone="danger" className="mt-4">{a.error}</Notice>}
 
       {(t.notes.length > 0 || t.readyLocal || t.airportBy) && (

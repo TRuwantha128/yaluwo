@@ -18,7 +18,7 @@ export default function ImpactPage() {
   if (!d) return <PageLoader />
   const saved = d.trips.map((t) => carbonSaved(t)).filter(Boolean)
   const cars = d.trips.reduce((n, t) => n + Math.max(0, Math.ceil(t.people / 2) - 1), 0)
-  const numbers = [[d.trips.length, 'trips finished'], [d.trips.reduce((n, t) => n + t.people, 0), 'seats shared'], [cars, 'cars left at home'], [saved.reduce((n, s) => n + s.kg, 0), 'kg of CO₂ saved']]
+  const numbers = [[d.trips.length, 'trips finished'], [d.trips.reduce((n, t) => n + t.people, 0), 'seats shared'], [cars, 'cars left at home'], [saved.reduce((n, s) => n + s.kg, 0), 'kg of CO₂ saved']].filter(([n]) => n > 0)
   const mine = carbonSaved({ km, people })
   return (
     <div className="wrap max-w-5xl pb-20 pt-28">

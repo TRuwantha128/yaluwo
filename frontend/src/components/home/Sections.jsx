@@ -4,7 +4,6 @@ import { BadgeCheck, CalendarDays, CarFront, MapPin, Plus, Search } from 'lucide
 import { btn } from '../ui'
 import InstallButton from '../InstallButton'
 import { TourButton } from '../Tour'
-import { TryDemo } from '../../demo/Demo'
 import TripCard from '../TripCard'
 import { NEXT_MONTHS } from '../../lib/format'
 import { countryName, everyCountry, placeAt } from '../../lib/globe'
@@ -164,7 +163,7 @@ export function Closing() {
         <div className="mt-9 flex flex-wrap justify-center gap-3"><Link to="/trips/new" className="inline-flex items-center gap-2 rounded-2xl bg-white px-7 py-4 text-lg font-semibold text-night hover:bg-[#eef2f4]"><Plus className="h-5 w-5" /> <span>Create a trip</span></Link><Link to="/trips" className="inline-flex items-center rounded-2xl bg-black/45 px-7 py-4 text-lg font-semibold text-white ring-1 ring-inset ring-white/60 hover:bg-black/70">Find trips</Link></div>
         {photo && <Credit photo={photo} className="absolute bottom-4 start-5 max-w-[90%] truncate text-white" />}
       </div>
-      <div className="mt-8 flex flex-wrap items-center justify-center gap-3"><TryDemo /> <TourButton /> <InstallButton /></div>
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-3"><TourButton /> <InstallButton /></div>
     </section>
   )
 }
