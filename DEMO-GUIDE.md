@@ -160,3 +160,13 @@ The safest way to show a trip abroad. It needs no account and no second person.
 6. Open any place and press **Listen**. Check the voice on your own phone or laptop before the day: not every device has a Sinhala or Tamil voice.
 
 Say it clearly: in the demo the people, flights and prices are samples, and nothing is saved. With a real account the same pages save everything.
+
+## New: five small things that judges remember (about 4 minutes)
+
+1. **Emergency card:** open `/card`, fill it in with made-up data, save. Turn on airplane mode and open it again: it is still there, in three languages.
+2. **Scan a bill:** in a trip open **Money**, **Add**, **Scan the bill**. Use a printed bill and good light. Try your bill at home first. The first time it loads about 7 MB, so do it once before you present.
+3. **Download for Excel:** under the expenses. Open the file.
+4. **Copy this trip:** open a story page on a second phone and press the button. The whole route is there.
+5. **Fingerprint login:** first turn it on in **Login, security and data**. Then log out and press **Use fingerprint or face**. Your password still works if it fails.
+
+Say it clearly: the card and the fingerprint never leave the phone.

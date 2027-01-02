@@ -166,7 +166,7 @@ export default function HelperPanel() {
   return (
     <>
       {!open && !quiet && (pathname !== '/' || past) && (
-        <button onClick={() => helper.open()} className={`fixed right-4 z-[56] flex h-14 items-center gap-2 rounded-full bg-brand px-4 font-semibold text-on-brand shadow-[0_10px_30px_-8px_rgba(11,43,54,0.5)] hover:bg-brand-strong md:right-6 ${lift}`} aria-label="Ask Yaluwo a question">
+        <button onClick={() => helper.open()} className={`print:hidden fixed right-4 z-[56] flex h-14 items-center gap-2 rounded-full bg-brand px-4 font-semibold text-on-brand shadow-[0_10px_30px_-8px_rgba(11,43,54,0.5)] hover:bg-brand-strong md:right-6 ${lift}`} aria-label="Ask Yaluwo a question">
           <MessageCircleQuestion className="h-6 w-6" /> <span className="hidden pr-1 md:inline">Ask</span>
         </button>
       )}

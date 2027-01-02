@@ -43,6 +43,7 @@ export function stopDemo(to = '/') {
   try {
     for (const k of Object.keys(localStorage)) if (/^yaluwo\.packed\.DEMO-/.test(k)) localStorage.removeItem(k)
     sessionStorage.removeItem(KEY)
+    sessionStorage.removeItem('yaluwo.medical')
   } catch {
     /* nothing to clear */
   }

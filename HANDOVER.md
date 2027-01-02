@@ -229,3 +229,14 @@ Database change `023_expense_money.js` (two new columns, nothing else). Server: 
 - **Listen.** Uses the voice that is in the phone or the computer, so it is free. With some voices the browser itself asks its own maker (for example Google) to read the text. Many phones have no Sinhala or Tamil voice: then the page says so and reads in English.
 - **Postcards.** Made in the browser, from a photo of the album or of the phone. A photo of the phone is not sent to us. Photos marked "Only our group" or kept out of the story are not offered.
 - **Demo mode.** `DEMO-JAPAN` is a ready trip abroad. Flights, late times, hotels, costs and ready to fly work inside the browser tab. Its flight numbers start with XX, so no real airline is meant. Trips abroad that a visitor makes in the demo work too.
+
+## Copy a trip, emergency card, scan a bill, expenses file, fingerprint login, no white screens (2 January 2027)
+
+Database change `024_passkeys.js` (two new tables). Server: `backend/src/routes/passkeys.js`. Website: `pages/CardPage.jsx`, `lib/medicalCard.js`, `lib/bill.js`, `lib/expenseFile.js`, `lib/passkey.js`, `components/PageGuard.jsx`.
+
+- **Copy this trip.** A button on every story page. The places, nights and daily times go into a new trip. Notes of the old group are never given out. A visitor logs in first and comes back to the copied trip.
+- **Emergency card** (`/card`). Needs no account and no internet. It is kept only in the browser of that phone: Yaluwo does not get it, so we cannot bring it back. Logging out removes it. The fixed words are in `data/medicalCard.js` in three languages. Let a doctor or nurse read them once.
+- **Scan the bill.** The photo is read on the phone with Tesseract (files in `frontend/public/ocr`, about 7 MB, loaded the first time). It finds the word Total. Printed English bills work best; handwriting and Sinhala or Tamil bills often do not. The person always checks the amount. The photo itself is saved with the expense, as before.
+- **Download for Excel.** A CSV file made in the browser.
+- **Fingerprint or face login** (passkeys). One more way in; the password login did not change. Only a public key is saved. To add a device the password is asked again, and an email with "This was not me" goes out. Resetting the password or using that link takes all devices away. Admin and staff cannot use it. It belongs to the address `APP_URL`: with a new domain people must turn it on again.
+- **No white screens.** A page that cannot load shows what is saved on the phone. After a new version of the website an old tab loads itself again once.

@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { BadgeCheck, Copy, Download, KeyRound, Loader2, LogOut, ShieldCheck, Smartphone } from 'lucide-react'
+import { BadgeCheck, Copy, Download, Fingerprint, KeyRound, Loader2, LogOut, ShieldCheck, Smartphone } from 'lucide-react'
 import { get, post } from '../../api/client'
 import CodeBoxes, { CodeSent } from '../../components/CodeBoxes'
+import { formatDate } from '../../i18n/dates.js'
+import { addPasskey, canPasskey, removePasskey } from '../../lib/passkey'
 import { useAuth } from '../../auth/AuthProvider'
 import { useConfig } from '../../config/useConfig'
 import { Field, Notice, input, useAction } from '../../components/form'
@@ -64,6 +66,26 @@ function PhoneCheck() {
       <h2 className="text-xl font-bold tracking-tight">Confirm your mobile number</h2>
       <p className="mt-1 text-sm text-muted">{user.phone} is not confirmed yet. Drivers and your group rely on it on the day.</p>
       {sent ? <div className="mt-4 max-w-sm space-y-3"><CodeSent sent={{ ...sent, channel: 'SMS' }} target={user.phone} onUse={(c) => { setCode(c); verify(c) }} /><CodeBoxes autoFocus value={code} onChange={setCode} onComplete={verify} label="SMS code" /></div> : <button disabled={a.busy} onClick={() => a.run(async () => setSent(await post('/auth/phone/send')))} className={`${btn.primary} mt-4`}>Send me a code</button>}
+      {a.error && <Notice tone="danger" className="mt-3">{a.error}</Notice>}
+    </section>
+  )
+}
+
+// The lock of the phone or laptop as one more way to log in
+function DeviceLogin() {
+  const [list, setList] = useState(null)
+  const [can, setCan] = useState(null)
+  const a = useAction()
+  useEffect(() => { get('/auth/passkeys').then((r) => setList(r.passkeys)).catch(() => null); canPasskey().then(setCan) }, [])
+  if (!list || can === null || (!can && !list.length)) return null
+  const day = (d) => formatDate(new Date(d), { day: 'numeric', month: 'long', year: 'numeric' })
+  return (
+    <section className="rounded-3xl bg-surface p-6 ring-1 ring-line">
+      <h2 className="flex items-center gap-2 text-xl font-bold tracking-tight"><Fingerprint className="h-5 w-5" /> <span>Fingerprint or face login</span></h2>
+      <p className="mt-1 text-sm text-muted">Log in with the lock of this device. Your fingerprint and your face never leave it: Yaluwo gets only a key. Your password still works.</p>
+      {list.length > 0 && <ul className="mt-4 divide-y divide-line">{list.map((k) => <li key={k.id} className="flex items-center justify-between gap-4 py-3"><span className="min-w-0"><b className="block" translate="no">{k.device}</b><span className="text-sm text-muted">{k.used ? `Last used on ${day(k.used)}` : `Added on ${day(k.at)}`}</span></span><button type="button" disabled={a.busy} onClick={() => a.run(async () => setList((await removePasskey(k.id)).passkeys))} className="shrink-0 font-semibold text-danger underline underline-offset-4">Remove</button></li>)}</ul>}
+      {can && <button type="button" disabled={a.busy} onClick={() => a.run(async () => setList((await addPasskey()).passkeys))} className={`${btn.primary} mt-4`}>{a.busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Fingerprint className="h-4 w-4" />} <span>Turn it on for this device</span></button>}
+      {can && <p className="mt-3 text-sm text-muted">Only on a device that is yours. Everyone who can unlock it can log in.</p>}
       {a.error && <Notice tone="danger" className="mt-3">{a.error}</Notice>}
     </section>
   )
@@ -134,6 +156,8 @@ export default function Security() {
           </form>
         )}
       </section>
+
+      {!user.isAdmin && <DeviceLogin />}
 
       <section className="rounded-3xl bg-surface p-6 ring-1 ring-line">
         <h2 className="mb-4 flex items-center gap-2 text-xl font-bold tracking-tight"><Smartphone className="h-5 w-5" /> Two-step login</h2>

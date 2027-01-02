@@ -222,7 +222,20 @@ export default function CreateTrip() {
     toStop(p).then((s) => setStops((old) => (old.length ? old : [{ ...s, nights: 2 }]))).catch(() => null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wanted.list])
-  const choose = (next) => { if (next === cc) return; setCc(next); setStops([]); setRoute(null); setForm((f) => ({ ...f, title: '' })) }
+  // "Copy this trip" on a story page: the same places, nights and times, with a new date and new people
+  const [copied, setCopied] = useState(null)
+  const story = !code && params.get('story')
+  useEffect(() => {
+    if (!story || !/^[\w-]{6,60}$/.test(story)) return
+    get(`/story/${story}`).then((s) => {
+      if (s.country && s.country !== 'LK' && !COUNTRY[s.country]) return
+      setCc(s.country ?? 'LK')
+      setStops(s.stops.map((x) => ({ ...x, placeId: null })))
+      setForm((f) => ({ ...f, title: s.title }))
+      setCopied({ title: s.title, plan: s.plan })
+    }).catch(() => setCopied({ failed: true }))
+  }, [story])
+  const choose = (next) => { if (next === cc) return; setCopied(null); setCc(next); setCc(next); setStops([]); setRoute(null); setForm((f) => ({ ...f, title: '' })) }
 
   // Every change redraws the route and updates km, time and price
   useEffect(() => {
@@ -282,6 +295,7 @@ export default function CreateTrip() {
     else {
       c = (await post('/trips', payload())).code
       setSavedCode(c)
+      if (copied?.plan) await put(`/trips/${c}/day-plan`, copied.plan).catch(() => null)
     }
     if (cover) await upload(`/trips/${c}/cover`, { cover })
     return c
@@ -310,6 +324,9 @@ export default function CreateTrip() {
     <div className="wrap pb-10 pt-28">
       <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{code ? 'Edit your trip' : 'Create a trip'}</h1>
       <p className="mt-2 text-muted">Plan the route, set the details, and publish it for others to join. Saved as a draft until you publish.</p>
+
+      {copied && (copied.failed ? <Notice tone="warning" className="mt-5">This story is closed, so its trip cannot be copied. You can still make your own.</Notice>
+        : <Notice tone="success" className="mt-5"><span>Copied from</span> <b translate="no">{copied.title}</b>. <span>Change what you like, then choose your date.</span></Notice>)}
 
       <ol className="mt-8 flex max-w-xl items-center gap-2">
         {STEPS.map((s, i) => (

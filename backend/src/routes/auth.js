@@ -363,7 +363,7 @@ async function setNewPassword(userId, password, trx = db) {
   return { user, full }
 }
 
-async function sendNotMeLink(user, what) {
+export async function sendNotMeLink(user, what) {
   const token = randomToken(24)
   await db('security_tokens').insert({ user_id: user.id, purpose: 'NOT_ME', token_hash: sha256(token), expires_at: addHours(now(), 72) })
   await sendEmail(user.email, `${what} on your Yaluwo account`, `${what} on your account just now.\n\nIf this wasn't you, open this link straight away to lock your account:\n${env.appUrl}/not-me/${token}\n\nYaluwo`)
@@ -445,6 +445,7 @@ r.post('/password/reset', limiter(10), async (req, res) => {
     const updates = { status: user.status === 'LOCKED' ? 'ACTIVE' : user.status }
     if (full.roles.some((x) => PARTNER_ROLES.includes(x))) updates.payouts_hold_until = addHours(now(), await setting('money.password_reset_hold_hours'))
     await trx('users').where({ id: user.id }).update(updates)
+    await trx('passkeys').where({ user_id: user.id }).del() // whoever had the old password may have added a device
     await revokeAll(user.id, null, trx)
     if (full.isAdmin) await audit({ actorId: user.id, action: 'ADMIN_PASSWORD_RESET', ip: req.ip }, trx)
   })
@@ -458,6 +459,7 @@ r.post('/not-me/:token', limiter(10), async (req, res) => {
   if (!row || row.used_at || new Date(row.expires_at) < now()) throw bad('This link has expired.')
   await db('security_tokens').where({ id: row.id }).update({ used_at: now() })
   await db('users').where({ id: row.user_id }).update({ status: 'LOCKED', status_reason: 'Locked by the owner from a security email' })
+  await db('passkeys').where({ user_id: row.user_id }).del()
   await revokeAll(row.user_id)
   await audit({ actorId: row.user_id, action: 'ACCOUNT_LOCKED_NOT_ME', targetType: 'USER', targetId: row.user_id, ip: req.ip })
   await notify(await adminIds(), { type: 'ACCOUNT_LOCKED', title: 'A user locked their account from a security email', link: `/admin/users/${row.user_id}` })

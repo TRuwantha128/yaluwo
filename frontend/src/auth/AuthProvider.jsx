@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { io } from 'socket.io-client'
 import { API_ORIGIN, auth, get, onStepUpNeeded, post, refresh, restoreSession } from '../api/client'
+import { clearCard } from '../lib/medicalCard'
 import { clearPasses } from '../lib/pass'
 import { pushOff } from '../lib/push'
 import { stopSharing } from '../lib/live'
@@ -95,6 +96,7 @@ export function AuthProvider({ children }) {
     await pushOff()
     await post('/auth/logout').catch(() => null)
     clearPasses()
+    clearCard()
     auth.set(null)
     setUser(null)
   }, [])

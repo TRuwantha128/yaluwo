@@ -6,6 +6,7 @@ import { env } from './config/env.js'
 import { errorHandler, limiter } from './middleware/http.js'
 import { requireAuth } from './middleware/auth.js'
 import authRoutes from './routes/auth.js'
+import passkeyRoutes from './routes/passkeys.js'
 import publicRoutes from './routes/public.js'
 import meRoutes from './routes/me.js'
 import tripRoutes from './routes/trips.js'
@@ -54,6 +55,7 @@ export function createApp() {
 
   const api = express.Router()
   api.use('/auth', authRoutes)
+  api.use('/auth', passkeyRoutes)
   api.use('/', afterRoutes) // also files kept in the database, before the signed files
   api.use('/', beforeRoutes) // /trips/:code/dates, /ready, /seats, /way-stops (POST)
   api.use('/', lifeRoutes) // /trips/:code/gather, /meals, /rooms, /summary, /rates

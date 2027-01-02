@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Loader2, Mail, ShieldCheck, Smartphone } from 'lucide-react'
+import { Fingerprint, Loader2, Mail, ShieldCheck, Smartphone } from 'lucide-react'
 import AuthShell from './AuthShell'
 import { post } from '../../api/client'
 import { PARTNER_ROLES, useAuth } from '../../auth/AuthProvider'
 import { Field, Notice, input, useAction } from '../../components/form'
 import { btn } from '../../components/ui'
+import { canPasskey, loginWithPasskey } from '../../lib/passkey'
 import CodeBoxes, { CodeSent } from '../../components/CodeBoxes'
 
 function SecondStep({ mfaToken, onDone }) {
@@ -81,6 +82,9 @@ export function LoginForm({ admin = false, guide = false }) {
   const [mfa, setMfa] = useState(null)
   const [codeStep, setCodeStep] = useState(null)
   const a = useAction()
+  const quick = useAction()
+  const [lock, setLock] = useState(false)
+  useEffect(() => { if (!admin) canPasskey().then(setLock) }, [admin])
 
   const finish = (session) => {
     login(session)
@@ -110,6 +114,13 @@ export function LoginForm({ admin = false, guide = false }) {
       <button disabled={a.busy || !identifier || !password} className={`${btn.primary} w-full`}>
         {a.busy && <Loader2 className="h-4 w-4 animate-spin" />} Log in
       </button>
+      {lock && (
+        <div>
+          <button type="button" disabled={quick.busy || a.busy} onClick={() => quick.run(async () => finish(await loginWithPasskey()))} className={`${btn.ghost} w-full`}>{quick.busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Fingerprint className="h-5 w-5" />} <span>Use fingerprint or face</span></button>
+          <p className="mt-2 text-center text-sm text-muted">First turn it on in your account, under Login, security and data.</p>
+          {quick.error && <Notice tone="danger" className="mt-3">{quick.error}</Notice>}
+        </div>
+      )}
       <div className="flex justify-between text-sm">
         <Link to="/forgot-password" className="font-semibold text-brand hover:underline">Forgot password?</Link>
         {!admin && <Link to={guide ? '/signup?role=GUIDE' : '/signup'} className="font-semibold text-brand hover:underline">Create an account</Link>}
