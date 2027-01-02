@@ -19,7 +19,7 @@ const MIN_PHOTOS = 3
 const json = (v, d) => (v == null ? d : typeof v === 'string' ? JSON.parse(v) : v)
 
 const schema = z.object({
-  kind: z.enum(['STAY', 'FOOD', 'GUIDE', 'ACTIVITY']),
+  kind: z.enum(['STAY', 'FOOD', 'GUIDE', 'ACTIVITY', 'MAKER']),
   name: z.string().trim().min(3, 'Give it a name').max(120),
   description: z.string().trim().min(20, 'Write a few sentences').max(2000),
   placeName: z.string().trim().min(2).max(120),
@@ -155,11 +155,12 @@ r.post('/listings/:id/submit', ...partner, requireActive, upload.fields([{ name:
   const keys = { document: (await saveUpload(req.files.document[0], { kind: 'document', folder: `listings/${l.id}/docs` })).key }
   if (req.files.permit?.[0]) keys.permit = (await saveUpload(req.files.permit[0], { kind: 'document', folder: `listings/${l.id}/docs` })).key
   const type = guide ? 'SLTDA' : 'BUSINESS'
+  const maker = l.kind === 'MAKER' // small family hosts often have no company: a letter of the Grama Niladhari is enough
   const hash = lookupHash(`${type}:${body.number}`)
   const other = await db('verifications').where({ number_hash: hash }).whereNot({ user_id: req.user.id }).whereIn('status', ['PENDING', 'APPROVED']).first()
   await db.transaction(async (trx) => {
     await trx('verifications').where({ listing_id: l.id }).whereIn('status', ['PENDING', 'REJECTED', 'RESUBMIT', 'APPROVED']).update({ status: 'REPLACED' })
-    await trx('verifications').insert({ user_id: req.user.id, type, listing_id: l.id, number_enc: encrypt(body.number), number_hash: hash, file_keys: JSON.stringify(keys), expires_on: body.expiresOn ?? null, details: JSON.stringify({ checks: [{ name: 'Number not used by another partner', ok: !other }, { name: guide ? 'Licence matches the SLTDA list' : 'Registration matches the business name', ok: null, note: 'Check by eye' }] }), due_at: addHours(now(), await setting('accounts.verification_hours')) })
+    await trx('verifications').insert({ user_id: req.user.id, type, listing_id: l.id, number_enc: encrypt(body.number), number_hash: hash, file_keys: JSON.stringify(keys), expires_on: body.expiresOn ?? null, details: JSON.stringify({ checks: [{ name: 'Number not used by another partner', ok: !other }, { name: guide ? 'Licence matches the SLTDA list' : maker ? 'Registration, or the letter of the Grama Niladhari, matches the name' : 'Registration matches the business name', ok: null, note: 'Check by eye' }] }), due_at: addHours(now(), await setting('accounts.verification_hours')) })
     await trx('listings').where({ id: l.id }).update({ status: 'PENDING', reject_reason: null })
   })
   await notify(await adminIds(db, 'VERIFICATION'), { type: 'LISTING_REVIEW', title: `Listing to check: ${l.name}`, link: '/admin/verifications' })

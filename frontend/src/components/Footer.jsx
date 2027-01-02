@@ -22,6 +22,8 @@ const COLUMNS = {
     ['Roads today', '/roads'],
     ['Help near me', '/help-near'],
     ['Emergency card', '/card'],
+    ['Ready-made trips', '/ready'],
+    ['Village and craft visits', '/makers'],
     ['What sharing saves', '/impact'],
     ['Phrases with sound', '/phrases'],
   ],

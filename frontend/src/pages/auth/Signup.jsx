@@ -69,7 +69,7 @@ const ROLES = [
   { id: null, title: 'Traveller', text: 'Create trips and join other people', Icon: Users },
   { id: 'DRIVER', title: 'Driver with my own vehicle', text: 'Get trip requests and send offers', Icon: Car },
   { id: 'FLEET', title: 'Fleet or rental company', text: 'Many vehicles and drivers', Icon: MapPinned },
-  { id: 'SUPPLIER', title: 'Hotel or restaurant', text: 'List rooms or set menus and take bookings', Icon: Hotel },
+  { id: 'SUPPLIER', title: 'Hotel, restaurant or village host', text: 'Rooms, set menus, home meals and craft visits', Icon: Hotel },
   { id: 'GUIDE', title: 'Tour guide', text: 'SLTDA-licensed guides: offer days or site visits', Icon: Mountain },
   { id: 'ACTIVITY', title: 'Activity provider', text: 'Safaris, surf lessons, whale watching, classes', Icon: Waves },
 ]

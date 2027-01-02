@@ -1,37 +1,29 @@
-import { Link, useNavigate } from 'react-router-dom'
-import { Plus } from 'lucide-react'
-import { btn } from './ui'
+import { Link } from 'react-router-dom'
+import { ArrowRight, Plus } from 'lucide-react'
+import { READY, daysOf } from '../data/readyTrips'
 import { PLACE_BY_ID } from '../lib/places'
-import { tripPicks } from '../hooks/useTripPicks'
+import { tr } from '../i18n/runtime.js'
+import { btn } from './ui'
 
-// Ready-made routes: one click fills the trip planner with these stops
-const ROUTES = [
-  { title: 'Hill country by train', stops: ['kandy', 'nuwara', 'ella'], photo: 'nine-arch', days: '4 to 5 days' },
-  { title: 'South coast beaches', stops: ['galle', 'unawatuna', 'mirissa', 'tangalle'], photo: 'mirissa', days: '4 to 6 days' },
-  { title: 'Ancient cities', stops: ['dambulla', 'sigiriya', 'polonnaruwa'], photo: 'sigiriya', days: '3 to 4 days' },
-]
-
-export function StarterRoutes({ className = '' }) {
-  const navigate = useNavigate()
-  const start = (r) => {
-    tripPicks.set(r.stops.map((id) => PLACE_BY_ID[id]).filter(Boolean))
-    navigate('/trips/new?from=picks')
-  }
+// Ready-made trips: one press opens a new trip with the places and nights filled in
+export function ReadyTrips({ list = READY, className = '', as: H = 'h2' }) {
   return (
-    <div className={`grid gap-5 md:grid-cols-3 ${className}`}>
-      {ROUTES.map((r) => {
-        const img = PLACE_BY_ID[r.photo]?.photos?.[0]
-        const names = r.stops.map((id) => PLACE_BY_ID[id]?.name).filter(Boolean)
+    <ul className={`grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 ${className}`}>
+      {list.map((r) => {
+        const img = PLACE_BY_ID[r.cover]?.photos?.[0]
         return (
-          <button key={r.title} onClick={() => start(r)} className="group text-left">
-            <span className="block aspect-[4/3] overflow-hidden rounded-3xl bg-surface-2" style={{ backgroundColor: img?.c }}>{img && <img src={img.sm} alt="" loading="lazy" className="h-full w-full object-cover" />}</span>
-            <span className="mt-3.5 block text-lg font-bold group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">{r.title}</span>
-            <span className="mt-0.5 block text-muted">{names.join(', ')}</span>
-            <span className="block text-muted">{r.days}</span>
-          </button>
+          <li key={r.id}>
+            <Link to={`/trips/new?ready=${r.id}`} className="group block">
+              <span className="block aspect-[4/3] overflow-hidden rounded-3xl bg-surface-2" style={{ backgroundColor: img?.c }}>{img && <img src={img.sm} alt="" loading="lazy" className="h-full w-full object-cover" />}</span>
+              <H className="mt-3.5 text-lg font-bold group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">{r.title}</H>
+              <p className="mt-0.5">{r.text}</p>
+              <p className="mt-1 text-sm text-muted">{[...new Set(r.stops.slice(1).map(([id]) => tr(PLACE_BY_ID[id].name)))].join(', ')}</p>
+              <p className="text-sm text-muted"><b>{`${daysOf(r)} days`}</b> · <span>{`Best: ${tr(r.months)}`}</span></p>
+            </Link>
+          </li>
         )
       })}
-    </div>
+    </ul>
   )
 }
 
@@ -49,7 +41,8 @@ export default function EmptyTrips({ title = 'No open trips yet', text = 'Be the
           </Link>
         )}
       </div>
-      <StarterRoutes className="mt-8" />
+      <ReadyTrips list={READY.slice(0, 3)} className="mt-8" as="h4" />
+      <Link to="/ready" className="mt-7 inline-flex items-center gap-2 font-semibold text-brand hover:underline"><span>See all ready-made trips</span> <ArrowRight className="h-4 w-4" /></Link>
     </div>
   )
 }

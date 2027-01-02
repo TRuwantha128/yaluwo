@@ -7,6 +7,7 @@ import { errorHandler, limiter } from './middleware/http.js'
 import { requireAuth } from './middleware/auth.js'
 import authRoutes from './routes/auth.js'
 import passkeyRoutes from './routes/passkeys.js'
+import tipRoutes from './routes/tips.js'
 import publicRoutes from './routes/public.js'
 import meRoutes from './routes/me.js'
 import tripRoutes from './routes/trips.js'
@@ -81,6 +82,7 @@ export function createApp() {
   api.use('/', publicDeals)
   api.use('/', pickupRoutes)
   api.use('/', togetherRoutes)
+  api.use('/', tipRoutes)
   api.use('/', publicGuides)
   api.use('/', trustRoutes)
   api.use('/', serviceRoutes)

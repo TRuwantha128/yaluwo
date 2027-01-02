@@ -12,6 +12,7 @@ import NotFound from './NotFound'
 import { describeWeather, useLiveWeather } from '../hooks/useLiveWeather'
 import { DISTRICT_BY_ID, districtUrl, googleMapsLink, nearestPlaces, PLACE_BY_ID, placeUrl } from '../lib/places'
 import { btn } from '../components/ui'
+import PlaceTips from '../components/PlaceTips'
 import Listen from '../components/Listen'
 import { tr } from '../i18n/runtime.js'
 import SeasonBar from '../components/SeasonBar'
@@ -266,6 +267,8 @@ export default function PlacePage() {
             <p className="mt-3 text-xs text-muted">Distances are straight-line. Road distance shows when you plan the route.</p>
           </div>
         </section>
+
+        <PlaceTips place={place} />
 
         <section className="mt-16">
           <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Around {place.name}</h2>

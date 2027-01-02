@@ -71,6 +71,7 @@ const SummaryPage = lazy(() => import('./pages/trip/SummaryPage'))
 const AppPage = lazy(() => import('./pages/AppPage'))
 const StampsPage = lazy(() => import('./pages/me/StampsPage'))
 const HelpNearPage = lazy(() => import('./pages/HelpNearPage'))
+const ReadyPage = lazy(() => import('./pages/ReadyPage'))
 const CardPage = lazy(() => import('./pages/CardPage'))
 const ImpactPage = lazy(() => import('./pages/ImpactPage'))
 const VansPage = lazy(() => import('./pages/VansPage'))
@@ -202,6 +203,8 @@ export default function App() {
             <Route path="/calendar" element={<CalendarPage />} />
             <Route path="/roads" element={<RoadsPage />} />
             <Route path="/app" element={<AppPage />} />
+            <Route path="/ready" element={<ReadyPage />} />
+            <Route path="/makers" element={<ServicesPage page="makers" />} />
             <Route path="/card" element={<CardPage />} />
             <Route path="/help-near" element={<HelpNearPage />} />
             <Route path="/impact" element={<ImpactPage />} />

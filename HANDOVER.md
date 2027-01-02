@@ -240,3 +240,12 @@ Database change `024_passkeys.js` (two new tables). Server: `backend/src/routes/
 - **Download for Excel.** A CSV file made in the browser.
 - **Fingerprint or face login** (passkeys). One more way in; the password login did not change. Only a public key is saved. To add a device the password is asked again, and an email with "This was not me" goes out. Resetting the password or using that link takes all devices away. Admin and staff cannot use it. It belongs to the address `APP_URL`: with a new domain people must turn it on again.
 - **No white screens.** A page that cannot load shows what is saved on the phone. After a new version of the website an old tab loads itself again once.
+
+## Ready-made trips, tips from travellers, save together, village and craft hosts (2 January 2027)
+
+Database change `025_tips_savings_makers.js` (three new tables, and reports may be about a tip). Server: `backend/src/routes/tips.js`. Website: `pages/ReadyPage.jsx`, `components/PlaceTips.jsx`, `pages/trip/GoalPanel.jsx`.
+
+- **Ready-made trips** (`/ready`). Ten routes in `frontend/src/data/readyTrips.js`. To add one, copy a line and use place ids from the places list; a test checks them. The good months are the usual ones, not a promise.
+- **Tips.** One tip for each person and place, only after a finished Yaluwo trip with that place as a stop and a check-in. No phone numbers or links. Three reports hide a tip until staff decide under Reports. If staff take a tip away, that person cannot write another one there.
+- **Save together** (Money on the trip). The organiser sets an amount and a date. Yaluwo holds no money. Others see only who is ready, never how much somebody has. One reminder a week before the date.
+- **Village and craft hosts** (`/makers`). They register as "Hotel, restaurant or village host" and add a listing "Village or craft visit". Instead of a business registration they may send a letter of the Grama Niladhari; staff check it by eye. Ask a lawyer and an accountant if this paper is enough before real money. Groups book them like an activity. The page is empty until real hosts join.

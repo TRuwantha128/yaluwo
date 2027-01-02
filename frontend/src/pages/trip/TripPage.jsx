@@ -20,6 +20,7 @@ import { AwayCover } from '../../components/WorldPhoto'
 import FlightsPanel from './FlightsPanel'
 import AbroadPanel from './AbroadPanel'
 import HotelsPanel from './HotelsPanel'
+import GoalPanel from './GoalPanel'
 import CostPanel from './CostPanel'
 import NotFound from '../NotFound'
 import TripTabs, { NextStep, useTripTab } from './TripTabs'
@@ -283,6 +284,7 @@ export default function TripPage() {
         {!away && trip.myMoney && ['PAYMENT_DUE', 'CONFIRMED', 'ONGOING'].includes(trip.status) && <PayPanel trip={trip} />}
         {mine && !away && <PaymentStatusPanel trip={trip} reload={reload} />}
         {away && !over && tab === 'money' && <CostPanel trip={trip} />}
+        <GoalPanel trip={trip} />
         <ExpensesPanel trip={trip} />
         {!away && <TicketsPanel trip={trip} />}
         <DisputePanel trip={trip} />

@@ -257,6 +257,10 @@ r.get('/reports', requirePermission('SUPPORT'), async (req, res) => {
       const around = m ? await db('messages as m').leftJoin('users as u', 'u.id', 'm.sender_id').where('m.thread_id', m.thread_id).whereBetween('m.id', [m.id - 5, m.id + 5]).select('m.id', 'm.content', 'm.created_at', 'u.full_name') : []
       target = { message: m?.kind === 'VOICE' ? 'Voice message' : m?.content, voice: m?.kind === 'VOICE' ? signedLink(`voice/${m.id}`, 600) : null, sender: m?.full_name, senderId: m?.sender_id, context: around }
     }
+    if (x.target_type === 'TIP') {
+      const t = await db('place_tips as p').join('users as u', 'u.id', 'p.user_id').where('p.id', x.target_id).first('p.*', 'u.full_name')
+      target = { message: t ? `${t.place_ref}: ${t.text}` : 'This tip was removed', sender: t?.full_name, senderId: t?.user_id, context: [] }
+    }
     if (x.target_type === 'TRIP') {
       const t = await db('trips').where({ id: x.target_id }).first()
       target = { code: t?.code, title: t?.title, hidden: Boolean(t?.hidden) }
@@ -277,6 +281,11 @@ r.post('/reports/:id/decide', requirePermission('SUPPORT'), async (req, res) => 
   if (!rep) throw notFound('This report')
   await db('reports').where({ id: rep.id }).update({ status: decision === 'UPHOLD' ? 'UPHELD' : 'DISMISSED', handled_by: req.user.id, handled_at: now() })
   if (rep.target_type === 'REVIEW' && decision === 'UPHOLD') await db('reviews').where({ id: rep.target_id }).update({ hidden: true })
+  if (rep.target_type === 'TIP') {
+    await db('place_tips').where({ id: rep.target_id }).update({ hidden: decision === 'UPHOLD' })
+    // The same tip is decided once, whoever reported it
+    await db('reports').where({ target_type: 'TIP', target_id: rep.target_id, status: 'OPEN' }).update({ status: decision === 'UPHOLD' ? 'UPHELD' : 'DISMISSED', handled_by: req.user.id, handled_at: now() })
+  }
   if (rep.target_type === 'TRIP' && decision === 'DISMISS') {
     const open = await db('reports').where({ target_type: 'TRIP', target_id: rep.target_id, status: 'OPEN' }).first()
     if (!open) await db('trips').where({ id: rep.target_id }).update({ hidden: false })

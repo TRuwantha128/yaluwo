@@ -99,6 +99,13 @@ let roads = [
   { id: 1, kind: 'LANDSLIDE', lat: 6.9061, lng: 80.9128, place: 'B810 near Welimada', note: 'One lane is open. Go slowly.', at: at(-3), until: at(21), still: 2, mine: false, voted: null },
   { id: 2, kind: 'FLOOD', lat: 6.0535, lng: 80.2210, place: 'Galle, Wakwella Road', note: null, at: at(-9), until: at(15), still: 1, mine: false, voted: null },
 ]
+// Saving together: only numbers
+const goals = { [JAPAN_TRIP]: { amount: 350000, due: day(9), saved: { [ME]: 240000, 2: 350000, 3: 350000, 4: 100000 } } }
+function goalOf(c) {
+  const t = trip(c)
+  const g = goals[c]
+  return { open: ['OPEN', 'FULL', 'BOOKING', 'PAYMENT_DUE', 'CONFIRMED'].includes(t.status), lead: t.viewer.role === 'ORGANISER', goal: g ? { amount: g.amount, due: g.due } : null, mine: g?.saved[ME] ?? 0, people: g ? t.members.map((m) => ({ name: m.firstName, ready: (g.saved[m.id] ?? 0) >= g.amount, me: String(m.id) === ME })) : [] }
+}
 // Finished sample trips for the impact page
 const FINISHED = [[285, 8, 'VAN'], [310, 6, 'VAN'], [190, 4, 'CAR'], [420, 14, 'MINIBUS'], [260, 7, 'VAN'], [150, 5, 'VAN'], [385, 9, 'VAN'], [230, 6, 'VAN'], [505, 16, 'MINIBUS'], [275, 8, 'VAN'], [340, 7, 'VAN'], [210, 4, 'CAR']].map(([km, people, vehicle]) => ({ km, people, vehicle }))
 const LETTER = 'Asha Fernando is on a trip in Sri Lanka and promised to check in by 9:00 pm (Sri Lanka time). That has not happened.\n\nThis often means no signal or an empty battery. Please call Asha first.\n\nTrip: Hill country by the blue train\nVehicle: Toyota KDH, DEMO 1234, driver Sunil\n\nIf you cannot reach Asha and you are worried, call the police in Sri Lanka on 119, or an ambulance on 1990.'
@@ -309,6 +316,10 @@ const ROUTES = [
   }],
   ['POST', '/trips/:c/paybacks', (p, b) => { const c = code(p); spent[c] = [...spent[c], { id: ++next, kind: 'PAYBACK', category: 'OTHER', title: '', amount: b.amount, paidBy: b.from, sharedWith: [ME], at: at(0), canRemove: true }]; return book(c) }],
   ['DELETE', '/expenses/:id', (p) => { const c = Object.keys(spent).find((k) => spent[k].some((x) => String(x.id) === code(p))); spent[c] = spent[c].filter((x) => String(x.id) !== code(p)); return book(c) }],
+  ['GET', '/trips/:c/goal', (p) => goalOf(code(p))],
+  ['PUT', '/trips/:c/goal', (p, b) => { const c = code(p); goals[c] = { saved: {}, ...goals[c], amount: b.amount, due: b.due }; return goalOf(c) }],
+  ['PUT', '/trips/:c/goal/mine', (p, b) => { goals[code(p)].saved[ME] = b.amount; return goalOf(code(p)) }],
+  ['DELETE', '/trips/:c/goal', (p) => { delete goals[code(p)]; return goalOf(code(p)) }],
   ['GET', '/trips/:c/items', (p) => ({ items: items[code(p)] ?? [] })],
   ['POST', '/trips/:c/items', (p, b) => { const c = code(p); items[c] = [...(items[c] ?? []), ...b.names.map((name) => ({ id: ++next, name, by: null, mine: false, canRemove: true }))]; return { items: items[c] } }],
   ['POST', '/items/:id/bring', (p) => { const c = Object.keys(items).find((k) => items[k].some((x) => String(x.id) === code(p))); items[c] = items[c].map((x) => (String(x.id) !== code(p) ? x : x.mine ? { ...x, by: null, mine: false } : { ...x, by: 'Asha', mine: true })); return { items: items[c] } }],

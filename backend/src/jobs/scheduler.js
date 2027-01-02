@@ -1,5 +1,6 @@
 import { isAbroad } from '../lib/countries.js'
 import { flyReadyJob } from '../routes/away.js'
+import { goalJob } from '../routes/tips.js'
 import { maybeReady } from '../routes/flights.js'
 import { forgetArrivals } from '../services/arrivals.js'
 import { tripToday } from '../services/trips.js'
@@ -270,7 +271,7 @@ export async function safeArrivalCheck() {
   return n
 }
 
-const JOBS = { gatherJob, readyJob, flyReadyJob, forgetFreeDays, safetyChecks: () => safetyJob(), safeArrivalCheck, expireJoinRequests, expireBookingRequests, paymentDeadlines, unpaidDecisionTimeouts, startDateRules, startAndCompleteTrips, reviewWindow, promotePayouts: () => promotePayouts(), expireOldSlips: () => expireOldSlips(), activateRateCards, documentExpiry, resumeChecks: () => resumeChecks(), deleteOldIdPhotos: () => deleteOldIdPhotos(), forgetOldFiles, repeatJob, loadHelp: () => loadHelp(), loadRates: () => loadRates(), forgetMeals, forgetArrivals }
+const JOBS = { gatherJob, readyJob, flyReadyJob, goalJob, forgetFreeDays, safetyChecks: () => safetyJob(), safeArrivalCheck, expireJoinRequests, expireBookingRequests, paymentDeadlines, unpaidDecisionTimeouts, startDateRules, startAndCompleteTrips, reviewWindow, promotePayouts: () => promotePayouts(), expireOldSlips: () => expireOldSlips(), activateRateCards, documentExpiry, resumeChecks: () => resumeChecks(), deleteOldIdPhotos: () => deleteOldIdPhotos(), forgetOldFiles, repeatJob, loadHelp: () => loadHelp(), loadRates: () => loadRates(), forgetMeals, forgetArrivals }
 
 export async function runJobs() {
   const results = {}
