@@ -88,8 +88,8 @@ export default function DemoBar() {
     }, 150)
   }
   return (
-    <aside aria-label="Demo" className={`fixed bottom-[5.25rem] left-4 z-[55] rounded-3xl bg-ink text-bg shadow-[0_16px_48px_-12px_rgba(11,43,54,0.5)] md:bottom-6 md:left-6 print:hidden ${open ? 'w-[min(20rem,calc(100vw-2rem))]' : ''} ${team && pathname.startsWith('/admin') ? '!bottom-4 lg:!bottom-6 lg:!left-auto lg:!right-6' : ''}`}>
-      <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center gap-3 rounded-3xl px-4 py-3 text-left">
+    <aside aria-label="Demo" className={`fixed bottom-[5.25rem] start-4 z-[55] rounded-3xl bg-ink text-bg shadow-[0_16px_48px_-12px_rgba(11,43,54,0.5)] md:bottom-6 md:start-6 print:hidden ${open ? 'w-[min(20rem,calc(100vw-2rem))]' : ''} ${team && pathname.startsWith('/admin') ? '!bottom-4 lg:!bottom-6 lg:!start-auto lg:!end-6' : ''}`}>
+      <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center gap-3 rounded-3xl px-4 py-3 text-start">
         <FlaskConical className="h-5 w-5 shrink-0" />
         <span className="min-w-0 flex-1"><b className="block">{team && open ? 'Demo: the Yaluwo team' : driver && open ? 'Demo: the driver' : 'Demo'}</b>{open && <span className="block text-sm">Sample people, no real money. Nothing is saved.</span>}</span>
         {open ? <ChevronDown className="h-5 w-5" /> : <ChevronUp className="h-5 w-5" />}
@@ -97,7 +97,7 @@ export default function DemoBar() {
       {open && (
         <div data-lenis-prevent className="max-h-[min(34rem,calc(100vh-13rem))] overflow-y-auto px-2 pb-3">
           <ul>{(team ? TEAM_THINGS : driver ? DRIVER_THINGS : THINGS).map((t) => (
-            <li key={t[0]}><button onClick={() => go(t)} className="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-[0.94rem] font-medium hover:bg-bg/15"><span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ring-1 ring-bg/60 ${done.includes(t[0]) ? 'bg-bg text-ink' : ''}`}>{done.includes(t[0]) && <Check className="h-3.5 w-3.5" />}</span><span>{t[1]}</span></button></li>
+            <li key={t[0]}><button onClick={() => go(t)} className="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-start text-[0.94rem] font-medium hover:bg-bg/15"><span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ring-1 ring-bg/60 ${done.includes(t[0]) ? 'bg-bg text-ink' : ''}`}>{done.includes(t[0]) && <Check className="h-3.5 w-3.5" />}</span><span>{t[1]}</span></button></li>
           ))}</ul>
           <div className="mt-2 flex flex-wrap items-center gap-2 px-2">
             <button onClick={() => startDemo(team || driver ? null : 'team')} className="inline-flex items-center gap-1.5 rounded-2xl px-3 py-2 text-sm font-semibold ring-1 ring-bg/60 hover:bg-bg/15"><Repeat className="h-4 w-4" /> <span>{team || driver ? 'See the traveller side' : 'See the team side'}</span></button>

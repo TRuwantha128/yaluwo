@@ -46,7 +46,7 @@ function Deal({ d }) {
             <h2 className="flex flex-wrap items-center gap-2 text-2xl font-bold tracking-tight"><span translate="no">{d.from.name}</span><ArrowRight aria-label="to" className="h-5 w-5" /><span translate="no">{d.to.name}</span></h2>
             <p className="mt-1 font-semibold text-brand">{nice(d.date)}, {d.time}</p>
           </div>
-          <p className="sm:text-right"><span className="text-2xl font-bold">{rs(Math.round(d.each))}</span><span className="block text-sm text-muted">each, when the van is full</span><About rs={d.each} /></p>
+          <p className="sm:text-end"><span className="text-2xl font-bold">{rs(Math.round(d.each))}</span><span className="block text-sm text-muted">each, when the van is full</span><About rs={d.each} /></p>
         </div>
         <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-muted">
           <span className="inline-flex items-center gap-1.5"><Users className="h-4 w-4" /> <span>{`${d.seats} seats`}</span></span>
@@ -54,7 +54,7 @@ function Deal({ d }) {
           <span>{d.vehicle.name}{d.vehicle.ac ? ', A/C' : ''}</span>
           <Link to={`/drivers/${d.driver.id}`} className="font-semibold text-brand hover:underline">{`Driver ${d.driver.firstName}`}{d.driver.rating ? ` ★ ${Number(d.driver.rating).toFixed(1)}` : ''}</Link>
         </p>
-        <p className="mt-3"><b>{`The whole van: ${rs(d.price)}`}</b> <s className="text-muted"><span className="sr-only">Normal price</span> {rs(d.normal)}</s> <span className="ml-1 rounded-full bg-accent-soft px-2.5 py-1 text-sm font-bold">{`${d.saves}% less`}</span></p>
+        <p className="mt-3"><b>{`The whole van: ${rs(d.price)}`}</b> <s className="text-muted"><span className="sr-only">Normal price</span> {rs(d.normal)}</s> <span className="ms-1 rounded-full bg-accent-soft px-2.5 py-1 text-sm font-bold">{`${d.saves}% less`}</span></p>
         {d.vehicle.access.length > 0 && <ul className="mt-3 flex flex-wrap gap-2">{d.vehicle.access.map((k) => <li key={k} className="rounded-full bg-surface-2 px-3 py-1 text-sm font-medium">{accessName(VAN_ACCESS, k)}</li>)}</ul>}
         {d.note && <p className="mt-3" translate="no">{d.note}</p>}
         {open ? <Take deal={d} onClose={() => setOpen(false)} /> : (

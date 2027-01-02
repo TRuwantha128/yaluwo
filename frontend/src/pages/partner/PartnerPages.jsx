@@ -94,7 +94,7 @@ function RequestCard({ b, reload }) {
           {b.dates && <p className="mt-1 text-sm font-semibold">{b.dates.from}{b.dates.to !== b.dates.from && ` to ${b.dates.to}`}</p>}
           <p className="mt-1 flex flex-wrap items-center gap-1 text-sm"><Route className="h-4 w-4 text-brand" /> {b.trip.route.map((s) => `${s.name}${s.nights ? ` (${s.nights}n)` : ''}`).join(', ')}</p>
         </div>
-        <div className="text-right">
+        <div className="text-end">
           <p className="text-2xl font-bold">{rs(b.amount)}</p>
           <p className="text-xs text-muted">you receive {rs(b.net)} after {rs(b.commission)} commission</p>
           {b.status === 'REQUESTED' && <Countdown to={b.expiresAt} className="text-sm" />}
@@ -320,7 +320,7 @@ export function PartnerCalendar() {
             {dates.map((d) => {
               const s = statusOf(d)
               return (
-                <button key={d} onClick={() => toggle(d)} className={`rounded-2xl p-2 text-left text-xs ring-1 transition ${s === 'BOOKED' ? 'bg-brand text-on-brand ring-brand' : s === 'BLOCKED' ? 'bg-surface-2 text-muted line-through ring-line' : 'bg-surface ring-line hover:ring-brand'}`}>
+                <button key={d} onClick={() => toggle(d)} className={`rounded-2xl p-2 text-start text-xs ring-1 transition ${s === 'BOOKED' ? 'bg-brand text-on-brand ring-brand' : s === 'BLOCKED' ? 'bg-surface-2 text-muted line-through ring-line' : 'bg-surface ring-line hover:ring-brand'}`}>
                   <span className="block font-bold">{formatDate(new Date(d), { day: 'numeric', month: 'short' })}</span>
                   <span>{s === 'BOOKED' ? 'Booked' : s === 'BLOCKED' ? 'Blocked' : formatDate(new Date(d), { weekday: 'short' })}</span>
                 </button>
@@ -385,7 +385,7 @@ export function PartnerEarnings() {
       </section>
       <section className="mt-6 overflow-hidden rounded-3xl bg-surface ring-1 ring-line">
         <table className="w-full text-sm">
-          <thead className="bg-surface-2 text-left text-xs text-muted"><tr><th className="px-4 py-3">Trip</th><th className="px-4 py-3">Type</th><th className="hidden px-4 py-3 sm:table-cell">Booking</th><th className="px-4 py-3">You get</th><th className="px-4 py-3">Status</th></tr></thead>
+          <thead className="bg-surface-2 text-start text-xs text-muted"><tr><th className="px-4 py-3">Trip</th><th className="px-4 py-3">Type</th><th className="hidden px-4 py-3 sm:table-cell">Booking</th><th className="px-4 py-3">You get</th><th className="px-4 py-3">Status</th></tr></thead>
           <tbody>
             {payouts.length === 0 && <tr><td colSpan={5} className="px-4 py-8 text-center text-muted">No payouts yet</td></tr>}
             {payouts.map((p) => (

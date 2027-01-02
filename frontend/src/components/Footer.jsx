@@ -34,6 +34,7 @@ const COLUMNS = {
     ['Safety', '/#safety'],
     ['Get the app', '/app'],
     ['Help centre', '/help'],
+    ['Translate Yaluwo', '/translate'],
     ['Drive with Yaluwo', '/signup?role=DRIVER'],
     ['List your hotel or restaurant', '/signup?role=SUPPLIER'],
     ['Become a guide', '/guides/join'],

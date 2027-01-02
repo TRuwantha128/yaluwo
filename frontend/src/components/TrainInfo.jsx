@@ -13,10 +13,10 @@ export function TrainList({ date, to }) {
           <p className="text-sm text-muted">{t.reserved ? 'Reserved seats only. Book early' : 'Buy the ticket at the station on the day'}</p>
         </div>
         <ol className="mt-4 sm:flex">{t.times.map(([station, time], i) => (
-          <li key={station} className="relative flex items-baseline gap-3 pb-4 pl-7 last:pb-0 sm:block sm:flex-1 sm:pb-0 sm:pl-0 sm:pt-5 sm:last:flex-none">
-            {i < t.times.length - 1 && <span className="absolute -bottom-2 left-[5px] top-3 w-0.5 bg-line sm:bottom-auto sm:left-1.5 sm:right-0 sm:top-[5px] sm:h-0.5 sm:w-auto" aria-hidden />}
-            <span className="absolute left-0 top-1.5 h-3 w-3 rounded-full bg-brand sm:top-0" aria-hidden />
-            <b className="block tabular-nums">{time}</b><span className="block text-sm text-muted sm:pr-2">{station}</span>
+          <li key={station} className="relative flex items-baseline gap-3 pb-4 ps-7 last:pb-0 sm:block sm:flex-1 sm:pb-0 sm:ps-0 sm:pt-5 sm:last:flex-none">
+            {i < t.times.length - 1 && <span className="absolute -bottom-2 start-[5px] top-3 w-0.5 bg-line sm:bottom-auto sm:start-1.5 sm:end-0 sm:top-[5px] sm:h-0.5 sm:w-auto" aria-hidden />}
+            <span className="absolute start-0 top-1.5 h-3 w-3 rounded-full bg-brand sm:top-0" aria-hidden />
+            <b className="block tabular-nums">{time}</b><span className="block text-sm text-muted sm:pe-2">{station}</span>
           </li>
         ))}</ol>
       </li>

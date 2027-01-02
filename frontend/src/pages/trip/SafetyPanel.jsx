@@ -62,7 +62,7 @@ export default function SafetyPanel({ trip, user }) {
           </>
         ) : (
           <form onSubmit={(e) => { e.preventDefault(); act('', { minutes, note }) }}>
-            <p><span className="text-muted">We tell</span> <b>{d.contact.name}</b> <span className="text-muted">{d.contact.email}</span> <button type="button" onClick={() => setEditing(true)} className="ml-1 font-semibold text-brand hover:underline">Change</button></p>
+            <p><span className="text-muted">We tell</span> <b>{d.contact.name}</b> <span className="text-muted">{d.contact.email}</span> <button type="button" onClick={() => setEditing(true)} className="ms-1 font-semibold text-brand hover:underline">Change</button></p>
             <fieldset className="mt-4">
               <legend className="text-sm font-semibold">I check in again</legend>
               <div className="mt-2 flex flex-wrap gap-2">{[[60, 'In 1 hour'], [120, 'In 2 hours'], [240, 'In 4 hours'], [480, 'In 8 hours']].map(([m, label]) => <button key={m} type="button" aria-pressed={minutes === m} onClick={() => setMinutes(m)} className={`rounded-full px-4 py-2 font-medium ring-1 ring-inset ${minutes === m ? 'bg-ink text-bg ring-ink' : 'ring-line hover:bg-surface-2'}`}>{label}</button>)}</div>

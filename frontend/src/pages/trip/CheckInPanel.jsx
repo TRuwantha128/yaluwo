@@ -54,7 +54,7 @@ function Scanner({ onCode, onClose }) {
   return (
     <div className="relative mb-5 overflow-hidden rounded-3xl bg-night">
       {error ? <p className="p-6 text-white">{error}</p> : <video ref={video} playsInline muted aria-label="Camera for scanning passes" className="aspect-square w-full object-cover sm:aspect-video" />}
-      <button type="button" onClick={onClose} className="absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full bg-black/60 text-white" aria-label="Close the camera"><X className="h-5 w-5" /></button>
+      <button type="button" onClick={onClose} className="absolute end-3 top-3 grid h-11 w-11 place-items-center rounded-full bg-black/60 text-white" aria-label="Close the camera"><X className="h-5 w-5" /></button>
     </div>
   )
 }

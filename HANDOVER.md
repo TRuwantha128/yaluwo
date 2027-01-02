@@ -259,3 +259,14 @@ Database change `025_tips_savings_makers.js` (three new tables, and reports may 
 - **Ready for real money?** (`/admin/launch`, owner): what the server can check by itself, and what the owner ticks. It switches nothing on. Real payments start only when `PAYHERE_MODE=live` is set on the server with the real keys. From then on the test airline refuses to sell.
 - Demo: `/demo/driver` shows the driver's side.
 - Still to be done by the owner: the PayHere approval, the lawyer, and a contract with a ticket seller. They need the owner's name and papers.
+
+## Translate Yaluwo, German (2 January 2027)
+
+- **Translate Yaluwo** (`/translate`, migration 027, `routes/languages.js`, `services/words.js`). A person with a checked ID can add a language. Everybody with an account can write texts, one at a time. Another person with a checked ID says good or wrong. In a new language one "good" is enough; once the language is on the website it takes two. Nobody can say good to his own text.
+- **Safety, money and law.** About 460 texts (the word list is `CAREFUL` in `scripts/i18n-build.mjs`) are used only after the team or a trusted person says good. The server refuses a text that loses a `{0}`, changes a number such as 119, or holds a link, a phone number or an email.
+- **You decide** in the admin under **Languages**: put a language on the website or take it off, name trusted people, remove an empty language. A text without a translation stays English.
+- **How it loads.** The words of an added language come from `GET /api/v1/languages/:code/words` and stay in the browser, so the page does not wait for the server the next time. Better Sinhala, Tamil and German texts from people are put over the files in the same way.
+- **Right to left.** Arabic, Hebrew, Urdu and others turn the page around (`dir="rtl"`, rules at the end of `index.css`). In new code use `ms- me- ps- pe- start- end- text-start`, not `ml- left- text-left`.
+- **German is a computer translation.** No German speaker has read it. The website says so in the language menu and the footer. Ask a German speaker to read the money, safety and cancellation texts first.
+- **New English texts** need Sinhala and Tamil in `scripts/words/`, and German in `src/i18n/de.json`. `node scripts/i18n-build.mjs de` prints what German misses.
+- Staff pages, emails, SMS and legal pages stay English.

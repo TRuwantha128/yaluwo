@@ -37,7 +37,7 @@ export default function AskHero() {
     <section className="pt-[calc(var(--nav)+clamp(1.25rem,5vh,3.5rem))]">
       <div className="wrap">
         <h1 className="max-w-[17ch] text-[clamp(2.4rem,6vw,4.9rem)] !leading-[1.02]">Where in Sri Lanka do you want to go?</h1>
-        <form onSubmit={(e) => { e.preventDefault(); if (text.trim()) helper.open(text) }} className="mt-7 flex max-w-3xl items-center gap-2 rounded-3xl bg-surface p-2 pl-4 ring-2 ring-ink focus-within:ring-brand sm:pl-5">
+        <form onSubmit={(e) => { e.preventDefault(); if (text.trim()) helper.open(text) }} className="mt-7 flex max-w-3xl items-center gap-2 rounded-3xl bg-surface p-2 ps-4 ring-2 ring-ink focus-within:ring-brand sm:ps-5">
           <Search className="h-6 w-6 shrink-0" />
           <input value={text} onChange={(e) => setText(e.target.value)} maxLength={300} aria-label="Describe where you want to go" placeholder="A place or an idea" className="h-12 min-w-0 flex-1 bg-transparent text-lg outline-none placeholder:text-muted" />
           {voice.can && <button type="button" onClick={voice.toggle} aria-pressed={voice.listening} aria-label="Speak" className={`hidden h-12 w-12 shrink-0 place-items-center rounded-2xl sm:grid ${voice.listening ? 'bg-accent text-on-accent' : 'hover:bg-surface-2'}`}><Mic className="h-5 w-5" /></button>}
@@ -57,7 +57,7 @@ export default function AskHero() {
               <span className="mt-3 block truncate text-lg font-bold group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">{p.name}</span>
               <span className="block text-muted">{DISTRICT_BY_ID[p.district].name}</span>
             </Link>
-            <PickButton place={p} size="sm" className="absolute right-3 top-3" />
+            <PickButton place={p} size="sm" className="absolute end-3 top-3" />
           </li>
         ))}
       </ul>

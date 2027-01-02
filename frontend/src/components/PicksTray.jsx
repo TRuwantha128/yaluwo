@@ -34,7 +34,7 @@ export default function PicksTray() {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 120, opacity: 0 }}
           transition={{ type: 'spring', stiffness: 380, damping: 34 }}
-          className="fixed bottom-3 left-3 right-[5.25rem] z-[55] mx-auto max-w-lg sm:bottom-5 sm:left-24 sm:right-24"
+          className="fixed bottom-3 start-3 end-[5.25rem] z-[55] mx-auto max-w-lg sm:bottom-5 sm:start-24 sm:end-24"
         >
           <div className="overflow-hidden rounded-3xl bg-surface shadow-[0_16px_48px_-12px_rgba(11,43,54,0.35)] ring-1 ring-line">
             <AnimatePresence initial={false}>
@@ -68,8 +68,8 @@ export default function PicksTray() {
               )}
             </AnimatePresence>
 
-            <div className="flex items-center gap-3 p-2 pl-3">
-              <button onClick={() => setOpen(!open)} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-expanded={open}>
+            <div className="flex items-center gap-3 p-2 ps-3">
+              <button onClick={() => setOpen(!open)} className="flex min-w-0 flex-1 items-center gap-3 text-start" aria-expanded={open}>
                 <span className="flex -space-x-3">
                   {picks.slice(-3).map((p, i, list) => (
                     <Thumb key={p.key} pick={p} className={`h-10 w-10 ${i < list.length - 2 ? 'hidden sm:grid' : ''}`} />

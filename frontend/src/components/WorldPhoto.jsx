@@ -25,5 +25,5 @@ export function AwayCover({ trip, small: card = false }) {
   const { data } = useWiki(titles)
   const photo = titles.map((x) => data?.[x.title]?.photo).find(Boolean)
   if (!photo) return <span className="absolute inset-0 grid place-items-center bg-surface-2">{trip.country && <Flag cc={trip.country} className="w-24" />}</span>
-  return <><span className="absolute inset-0"><WorldPhoto photo={photo} large={!card} eager={!card} alt="" /></span>{!card && <Credit photo={photo} className="absolute right-3 top-24 z-10 max-w-[70%] truncate rounded-full bg-black/70 px-3 py-1 text-white" />}</>
+  return <><span className="absolute inset-0"><WorldPhoto photo={photo} large={!card} eager={!card} alt="" /></span>{!card && <Credit photo={photo} className="absolute end-3 top-24 z-10 max-w-[70%] truncate rounded-full bg-black/70 px-3 py-1 text-white" />}</>
 }

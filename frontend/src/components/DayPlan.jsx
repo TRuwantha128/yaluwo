@@ -29,7 +29,7 @@ export function DayList({ days, startDate, onSwap, all = false, shift = 0 }) {
     <div>
       {!all && days.length > 1 && (
         <div role="tablist" aria-label="Days" className="scrollbar-none no-print flex gap-2 overflow-x-auto pb-1">
-          {days.map((d, i) => <button key={d.n} role="tab" aria-selected={i === open} onClick={() => setOpen(i)} className={`shrink-0 rounded-2xl px-4 py-2 text-left text-sm ${i === open ? 'bg-brand text-on-brand' : 'bg-surface-2 hover:bg-line'}`}><b className="block">Day {d.n}</b>{dayLabel(startDate, d.n) || d.place}</button>)}
+          {days.map((d, i) => <button key={d.n} role="tab" aria-selected={i === open} onClick={() => setOpen(i)} className={`shrink-0 rounded-2xl px-4 py-2 text-start text-sm ${i === open ? 'bg-brand text-on-brand' : 'bg-surface-2 hover:bg-line'}`}><b className="block">Day {d.n}</b>{dayLabel(startDate, d.n) || d.place}</button>)}
         </div>
       )}
       {shown.map((d) => (
@@ -50,7 +50,7 @@ export function DayList({ days, startDate, onSwap, all = false, shift = 0 }) {
                     {i < d.items.length - 1 && <span className="absolute bottom-0 top-7 w-0.5 bg-line" />}
                     <span className={`grid h-7 w-7 place-items-center rounded-full ${x.kind === 'visit' ? 'bg-brand text-on-brand' : 'bg-surface-2'}`}><Icon className="h-3.5 w-3.5" /></span>
                   </span>
-                  <div className="@container pb-5 pl-1"><div className="flex gap-3">
+                  <div className="@container pb-5 ps-1"><div className="flex gap-3">
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold leading-7">{x.place && x.kind === 'visit' ? <Link to={placeUrl(x.place)} className="hover:underline">{x.title}</Link> : x.title}</p>
                       {x.text && <p className="text-sm text-muted">{x.text}</p>}

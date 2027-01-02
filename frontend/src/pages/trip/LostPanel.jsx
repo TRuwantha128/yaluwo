@@ -59,7 +59,7 @@ export default function LostPanel({ trip }) {
               <p className="text-sm text-muted"><span translate="no">{i.who}</span>{i.place && <>, <span translate="no">{i.place}</span></>}</p>
             </div>
           </div>
-          {i.answers.length > 0 && <ul className="mt-3 space-y-2 border-t border-line pt-3">{i.answers.map((x) => <li key={x.id} className="flex items-start gap-3">{x.photo && <a href={x.photo} target="_blank" rel="noreferrer"><img src={x.photo} alt={x.text} className="h-14 w-14 rounded-xl object-cover" /></a>}<p><b translate="no">{x.who}</b>{x.found && <span className="ml-2 font-semibold text-success">Found it</span>}<span className="block" translate="no">{x.text}</span></p></li>)}</ul>}
+          {i.answers.length > 0 && <ul className="mt-3 space-y-2 border-t border-line pt-3">{i.answers.map((x) => <li key={x.id} className="flex items-start gap-3">{x.photo && <a href={x.photo} target="_blank" rel="noreferrer"><img src={x.photo} alt={x.text} className="h-14 w-14 rounded-xl object-cover" /></a>}<p><b translate="no">{x.who}</b>{x.found && <span className="ms-2 font-semibold text-success">Found it</span>}<span className="block" translate="no">{x.text}</span></p></li>)}</ul>}
           {i.status !== 'BACK' && d.open && <Answer item={i} onDone={setD} />}
           {i.mine && i.status !== 'BACK' && <button disabled={a.busy} onClick={() => a.run(async () => setD(await post(`/lost/${i.id}/back`)))} className="mt-3 font-semibold text-brand hover:underline">I have it back</button>}
         </li>

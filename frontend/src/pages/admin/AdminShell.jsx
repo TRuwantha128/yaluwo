@@ -1,7 +1,7 @@
 import { demoOn } from '../../demo/flag'
 import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { BadgeCheck, Banknote, ChartColumn, FileClock, Flag, Gavel, Inbox, LifeBuoy, LogOut, Mail, Map, Rocket, Settings, UserCog, Users } from 'lucide-react'
+import { BadgeCheck, Banknote, ChartColumn, FileClock, Flag, Gavel, Inbox, Languages, LifeBuoy, LogOut, Mail, Map, Rocket, Settings, UserCog, Users } from 'lucide-react'
 import { get } from '../../api/client'
 import { useAuth, useLive } from '../../auth/AuthProvider'
 import { useConfig } from '../../config/useConfig'
@@ -19,6 +19,7 @@ const NAV = [
   ['/admin/disputes', 'Disputes', Gavel, ['DISPUTE'], 'FINANCE'],
   ['/admin/reports', 'Reports', Flag, ['REPORT'], 'SUPPORT'],
   ['/admin/numbers', 'Growth and money', ChartColumn, null, 'FINANCE', 'MARKETING'],
+  ['/admin/languages', 'Languages', Languages, null, 'SUPPORT'],
   ['/admin/staff', 'Staff', UserCog, null, 'OWNER'],
   ['/admin/settings', 'Settings and rates', Settings, null, 'OWNER'],
   ['/admin/launch', 'Ready for real money?', Rocket, null, 'OWNER'],
@@ -38,7 +39,7 @@ export default function AdminShell({ children }) {
   const total = (kinds) => (kinds ? kinds.reduce((s, k) => s + (counts[k] ?? 0), 0) : Object.values(counts).reduce((s, n) => s + n, 0))
 
   return (
-    <div className="min-h-screen bg-bg [&_.admin-display>div]:sm:left-0 [&_.admin-display>div]:sm:right-auto lg:grid lg:grid-cols-[260px_1fr]">
+    <div className="min-h-screen bg-bg [&_.admin-display>div]:sm:start-0 [&_.admin-display>div]:sm:end-auto lg:grid lg:grid-cols-[260px_1fr]">
       <aside className="border-b border-line bg-surface lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-r">
         <div className="flex items-center justify-between px-5 py-4">
           <Logo />

@@ -6,10 +6,10 @@ import { Field, Notice, input } from '../components/form'
 import { btn } from '../components/ui'
 import { ALLERGIES, BLOOD, HEAD, ILLNESS } from '../data/medicalCard'
 import { formatDate } from '../i18n/dates.js'
-import { lang } from '../i18n/runtime.js'
+import { lang, tr } from '../i18n/runtime.js'
 import { EMPTY, clearCard, readCard, saveCard } from '../lib/medicalCard'
 
-const AT = { en: 0, si: 1, ta: 2 }[lang]
+const AT = { en: 0, si: 1, ta: 2 }[lang] ?? 0
 // My language first and large, the other two below it
 const order = [AT, ...[0, 1, 2].filter((i) => i !== AT)]
 const CODE = ['en', 'si', 'ta']
@@ -54,7 +54,7 @@ function Ticks({ title, all, ids, onChange }) {
   return (
     <fieldset>
       <legend className="font-semibold">{title}</legend>
-      <div className="mt-2 grid gap-2 sm:grid-cols-2">{all.map(([id, ...words]) => <label key={id} className={`flex cursor-pointer items-center gap-3 rounded-2xl px-4 py-3 ring-1 ring-inset ${ids.includes(id) ? 'bg-brand-soft ring-brand' : 'bg-surface ring-line'}`}><input type="checkbox" checked={ids.includes(id)} onChange={() => onChange(ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id])} className="h-5 w-5 shrink-0 accent-[var(--brand-ui)]" /> <span translate="no">{words[AT]}</span></label>)}</div>
+      <div className="mt-2 grid gap-2 sm:grid-cols-2">{all.map(([id, ...words]) => <label key={id} className={`flex cursor-pointer items-center gap-3 rounded-2xl px-4 py-3 ring-1 ring-inset ${ids.includes(id) ? 'bg-brand-soft ring-brand' : 'bg-surface ring-line'}`}><input type="checkbox" checked={ids.includes(id)} onChange={() => onChange(ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id])} className="h-5 w-5 shrink-0 accent-[var(--brand-ui)]" /> <span translate="no">{AT ? words[AT] : tr(words[0])}</span></label>)}</div>
     </fieldset>
   )
 }

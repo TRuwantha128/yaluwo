@@ -5,7 +5,7 @@ import { btn } from '../components/ui'
 import { lang, tr } from '../i18n/runtime.js'
 
 const LOAD = { si: () => import('../data/sounds-si.json'), ta: () => import('../data/sounds-ta.json') }
-const meaning = ([, en, si, , ta]) => ({ si, ta })[lang] ?? en
+const meaning = ([, en, si, , ta]) => ({ si, ta })[lang] ?? tr(en)
 
 // Sentences to say or to show on the screen. The page and its sounds stay on the phone after the first visit.
 export default function PhrasesPage() {
@@ -53,7 +53,7 @@ export default function PhrasesPage() {
       {big && (
         <dialog ref={box} onClose={() => setBig(null)} aria-label={meaning(big)} className="m-0 h-dvh max-h-none w-screen max-w-none bg-white p-6 text-black">
           <div className="flex h-full flex-col">
-            <button onClick={() => box.current.close()} aria-label="Close" className="ml-auto grid h-12 w-12 place-items-center rounded-full bg-black/5"><X className="h-6 w-6" /></button>
+            <button onClick={() => box.current.close()} aria-label="Close" className="ms-auto grid h-12 w-12 place-items-center rounded-full bg-black/5"><X className="h-6 w-6" /></button>
             <p lang={to} translate="no" className="my-auto text-balance text-center text-[clamp(2.6rem,11vw,7rem)] font-bold leading-tight">{text(big)}</p>
             <p translate="no" className="pb-4 text-center text-lg">{meaning(big)}</p>
           </div>

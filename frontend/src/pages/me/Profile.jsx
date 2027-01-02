@@ -56,7 +56,7 @@ export default function Profile() {
         <div className="flex items-center gap-4">
           <label className="relative cursor-pointer">
             {me.profile.photo ? <img src={me.profile.photo} alt="" className="h-20 w-20 rounded-full object-cover" /> : <Avatar name={user.fullName} size="h-20 w-20 text-xl" />}
-            <span className="absolute -bottom-1 -right-1 grid h-8 w-8 place-items-center rounded-full bg-brand text-on-brand ring-4 ring-surface"><Camera className="h-4 w-4" /></span>
+            <span className="absolute -bottom-1 -end-1 grid h-8 w-8 place-items-center rounded-full bg-brand text-on-brand ring-4 ring-surface"><Camera className="h-4 w-4" /></span>
             <input type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files?.[0] && a.run(async () => { const r = await upload('/me/photo', { photo: e.target.files[0] }); setMe({ ...me, profile: { ...me.profile, photo: r.photo } }) })} />
           </label>
           <div>

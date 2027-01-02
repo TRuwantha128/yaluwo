@@ -221,7 +221,7 @@ export default function TripPage() {
               <span className="font-semibold">{s.name}</span>
               <span className="text-muted">{stopDates(trip.startDate, trip.stops)[i]}{s.nights > 0 && ` · ${tr(nightsText(s.nights))}`}</span>
             </div>
-            {legs[i] && i < trip.stops.length - 1 && <p className="ml-3.5 border-l-2 border-dotted border-line py-2 pl-6 text-xs text-muted">{legs[i].km} km{away ? '' : ` · ${hm(legs[i].minutes)}`}</p>}
+            {legs[i] && i < trip.stops.length - 1 && <p className="ms-3.5 border-s-2 border-dotted border-line py-2 ps-6 text-xs text-muted">{legs[i].km} km{away ? '' : ` · ${hm(legs[i].minutes)}`}</p>}
           </li>
         ))}
       </ol>

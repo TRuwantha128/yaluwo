@@ -1,5 +1,5 @@
 import { formatDate } from '../i18n/dates.js'
-import { LOCALE, tr } from '../i18n/runtime.js'
+import { VOICE, tr } from '../i18n/runtime.js'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
@@ -20,7 +20,7 @@ const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window
 function speak(text) {
   const s = window.speechSynthesis
   if (s.speaking) return s.cancel()
-  s.speak(Object.assign(new SpeechSynthesisUtterance(tr(text)), { lang: LOCALE }))
+  s.speak(Object.assign(new SpeechSynthesisUtterance(tr(text)), { lang: VOICE }))
 }
 const dayName = (d, i) => (i === 0 ? 'Today' : formatDate(new Date(d), { weekday: 'short' }))
 
@@ -47,10 +47,10 @@ function RouteBlock({ stops }) {
   }
   return (
     <div className="mt-3">
-      <ol className="border-l-2 border-brand pl-4">
+      <ol className="border-s-2 border-brand ps-4">
         {stops.map((s, i) => (
           <li key={s.place.id + i} className="relative pb-3 last:pb-0">
-            <span className="absolute -left-[1.42rem] top-1.5 h-2.5 w-2.5 rounded-full bg-brand ring-4 ring-surface" />
+            <span className="absolute -start-[1.42rem] top-1.5 h-2.5 w-2.5 rounded-full bg-brand ring-4 ring-surface" />
             <p className="font-semibold">{s.place.name} <span className="font-normal text-muted">{i === 0 && !s.nights ? 'start' : s.nights ? s.nights === 1 ? '1 night' : `${s.nights} nights` : ''}</span></p>
             {s.see?.length > 0 && <p className="text-sm text-muted">Close by: {s.see.map((p, n) => <span key={p.id}>{n > 0 && ', '}<Link to={placeUrl(p)} className="underline underline-offset-2 hover:text-ink">{p.name}</Link></span>)}</p>}
           </li>
@@ -92,7 +92,7 @@ function Answer({ m, ask, latest }) {
 }
 
 export function Chips({ items, ask, className = '' }) {
-  return <div className={`flex flex-wrap gap-2 ${className}`}>{items.map((c) => <button key={c} type="button" onClick={() => ask(c)} className="rounded-full px-3.5 py-2 text-left text-sm font-medium ring-1 ring-inset ring-line hover:bg-surface-2">{c}</button>)}</div>
+  return <div className={`flex flex-wrap gap-2 ${className}`}>{items.map((c) => <button key={c} type="button" onClick={() => ask(c)} className="rounded-full px-3.5 py-2 text-start text-sm font-medium ring-1 ring-inset ring-line hover:bg-surface-2">{c}</button>)}</div>
 }
 
 
@@ -166,8 +166,8 @@ export default function HelperPanel() {
   return (
     <>
       {!open && !quiet && (pathname !== '/' || past) && (
-        <button onClick={() => helper.open()} className={`print:hidden fixed right-4 z-[56] flex h-14 items-center gap-2 rounded-full bg-brand px-4 font-semibold text-on-brand shadow-[0_10px_30px_-8px_rgba(11,43,54,0.5)] hover:bg-brand-strong md:right-6 ${lift}`} aria-label="Ask Yaluwo a question">
-          <MessageCircleQuestion className="h-6 w-6" /> <span className="hidden pr-1 md:inline">Ask</span>
+        <button onClick={() => helper.open()} className={`print:hidden fixed end-4 z-[56] flex h-14 items-center gap-2 rounded-full bg-brand px-4 font-semibold text-on-brand shadow-[0_10px_30px_-8px_rgba(11,43,54,0.5)] hover:bg-brand-strong md:end-6 ${lift}`} aria-label="Ask Yaluwo a question">
+          <MessageCircleQuestion className="h-6 w-6" /> <span className="hidden pe-1 md:inline">Ask</span>
         </button>
       )}
       <AnimatePresence>
@@ -180,21 +180,21 @@ export default function HelperPanel() {
             exit={{ opacity: 0, y: 24 }}
             transition={{ duration: 0.18 }}
             data-lenis-prevent
-            className="fixed inset-0 z-[70] flex flex-col bg-surface text-ink md:inset-auto md:bottom-6 md:right-6 md:h-[min(42rem,calc(100vh-7rem))] md:w-[26rem] md:rounded-3xl md:shadow-[0_24px_70px_-16px_rgba(11,43,54,0.45)] md:ring-1 md:ring-line"
+            className="fixed inset-0 z-[70] flex flex-col bg-surface text-ink md:inset-auto md:bottom-6 md:end-6 md:h-[min(42rem,calc(100vh-7rem))] md:w-[26rem] md:rounded-3xl md:shadow-[0_24px_70px_-16px_rgba(11,43,54,0.45)] md:ring-1 md:ring-line"
           >
-            <header className="flex items-center gap-1 border-b border-line py-3 pl-5 pr-3">
+            <header className="flex items-center gap-1 border-b border-line py-3 ps-5 pe-3">
               <p className="flex-1 text-lg font-bold">Ask Yaluwo</p>
               {messages.length > 1 && <button onClick={() => setMessages([HELLO])} className="grid h-10 w-10 place-items-center rounded-full hover:bg-surface-2" aria-label="Start again"><RotateCcw className="h-4 w-4" /></button>}
               <button onClick={helper.close} className="grid h-10 w-10 place-items-center rounded-full hover:bg-surface-2" aria-label="Close"><X className="h-5 w-5" /></button>
             </header>
             <div ref={list} className="relative min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5" aria-live="polite">
               {messages.map((m, i) => (m.from === 'me'
-                ? <p key={i} data-me className="ml-auto w-fit max-w-[85%] rounded-3xl rounded-br-md bg-brand-soft px-4 py-2.5">{m.text}</p>
+                ? <p key={i} data-me className="ms-auto w-fit max-w-[85%] rounded-3xl rounded-ee-md bg-brand-soft px-4 py-2.5">{m.text}</p>
                 : <Answer key={i} m={m} ask={ask} latest={i === messages.length - 1} />))}
               {busy && <p className="animate-pulse text-muted">Looking it up</p>}
             </div>
             <form onSubmit={(e) => { e.preventDefault(); ask(text) }} className="border-t border-line p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-              <div className="flex items-center gap-1 rounded-2xl bg-surface-2 p-1 pl-4 focus-within:outline-2 focus-within:outline-brand">
+              <div className="flex items-center gap-1 rounded-2xl bg-surface-2 p-1 ps-4 focus-within:outline-2 focus-within:outline-brand">
                 <input ref={box} value={text} onChange={(e) => setText(e.target.value)} maxLength={600} placeholder={voice.listening ? 'Listening' : 'Type your question'} aria-label="Your question" className="h-11 min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted" />
                 {voice.can && <button type="button" onClick={voice.toggle} aria-pressed={voice.listening} aria-label="Speak your question" className={`grid h-10 w-10 place-items-center rounded-lg ${voice.listening ? 'bg-accent text-on-accent' : 'hover:bg-line'}`}><Mic className="h-5 w-5" /></button>}
                 <button disabled={!text.trim() || busy} aria-label="Ask" className="grid h-10 w-10 place-items-center rounded-lg bg-brand text-on-brand disabled:opacity-40"><ArrowUp className="h-5 w-5" /></button>

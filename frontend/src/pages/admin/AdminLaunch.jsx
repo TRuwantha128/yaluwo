@@ -44,7 +44,7 @@ function Step({ s, save }) {
   const [title, text] = STEPS[s.key]
   return (
     <Row ok={s.done} soft={!s.must} title={title} text={s.done ? null : text}>
-      {s.done ? <p className="text-sm text-muted">{s.note && <span translate="no">{s.note}. </span>}<span>{`${s.by ?? 'Owner'}, ${formatDate(new Date(s.at), { day: 'numeric', month: 'long', year: 'numeric' })}`}</span> <button disabled={a.busy} onClick={() => a.run(() => save(s.key, { done: false }))} className="ml-1 font-semibold text-brand hover:underline">Not done</button></p>
+      {s.done ? <p className="text-sm text-muted">{s.note && <span translate="no">{s.note}. </span>}<span>{`${s.by ?? 'Owner'}, ${formatDate(new Date(s.at), { day: 'numeric', month: 'long', year: 'numeric' })}`}</span> <button disabled={a.busy} onClick={() => a.run(() => save(s.key, { done: false }))} className="ms-1 font-semibold text-brand hover:underline">Not done</button></p>
         : note === null ? <button onClick={() => setNote('')} className="mt-1 text-sm font-semibold text-brand hover:underline">This is done</button> : (
           <form onSubmit={(e) => { e.preventDefault(); a.run(async () => { await save(s.key, { done: true, note }); setNote(null) }) }} className="mt-3 flex flex-wrap items-end gap-3">
             <Field label="Who and when?" className="min-w-52 flex-1"><input value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} className={input} /></Field>

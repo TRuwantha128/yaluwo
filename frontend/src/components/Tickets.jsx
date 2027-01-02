@@ -56,11 +56,11 @@ export function TicketList({ ids }) {
         {rows.map((t) => (
           <li key={t.id} className="flex items-start justify-between gap-4 py-3">
             <span className="min-w-0"><Link to={placeUrl(PLACE_BY_ID[t.id])} className="font-semibold hover:underline">{PLACE_BY_ID[t.id].name}</Link><Checked t={t} own={t.own && who === 'FX'} /></span>
-            <b className="shrink-0 text-right tabular-nums">{ticketText(t.price)}</b>
+            <b className="shrink-0 text-end tabular-nums">{ticketText(t.price)}</b>
           </li>
         ))}
       </ul>
-      <p className="mt-1 flex items-start justify-between gap-4 border-t border-line pt-3 text-xl font-bold"><span>Each person, about</span><span className="text-right tabular-nums">{rs(total)}<About rs={total} className="block text-sm font-normal text-muted" /></span></p>
+      <p className="mt-1 flex items-start justify-between gap-4 border-t border-line pt-3 text-xl font-bold"><span>Each person, about</span><span className="text-end tabular-nums">{rs(total)}<About rs={total} className="block text-sm font-normal text-muted" /></span></p>
       {unknown > 0 && <p className="text-sm text-muted">Places without a price are not counted.</p>}
       <p className="mt-2 text-sm text-muted">{rows.some((t) => t.park) ? 'Prices change, so look at the official page before you go. In a national park the jeep and the service charge are extra.' : 'Prices change, so look at the official page before you go.'}</p>
     </div>

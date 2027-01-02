@@ -45,7 +45,7 @@ export default function Tour() {
   return (
     <aside aria-label="Tour" className="fixed inset-x-3 bottom-[5.25rem] z-[60] mx-auto max-w-lg rounded-3xl bg-ink p-5 text-bg shadow-[0_24px_70px_-16px_rgba(0,0,0,0.55)] md:bottom-6 print:hidden">
       <div aria-live="polite">
-        <div className="flex items-start justify-between gap-4"><p className="text-xl font-bold">{title}</p><button type="button" onClick={() => go(null)} className="-mr-2 -mt-1 grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-bg/15"><X className="h-5 w-5" /><span className="sr-only">End the tour</span></button></div>
+        <div className="flex items-start justify-between gap-4"><p className="text-xl font-bold">{title}</p><button type="button" onClick={() => go(null)} className="-me-2 -mt-1 grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-bg/15"><X className="h-5 w-5" /><span className="sr-only">End the tour</span></button></div>
         <p className="mt-1">{text}</p>
       </div>
       <div className="mt-4 flex items-center justify-between gap-3">

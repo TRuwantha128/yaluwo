@@ -42,7 +42,7 @@ export default function HotelsPanel({ trip }) {
               <div className="mt-4 flex flex-wrap gap-2">
                 {h.mine !== 'BOOKED' && <button type="button" disabled={a.busy} onClick={() => go(h.id, 'BOOKED')} className={`${btn.ghost} !px-4 !py-2 text-sm`}><Check className="h-4 w-4" /> <span>I booked this one</span></button>}
                 {h.mine === 'BOOKED' ? <button type="button" disabled={a.busy} onClick={() => go(h.id, 'LIKE')} className="px-2 py-2 text-sm font-semibold text-muted underline underline-offset-4">Not booked any more</button> : <button type="button" disabled={a.busy} aria-pressed={h.mine === 'LIKE'} onClick={() => go(h.id, h.mine ? 'OFF' : 'LIKE')} className={`${h.mine ? btn.primary : btn.ghost} !px-4 !py-2 text-sm`}><Heart className="h-4 w-4" /> <span>I like it</span></button>}
-                {(h.by || d.lead) && !h.people.some((p) => p.booked) && <button type="button" disabled={a.busy} onClick={() => a.run(async () => setD(await del(`/trips/${trip.code}/hotels/${h.id}`)))} className="ml-auto inline-flex items-center gap-1.5 px-2 py-2 text-sm font-semibold text-danger hover:underline"><Trash2 className="h-4 w-4" /> <span>Remove</span></button>}
+                {(h.by || d.lead) && !h.people.some((p) => p.booked) && <button type="button" disabled={a.busy} onClick={() => a.run(async () => setD(await del(`/trips/${trip.code}/hotels/${h.id}`)))} className="ms-auto inline-flex items-center gap-1.5 px-2 py-2 text-sm font-semibold text-danger hover:underline"><Trash2 className="h-4 w-4" /> <span>Remove</span></button>}
               </div>
             )}
           </li>

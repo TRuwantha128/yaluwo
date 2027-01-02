@@ -57,7 +57,7 @@ export default function SummaryPage() {
             <dl className="mt-3 divide-y divide-line">
               <div className="flex justify-between gap-4 py-2.5"><dt>Paid to Yaluwo</dt><dd className="font-semibold tabular-nums">{rs(s.money.yaluwo)}</dd></div>
               {Object.entries(s.money.shared).map(([k, n]) => <div key={k} className="flex justify-between gap-4 py-2.5"><dt>{KIND[k]}</dt><dd className="font-semibold tabular-nums">{rs(n)}</dd></div>)}
-              <div className="flex justify-between gap-4 py-3 text-xl font-bold"><dt>Together</dt><dd className="text-right tabular-nums">{rs(total)}<About rs={total} className="block text-sm font-normal text-muted" /></dd></div>
+              <div className="flex justify-between gap-4 py-3 text-xl font-bold"><dt>Together</dt><dd className="text-end tabular-nums">{rs(total)}<About rs={total} className="block text-sm font-normal text-muted" /></dd></div>
             </dl>
             <p className="text-sm text-muted">Only you see your numbers. Shared expenses count with your own part.</p>
           </section>

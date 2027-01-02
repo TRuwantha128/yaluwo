@@ -66,7 +66,7 @@ function PlaceCard({ place, onClose }) {
   return (
     <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }} className="pointer-events-auto relative flex w-full max-w-lg gap-4 rounded-3xl bg-surface p-3 shadow-[0_16px_40px_-12px_rgba(11,43,54,0.5)] ring-1 ring-line">
       {photo && <img src={photo.sm} alt="" className="hidden h-auto w-32 shrink-0 rounded-2xl object-cover sm:block" />}
-      <div className="min-w-0 flex-1 py-1 pr-9">
+      <div className="min-w-0 flex-1 py-1 pe-9">
         <p className="text-lg font-bold leading-snug">{place.name}</p>
         <p className="text-sm text-muted">{DISTRICT_BY_ID[place.district].name}</p>
         <p className="mt-1 line-clamp-2 text-sm">{place.about}</p>
@@ -75,7 +75,7 @@ function PlaceCard({ place, onClose }) {
           <Link to={placeUrl(place)} className={`${btn.ghost} !px-4 !py-2 text-sm`}>Details</Link>
         </div>
       </div>
-      <button onClick={onClose} className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-surface-2 hover:bg-line" aria-label="Close"><X className="h-4 w-4" /></button>
+      <button onClick={onClose} className="absolute end-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-surface-2 hover:bg-line" aria-label="Close"><X className="h-4 w-4" /></button>
     </motion.div>
   )
 }
@@ -162,7 +162,7 @@ export default function Planner() {
                   const leg = route?.legs?.[i - 1]
                   return (
                     <li key={p.key}>
-                      {i > 0 && <p className="ml-[13px] border-l-2 border-dotted border-line py-1 pl-6 text-xs text-muted">{leg ? `${Math.round(leg.km)} km, ${hm(leg.minutes)}` : loading ? 'Finding the road' : ''}</p>}
+                      {i > 0 && <p className="ms-[13px] border-s-2 border-dotted border-line py-1 ps-6 text-xs text-muted">{leg ? `${Math.round(leg.km)} km, ${hm(leg.minutes)}` : loading ? 'Finding the road' : ''}</p>}
                       <div className="flex items-center gap-3">
                         <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-on-brand">{i + 1}</span>
                         <span className="min-w-0 flex-1 truncate font-semibold">{p.name}</span>
@@ -186,7 +186,7 @@ export default function Planner() {
             )}
 
             {shorter && (
-              <button onClick={() => { setBefore(picks); tripPicks.reorder(shorter.stops.map((p) => p.key)) }} className="flex w-full items-center gap-3 rounded-2xl bg-accent-soft px-4 py-3 text-left ring-1 ring-accent/30 hover:ring-accent">
+              <button onClick={() => { setBefore(picks); tripPicks.reorder(shorter.stops.map((p) => p.key)) }} className="flex w-full items-center gap-3 rounded-2xl bg-accent-soft px-4 py-3 text-start ring-1 ring-accent/30 hover:ring-accent">
                 <Wand2 className="h-5 w-5 shrink-0 text-accent" />
                 <span><b className="block">Use a shorter order</b><span className="text-sm">The same places, about {shorter.saved} km less driving.</span></span>
               </button>

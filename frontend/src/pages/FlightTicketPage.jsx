@@ -30,7 +30,7 @@ export default function FlightTicketPage() {
       <article className={`print-keep relative mt-6 overflow-hidden rounded-3xl bg-surface ring-1 ring-line ${off ? 'opacity-60' : ''}`}>
         <div className="flex flex-wrap items-center justify-between gap-4 bg-brand p-6 text-on-brand">
           <p className="flex items-center gap-3 text-xl font-bold"><Plane className="h-6 w-6" /> <span translate="no">{t.airline}</span></p>
-          <p className="text-right"><span className="block text-sm">Booking number</span><b className="font-mono text-2xl tracking-widest" translate="no">{t.ref}</b></p>
+          <p className="text-end"><span className="block text-sm">Booking number</span><b className="font-mono text-2xl tracking-widest" translate="no">{t.ref}</b></p>
         </div>
         <p className="bg-accent-soft px-6 py-2 text-center text-lg font-bold">Test ticket. Not valid for travel.</p>
         <div className="divide-y divide-line px-6">{t.flights.map((f) => <section key={f.numbers} className="py-5"><p className="text-sm text-muted" translate="no">{f.numbers}</p><FlightLine f={f} />{f.via && <p className="text-sm text-muted">{`One stop in ${f.via.city}`}</p>}</section>)}</div>

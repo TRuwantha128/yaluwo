@@ -81,8 +81,8 @@ function Lightbox({ photos, index, setIndex, name }) {
             </AnimatePresence>
             {photos.length > 1 &&
               [
-                [-1, ChevronLeft, 'left-3', 'Previous photo'],
-                [1, ChevronRight, 'right-3', 'Next photo'],
+                [-1, ChevronLeft, 'start-3', 'Previous photo'],
+                [1, ChevronRight, 'end-3', 'Next photo'],
               ].map(([d, Icon, pos, label]) => (
                 <button key={d} onClick={() => go(d)} className={`absolute ${pos} top-1/2 hidden h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20 md:grid`} aria-label={label}>
                   <Icon className="h-6 w-6" />
@@ -119,7 +119,7 @@ function Gallery({ place }) {
       <div className={`grid gap-2 self-start ${thumbs.length ? 'md:grid-cols-[3fr_1fr]' : ''}`}>
         <button onClick={() => setView(0)} className="group relative aspect-[16/10] overflow-hidden rounded-3xl" style={{ backgroundColor: main.c }} aria-label={photos.length > 1 ? `All ${photos.length} photos` : `Full size photo of ${place.name}`}>
           <Photo photo={main} alt={place.name} large eager />
-          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/50 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">
+          <span className="absolute bottom-3 end-3 inline-flex items-center gap-1.5 rounded-full bg-black/50 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">
             <Expand className="h-3.5 w-3.5" /> {photos.length > 1 ? `All ${photos.length} photos` : 'Full size'}
           </span>
         </button>
@@ -232,7 +232,7 @@ export default function PlacePage() {
           </div>}
           {HOLY.includes(place.id) && <div>
             <h2 className="text-xl font-bold tracking-tight">People pray here</h2>
-            <ul className="mt-3 list-disc space-y-1.5 pl-5 text-muted">{MANNERS[0][1].slice(0, 2).map((r) => <li key={r}>{r}</li>)}</ul>
+            <ul className="mt-3 list-disc space-y-1.5 ps-5 text-muted">{MANNERS[0][1].slice(0, 2).map((r) => <li key={r}>{r}</li>)}</ul>
             <Link to="/taste#manners" className="mt-3 inline-block font-semibold text-brand underline underline-offset-4">How to visit with respect</Link>
           </div>}
           {TRAIN_PLACES.includes(place.id) && <div>

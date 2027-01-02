@@ -23,7 +23,7 @@ export function ListingCard({ l }) {
   const [label, Icon] = KIND[l.kind]
   return (
     <Link to={`/listings/${l.id}`} className="group block">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-3xl"><ListingPhoto l={l} className="h-full w-full" /><span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-sm font-semibold text-night"><Icon className="h-3.5 w-3.5" /> {label}</span></div>
+      <div className="relative aspect-[4/3] overflow-hidden rounded-3xl"><ListingPhoto l={l} className="h-full w-full" /><span className="absolute start-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-sm font-semibold text-night"><Icon className="h-3.5 w-3.5" /> {label}</span></div>
       <div className="mt-3.5 flex items-start justify-between gap-3"><h3 className="text-lg font-bold leading-snug group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">{l.name}</h3>{l.rating && <span className="inline-flex items-center gap-1 font-semibold"><Star className="h-4 w-4 fill-accent text-accent" /> {Number(l.rating).toFixed(1)}</span>}</div>
       <p className="text-muted">{l.place}</p>
       {l.from != null && <p className="mt-1 text-muted">From <b className="text-ink">{rs(l.from)}</b><About rs={l.from} /></p>}
@@ -93,7 +93,7 @@ export function ListingPage() {
         </div>
         <aside className="self-start rounded-3xl bg-surface p-6 ring-1 ring-line lg:sticky lg:top-24">
           <h2 className="font-bold">Prices</h2>
-          <ul className="mt-3 divide-y divide-line">{l.items.map((i) => <li key={i.id} className="flex justify-between gap-4 py-3"><span><b>{i.name}</b>{i.description && <span className="block text-sm text-muted">{i.description}</span>}{i.unit !== 'PERSON' && <span className="flex items-center gap-1 text-sm text-muted"><Users className="h-3.5 w-3.5" /> up to {i.capacity}</span>}</span><span className="shrink-0 text-right"><b>{rs(i.price)}</b><span className="block text-xs text-muted">{PER[i.unit]}</span></span></li>)}</ul>
+          <ul className="mt-3 divide-y divide-line">{l.items.map((i) => <li key={i.id} className="flex justify-between gap-4 py-3"><span><b>{i.name}</b>{i.description && <span className="block text-sm text-muted">{i.description}</span>}{i.unit !== 'PERSON' && <span className="flex items-center gap-1 text-sm text-muted"><Users className="h-3.5 w-3.5" /> up to {i.capacity}</span>}</span><span className="shrink-0 text-end"><b>{rs(i.price)}</b><span className="block text-xs text-muted">{PER[i.unit]}</span></span></li>)}</ul>
           <p className="mt-4 text-sm text-muted">Book from your trip page after the group is locked. The host accepts first, then each person pays their share to Yaluwo.</p>
           <Link to="/me" className={`${btn.primary} mt-4 w-full`}>Go to my trips</Link>
         </aside>

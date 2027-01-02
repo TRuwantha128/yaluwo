@@ -57,7 +57,7 @@ export default function TrainPage() {
           </div>
           <div>
             <h2 className="text-2xl">Good to know</h2>
-            <ul className="mt-3 list-disc space-y-2 pl-5">
+            <ul className="mt-3 list-disc space-y-2 ps-5">
               <li>Come 45 minutes early when you have no reserved seat. These trains are popular.</li>
               <li>Guides do not agree on the best side. There is something to see on both, so change sides on the way.</li>
               <li>Stay inside the train. People have died leaning out of the doors for a photo.</li>

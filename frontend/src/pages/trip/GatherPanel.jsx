@@ -68,7 +68,7 @@ export default function GatherPanel({ trip }) {
       {!g ? <Set_ busy={a.busy} fields={a.fields} onSet={(b) => act(() => post(`/trips/${trip.code}/gather`, b))} /> : (
         <>
           <div className={`rounded-2xl p-5 text-center ${ms <= 0 ? 'bg-danger text-white dark:text-black' : ms < 600000 ? 'bg-accent text-on-accent' : 'bg-brand-soft'}`}>
-            <p className="font-semibold"><Clock className="mr-1.5 inline h-4 w-4" /><span>{`Be back at ${clock(g.at)}`}</span></p>
+            <p className="font-semibold"><Clock className="me-1.5 inline h-4 w-4" /><span>{`Be back at ${clock(g.at)}`}</span></p>
             <p className="my-1 text-6xl font-bold tabular-nums tracking-tight" role="timer">{ms > 0 ? left(ms) : '00:00'}</p>
             <p className="font-semibold">{g.place}</p>
           </div>

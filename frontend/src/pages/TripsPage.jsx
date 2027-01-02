@@ -113,7 +113,7 @@ export default function TripsPage() {
         <div role="group" aria-label="Country of the trip" className="flex flex-wrap gap-2">{[['', 'All trips'], ['LK', 'In Sri Lanka'], ['AWAY', 'Other countries']].map(([id, label]) => <Chip key={id} on={country === id} onClick={() => set('country', id)}>{label}</Chip>)}</div>
         {(countries.length > 2 || (country && !['LK', 'AWAY'].includes(country))) && <select aria-label="Country" value={COUNTRY[country] ? country : ''} onChange={(e) => set('country', e.target.value)} className="h-11 rounded-full bg-surface px-4 text-sm font-semibold ring-1 ring-inset ring-line" translate="no"><option value="">{tr('Choose a country')}</option>{[...new Set([...countries, country])].filter((c) => COUNTRY[c]).map((c) => <option key={c} value={c}>{nameOf(COUNTRY[c])}</option>)}</select>}
         {spoken.length > 0 && <select aria-label="Language of the group" value={language} onChange={(e) => set('language', e.target.value)} className="h-11 rounded-full bg-surface px-4 text-sm font-semibold ring-1 ring-inset ring-line"><option value="">Any language</option>{spoken.map((l) => <option key={l} value={l}>{l}</option>)}</select>}
-        <Link to={`/trips/new${COUNTRY[country] ? `?country=${country}` : ''}`} className={`${btn.ghost} !py-2.5 md:ml-auto`}><Plus className="h-4 w-4" /> <span>Create a trip</span></Link>
+        <Link to={`/trips/new${COUNTRY[country] ? `?country=${country}` : ''}`} className={`${btn.ghost} !py-2.5 md:ms-auto`}><Plus className="h-4 w-4" /> <span>Create a trip</span></Link>
       </div>
       <Link to="/airport-van" className="mt-4 flex items-center gap-3 rounded-3xl bg-brand-soft px-5 py-4 hover:underline"><PlaneLanding className="h-6 w-6 shrink-0 text-brand" /><span className="flex-1"><b>Share a van from the airport</b> <span className="text-muted">Find people who land when you do and go the same way.</span></span><ArrowRight className="h-5 w-5 shrink-0" /></Link>
       <Link to="/ready" className="mt-3 flex items-center gap-3 rounded-3xl bg-surface-2 px-5 py-4 hover:underline"><Route className="h-6 w-6 shrink-0 text-brand" /><span className="flex-1"><b>Ready-made trips</b> <span className="text-muted">Good routes. Choose a date and invite people.</span></span><ArrowRight className="h-5 w-5 shrink-0" /></Link>
@@ -152,7 +152,7 @@ export default function TripsPage() {
       <p className="mt-8 text-sm font-semibold text-muted">
         {loading ? 'Loading…' : results.length === 1 ? '1 trip' : `${results.length} trips`}
         {filtered && results.length !== trips.length && (
-          <button onClick={() => setParams({}, { replace: true })} className="ml-3 text-brand hover:underline">
+          <button onClick={() => setParams({}, { replace: true })} className="ms-3 text-brand hover:underline">
             Clear filters
           </button>
         )}

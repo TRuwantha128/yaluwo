@@ -57,7 +57,7 @@ export function GuideTrips() {
                 <p className="mt-2 flex items-start gap-2 text-sm"><Route className="mt-0.5 h-4 w-4 shrink-0 text-brand" /> <span>{t.route.map(tr).join(', ')}</span></p>
                 {t.lead.stop && <p className="mt-1 text-sm font-semibold">Your part: {t.lead.stop}, {span(t.lead.from, t.lead.to)}</p>}
               </div>
-              <p className="text-right"><b className="text-2xl">{rs(t.price)}</b><span className="block text-sm text-muted">{t.lead.days === 1 ? '1 day' : `${t.lead.days} days`} at your price</span></p>
+              <p className="text-end"><b className="text-2xl">{rs(t.price)}</b><span className="block text-sm text-muted">{t.lead.days === 1 ? '1 day' : `${t.lead.days} days`} at your price</span></p>
             </div>
             <div className="mt-4 border-t border-line pt-4"><OfferForm t={t} reload={load} /></div>
           </li>
@@ -101,7 +101,7 @@ export function GuideCalendar() {
               const state = job ? (job.accepted ? 'Booked' : 'Asked') : closed ? 'Closed' : 'Free'
               return (
                 <button key={date} disabled={past || Boolean(job) || a.busy} onClick={() => toggle(date, !closed)} aria-pressed={closed} aria-label={`${i + 1}, ${tr(state)}`} title={job?.title}
-                  className={`flex aspect-square flex-col items-start rounded-xl p-1 text-left ring-1 ring-inset transition sm:rounded-2xl sm:p-2 ${job ? 'bg-brand text-on-brand ring-brand' : closed ? 'bg-surface-2 text-muted ring-line' : 'bg-surface ring-line hover:ring-2 hover:ring-brand'} ${past ? 'opacity-40' : ''}`}>
+                  className={`flex aspect-square flex-col items-start rounded-xl p-1 text-start ring-1 ring-inset transition sm:rounded-2xl sm:p-2 ${job ? 'bg-brand text-on-brand ring-brand' : closed ? 'bg-surface-2 text-muted ring-line' : 'bg-surface ring-line hover:ring-2 hover:ring-brand'} ${past ? 'opacity-40' : ''}`}>
                   <span className={`block text-sm font-bold ${closed ? 'line-through' : ''}`}>{i + 1}</span>
                   {!past && state !== 'Free' && <span className="hidden truncate text-xs sm:block">{state}</span>}
                 </button>
@@ -151,8 +151,8 @@ export function GuideSheet() {
         <section>
           <h2 className="text-xl font-bold">Who to call</h2>
           <ul className="mt-2 space-y-2">
-            {s.organiser && <li><a href={`tel:${s.organiser.phone}`} className="flex items-center gap-2 font-semibold hover:underline"><Phone className="h-4 w-4 text-brand" /> {s.organiser.name}, {s.organiser.phone}</a><span className="ml-6 text-sm text-muted">Organiser</span></li>}
-            {s.vehicle && <li><a href={`tel:${s.vehicle.phone}`} className="flex items-center gap-2 font-semibold hover:underline"><Car className="h-4 w-4 text-brand" /> {s.vehicle.driver}, {s.vehicle.phone}</a><span className="ml-6 text-sm text-muted">{s.vehicle.name}, {s.vehicle.plate}</span></li>}
+            {s.organiser && <li><a href={`tel:${s.organiser.phone}`} className="flex items-center gap-2 font-semibold hover:underline"><Phone className="h-4 w-4 text-brand" /> {s.organiser.name}, {s.organiser.phone}</a><span className="ms-6 text-sm text-muted">Organiser</span></li>}
+            {s.vehicle && <li><a href={`tel:${s.vehicle.phone}`} className="flex items-center gap-2 font-semibold hover:underline"><Car className="h-4 w-4 text-brand" /> {s.vehicle.driver}, {s.vehicle.phone}</a><span className="ms-6 text-sm text-muted">{s.vehicle.name}, {s.vehicle.plate}</span></li>}
             <li className="text-sm">Emergency: <a href="tel:119" className="font-bold underline">119</a>, <a href="tel:1990" className="font-bold underline">1990</a></li>
           </ul>
         </section>

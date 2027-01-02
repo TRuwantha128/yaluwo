@@ -551,7 +551,7 @@ export async function answer(method, path, body = {}, query = {}) {
   if (path === '/rates') return undefined // today's real rates
   if (path === '/way-stops') return undefined // real places on the real road
   if (method === 'GET' && path === '/world/votes') return undefined // real votes; a vote needs an account
-  if (method === 'GET' && (path === '/airports' || path === '/tickets/offers' || path.startsWith('/world/places/') || path === '/places/search')) return undefined // public lists
+  if (method === 'GET' && (path === '/airports' || path === '/tickets/offers' || path.startsWith('/world/places/') || path === '/places/search' || /^\/languages(\/|$)/.test(path))) return undefined // public lists
   if (path === '/help-near') return undefined // real hospitals, from the real server
   if (path === '/tickets' && method === 'POST') return demoTicket(body)
   if (/^\/tickets\/T/.test(path)) { const t = tickets.find((x) => x.ref === code(path)); if (!t) return sorry('This ticket was only in the demo.'); if (method === 'DELETE') t.status = 'CANCELLED'; return copy(t) }

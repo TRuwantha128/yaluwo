@@ -15,7 +15,7 @@ export default function AuthShell({ title, text, children, photo = 'nine-arch', 
         </div>
       </div>
       {p && (
-        <aside className="hidden pr-6 lg:block">
+        <aside className="hidden pe-6 lg:block">
           <figure className="sticky top-[calc(var(--nav)+0.5rem)] h-[calc(100vh-var(--nav)-2rem)]">
             <img src={p.src} alt={place.name} className="h-[calc(100%-2.5rem)] w-full rounded-3xl object-cover" style={{ backgroundColor: p.c }} />
             <figcaption className="pt-3 text-sm text-muted"><Link to={placeUrl(place)} className="font-semibold text-ink hover:underline">{place.name}</Link>, {DISTRICT_BY_ID[place.district].name} District</figcaption>

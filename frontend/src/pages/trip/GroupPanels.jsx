@@ -22,7 +22,7 @@ function NewPoll({ trip, onMade, close }) {
       ))}
       <div className="flex flex-wrap items-center gap-3">
         {f.options.length < 4 && <button type="button" onClick={() => setF({ ...f, options: [...f.options, ''] })} className="inline-flex items-center gap-1 text-sm font-semibold text-brand"><Plus className="h-4 w-4" /> Another choice</button>}
-        <label className="ml-auto flex items-center gap-2 text-sm font-semibold">Open for<select value={f.hours} onChange={(e) => setF({ ...f, hours: Number(e.target.value) })} className={`${input} !h-10 !w-auto`}><option value={6}>6 hours</option><option value={24}>1 day</option><option value={72}>3 days</option></select></label>
+        <label className="ms-auto flex items-center gap-2 text-sm font-semibold">Open for<select value={f.hours} onChange={(e) => setF({ ...f, hours: Number(e.target.value) })} className={`${input} !h-10 !w-auto`}><option value={6}>6 hours</option><option value={24}>1 day</option><option value={72}>3 days</option></select></label>
       </div>
       {a.error && <Notice tone="danger">{a.error}</Notice>}
       <div className="flex gap-2"><button disabled={!ready || a.busy} className={btn.primary}>Ask the group</button><button type="button" onClick={close} className={btn.ghost}>Cancel</button></div>
@@ -61,7 +61,7 @@ export function PollsPanel({ trip }) {
                   <div className="mt-2 space-y-2">
                     {p.options.map((o, i) => (
                       <label key={i} className={`relative flex items-center gap-3 overflow-hidden rounded-2xl border px-4 py-3 has-focus-visible:outline-2 has-focus-visible:outline-brand ${p.myVote === i ? 'border-brand' : 'border-line'} ${p.open ? 'cursor-pointer hover:bg-surface-2' : ''}`}>
-                        <span className="absolute inset-y-0 left-0 bg-brand-soft transition-[width] duration-500" style={{ width: `${p.votes ? (o.votes / p.votes) * 100 : 0}%` }} />
+                        <span className="absolute inset-y-0 start-0 bg-brand-soft transition-[width] duration-500" style={{ width: `${p.votes ? (o.votes / p.votes) * 100 : 0}%` }} />
                         <input type="radio" name={`poll-${p.id}`} checked={p.myVote === i} onChange={() => send(`/polls/${p.id}/vote`, { option: i })} className="relative h-4 w-4 accent-[var(--brand)]" />
                         <span className={`relative flex-1 ${!p.open && o.votes === top && top > 0 ? 'font-bold' : 'font-medium'}`}>{o.text}</span>
                         <span className="relative text-sm font-semibold tabular-nums">{o.votes}<span className="sr-only"> votes</span></span>
@@ -69,7 +69,7 @@ export function PollsPanel({ trip }) {
                     ))}
                   </div>
                 </fieldset>
-                <p className="mt-2 flex items-center gap-3 text-sm text-muted">{p.votes} {p.votes === 1 ? 'vote' : 'votes'}{p.open ? <Countdown to={p.closesAt} /> : <span>Closed</span>}{p.open && organiser && <button onClick={() => send(`/polls/${p.id}/close`)} className="ml-auto font-semibold text-brand hover:underline">Close now</button>}</p>
+                <p className="mt-2 flex items-center gap-3 text-sm text-muted">{p.votes} {p.votes === 1 ? 'vote' : 'votes'}{p.open ? <Countdown to={p.closesAt} /> : <span>Closed</span>}{p.open && organiser && <button onClick={() => send(`/polls/${p.id}/close`)} className="ms-auto font-semibold text-brand hover:underline">Close now</button>}</p>
               </li>
             )
           })}
@@ -96,7 +96,7 @@ export function TakeAlongPanel({ trip }) {
         <div className="mt-5">
           <p className="font-bold">A link for your family</p>
           <p className="mt-1 text-sm text-muted">They see the plan, the vehicle and when you arrive safely. No phone numbers, no prices. It stops when the trip ends.</p>
-          {link && <div className="mt-3 flex items-center gap-2 rounded-2xl bg-surface-2 p-2 pl-4"><span className="min-w-0 flex-1 truncate text-sm">{link}</span><button onClick={copy} className={`${btn.primary} !px-3 !py-2 text-sm`}><Copy className="h-4 w-4" /> {copied ? 'Copied' : 'Copy'}</button></div>}
+          {link && <div className="mt-3 flex items-center gap-2 rounded-2xl bg-surface-2 p-2 ps-4"><span className="min-w-0 flex-1 truncate text-sm">{link}</span><button onClick={copy} className={`${btn.primary} !px-3 !py-2 text-sm`}><Copy className="h-4 w-4" /> {copied ? 'Copied' : 'Copy'}</button></div>}
           <div className="mt-3 flex flex-wrap gap-2">
             {link && navigator.share && <button onClick={() => navigator.share({ title: trip.title, url: link }).catch(() => null)} className={btn.ghost}>Send</button>}
             {!link && <button onClick={make} disabled={a.busy} className={btn.ghost}><Link2 className="h-4 w-4" /> {on ? 'Make a new link' : 'Make a link'}</button>}

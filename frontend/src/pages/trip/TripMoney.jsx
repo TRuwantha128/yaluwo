@@ -76,11 +76,11 @@ function ChooseMethod({ start, bankAllowed, minDays }) {
   return (
     <div className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-2">
-        <button type="button" disabled={a.busy} onClick={() => a.run(async () => startCheckout((await start('PAYHERE')).checkout, navigate))} className="flex items-center gap-3 rounded-2xl bg-surface p-4 text-left ring-1 ring-line transition hover:ring-brand">
+        <button type="button" disabled={a.busy} onClick={() => a.run(async () => startCheckout((await start('PAYHERE')).checkout, navigate))} className="flex items-center gap-3 rounded-2xl bg-surface p-4 text-start ring-1 ring-line transition hover:ring-brand">
           <CreditCard className="h-6 w-6 shrink-0 text-brand" />
           <span><span className="block font-semibold">Card or wallet</span><span className="block text-xs text-muted">Visa, Mastercard, Amex, Genie, FriMi… through PayHere</span></span>
         </button>
-        <button type="button" disabled={a.busy || !bankAllowed} onClick={() => a.run(async () => setReply(await start('BANK_TRANSFER')))} className="flex items-center gap-3 rounded-2xl bg-surface p-4 text-left ring-1 ring-line transition hover:ring-brand disabled:opacity-50">
+        <button type="button" disabled={a.busy || !bankAllowed} onClick={() => a.run(async () => setReply(await start('BANK_TRANSFER')))} className="flex items-center gap-3 rounded-2xl bg-surface p-4 text-start ring-1 ring-line transition hover:ring-brand disabled:opacity-50">
           <Building2 className="h-6 w-6 shrink-0 text-brand" />
           <span><span className="block font-semibold">Bank transfer or deposit slip</span><span className="block text-xs text-muted">{bankAllowed ? 'Checked against our bank statement' : `Only for trips ${minDays}+ days away`}</span></span>
         </button>
@@ -130,7 +130,7 @@ export function PayPanel({ trip }) {
           )}
           <details className="mt-4 text-sm">
             <summary className="cursor-pointer font-semibold text-brand">Cancellation and refund rules</summary>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-muted">{policy.map((p) => <li key={p}>{p}</li>)}</ul>
+            <ul className="mt-2 list-disc space-y-1 ps-5 text-muted">{policy.map((p) => <li key={p}>{p}</li>)}</ul>
             <Link to="/legal/cancellation" className="mt-2 inline-block font-semibold text-brand hover:underline">Full policy</Link>
           </details>
         </div>

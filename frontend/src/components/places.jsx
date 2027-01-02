@@ -75,13 +75,13 @@ export function PlaceCard({ place, showDistrict = false, onHover }) {
       <Link to={placeUrl(place)} className="block">
         <div className={`relative aspect-[4/3] overflow-hidden rounded-3xl ${picked ? 'outline-3 outline-offset-2 outline-accent' : ''}`}>
           <PlaceCover place={place} alt="" />
-          {count === 0 && <span className="absolute bottom-3 left-3 rounded-full bg-white px-3 py-1 text-sm font-medium text-night">No photo yet</span>}
+          {count === 0 && <span className="absolute bottom-3 start-3 rounded-full bg-white px-3 py-1 text-sm font-medium text-night">No photo yet</span>}
         </div>
         <h3 className="mt-3.5 text-lg font-bold leading-snug group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">{place.name}</h3>
         {showDistrict && <p className="text-muted">{DISTRICT_BY_ID[place.district].name} District</p>}
         <p className="mt-1 line-clamp-2 text-muted">{place.about}</p>
       </Link>
-      <PickButton place={place} size="sm" className="absolute right-3 top-3" />
+      <PickButton place={place} size="sm" className="absolute end-3 top-3" />
     </article>
   )
 }

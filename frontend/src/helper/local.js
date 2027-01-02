@@ -10,7 +10,7 @@ const COUNT = {
 }
 // People say "දවස් තුනක්" and "மூன்று நாட்கள்": the number as a word becomes a figure
 function figures(text) {
-  for (const [word, n] of [...COUNT[lang]].reverse()) {
+  for (const [word, n] of [...(COUNT[lang] ?? [])].reverse()) {
     text = lang === 'si'
       ? text.replace(new RegExp('((?:දවස්|දින|යාළුවෝ|යාළුවන්|යාලුවෝ|යාලුවන්)\\s*)' + word + '[\\u0D80-\\u0DFF]*', 'g'), '$1' + n)
       : text.replace(new RegExp('(^|\\s)' + word + '(?=\\s+(?:நாள|நாட|பேர|நண்ப))', 'g'), '$1' + n)
@@ -48,7 +48,7 @@ const WORDS = {
 let names = null
 
 export function toEnglish(text) {
-  if (lang === 'en' || !/[\u0B80-\u0BFF\u0D80-\u0DFF]/.test(text)) return text
+  if (!WORDS[lang] || !/[\u0B80-\u0BFF\u0D80-\u0DFF]/.test(text)) return text
   // Longest names first, and the last letter dropped too: "මිරිස්ස" is also inside "මිරිස්සේ"
   names ??= [...PLACES, ...DISTRICTS.map((d) => ({ name: d.name }))].map((p) => [tr(p.name), p.name]).filter(([a, b]) => a !== b).map(([a, b]) => [lang === 'ta' ? a.replace(/(?:ு|ம்)$/, '') : a, b]).sort((a, b) => b[0].length - a[0].length)
   let t = text.normalize('NFC')

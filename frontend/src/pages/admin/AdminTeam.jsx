@@ -88,7 +88,7 @@ export function AdminStaff() {
           {a.error && <Notice tone="danger">{a.error}</Notice>}
           {made && (made.sent ? <Notice tone="success">Invitation sent to {made.email}.</Notice> : (
             <Notice tone="warning">No email service is set up, so send this link yourself. It works once.
-              <button type="button" onClick={() => navigator.clipboard?.writeText(made.link)} className="mt-2 flex w-full items-center gap-2 break-all rounded-xl bg-surface p-2 text-left font-mono text-xs ring-1 ring-line"><Copy className="h-4 w-4 shrink-0" /> {made.link}</button>
+              <button type="button" onClick={() => navigator.clipboard?.writeText(made.link)} className="mt-2 flex w-full items-center gap-2 break-all rounded-xl bg-surface p-2 text-start font-mono text-xs ring-1 ring-line"><Copy className="h-4 w-4 shrink-0" /> {made.link}</button>
             </Notice>
           ))}
           <button disabled={a.busy || f.name.length < 3 || !f.email.includes('@') || !f.permissions.length} className={`${btn.primary} w-full`}>{a.busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <MailPlus className="h-4 w-4" />} Send invitation</button>

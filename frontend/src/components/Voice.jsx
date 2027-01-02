@@ -48,7 +48,7 @@ export function VoiceButton({ onSend, onError, onRecording, busy }) {
   }
   if (!on) return <button type="button" disabled={busy} onClick={start} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted hover:bg-surface-2" aria-label="Record a voice message"><Mic className="h-5 w-5" /></button>
   return (
-    <div className="flex flex-1 items-center gap-2 rounded-2xl bg-surface-2 pl-4">
+    <div className="flex flex-1 items-center gap-2 rounded-2xl bg-surface-2 ps-4">
       <span className="h-3 w-3 shrink-0 animate-pulse rounded-full bg-danger" />
       <span role="timer" className="flex-1 whitespace-nowrap font-semibold tabular-nums"><span className="sr-only">Recording</span> {clock(s)} / {clock(MOST)}</span>
       <button type="button" onClick={() => stop(false)} aria-label="Delete the recording" className="grid h-11 w-11 place-items-center rounded-full text-danger"><Trash2 className="h-5 w-5" /></button>

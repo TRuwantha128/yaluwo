@@ -55,7 +55,7 @@ function StopsEditor({ stops, setStops, route, error, country = null }) {
     <div>
       {country ? <WorldPlaceSearch cc={country.cc} list={list} onSelect={add} placeholder={stops.length ? 'Add the next stop…' : 'Where do you go first?'} /> : <PlaceSearch onSelect={add} placeholder={stops.length ? 'Add the next stop…' : 'Where does the trip start?'} />}
       {shorter && (
-        <button type="button" onClick={() => setStops(shorter.stops)} className="mt-4 flex w-full items-center gap-3 rounded-2xl bg-accent-soft px-4 py-3 text-left ring-1 ring-accent/30 hover:ring-accent">
+        <button type="button" onClick={() => setStops(shorter.stops)} className="mt-4 flex w-full items-center gap-3 rounded-2xl bg-accent-soft px-4 py-3 text-start ring-1 ring-accent/30 hover:ring-accent">
           <Sparkles className="h-5 w-5 shrink-0 text-accent" />
           <span><b className="block">Use a shorter order</b><span className="text-sm">The same places, about {shorter.saved} km less driving.</span></span>
         </button>
@@ -68,7 +68,7 @@ function StopsEditor({ stops, setStops, route, error, country = null }) {
         </div>
       )}
       {!country && stops.length === 0 && picks.length > 0 && (
-        <button type="button" onClick={() => setStops(picksToStops(picks))} className="mt-4 flex w-full items-center gap-3 rounded-2xl bg-accent-soft px-4 py-3 text-left ring-1 ring-accent/30 transition hover:ring-accent">
+        <button type="button" onClick={() => setStops(picksToStops(picks))} className="mt-4 flex w-full items-center gap-3 rounded-2xl bg-accent-soft px-4 py-3 text-start ring-1 ring-accent/30 transition hover:ring-accent">
           <Sparkles className="h-5 w-5 shrink-0 text-accent" />
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-bold">Use your {picks.length} selected {picks.length === 1 ? 'place' : 'places'}</span>
@@ -121,7 +121,7 @@ function StopsEditor({ stops, setStops, route, error, country = null }) {
                   </div>
                 </div>
                 {leg && i < stops.length - 1 && (
-                  <div className={`ml-7 flex items-center gap-2 border-l-2 border-dotted py-2 pl-6 text-xs ${warn ? 'border-accent text-accent' : 'border-line text-muted'}`}>
+                  <div className={`ms-7 flex items-center gap-2 border-s-2 border-dotted py-2 ps-6 text-xs ${warn ? 'border-accent text-accent' : 'border-line text-muted'}`}>
                     {country ? <Route className="h-3.5 w-3.5" /> : <Car className="h-3.5 w-3.5" />} {leg.km} km{country ? '' : ` · ${hm(leg.minutes)}${leg.source === 'ESTIMATE' ? tr(' (estimate)') : ''}`}
                     {warn && <span className="flex items-center gap-1 font-semibold"><AlertTriangle className="h-3.5 w-3.5" /> {warn.text}</span>}
                   </div>
@@ -145,7 +145,7 @@ function RouteSummary({ stops, route, seats, away }) {
       <p className="flex items-center gap-2 text-sm font-bold"><Route className="h-4 w-4 text-brand" /> Trip summary</p>
       <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
         <span><b>{route?.totalKm ?? '…'}</b> km</span>
-        {!away && <span><Clock className="mr-1 inline h-3.5 w-3.5" /><b>{route ? hm(route.totalMinutes) : '…'}</b> driving</span>}
+        {!away && <span><Clock className="me-1 inline h-3.5 w-3.5" /><b>{route ? hm(route.totalMinutes) : '…'}</b> driving</span>}
         <span><b>{tripDays(stops)}</b> days · <b>{totalNights(stops)}</b> nights</span>
       </div>
       {away && <p className="mt-3 text-sm text-muted">You travel with trains, buses, taxis or flights of that country. Yaluwo has no vans there.</p>}
@@ -365,7 +365,7 @@ export default function CreateTrip() {
           <fieldset className="mb-10">
             <legend className="text-xl font-bold">Which country?</legend>
             <div className="mt-4 grid gap-3 md:grid-cols-2">
-              <button type="button" aria-pressed={!country} onClick={() => choose('LK')} className={`flex items-start gap-4 rounded-3xl p-5 text-left ring-1 ${!country ? 'bg-brand-soft ring-2 ring-brand' : 'bg-surface ring-line hover:ring-brand'}`}><Flag cc="LK" className="mt-1 w-10" /><span><b className="block text-lg">Sri Lanka</b><span className="text-muted">With our vans, checked drivers, guides and one shared payment.</span></span></button>
+              <button type="button" aria-pressed={!country} onClick={() => choose('LK')} className={`flex items-start gap-4 rounded-3xl p-5 text-start ring-1 ${!country ? 'bg-brand-soft ring-2 ring-brand' : 'bg-surface ring-line hover:ring-brand'}`}><Flag cc="LK" className="mt-1 w-10" /><span><b className="block text-lg">Sri Lanka</b><span className="text-muted">With our vans, checked drivers, guides and one shared payment.</span></span></button>
               <div className={`rounded-3xl p-5 ring-1 ${country ? 'bg-brand-soft ring-2 ring-brand' : 'bg-surface ring-line'}`}>
                 <label className="flex items-start gap-4"><Plane className="mt-1 h-7 w-7 shrink-0 text-brand" /><span className="min-w-0 flex-1"><b className="block text-lg">Another country</b><span className="block text-muted">The group chooses flights together and plans the days. Everyone pays their own airline and hotel.</span><select value={country ? cc : ''} onChange={(e) => choose(e.target.value || 'LK')} className={`${input} mt-3`} aria-label="Country" translate="no"><option value="">{tr('Choose a country')}</option>{NAMES.map((x) => <option key={x.cc} value={x.cc}>{nameOf(x)}</option>)}</select></span></label>
               </div>
@@ -419,7 +419,7 @@ export default function CreateTrip() {
                 <span><span className="flex items-center gap-2 font-semibold"><GraduationCap className="h-4 w-4" /> <span>Only my university</span></span><span className="text-sm text-muted">{campus.mine.name}</span></span>
                 <input type="checkbox" checked={form.campusOnly} onChange={set('campusOnly')} className="h-5 w-5 shrink-0 accent-[var(--brand-ui)]" />
               </label>
-            ) : campus && <p className="text-sm text-muted sm:col-span-2"><GraduationCap className="mr-1.5 inline h-4 w-4" /><span>Are you a student?</span> <Link to="/me/profile#campus" className="font-semibold text-brand underline underline-offset-4">Make trips only for your university</Link></p>}
+            ) : campus && <p className="text-sm text-muted sm:col-span-2"><GraduationCap className="me-1.5 inline h-4 w-4" /><span>Are you a student?</span> <Link to="/me/profile#campus" className="font-semibold text-brand underline underline-offset-4">Make trips only for your university</Link></p>}
             {errors.campusOnly && <p className="text-sm font-medium text-danger sm:col-span-2">{errors.campusOnly}</p>}
             {!country && <><Field label="Vehicle you'd like">
               <select value={form.vehiclePref} onChange={set('vehiclePref')} className={input}>
@@ -456,7 +456,7 @@ export default function CreateTrip() {
               {cover ? (
                 <div className="relative mt-1.5 aspect-[16/7] overflow-hidden rounded-2xl">
                   <img src={URL.createObjectURL(cover)} alt="Trip cover" className="h-full w-full object-cover" />
-                  <button type="button" onClick={() => setCover(null)} className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-black/60 px-3 py-1.5 text-xs font-semibold text-white"><X className="h-3.5 w-3.5" /> Remove</button>
+                  <button type="button" onClick={() => setCover(null)} className="absolute end-3 top-3 flex items-center gap-1 rounded-full bg-black/60 px-3 py-1.5 text-xs font-semibold text-white"><X className="h-3.5 w-3.5" /> Remove</button>
                 </div>
               ) : (
                 <label className="mt-1.5 flex aspect-[16/7] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line bg-surface text-sm text-muted transition hover:border-brand hover:text-brand">
@@ -492,7 +492,7 @@ export default function CreateTrip() {
               {form.description && <p className="mt-6 whitespace-pre-wrap border-t border-line pt-6 text-sm">{form.description}</p>}
             </div>
             <div className="space-y-4">
-              {country && <div className="rounded-3xl bg-brand-soft p-6 ring-1 ring-brand/20"><p className="flex items-center gap-3 text-lg font-bold"><Flag cc={cc} /> <span translate="no">{nameOf(country)}</span></p><ol className="mt-3 list-decimal space-y-1.5 pl-5"><li>People ask to join, and you choose.</li><li>You lock the group. Everyone takes the same flight, or adds their own.</li><li>When everyone has a ticket, the trip is confirmed.</li></ol><p className="mt-3 text-sm text-muted">Yaluwo takes no money for this trip.</p></div>}
+              {country && <div className="rounded-3xl bg-brand-soft p-6 ring-1 ring-brand/20"><p className="flex items-center gap-3 text-lg font-bold"><Flag cc={cc} /> <span translate="no">{nameOf(country)}</span></p><ol className="mt-3 list-decimal space-y-1.5 ps-5"><li>People ask to join, and you choose.</li><li>You lock the group. Everyone takes the same flight, or adds their own.</li><li>When everyone has a ticket, the trip is confirmed.</li></ol><p className="mt-3 text-sm text-muted">Yaluwo takes no money for this trip.</p></div>}
               {!country && chosen && (
                 <div className="rounded-3xl bg-brand-soft p-6 ring-1 ring-brand/20">
                   <p className="text-sm font-semibold text-brand">Estimated cost per person</p>

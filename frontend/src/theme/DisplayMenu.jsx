@@ -5,7 +5,7 @@ import { COLOURS, SIZES, useTheme } from './ThemeProvider'
 
 function Switch({ label, on, onChange }) {
   return (
-    <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex w-full items-center justify-between gap-4 py-2 text-left font-medium">
+    <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex w-full items-center justify-between gap-4 py-2 text-start font-medium">
       {label}
       <span className={`flex h-6 w-10 shrink-0 items-center rounded-full p-0.5 ring-1 ring-inset ${on ? 'justify-end bg-brand ring-brand' : 'justify-start bg-surface-2 ring-muted'}`}><span className={`h-5 w-5 rounded-full ${on ? 'bg-on-brand' : 'bg-muted'}`} /></span>
     </button>
@@ -53,7 +53,7 @@ export default function DisplayMenu({ className = '', up = false }) {
       <AnimatePresence>
         {open && (
           <motion.div id={id} role="group" aria-label="Colours and reading options" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.15 }} data-lenis-prevent
-            className={`fixed inset-x-3 z-[60] max-h-[80vh] overflow-y-auto rounded-3xl bg-surface p-5 text-left text-ink shadow-[0_16px_48px_-12px_rgba(11,43,54,0.35)] ring-1 ring-line sm:absolute sm:inset-x-auto sm:w-80 ${up ? 'bottom-20 sm:bottom-12 sm:left-0' : 'top-[4.5rem] sm:right-0 sm:top-12'}`}>
+            className={`fixed inset-x-3 z-[60] max-h-[80vh] overflow-y-auto rounded-3xl bg-surface p-5 text-start text-ink shadow-[0_16px_48px_-12px_rgba(11,43,54,0.35)] ring-1 ring-line sm:absolute sm:inset-x-auto sm:w-80 ${up ? 'bottom-20 sm:bottom-12 sm:start-0' : 'top-[4.5rem] sm:end-0 sm:top-12'}`}>
             <p className="flex items-baseline justify-between font-bold">Colours <span className="text-sm font-medium text-muted" aria-live="polite">{name}</span></p>
             <div role="radiogroup" aria-label="Colours" className="mt-3 grid grid-cols-6 gap-2">
               {COLOURS.map(([c, label, light, dark, accent]) => (
