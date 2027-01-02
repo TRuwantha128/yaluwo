@@ -129,6 +129,8 @@ async function openStory(token) {
   const photos = (await db('trip_photos').where({ trip_id: trip.id, in_story: true }).whereNull('kept_out_by').orderBy(['day', 'id']).select(...LIST))
   return { story, trip, photos }
 }
+// For "Use this route": the times and the places the group left out. Notes stay private, they may hold names.
+const easyPlan = (v) => { const p = typeof v === 'string' ? JSON.parse(v) : v; return p ? { start: p.start, meals: p.meals, skip: p.skip } : null }
 r.get('/story/:token', limiter(120), async (req, res) => {
   const { story, trip, photos } = await openStory(req.params.token)
   const people = await db('trip_members').where({ trip_id: trip.id, status: 'APPROVED' }).count('* as n').first()
@@ -136,7 +138,7 @@ r.get('/story/:token', limiter(120), async (req, res) => {
   const legs = await db('trip_legs').where({ trip_id: trip.id }).orderBy('position')
   // No names, no money, no meeting point: only what the group chose to show
   res.set('Cache-Control', 'no-store').json({
-    title: trip.title, intro: story.intro, startDate: trip.start_date, endDate: trip.end_date, people: Number(people.n), vehicle: ride?.type ?? null,
+    title: trip.title, country: trip.country, plan: easyPlan(trip.day_plan), intro: story.intro, startDate: trip.start_date, endDate: trip.end_date, people: Number(people.n), vehicle: ride?.type ?? null,
     km: Math.round(legs.reduce((n, l) => n + Number(l.km), 0)),
     stops: (await db('trip_stops').where({ trip_id: trip.id }).orderBy('position')).map((s) => ({ name: s.name, lat: Number(s.lat), lng: Number(s.lng), nights: s.nights, placeRef: s.place_ref })),
     photos: photos.map((p) => ({ id: p.id, url: `${env.apiUrl}/api/v1/story/${story.token}/photos/${p.id}.jpg`, w: p.width, h: p.height, day: p.day, caption: p.caption })),

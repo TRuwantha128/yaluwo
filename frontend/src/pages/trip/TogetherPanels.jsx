@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Camera, Check, Compass, Heart, Leaf, Plus, Receipt, Trash2, X } from 'lucide-react'
+import { Camera, Check, Compass, FileSpreadsheet, ScanLine, Heart, Leaf, Plus, Receipt, Trash2, X } from 'lucide-react'
 import { del, get, post, upload } from '../../api/client'
 import { useLive } from '../../auth/AuthProvider'
 import { Countdown, Field, Notice, input, useAction } from '../../components/form'
@@ -9,6 +9,8 @@ import { carbonSaved } from '../../lib/green'
 import { packingFor } from '../../lib/packing'
 import { rs } from '../../lib/format'
 import { CURRENCIES, SOURCE, paidIn, useRates } from '../../lib/currency'
+import { expenseFile } from '../../lib/expenseFile'
+import { saveFile } from '../../lib/canvas'
 import { COUNTRY } from '../../lib/world'
 import { tr } from '../../i18n/runtime.js'
 import { GUIDE_TYPE, ListingPhoto } from '../ServicesPages'
@@ -25,6 +27,19 @@ function NewExpense({ trip, book, onSaved, close }) {
   const there = COUNTRY[trip.country]?.money?.[0]
   // On a trip abroad people pay in the money of that country
   const [f, setF] = useState({ title: '', amount: '', currency: there ?? 'LKR', rupees: '', category: 'FOOD', paidBy: book.me, sharedWith: here.map((p) => p.id) })
+  const [scan, setScan] = useState(null) // null, a number (per cent), or what was read
+  const choose = async (file) => {
+    setPhoto(file)
+    if (!file) return setScan(null)
+    setScan(0)
+    try {
+      const { scanBill } = await import('../../lib/bill')
+      const read = await scanBill(file, setScan)
+      setScan(read)
+      // What the person typed already is never changed
+      if (read.total) setF((x) => (x.amount ? x : { ...x, amount: String(read.total) }))
+    } catch { setScan({ total: null, others: [] }) }
+  }
   const flip = (id) => setF({ ...f, sharedWith: f.sharedWith.includes(id) ? f.sharedWith.filter((x) => x !== id) : [...f.sharedWith, id] })
   const rate = f.currency === 'LKR' ? 1 : Number(rates?.[f.currency]) || null
   const total = Number(f.rupees) || (Number(f.amount) > 0 && rate ? Number(f.amount) / rate : 0)
@@ -51,7 +66,12 @@ function NewExpense({ trip, book, onSaved, close }) {
         <div className="mt-2 flex flex-wrap gap-2">{here.map((p) => <button key={p.id} type="button" aria-pressed={f.sharedWith.includes(p.id)} onClick={() => flip(p.id)} className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold ring-1 ring-inset ${f.sharedWith.includes(p.id) ? 'bg-ink text-bg ring-ink' : 'bg-surface ring-line'}`}>{f.sharedWith.includes(p.id) && <Check className="h-3.5 w-3.5" />}<span>{p.id === book.me ? tr('Me') : p.name}</span></button>)}</div>
         {each > 0 && <p className="mt-2 text-sm text-muted">{money(Math.round(each * 100) / 100)} each</p>}
       </fieldset>
-      <label className={`${btn.ghost} cursor-pointer focus-within:ring-2 focus-within:ring-brand`}><Camera className="h-4 w-4" /> <span>{photo ? 'Bill photo added' : 'Photo of the bill (optional)'}</span><input type="file" accept="image/*" className="sr-only" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} /></label>
+      <label className={`${btn.ghost} cursor-pointer focus-within:ring-2 focus-within:ring-brand`}>{photo ? <Camera className="h-4 w-4" /> : <ScanLine className="h-4 w-4" />} <span>{photo ? 'Bill photo added' : 'Scan the bill (optional)'}</span><input type="file" accept="image/*" className="sr-only" onChange={(e) => choose(e.target.files?.[0] ?? null)} /></label>
+      <div aria-live="polite" className="text-sm empty:hidden">
+        {typeof scan === 'number' && <p className="text-muted"><span>{scan ? `Reading the bill: ${scan}%` : 'Getting ready to read the bill. The first time this loads about 7 MB.'}</span></p>}
+        {scan?.total > 0 && <div><p className="font-semibold"><span>{scan.sure ? 'The total was read from the bill. Check it.' : 'No total was found on the bill. Is it one of these?'}</span></p><div className="mt-2 flex flex-wrap gap-2">{[scan.total, ...scan.others].map((n) => <button key={n} type="button" aria-pressed={Number(f.amount) === n} onClick={() => setF({ ...f, amount: String(n) })} translate="no" className={`rounded-full px-4 py-2 font-semibold tabular-nums ring-1 ring-inset ${Number(f.amount) === n ? 'bg-brand text-on-brand ring-brand' : 'bg-surface ring-line'}`}>{n.toLocaleString('en')}</button>)}</div></div>}
+        {scan !== null && typeof scan === 'object' && !scan.total && <p className="text-muted">The amount could not be read. Write it yourself. The photo is still added.</p>}
+      </div>
       {a.error && <Notice tone="danger">{a.error}</Notice>}
       <div className="flex gap-2"><button disabled={a.busy || f.title.trim().length < 2 || !(total >= 1) || !f.sharedWith.length} className={btn.primary}>Add expense</button><button type="button" onClick={close} className={btn.ghost}>Cancel</button></div>
     </form>
@@ -104,6 +124,7 @@ export function ExpensesPanel({ trip }) {
                 {x.canRemove && book.open && <button disabled={a.busy} onClick={() => a.run(async () => setBook(await del(`/expenses/${x.id}`)))} aria-label={`Remove ${x.title}`} className="grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-danger"><Trash2 className="h-4 w-4" /></button>}
               </li>
             ))}</ul>
+            <button type="button" onClick={() => saveFile(new File([expenseFile({ book, title: `${trip.title} (${trip.code})`, kinds: Object.fromEntries(CATEGORIES), tr })], `expenses-${trip.code}.csv`, { type: 'text/csv' }))} className={`${btn.ghost} mt-4 text-sm`}><FileSpreadsheet className="h-4 w-4" /> <span>Download for Excel</span></button>
             {book.expenses.length > 5 && <button onClick={() => setAll(!all)} className="mt-2 text-sm font-semibold text-brand hover:underline">{all ? 'Show fewer' : `Show all ${book.expenses.length}`}</button>}
           </>
         )}

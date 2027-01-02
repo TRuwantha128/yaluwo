@@ -14,6 +14,7 @@ import Tour from './components/Tour'
 import DemoBar, { DemoStart } from './demo/Demo'
 import { SharingPill } from './pages/trip/LivePanel'
 import { setLenis } from './lib/smoothScroll'
+import PageGuard from './components/PageGuard'
 import { RequireAuth } from './auth/guards'
 import Login, { ForgotPassword, NotMe, ResetPassword } from './pages/auth/Login'
 import { ConsentGate, DriverProfile, LegalPage, PersonProfile } from './pages/PublicPages'
@@ -70,6 +71,7 @@ const SummaryPage = lazy(() => import('./pages/trip/SummaryPage'))
 const AppPage = lazy(() => import('./pages/AppPage'))
 const StampsPage = lazy(() => import('./pages/me/StampsPage'))
 const HelpNearPage = lazy(() => import('./pages/HelpNearPage'))
+const CardPage = lazy(() => import('./pages/CardPage'))
 const ImpactPage = lazy(() => import('./pages/ImpactPage'))
 const VansPage = lazy(() => import('./pages/VansPage'))
 const EmptyVans = lazy(() => import('./pages/partner/EmptyVans'))
@@ -125,7 +127,7 @@ export default function App() {
   const { pathname } = useLocation()
   if (pathname.startsWith('/admin')) {
     return (
-      <Suspense fallback={<div className="min-h-screen" />}>
+      <PageGuard at={pathname}><Suspense fallback={<div className="min-h-screen" />}>
         <DemoBar />
         <Routes>
           <Route path="/admin/login" element={<AdminLogin />} />
@@ -134,7 +136,7 @@ export default function App() {
           <Route path="/admin/setup/:token" element={<StaffJoin base="/owner-setup" />} />
           <Route path="/admin/*" element={<RequireAuth admin><AdminArea /></RequireAuth>} />
         </Routes>
-      </Suspense>
+      </Suspense></PageGuard>
     )
   }
 
@@ -150,6 +152,7 @@ export default function App() {
       <OfflineBar />
       <DemoBar />
       <main id="main" tabIndex={-1} className="outline-none">
+        <PageGuard at={pathname}>
         <Suspense fallback={<div className="min-h-screen" />}>
           <Routes>
             <Route path="/" element={<Home />} />
@@ -199,6 +202,7 @@ export default function App() {
             <Route path="/calendar" element={<CalendarPage />} />
             <Route path="/roads" element={<RoadsPage />} />
             <Route path="/app" element={<AppPage />} />
+            <Route path="/card" element={<CardPage />} />
             <Route path="/help-near" element={<HelpNearPage />} />
             <Route path="/impact" element={<ImpactPage />} />
             <Route path="/taste" element={<TastePage />} />
@@ -225,6 +229,7 @@ export default function App() {
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
+        </PageGuard>
       </main>
       <Footer />
       <PicksTray />

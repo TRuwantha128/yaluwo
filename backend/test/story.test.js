@@ -67,6 +67,8 @@ test('the organiser shares the story only after the trip, without names', async 
   const a = ok(await call('put', `/trips/${code}/story`, asha.token).send({ open: true, intro: 'Two days of tea and trains.' }))
   link = a.story.link.split('/').pop()
   const s = ok(await call('get', `/story/${link}`))
+  assert.equal(s.country, 'LK')
+  assert.ok(!JSON.stringify(s.plan ?? {}).includes('notes'), 'notes of the group stay private')
   assert.deepEqual([s.title, s.people, s.photos.length, s.photos[0].caption], ['Ella weekend', 2, 1, 'Nine Arch Bridge'])
   const text = JSON.stringify(s)
   for (const secret of ['Asha', 'Nimali', 'Perera', code, 'amount', 'price']) assert.ok(!text.includes(secret), secret)

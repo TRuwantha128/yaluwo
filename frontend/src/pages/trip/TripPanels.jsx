@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Hospital, BadgeCheck, Car, Check, Loader2, MapPin, MessageCircle, Phone, ShieldAlert, Siren, Star, Users, X, Moon, QrCode } from 'lucide-react'
+import { HeartPulse, Hospital, BadgeCheck, Car, Check, Loader2, MapPin, MessageCircle, Phone, ShieldAlert, Siren, Star, Users, X, Moon, QrCode } from 'lucide-react'
 import { del, get, post, upload } from '../../api/client'
 import { useConfig, settingOf } from '../../config/useConfig'
 import { Countdown, Field, Notice, StatusBadge, input, useAction } from '../../components/form'
@@ -271,6 +271,7 @@ export function DuringTripPanel({ trip, reload }) {
           : <button onClick={() => a.run(async () => { await post(`/trips/${trip.code}/arrived`); reload() })} className={btn.ghost}><Moon className="h-5 w-5" /> Arrived safely</button>)}
         <button onClick={sendSos} className="inline-flex items-center gap-2 rounded-full bg-danger px-6 py-3 font-bold text-white dark:text-black"><Siren className="h-5 w-5" /> SOS</button>
         {(trip.country ?? 'LK') === 'LK' && <Link to="/help-near" className={btn.ghost}><Hospital className="h-5 w-5" /> <span>Help near me</span></Link>}
+        <Link to="/card" className={btn.ghost}><HeartPulse className="h-5 w-5" /> <span>Emergency card</span></Link>
       </div>
       {sos && (
         <Notice tone="danger" className="mt-4">

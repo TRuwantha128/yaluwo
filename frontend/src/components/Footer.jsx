@@ -21,6 +21,7 @@ const COLUMNS = {
     ['Poya days and festivals', '/calendar'],
     ['Roads today', '/roads'],
     ['Help near me', '/help-near'],
+    ['Emergency card', '/card'],
     ['What sharing saves', '/impact'],
     ['Phrases with sound', '/phrases'],
   ],

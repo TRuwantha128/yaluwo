@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { ExternalLink, LocateFixed, Navigation, Phone } from 'lucide-react'
 import { post } from '../api/client'
 import { Notice, PageLoader } from '../components/form'
@@ -80,6 +81,7 @@ export default function HelpNearPage() {
         <a href="tel:119" className="flex items-center gap-3 rounded-2xl bg-danger px-5 py-4 text-lg font-bold text-white dark:text-black"><Phone className="h-5 w-5 shrink-0" /> <span>Police 119</span></a>
       </div>
 
+      <p className="mt-4"><Link to="/card" className="font-semibold text-brand underline underline-offset-4">My emergency card: blood group, allergies, medicines</Link></p>
       <div className="mt-8 grid items-center gap-3 rounded-3xl bg-surface-2 p-4 md:grid-cols-[auto_1fr]">
         <button onClick={here} disabled={busy} className={btn.primary}><LocateFixed className="h-5 w-5" /> <span>Use my location</span></button>
         <PlaceSearch onSelect={look} placeholder="Or search a place" />

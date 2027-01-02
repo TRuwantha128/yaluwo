@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Copy, MessageCircle } from 'lucide-react'
+import { Copy, CopyPlus, MessageCircle } from 'lucide-react'
 import { get } from '../api/client'
 import { PageLoader } from '../components/form'
 import { btn } from '../components/ui'
@@ -48,6 +48,7 @@ export default function StoryPage() {
         <div className="wrap relative max-w-5xl pb-12 pt-32">
           <h1 className="max-w-3xl text-[clamp(2.4rem,7vw,5rem)] leading-[1.02]" translate="no">{s.title}</h1>
           <p className="mt-4 max-w-2xl text-lg">{names.join(', ')}</p>
+          <Link to={`/trips/new?story=${token}`} className="order-last mt-6 inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-3 font-semibold text-black"><CopyPlus className="h-4 w-4" /> <span>Copy this trip</span></Link>
           <p className="mt-1">{formatDate(s.startDate, { day: 'numeric', month: 'long' })} – {formatDate(s.endDate, { day: 'numeric', month: 'long', year: 'numeric' })}</p>
         </div>
       </header>
@@ -67,8 +68,8 @@ export default function StoryPage() {
           </section>
         ))}
         <div className="mt-16 flex flex-wrap items-center justify-between gap-5 rounded-3xl bg-brand-soft p-7">
-          <div><p className="text-xl font-bold">Travel this route with your own group</p><p className="mt-1 text-muted">Find people, share one vehicle and pay only your part.</p></div>
-          <Link to="/trips" className={btn.primary}>Find trips</Link>
+          <div><p className="text-xl font-bold">Travel this route with your own group</p><p className="mt-1 text-muted">The places, the nights and the times are copied. You choose the date and the people.</p></div>
+          <div className="flex flex-wrap gap-2"><Link to={`/trips/new?story=${token}`} className={btn.primary}><CopyPlus className="h-4 w-4" /> <span>Copy this trip</span></Link><Link to="/trips" className={btn.ghost}>Find trips</Link></div>
         </div>
         <div className="mt-6 flex flex-wrap gap-2">
           <a href={`https://wa.me/?text=${encodeURIComponent(`${s.title}\n${url}`)}`} target="_blank" rel="noreferrer" className={btn.ghost}><MessageCircle className="h-4 w-4" /> <span>WhatsApp</span></a>
