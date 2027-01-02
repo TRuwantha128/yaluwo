@@ -24,8 +24,8 @@ export function searchGlobe(q, most = 8) {
     .map(({ c, p }) => ({ c, p, to: p ? urlOf(p) : countryUrl(c.cc), name: p ? (p.cc ? p.name : tr(p.name)) : countryName(c) }))
 }
 
-const byId = (key) => { const [cc, id] = key.split('.'); return countryOf(cc)?.places.find((p) => p.id === id) }
-const STARS = ['FR.eiffel-tower', 'JP.mount-fuji', 'LK.sigiriya', 'PE.machu-picchu', 'KE.maasai-mara', 'IN.taj-mahal', 'US.grand-canyon', 'EG.great-pyramid-of-giza', 'NO.geirangerfjord', 'AU.sydney-opera-house', 'JO.petra', 'GR.santorini', 'BR.christ-the-redeemer', 'KH.angkor-wat', 'NZ.milford-sound', 'TR.cappadocia', 'NP.mount-everest', 'DE.neuschwanstein-castle', 'ZA.table-mountain', 'CN.great-wall-of-china', 'IT.venice', 'ID.borobudur', 'TH.phi-phi-islands', 'ES.alhambra'].map(byId).filter(Boolean)
+export const placeAt = (key) => { const [cc, id] = key.split('.'); return countryOf(cc)?.places.find((p) => p.id === id) }
+const STARS = ['FR.eiffel-tower', 'JP.mount-fuji', 'LK.sigiriya', 'PE.machu-picchu', 'KE.maasai-mara', 'IN.taj-mahal', 'US.grand-canyon', 'EG.great-pyramid-of-giza', 'NO.geirangerfjord', 'AU.sydney-opera-house', 'JO.petra', 'GR.santorini', 'BR.christ-the-redeemer', 'KH.angkor-wat', 'NZ.milford-sound', 'TR.cappadocia', 'NP.mount-everest', 'DE.neuschwanstein-castle', 'ZA.table-mountain', 'CN.great-wall-of-china', 'IT.venice', 'ID.borobudur', 'TH.phi-phi-islands', 'ES.alhambra'].map(placeAt).filter(Boolean)
 const day = () => Math.floor(Date.now() / 864e5)
 const turnAround = (list, start, n) => Array.from({ length: Math.min(n, list.length) }, (_, i) => list[(start + i) % list.length])
 // One place from each country. Another country is first every day, so no country is always first.

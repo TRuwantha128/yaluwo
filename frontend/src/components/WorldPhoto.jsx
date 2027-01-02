@@ -3,7 +3,7 @@ import { isLite } from '../lib/lite'
 import { useWiki } from '../lib/wiki'
 import { Flag } from './Flag'
 
-const small = (p) => p.url?.replace(/\/960px-/, '/500px-')
+export const small = (p) => p.url?.replace(/\/960px-/, '/500px-')
 export function WorldPhoto({ photo, alt = '', large = false, eager = false, className = '' }) {
   const [state, setState] = useState('')
   return <img src={large && !isLite() ? photo.url : small(photo)} alt={alt} width={photo.w} height={photo.h} loading={eager ? 'eager' : 'lazy'} decoding="async" referrerPolicy="no-referrer-when-downgrade" style={photo.h > photo.w ? { objectPosition: '50% 12%' } : undefined} onLoad={() => setState('ok')} onError={() => setState('bad')} className={`h-full w-full object-cover transition-opacity duration-500 ${state === 'ok' ? 'opacity-100' : 'opacity-0'} ${className}`} />

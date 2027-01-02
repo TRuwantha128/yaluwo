@@ -277,3 +277,10 @@ Database change `025_tips_savings_makers.js` (three new tables, and reports may 
 - **After login** people see places in their own country: the one they chose, else the one of their mobile number. We do not ask for a location. The choice stays in the browser.
 - **Sri Lanka** moved to `/places`, with the route planner at `/places#plan` (old links to `/#plan` still work). Drivers, vans, rooms and payments through Yaluwo work only there, and the page says so.
 - The name for search engines and shared links is now "Yaluwo: travel together, anywhere".
+
+## The film of the Earth on the home page (2 January 2027)
+
+- The first screen has a 44 second film: one flight around the Earth with eight stops (Machu Picchu, Eiffel Tower, Giza, Taj Mahal, Sigiriya, Mount Fuji, Sydney, Grand Canyon). Lines of light from other cities meet at each stop, like friends meeting. It was made for Yaluwo with three.js from NASA pictures (`frontend/scripts/film`, with a README), so it costs nothing.
+- It has no words and no sound, so one film works in every language. The card with the place, its country and its photo is part of the page (`components/home/WorldFilm.jsx`) and turns at the right second. Each card opens the page of that place.
+- Computers get `public/media/film/world-wide.mp4`, phones get `world-tall.mp4`. The film is fetched after the rest of the page, and it stops when nobody sees it. Visitors can stop it with the button.
+- With "Use less data" or "Less movement", only a still picture is shown.

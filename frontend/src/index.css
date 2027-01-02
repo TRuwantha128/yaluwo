@@ -302,3 +302,16 @@ h3 { letter-spacing: -0.012em; }
 [dir='rtl'] .text-end { text-align: left; }
 [dir='rtl'] :is(.maplibregl-map, input[type='tel'], input[type='email'], input[type='number'], input[type='password'], code, pre) { direction: ltr; }
 [dir='rtl'] :is(input[type='tel'], input[type='email'], input[type='number'], input[type='password']) { text-align: right; }
+
+/* ---------- The film of the Earth on the home page (src/components/home/WorldFilm.jsx) ---------- */
+/* The words stand on the dark side, whatever part of the Earth is behind them */
+.world-shade { background: linear-gradient(180deg, rgb(3 7 15 / 0.86), rgb(3 7 15 / 0.62) 42%, transparent 62%, rgb(3 7 15 / 0.55)); }
+@media (min-width: 768px) {
+  .world-shade { background: linear-gradient(90deg, rgb(3 7 15 / 0.82), rgb(3 7 15 / 0.6) 38%, transparent 62%), linear-gradient(0deg, rgb(3 7 15 / 0.5), transparent 22%); }
+  [dir="rtl"] .world-shade { transform: scaleX(-1); }
+  .world-card { perspective: 900px; translate: 0 -50%; }
+  .world-card > article { transform: rotateY(-16deg) rotateX(4deg); transition: transform 0.35s; box-shadow: 0 30px 60px -18px rgb(0 0 0 / 0.75); }
+  .world-card:hover > article, .world-card:focus-within > article { transform: none; }
+}
+.world-turn { animation: world-turn 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+@keyframes world-turn { from { opacity: 0; transform: rotateY(70deg) translateX(2rem); } }
